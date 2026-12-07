@@ -1,4 +1,4 @@
-import type { AutofillResponse, VocabCard } from "./types";
+import type { AutofillResponse, CardDirection, VocabCard } from "./types";
 
 export const DEFAULT_DECK_NAME = "Chinese::02_Daily Learned Words";
 
@@ -99,13 +99,15 @@ export async function uploadImage(
 
 export async function exportApkg(
   cards: VocabCard[],
-  deckName: string = DEFAULT_DECK_NAME
+  deckName: string = DEFAULT_DECK_NAME,
+  direction: CardDirection = "en-to-zh"
 ): Promise<Blob> {
   const res = await fetch("/api/export", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       deck_name: deckName,
+      direction,
       cards,
     }),
   });

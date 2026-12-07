@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel
 
-from apkg_exporter import DAILY_DECK_NAME, build_apkg
+from apkg_exporter import CardDirection, DAILY_DECK_NAME, build_apkg
 from cedict import cedict
 from services import (
     MEDIA_DIR,
@@ -86,6 +86,7 @@ class SearchImagesRequest(BaseModel):
 
 class ExportRequest(BaseModel):
     deck_name: str = DAILY_DECK_NAME
+    direction: CardDirection = "en-to-zh"
     cards: List[Dict[str, Any]]
 
 
@@ -177,7 +178,12 @@ def api_get_media(filename: str):
 def api_export(req: ExportRequest):
     if not req.cards:
         raise HTTPException(status_code=400, detail="Add at least one card before exporting.")
-    apkg_bytes = build_apkg(req.cards, MEDIA_DIR, deck_name=req.deck_name or DAILY_DECK_NAME)
+    apkg_bytes = build_apkg(
+        req.cards,
+        MEDIA_DIR,
+        deck_name=req.deck_name or DAILY_DECK_NAME,
+        direction=req.direction,
+    )
     safe_deck = re.sub(r"[^A-Za-z0-9_-]+", "_", req.deck_name or DAILY_DECK_NAME).strip("_")
     filename = f"{safe_deck}.apkg"
     return Response(

@@ -12,10 +12,29 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { autofillWord, DEFAULT_DECK_NAME, exportApkg } from "./api";
 import { CardInspectorSheet } from "./components/CardInspectorSheet";
 import { CardRow } from "./components/CardRow";
-import type { VocabCard } from "./types";
+import type { CardDirection, VocabCard } from "./types";
 
 const CJK_RE = /[\u4e00-\u9fff]/;
 const DECK_STORAGE_KEY = "kuai-vocab:deck-name";
+const DIR_STORAGE_KEY = "kuai-vocab:card-direction";
+
+const DIRECTION_OPTIONS: Array<{ value: CardDirection; label: string; title: string }> = [
+  { value: "en-to-zh", label: "EN → 中文", title: "Front: English · Back: Chinese (default HSK format)" },
+  { value: "zh-to-en", label: "中文 → EN", title: "Front: Chinese · Back: English" },
+  { value: "both", label: "Both", title: "Generate both directions (2 cards per word)" },
+];
+
+function loadSavedDirection(): CardDirection {
+  try {
+    const saved = window.localStorage.getItem(DIR_STORAGE_KEY);
+    if (saved === "en-to-zh" || saved === "zh-to-en" || saved === "both") {
+      return saved;
+    }
+  } catch {
+    // ignore
+  }
+  return "en-to-zh";
+}
 
 function loadSavedDeckName(): string {
   try {
@@ -99,6 +118,7 @@ export default function App() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const [deckName, setDeckName] = useState<string>(loadSavedDeckName);
+  const [direction, setDirection] = useState<CardDirection>(loadSavedDirection);
   const [deckDraft, setDeckDraft] = useState<string>(deckName);
   const [deckOpen, setDeckOpen] = useState(false);
   const deckPopoverRef = useRef<HTMLDivElement | null>(null);
@@ -150,6 +170,14 @@ export default function App() {
       // Ignore storage failures in private browsing
     }
   }, [deckName]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(DIR_STORAGE_KEY, direction);
+    } catch {
+      // Ignore storage failures in private browsing
+    }
+  }, [direction]);
 
   useEffect(() => {
     if (!deckOpen) return;
@@ -316,7 +344,7 @@ export default function App() {
     try {
       // Export in the chronological order the user added them
       const ordered = [...readyCards].reverse();
-      const blob = await exportApkg(ordered, deckName);
+      const blob = await exportApkg(ordered, deckName, direction);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -428,9 +456,15 @@ export default function App() {
                 <span>
                   {readyCards.length === 0
                     ? "Export .apkg"
-                    : `Export ${readyCards.length} ${
-                        readyCards.length === 1 ? "Card" : "Cards"
-                      }`}
+                    : (() => {
+                        const totalCards =
+                          direction === "both"
+                            ? readyCards.length * 2
+                            : readyCards.length;
+                        return `Export ${totalCards} ${
+                          totalCards === 1 ? "Card" : "Cards"
+                        }`;
+                      })()}
                 </span>
               </>
             )}
@@ -624,18 +658,46 @@ export default function App() {
               Deck Queue · {cards.length}
               {loadingCount > 0 ? ` (${loadingCount} autofilling…)` : ""}
             </h2>
-            {cards.length > 0 && (
-              <button
-                type="button"
-                className="clear-btn pressable"
-                onClick={() => {
-                  setCards([]);
-                  setSelectedId(null);
-                }}
+            <div className="queue-header-right">
+              <div
+                className="dir-segmented"
+                role="radiogroup"
+                aria-label="Card direction"
               >
-                Clear all
-              </button>
-            )}
+                {DIRECTION_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={direction === opt.value}
+                    title={opt.title}
+                    className={`dir-tab${direction === opt.value ? " active" : ""}`}
+                    onClick={() => setDirection(opt.value)}
+                  >
+                    {direction === opt.value && (
+                      <motion.span
+                        layoutId="card-direction-pill"
+                        className="mode-pill-bg"
+                        transition={{ type: "spring", bounce: 0, duration: 0.3 }}
+                      />
+                    )}
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {cards.length > 0 && (
+                <button
+                  type="button"
+                  className="clear-btn pressable"
+                  onClick={() => {
+                    setCards([]);
+                    setSelectedId(null);
+                  }}
+                >
+                  Clear all
+                </button>
+              )}
+            </div>
           </div>
 
           {cards.length === 0 ? (
@@ -684,6 +746,7 @@ export default function App() {
         {selectedCard && (
           <CardInspectorSheet
             card={selectedCard}
+            direction={direction}
             onUpdate={handleUpdateCard}
             onClose={() => setSelectedId(null)}
           />

@@ -15,11 +15,12 @@ import {
   searchImages,
   uploadImage,
 } from "../api";
-import type { VocabCard } from "../types";
+import type { CardDirection, VocabCard } from "../types";
 import { AudioPill } from "./AudioPill";
 
 interface CardInspectorSheetProps {
   card: VocabCard;
+  direction: CardDirection;
   onUpdate: (updated: VocabCard) => void;
   onClose: () => void;
 }
@@ -45,11 +46,18 @@ function renderBoldHtml(text: string) {
 
 export function CardInspectorSheet({
   card,
+  direction,
   onUpdate,
   onClose,
 }: CardInspectorSheetProps) {
   const [showBack, setShowBack] = useState(true);
+  const [previewSide, setPreviewSide] = useState<"en-to-zh" | "zh-to-en">(
+    direction === "zh-to-en" ? "zh-to-en" : "en-to-zh"
+  );
   const [showAllFields, setShowAllFields] = useState(false);
+
+  const activePreviewDir: "en-to-zh" | "zh-to-en" =
+    direction === "both" ? previewSide : direction;
   const [imgQuery, setImgQuery] = useState(card.imageQuery || card.Meaning.split(";")[0] || "");
   const [searchingImgs, setSearchingImgs] = useState(false);
   const [regenWordBusy, setRegenWordBusy] = useState(false);
@@ -289,29 +297,69 @@ export function CardInspectorSheet({
           <div className="anki-preview-shell">
             <div className="anki-preview-top">
               <span className="anki-preview-tag">
-                Anki Preview · {showBack ? "Back" : "Front"}
+                Anki Preview ·{" "}
+                {activePreviewDir === "en-to-zh" ? "EN → 中文" : "中文 → EN"} ·{" "}
+                {showBack ? "Back" : "Front"}
               </span>
-              <button
-                type="button"
-                className="anki-flip-btn pressable"
-                onClick={() => setShowBack((v) => !v)}
-              >
-                Show {showBack ? "Front" : "Back"}
-              </button>
+              <div className="anki-preview-controls">
+                {direction === "both" && (
+                  <button
+                    type="button"
+                    className="anki-flip-btn pressable"
+                    onClick={() =>
+                      setPreviewSide((s) =>
+                        s === "en-to-zh" ? "zh-to-en" : "en-to-zh"
+                      )
+                    }
+                  >
+                    {previewSide === "en-to-zh" ? "Card 1/2" : "Card 2/2"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="anki-flip-btn pressable"
+                  onClick={() => setShowBack((v) => !v)}
+                >
+                  Show {showBack ? "Front" : "Back"}
+                </button>
+              </div>
             </div>
 
-            <div className="anki-pinyin">{card.Meaning}</div>
-            <div className="anki-desc">{card["Part of speech"]}</div>
+            {activePreviewDir === "en-to-zh" ? (
+              <>
+                <div className="anki-pinyin">{card.Meaning}</div>
+                <div className="anki-desc">{card["Part of speech"]}</div>
+              </>
+            ) : (
+              <>
+                <div className="anki-hanzi">{card.Simplified}</div>
+                {showBack ? (
+                  <div className="anki-pinyin">{card["Pinyin.1"]}</div>
+                ) : (
+                  <div className="anki-desc">{card["Part of speech"]}</div>
+                )}
+              </>
+            )}
 
             {showBack && (
               <motion.div
+                key={activePreviewDir}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ type: "spring", bounce: 0, duration: 0.26 }}
               >
                 <hr className="anki-hr" />
-                <div className="anki-pinyin">{card["Pinyin.1"]}</div>
-                <div className="anki-hanzi">{card.Simplified}</div>
+                {activePreviewDir === "en-to-zh" ? (
+                  <>
+                    <div className="anki-pinyin">{card["Pinyin.1"]}</div>
+                    <div className="anki-hanzi">{card.Simplified}</div>
+                  </>
+                ) : (
+                  <>
+                    <div className="anki-pinyin">{card.Meaning}</div>
+                    <div className="anki-desc">{card["Part of speech"]}</div>
+                  </>
+                )}
                 <hr className="anki-hr" />
                 <div className="anki-sentence">
                   {renderBoldHtml(card.SentenceSimplified)}

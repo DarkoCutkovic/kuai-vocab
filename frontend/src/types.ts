@@ -1,3 +1,5 @@
+export type CardDirection = "en-to-zh" | "zh-to-en" | "both";
+
 export interface VocabCard {
   id: string;
   status: "loading" | "ready" | "error";

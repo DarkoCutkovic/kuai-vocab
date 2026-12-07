@@ -2,7 +2,7 @@ import hashlib
 import os
 import tempfile
 import time
-from typing import List, Dict, Any
+from typing import Any, Dict, List, Literal
 
 import genanki
 
@@ -10,8 +10,19 @@ import genanki
 # reference deck: Chinese__01_HSK3.0 Vocabulary_ English -_ Chinese__HSK 1.apkg
 HSK_MODEL_ID = 1393816261464
 HSK_MODEL_NAME = "HSK"
+
+# Dedicated Note Type IDs for Chinese -> English and Bidirectional so importing
+# them never overwrites or conflicts with the user's existing HSK note type.
+HSK_ZH_EN_MODEL_ID = 1393816261465
+HSK_ZH_EN_MODEL_NAME = "HSK (Chinese -> English)"
+
+HSK_BOTH_MODEL_ID = 1393816261466
+HSK_BOTH_MODEL_NAME = "HSK (Bidirectional)"
+
 DAILY_DECK_ID = 1796375682902
 DAILY_DECK_NAME = "Chinese::02_Daily Learned Words"
+
+CardDirection = Literal["en-to-zh", "zh-to-en", "both"]
 
 HSK_FIELD_NAMES = [
     "Key",
@@ -46,12 +57,13 @@ HSK_CSS = (
     ".description{font-family: Georgia; font-size: 16px; color: #575757;}\n"
 )
 
-HSK_QFMT = (
+# Template 1: English -> Chinese (exact template from reference deck)
+HSK_EN_ZH_QFMT = (
     "<div class=pinyin>{{Meaning}}</div>\n"
     "<div class=description>{{Part of speech}}</div>\n\n"
 )
 
-HSK_AFMT = (
+HSK_EN_ZH_AFMT = (
     "\n<div class=pinyin>{{Meaning}}</div>\n"
     "<div class=description>{{Part of speech}}</div>\n"
     "<hr>\n\n"
@@ -70,26 +82,84 @@ HSK_AFMT = (
     "{{SentenceImage}}\n"
 )
 
+# Template 2: Chinese -> English (mirrors the same warm HSK typography & layout)
+HSK_ZH_EN_QFMT = (
+    '<div class="hanzi" style="font-family: \'Noto Sans SC\', sans-serif;">\n'
+    "  {{Simplified}}\n"
+    "</div>\n"
+    "<div class=description>{{Part of speech}}</div>\n\n"
+)
+
+HSK_ZH_EN_AFMT = (
+    '\n<div class="hanzi" style="font-family: \'Noto Sans SC\', sans-serif;">\n'
+    "  {{Simplified}}\n"
+    "</div>\n"
+    "<div class=pinyin>{{Pinyin.1}}</div>\n"
+    "<hr>\n\n"
+    "<div class=pinyin>{{Meaning}}</div>\n"
+    "<div class=description>{{Part of speech}}</div>\n\n"
+    "<hr>\n\n"
+    '<div class="sentence" style="font-family: \'Noto Sans SC\', sans-serif;">\n'
+    "  {{SentenceSimplified}}\n"
+    "</div>\n\n"
+    "<div class=pinyinSen>{{SentencePinyin.1}}</div>\n"
+    "<div class=meaningSent>{{SentenceMeaning}}</div>\n\n"
+    "{{Audio}} {{SentenceAudio}}\n"
+    "<br>\n"
+    "{{SentenceImage}}\n"
+)
+
+TMPL_EN_TO_ZH = {
+    "name": "Englisch Word -> Chinese Pinyin + Simplified",
+    "qfmt": HSK_EN_ZH_QFMT,
+    "afmt": HSK_EN_ZH_AFMT,
+}
+
+TMPL_ZH_TO_EN = {
+    "name": "Chinese Simplified -> English Meaning",
+    "qfmt": HSK_ZH_EN_QFMT,
+    "afmt": HSK_ZH_EN_AFMT,
+}
+
 
 class DailyNote(genanki.Note):
+    def __init__(self, *args, direction_scope: str = "en-to-zh", **kwargs):
+        self._direction_scope = direction_scope
+        super().__init__(*args, **kwargs)
+
     @property
     def guid(self):
-        # Deterministic unique GUID using deck scope + Key + Simplified
-        return genanki.guid_for("kuai-vocab-daily", self.fields[0], self.fields[1])
+        return genanki.guid_for(
+            "kuai-vocab-daily",
+            self._direction_scope,
+            self.fields[0],
+            self.fields[1],
+        )
 
 
-def create_hsk_model() -> genanki.Model:
+def create_hsk_model(direction: CardDirection = "en-to-zh") -> genanki.Model:
+    fields = [{"name": name} for name in HSK_FIELD_NAMES]
+    if direction == "zh-to-en":
+        return genanki.Model(
+            HSK_ZH_EN_MODEL_ID,
+            HSK_ZH_EN_MODEL_NAME,
+            fields=fields,
+            templates=[TMPL_ZH_TO_EN],
+            css=HSK_CSS,
+        )
+    if direction == "both":
+        return genanki.Model(
+            HSK_BOTH_MODEL_ID,
+            HSK_BOTH_MODEL_NAME,
+            fields=fields,
+            templates=[TMPL_EN_TO_ZH, TMPL_ZH_TO_EN],
+            css=HSK_CSS,
+        )
     return genanki.Model(
         HSK_MODEL_ID,
         HSK_MODEL_NAME,
-        fields=[{"name": name} for name in HSK_FIELD_NAMES],
-        templates=[
-            {
-                "name": "Englisch Word -> Chinese Pinyin + Simplified",
-                "qfmt": HSK_QFMT,
-                "afmt": HSK_AFMT,
-            }
-        ],
+        fields=fields,
+        templates=[TMPL_EN_TO_ZH],
         css=HSK_CSS,
     )
 
@@ -98,7 +168,6 @@ def deck_id_for_name(deck_name: str) -> int:
     clean = (deck_name or "").strip()
     if not clean or clean == DAILY_DECK_NAME:
         return DAILY_DECK_ID
-    # Deterministic positive 31-bit-safe / JS-safe Anki deck ID for custom decks
     digest = hashlib.sha1(f"kuai-vocab-deck:{clean}".encode("utf-8")).hexdigest()
     return 1796000000000 + (int(digest[:10], 16) % 900000000)
 
@@ -107,10 +176,14 @@ def build_apkg(
     cards: List[Dict[str, Any]],
     media_dir: str,
     deck_name: str = DAILY_DECK_NAME,
+    direction: CardDirection = "en-to-zh",
 ) -> bytes:
-    """Build a valid .apkg matching the HSK note type and deck hierarchy."""
+    """Build a valid .apkg matching the HSK note type, deck hierarchy, and chosen card direction."""
     resolved_deck = (deck_name or "").strip() or DAILY_DECK_NAME
-    model = create_hsk_model()
+    resolved_dir: CardDirection = (
+        direction if direction in ("en-to-zh", "zh-to-en", "both") else "en-to-zh"
+    )
+    model = create_hsk_model(resolved_dir)
     deck = genanki.Deck(deck_id_for_name(resolved_deck), resolved_deck)
     media_files: List[str] = []
     seen_media = set()
@@ -170,6 +243,7 @@ def build_apkg(
             model=model,
             fields=fields,
             tags=["DailyLearned"],
+            direction_scope=resolved_dir,
         )
         deck.add_note(note)
 

@@ -1,0 +1,205 @@
+import io
+import os
+import re
+import time
+from typing import Any, Dict, List, Optional
+
+import httpx
+from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+from PIL import Image
+from pydantic import BaseModel
+
+from apkg_exporter import DAILY_DECK_NAME, build_apkg
+from cedict import cedict
+from services import (
+    MEDIA_DIR,
+    autofill_card,
+    fetch_candidate_images,
+    format_sentence_variants,
+    generate_tts_mp3,
+    short_hash,
+)
+
+app = FastAPI(title="Kuai Vocab — Anki Chinese Deck Builder")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+CACHE_MAX_AGE_SECONDS = 3 * 60 * 60  # 3 hours
+_last_cache_sweep = 0.0
+
+
+def sweep_media_cache(force: bool = False) -> None:
+    """Keep ephemeral hosting disk usage bounded by removing stale cached media."""
+    global _last_cache_sweep
+    now = time.time()
+    if not force and (now - _last_cache_sweep) < 900:
+        return
+    _last_cache_sweep = now
+    try:
+        for name in os.listdir(MEDIA_DIR):
+            path = os.path.join(MEDIA_DIR, name)
+            if os.path.isfile(path) and (now - os.path.getmtime(path)) > CACHE_MAX_AGE_SECONDS:
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
+    except OSError:
+        pass
+
+
+@app.on_event("startup")
+def startup_load_dictionary():
+    sweep_media_cache(force=True)
+    cedict.load()
+
+
+class AutofillRequest(BaseModel):
+    word: str
+    example_sentence: Optional[str] = ""
+
+
+class RegenerateAudioRequest(BaseModel):
+    text: str
+    kind: str = "word"  # "word" | "sentence"
+
+
+class RecomputeSentenceRequest(BaseModel):
+    sentence_simplified: str
+    word_simplified: str
+    word_traditional: str = ""
+
+
+class SearchImagesRequest(BaseModel):
+    query: str
+    limit: int = 6
+
+
+class ExportRequest(BaseModel):
+    deck_name: str = DAILY_DECK_NAME
+    cards: List[Dict[str, Any]]
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "deck": DAILY_DECK_NAME}
+
+
+@app.post("/api/autofill")
+async def api_autofill(req: AutofillRequest):
+    sweep_media_cache()
+    try:
+        card = await autofill_card(req.word, req.example_sentence or "")
+        return card
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Autofill failed: {e}")
+
+
+@app.post("/api/regenerate-audio")
+async def api_regenerate_audio(req: RegenerateAudioRequest):
+    prefix = "kv_w" if req.kind == "word" else "kv_s"
+    async with httpx.AsyncClient() as client:
+        filename = await generate_tts_mp3(client, req.text, prefix=prefix)
+    if not filename:
+        raise HTTPException(status_code=500, detail="Could not generate audio.")
+    return {
+        "filename": filename,
+        "field": f"[sound:{filename}]",
+    }
+
+
+@app.post("/api/recompute-sentence")
+def api_recompute_sentence(req: RecomputeSentenceRequest):
+    return format_sentence_variants(
+        req.sentence_simplified,
+        req.word_simplified,
+        req.word_traditional,
+    )
+
+
+@app.post("/api/search-images")
+async def api_search_images(req: SearchImagesRequest):
+    async with httpx.AsyncClient() as client:
+        images = await fetch_candidate_images(client, req.query, limit=max(1, min(req.limit, 8)))
+    return {"images": images}
+
+
+@app.post("/api/upload-image")
+async def api_upload_image(file: UploadFile = File(...)):
+    raw = await file.read()
+    if len(raw) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Image too large (max 10 MB).")
+    try:
+        img = Image.open(io.BytesIO(raw))
+        if img.mode in ("RGBA", "P", "LA"):
+            bg = Image.new("RGB", img.size, (255, 255, 255))
+            if img.mode == "P":
+                img = img.convert("RGBA")
+            bg.paste(img, mask=img.split()[-1] if img.mode in ("RGBA", "LA") else None)
+            img = bg
+        elif img.mode != "RGB":
+            img = img.convert("RGB")
+        img.thumbnail((440, 440), Image.Resampling.LANCZOS)
+        filename = f"kv_up_{short_hash(str(len(raw)) + (file.filename or '') + repr(raw[:64]))}.jpg"
+        out_path = os.path.join(MEDIA_DIR, filename)
+        img.save(out_path, format="JPEG", quality=85, optimize=True)
+        return {
+            "filename": filename,
+            "field": f'<img src="{filename}">',
+        }
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Invalid image file: {e}")
+
+
+@app.get("/api/media/{filename}")
+def api_get_media(filename: str):
+    if not re.match(r"^[A-Za-z0-9._-]+$", filename):
+        raise HTTPException(status_code=400, detail="Invalid filename.")
+    path = os.path.join(MEDIA_DIR, filename)
+    if not os.path.isfile(path):
+        raise HTTPException(status_code=404, detail="Media file not found.")
+    media_type = "audio/mpeg" if filename.endswith(".mp3") else "image/jpeg"
+    return FileResponse(path, media_type=media_type)
+
+
+@app.post("/api/export")
+def api_export(req: ExportRequest):
+    if not req.cards:
+        raise HTTPException(status_code=400, detail="Add at least one card before exporting.")
+    apkg_bytes = build_apkg(req.cards, MEDIA_DIR, deck_name=req.deck_name or DAILY_DECK_NAME)
+    safe_deck = re.sub(r"[^A-Za-z0-9_-]+", "_", req.deck_name or DAILY_DECK_NAME).strip("_")
+    filename = f"{safe_deck}.apkg"
+    return Response(
+        content=apkg_bytes,
+        media_type="application/octet-stream",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+        },
+    )
+
+
+FRONTEND_DIST = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")
+)
+if os.path.isdir(FRONTEND_DIST):
+    assets_dir = os.path.join(FRONTEND_DIST, "assets")
+    if os.path.isdir(assets_dir):
+        app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+
+    @app.get("/{full_path:path}")
+    def serve_spa(full_path: str):
+        candidate = os.path.join(FRONTEND_DIST, full_path)
+        if full_path and os.path.isfile(candidate):
+            return FileResponse(candidate)
+        return FileResponse(os.path.join(FRONTEND_DIST, "index.html"))

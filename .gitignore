@@ -1,0 +1,14 @@
+# Local environments & caches
+backend/.venv/
+backend/__pycache__/
+backend/media_cache/
+backend/data/cedict_ts.u8.gz
+frontend/node_modules/
+frontend/dist/
+.agents/
+
+# OS & exports
+.DS_Store
+*.pyc
+*.apkg
+*.tsbuildinfo

@@ -1,0 +1,591 @@
+import {
+  Check,
+  ChevronRight,
+  Download,
+  Layers,
+  Loader2,
+  Plus,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { autofillWord, DEFAULT_DECK_NAME, exportApkg } from "./api";
+import { CardInspectorSheet } from "./components/CardInspectorSheet";
+import { CardRow } from "./components/CardRow";
+import type { VocabCard } from "./types";
+
+const CJK_RE = /[\u4e00-\u9fff]/;
+
+function makeId() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function createPlaceholderCard(word: string, sentence: string): VocabCard {
+  return {
+    id: makeId(),
+    status: "loading",
+    inputWord: word,
+    inputSentence: sentence,
+    Key: "",
+    Simplified: "",
+    Traditional: "",
+    "Pinyin.1": "",
+    "Pinyin.2": "",
+    Meaning: "",
+    "Part of speech": "",
+    Audio: "",
+    Homophone: "",
+    Homograph: "",
+    SentenceSimplified: "",
+    SentenceTraditional: "",
+    SentenceSimplifiedCloze: "",
+    SentenceTraditionalCloze: "",
+    "SentencePinyin.1": "",
+    "SentencePinyin.2": "",
+    SentenceMeaning: "",
+    SentenceAudio: "",
+    SentenceImage: "",
+    audioFile: "",
+    sentenceAudioFile: "",
+    imageFile: "",
+    candidateImages: [],
+    imageQuery: "",
+  };
+}
+
+function parseBatchLines(raw: string): Array<{ word: string; sentence: string }> {
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      // Allow optional sentence after | or tab
+      const sepMatch = line.match(/^(.+?)\s*(?:\||\t)\s*(.+)$/);
+      if (sepMatch) {
+        return { word: sepMatch[1].trim(), sentence: sepMatch[2].trim() };
+      }
+      return { word: line, sentence: "" };
+    })
+    .filter((item) => item.word.length > 0);
+}
+
+const SAMPLE_WORDS = [
+  { label: "咖啡", word: "咖啡", sentence: "" },
+  { label: "airport", word: "airport", sentence: "" },
+  { label: "跑步", word: "跑步", sentence: "我每天早上在公园跑步。" },
+];
+
+export default function App() {
+  const [mode, setMode] = useState<"single" | "batch">("single");
+  const [word, setWord] = useState("");
+  const [sentence, setSentence] = useState("");
+  const [batchText, setBatchText] = useState("");
+  const [cards, setCards] = useState<VocabCard[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const [exportState, setExportState] = useState<"idle" | "exporting" | "done">("idle");
+  const [exportError, setExportError] = useState("");
+
+  const [undoToast, setUndoToast] = useState<{
+    card: VocabCard;
+    index: number;
+  } | null>(null);
+  const undoTimerRef = useRef<number | null>(null);
+  const wordInputRef = useRef<HTMLInputElement | null>(null);
+
+  const readyCards = useMemo(
+    () => cards.filter((c) => c.status === "ready"),
+    [cards]
+  );
+  const loadingCount = useMemo(
+    () => cards.filter((c) => c.status === "loading").length,
+    [cards]
+  );
+  const selectedCard = useMemo(
+    () => cards.find((c) => c.id === selectedId) || null,
+    [cards, selectedId]
+  );
+  const batchEntries = useMemo(() => parseBatchLines(batchText), [batchText]);
+
+  const detectedLang = useMemo(() => {
+    const trimmed = word.trim();
+    if (!trimmed) return null;
+    return CJK_RE.test(trimmed) ? "zh" : "en";
+  }, [word]);
+
+  useEffect(() => {
+    return () => {
+      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    };
+  }, []);
+
+  const runAutofillForCard = useCallback(
+    async (cardId: string, w: string, s: string) => {
+      try {
+        const enriched = await autofillWord(w, s);
+        setCards((prev) =>
+          prev.map((c) =>
+            c.id === cardId
+              ? {
+                  ...c,
+                  ...enriched,
+                  status: "ready",
+                  error: undefined,
+                }
+              : c
+          )
+        );
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Could not autofill this word.";
+        setCards((prev) =>
+          prev.map((c) =>
+            c.id === cardId
+              ? { ...c, status: "error", error: message }
+              : c
+          )
+        );
+      }
+    },
+    []
+  );
+
+  const enqueueWords = useCallback(
+    (items: Array<{ word: string; sentence: string }>) => {
+      if (items.length === 0) return;
+      const placeholders = items.map((it) =>
+        createPlaceholderCard(it.word, it.sentence)
+      );
+      setCards((prev) => [...placeholders, ...prev]);
+
+      // Run autofills with polite concurrency (up to 3 in parallel)
+      const queue = placeholders.map((p, idx) => ({
+        id: p.id,
+        word: items[idx].word,
+        sentence: items[idx].sentence,
+      }));
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < queue.length) {
+          const current = queue[cursor++];
+          await runAutofillForCard(current.id, current.word, current.sentence);
+        }
+      };
+      const concurrency = Math.min(3, queue.length);
+      for (let i = 0; i < concurrency; i++) {
+        void worker();
+      }
+    },
+    [runAutofillForCard]
+  );
+
+  const handleSingleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const w = word.trim();
+    if (!w) return;
+    enqueueWords([{ word: w, sentence: sentence.trim() }]);
+    setWord("");
+    setSentence("");
+    wordInputRef.current?.focus();
+  };
+
+  const handleBatchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (batchEntries.length === 0) return;
+    enqueueWords(batchEntries);
+    setBatchText("");
+  };
+
+  const handleRemoveCard = (id: string) => {
+    const idx = cards.findIndex((c) => c.id === id);
+    if (idx === -1) return;
+    const removed = cards[idx];
+    setCards((prev) => prev.filter((c) => c.id !== id));
+    if (selectedId === id) setSelectedId(null);
+
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    setUndoToast({ card: removed, index: idx });
+    undoTimerRef.current = window.setTimeout(() => {
+      setUndoToast(null);
+    }, 6000);
+  };
+
+  const handleUndoRemove = () => {
+    if (!undoToast) return;
+    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+    setCards((prev) => {
+      const next = [...prev];
+      next.splice(Math.min(undoToast.index, next.length), 0, undoToast.card);
+      return next;
+    });
+    setUndoToast(null);
+  };
+
+  const handleRetryCard = (id: string) => {
+    const target = cards.find((c) => c.id === id);
+    if (!target) return;
+    setCards((prev) =>
+      prev.map((c) =>
+        c.id === id ? { ...c, status: "loading", error: undefined } : c
+      )
+    );
+    void runAutofillForCard(id, target.inputWord, target.inputSentence);
+  };
+
+  const handleUpdateCard = (updated: VocabCard) => {
+    setCards((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+  };
+
+  const handleExport = async () => {
+    if (readyCards.length === 0 || exportState === "exporting") return;
+    setExportState("exporting");
+    setExportError("");
+    try {
+      // Export in the chronological order the user added them
+      const ordered = [...readyCards].reverse();
+      const blob = await exportApkg(ordered, DEFAULT_DECK_NAME);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Chinese__02_Daily_Learned_Words.apkg";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+
+      setExportState("done");
+      window.setTimeout(() => setExportState("idle"), 2400);
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : "Export failed");
+      setExportState("idle");
+    }
+  };
+
+  return (
+    <>
+      {/* Translucent Floating Header (§12 Materials & depth) */}
+      <header className="floating-header">
+        <div className="header-inner">
+          <div className="deck-crumb" title={DEFAULT_DECK_NAME}>
+            <span className="deck-badge">
+              <span className="deck-dot" />
+              <span>Chinese</span>
+              <ChevronRight size={13} style={{ opacity: 0.45 }} />
+              <strong>02_Daily Learned Words</strong>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            className={`export-btn pressable${exportState === "done" ? " success" : ""}`}
+            onClick={handleExport}
+            disabled={readyCards.length === 0 || exportState === "exporting"}
+          >
+            {exportState === "exporting" ? (
+              <>
+                <Loader2 size={15} className="spin" />
+                <span>Packaging…</span>
+              </>
+            ) : exportState === "done" ? (
+              <>
+                <Check size={15} strokeWidth={2.5} />
+                <span>Exported .apkg</span>
+              </>
+            ) : (
+              <>
+                <Download size={15} strokeWidth={2.2} />
+                <span>
+                  {readyCards.length === 0
+                    ? "Export .apkg"
+                    : `Export ${readyCards.length} ${
+                        readyCards.length === 1 ? "Card" : "Cards"
+                      }`}
+                </span>
+              </>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {/* Main Workspace Stage — subtly scales back when Inspector sheet is open (§12) */}
+      <motion.main
+        className="workspace-stage"
+        animate={{
+          scale: selectedCard ? 0.985 : 1,
+          opacity: selectedCard ? 0.9 : 1,
+        }}
+        transition={{ type: "spring", bounce: 0, duration: 0.36 }}
+      >
+        <div className="hero-heading">
+          <h1 className="hero-title">Daily Chinese Cards</h1>
+          <p className="hero-subtitle">
+            Enter a Chinese or English word. Pinyin, definition, example sentence,
+            Mandarin audio, and photo autofill into your HSK Anki template.
+          </p>
+        </div>
+
+        {/* Composer */}
+        <section className="composer-card" aria-label="Add vocabulary">
+          <div className="composer-top-row">
+            <div className="mode-segmented" role="tablist" aria-label="Input mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "single"}
+                className={`mode-tab${mode === "single" ? " active" : ""}`}
+                onClick={() => setMode("single")}
+              >
+                {mode === "single" && (
+                  <motion.span
+                    layoutId="composer-mode-pill"
+                    className="mode-pill-bg"
+                    transition={{ type: "spring", bounce: 0, duration: 0.32 }}
+                  />
+                )}
+                Single Word
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "batch"}
+                className={`mode-tab${mode === "batch" ? " active" : ""}`}
+                onClick={() => setMode("batch")}
+              >
+                {mode === "batch" && (
+                  <motion.span
+                    layoutId="composer-mode-pill"
+                    className="mode-pill-bg"
+                    transition={{ type: "spring", bounce: 0, duration: 0.32 }}
+                  />
+                )}
+                Add Multiple
+              </button>
+            </div>
+
+            {mode === "single" && detectedLang && (
+              <motion.span
+                initial={{ opacity: 0, scale: 0.92 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: "spring", bounce: 0, duration: 0.24 }}
+                className={`lang-indicator ${detectedLang}`}
+              >
+                {detectedLang === "zh" ? "中文 → EN" : "EN → 中文"}
+              </motion.span>
+            )}
+          </div>
+
+          {mode === "single" ? (
+            <form onSubmit={handleSingleSubmit} className="input-stack">
+              <div className="field-group">
+                <label className="field-label" htmlFor="word-input">
+                  <span>Word</span>
+                  <span className="field-label-opt">Chinese or English</span>
+                </label>
+                <input
+                  id="word-input"
+                  ref={wordInputRef}
+                  type="text"
+                  className="text-input word-input-primary"
+                  placeholder="e.g. 咖啡, airport, 不好意思…"
+                  value={word}
+                  onChange={(e) => setWord(e.target.value)}
+                  autoComplete="off"
+                  autoFocus
+                />
+              </div>
+
+              <div className="field-group">
+                <label className="field-label" htmlFor="sentence-input">
+                  <span>Example sentence</span>
+                  <span className="field-label-opt">
+                    Optional — auto-filled if blank
+                  </span>
+                </label>
+                <input
+                  id="sentence-input"
+                  type="text"
+                  className="text-input"
+                  placeholder="e.g. 我每天早上喝一杯咖啡。"
+                  value={sentence}
+                  onChange={(e) => setSentence(e.target.value)}
+                  autoComplete="off"
+                />
+              </div>
+
+              <div className="composer-footer">
+                <span className="composer-hint">
+                  Press <kbd>Enter</kbd> to queue and keep adding
+                </span>
+                <button
+                  type="submit"
+                  className="add-btn pressable"
+                  disabled={!word.trim()}
+                >
+                  <Plus size={16} strokeWidth={2.4} />
+                  <span>Add Card</span>
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleBatchSubmit} className="input-stack">
+              <div className="field-group">
+                <label className="field-label" htmlFor="batch-input">
+                  <span>One word per line</span>
+                  <span className="field-label-opt">
+                    Optional sentence after |
+                  </span>
+                </label>
+                <textarea
+                  id="batch-input"
+                  className="text-area"
+                  placeholder={
+                    "咖啡\nairport\n跑步 | 我每天早上在公园跑步。"
+                  }
+                  value={batchText}
+                  onChange={(e) => setBatchText(e.target.value)}
+                />
+              </div>
+
+              <div className="composer-footer">
+                <span className="composer-hint">
+                  Mix Chinese and English freely — each line becomes one card
+                </span>
+                <button
+                  type="submit"
+                  className="add-btn pressable"
+                  disabled={batchEntries.length === 0}
+                >
+                  <Plus size={16} strokeWidth={2.4} />
+                  <span>
+                    {batchEntries.length === 0
+                      ? "Add Cards"
+                      : `Add ${batchEntries.length} ${
+                          batchEntries.length === 1 ? "Card" : "Cards"
+                        }`}
+                  </span>
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+
+        {exportError && (
+          <div
+            role="alert"
+            style={{
+              marginBottom: "1rem",
+              padding: "0.75rem 1rem",
+              borderRadius: 12,
+              background: "var(--danger-soft)",
+              color: "var(--danger)",
+              fontSize: "0.875rem",
+              fontWeight: 500,
+            }}
+          >
+            {exportError}
+          </div>
+        )}
+
+        {/* Queued Cards */}
+        <section aria-label="Queued cards">
+          <div className="queue-header">
+            <h2 className="queue-title">
+              Deck Queue · {cards.length}
+              {loadingCount > 0 ? ` (${loadingCount} autofilling…)` : ""}
+            </h2>
+            {cards.length > 0 && (
+              <button
+                type="button"
+                className="clear-btn pressable"
+                onClick={() => {
+                  setCards([]);
+                  setSelectedId(null);
+                }}
+              >
+                Clear all
+              </button>
+            )}
+          </div>
+
+          {cards.length === 0 ? (
+            <div className="empty-state">
+              <Layers size={28} strokeWidth={1.6} style={{ opacity: 0.45 }} />
+              <p className="empty-state-title">No cards queued yet</p>
+              <p className="empty-state-desc">
+                Add one or more words above, inspect any card to tweak its photo or
+                sentence, then export to Anki.
+              </p>
+              <div className="sample-chips">
+                {SAMPLE_WORDS.map((s) => (
+                  <button
+                    key={s.label}
+                    type="button"
+                    className="sample-chip pressable"
+                    onClick={() =>
+                      enqueueWords([{ word: s.word, sentence: s.sentence }])
+                    }
+                  >
+                    + Try “{s.label}”
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="card-list">
+              <AnimatePresence initial={false}>
+                {cards.map((card) => (
+                  <CardRow
+                    key={card.id}
+                    card={card}
+                    onInspect={(c) => setSelectedId(c.id)}
+                    onRemove={handleRemoveCard}
+                    onRetry={handleRetryCard}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+        </section>
+      </motion.main>
+
+      {/* Gesture-driven Inspector Sheet */}
+      <AnimatePresence>
+        {selectedCard && (
+          <CardInspectorSheet
+            card={selectedCard}
+            onUpdate={handleUpdateCard}
+            onClose={() => setSelectedId(null)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Forgiving Undo Toast (§16 Principle #2 Agency) */}
+      <div className="toast-container" aria-live="polite">
+        <AnimatePresence>
+          {undoToast && (
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 14, scale: 0.96 }}
+              transition={{ type: "spring", bounce: 0, duration: 0.3 }}
+              className="toast-pill"
+            >
+              <span>
+                Removed{" "}
+                <strong>
+                  {undoToast.card.Simplified || undoToast.card.inputWord}
+                </strong>
+              </span>
+              <button
+                type="button"
+                className="toast-undo pressable"
+                onClick={handleUndoRemove}
+              >
+                Undo
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </>
+  );
+}

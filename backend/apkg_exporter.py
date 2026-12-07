@@ -1,0 +1,177 @@
+import os
+import tempfile
+import time
+from typing import List, Dict, Any
+
+import genanki
+
+# Exact Note Type ID, name, fields, templates, and CSS extracted from the user's
+# reference deck: Chinese__01_HSK3.0 Vocabulary_ English -_ Chinese__HSK 1.apkg
+HSK_MODEL_ID = 1393816261464
+HSK_MODEL_NAME = "HSK"
+DAILY_DECK_ID = 1796375682902
+DAILY_DECK_NAME = "Chinese::02_Daily Learned Words"
+
+HSK_FIELD_NAMES = [
+    "Key",
+    "Simplified",
+    "Traditional",
+    "Pinyin.1",
+    "Pinyin.2",
+    "Meaning",
+    "Part of speech",
+    "Audio",
+    "Homophone",
+    "Homograph",
+    "SentenceSimplified",
+    "SentenceTraditional",
+    "SentenceSimplifiedCloze",
+    "SentenceTraditionalCloze",
+    "SentencePinyin.1",
+    "SentencePinyin.2",
+    "SentenceMeaning",
+    "SentenceAudio",
+    "SentenceImage",
+]
+
+HSK_CSS = (
+    ".card {font-family: arial; font-size: 10px; text-align: left; #222222;  background-color: #fdf6e3;}\n"
+    ".hanzi {font-family: Kaiti;  font-size: 78px;}\n"
+    ".sentence{font-family: SimSun; font-size:24px; text-align:left}\n"
+    ".pinyin {font-family: Gentium Plus; font-size: 22px; color: #005500;}\n"
+    ".pinyinSen {font-family: Gentium Plus; font-size: 20px; color: #005500; text-align:left}\n"
+    ".english{font-family: Georgia; font-size: 16px;}\n"
+    ".meaningSent{font-family: Georgia; font-size: 16px;  text-align:left}\n"
+    ".description{font-family: Georgia; font-size: 16px; color: #575757;}\n"
+)
+
+HSK_QFMT = (
+    "<div class=pinyin>{{Meaning}}</div>\n"
+    "<div class=description>{{Part of speech}}</div>\n\n"
+)
+
+HSK_AFMT = (
+    "\n<div class=pinyin>{{Meaning}}</div>\n"
+    "<div class=description>{{Part of speech}}</div>\n"
+    "<hr>\n\n"
+    "<div class=pinyin>{{Pinyin.1}}</div>\n\n"
+    '<div class="hanzi" style="font-family: \'Noto Sans SC\', sans-serif;">\n'
+    "  {{Simplified}}\n"
+    "</div>\n\n"
+    "<hr>\n\n"
+    '<div class="sentence" style="font-family: \'Noto Sans SC\', sans-serif;">\n'
+    "  {{SentenceSimplified}}\n"
+    "</div>\n\n"
+    "<div class=pinyinSen>{{SentencePinyin.1}}</div>\n"
+    "<div class=meaningSent>{{SentenceMeaning}}</div>\n\n"
+    "{{Audio}} {{SentenceAudio}}\n"
+    "<br>\n"
+    "{{SentenceImage}}\n"
+)
+
+
+class DailyNote(genanki.Note):
+    @property
+    def guid(self):
+        # Deterministic unique GUID using deck scope + Key + Simplified
+        return genanki.guid_for("kuai-vocab-daily", self.fields[0], self.fields[1])
+
+
+def create_hsk_model() -> genanki.Model:
+    return genanki.Model(
+        HSK_MODEL_ID,
+        HSK_MODEL_NAME,
+        fields=[{"name": name} for name in HSK_FIELD_NAMES],
+        templates=[
+            {
+                "name": "Englisch Word -> Chinese Pinyin + Simplified",
+                "qfmt": HSK_QFMT,
+                "afmt": HSK_AFMT,
+            }
+        ],
+        css=HSK_CSS,
+    )
+
+
+def build_apkg(
+    cards: List[Dict[str, Any]],
+    media_dir: str,
+    deck_name: str = DAILY_DECK_NAME,
+) -> bytes:
+    """Build a valid .apkg matching the HSK note type and deck hierarchy."""
+    model = create_hsk_model()
+    deck = genanki.Deck(DAILY_DECK_ID, deck_name or DAILY_DECK_NAME)
+    media_files: List[str] = []
+    seen_media = set()
+
+    def register_media(filename: str) -> None:
+        if not filename:
+            return
+        safe_name = os.path.basename(filename)
+        full_path = os.path.join(media_dir, safe_name)
+        if os.path.isfile(full_path) and full_path not in seen_media:
+            seen_media.add(full_path)
+            media_files.append(full_path)
+
+    stamp = time.strftime("%Y%m%d")
+    for idx, card in enumerate(cards, start=1):
+        key_val = str(card.get("Key") or f"daily-{stamp}-{idx:03d}")
+        audio_file = (card.get("audioFile") or "").strip()
+        sent_audio_file = (card.get("sentenceAudioFile") or "").strip()
+        image_file = (card.get("imageFile") or "").strip()
+
+        audio_field = card.get("Audio") or (f"[sound:{audio_file}]" if audio_file else "")
+        sent_audio_field = card.get("SentenceAudio") or (
+            f"[sound:{sent_audio_file}]" if sent_audio_file else ""
+        )
+        image_field = card.get("SentenceImage") or (
+            f'<img src="{image_file}">' if image_file else ""
+        )
+
+        register_media(audio_file)
+        register_media(sent_audio_file)
+        register_media(image_file)
+
+        field_map = {
+            "Key": key_val,
+            "Simplified": str(card.get("Simplified") or ""),
+            "Traditional": str(card.get("Traditional") or ""),
+            "Pinyin.1": str(card.get("Pinyin.1") or ""),
+            "Pinyin.2": str(card.get("Pinyin.2") or ""),
+            "Meaning": str(card.get("Meaning") or ""),
+            "Part of speech": str(card.get("Part of speech") or ""),
+            "Audio": str(audio_field),
+            "Homophone": str(card.get("Homophone") or ""),
+            "Homograph": str(card.get("Homograph") or ""),
+            "SentenceSimplified": str(card.get("SentenceSimplified") or ""),
+            "SentenceTraditional": str(card.get("SentenceTraditional") or ""),
+            "SentenceSimplifiedCloze": str(card.get("SentenceSimplifiedCloze") or ""),
+            "SentenceTraditionalCloze": str(card.get("SentenceTraditionalCloze") or ""),
+            "SentencePinyin.1": str(card.get("SentencePinyin.1") or ""),
+            "SentencePinyin.2": str(card.get("SentencePinyin.2") or ""),
+            "SentenceMeaning": str(card.get("SentenceMeaning") or ""),
+            "SentenceAudio": str(sent_audio_field),
+            "SentenceImage": str(image_field),
+        }
+
+        fields = [field_map[name] for name in HSK_FIELD_NAMES]
+        note = DailyNote(
+            model=model,
+            fields=fields,
+            tags=["DailyLearned"],
+        )
+        deck.add_note(note)
+
+    pkg = genanki.Package(deck)
+    pkg.media_files = media_files
+
+    with tempfile.NamedTemporaryFile(suffix=".apkg", delete=False) as tmp:
+        out_path = tmp.name
+
+    try:
+        pkg.write_to_file(out_path)
+        with open(out_path, "rb") as f:
+            return f.read()
+    finally:
+        if os.path.exists(out_path):
+            os.remove(out_path)

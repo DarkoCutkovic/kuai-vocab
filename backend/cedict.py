@@ -1,11 +1,13 @@
 import gzip
 import os
 import re
+import sqlite3
 import urllib.request
-from collections import defaultdict
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional
 
-DATA_PATH = os.path.join(os.path.dirname(__file__), "data", "cedict_ts.u8.gz")
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
+DATA_PATH = os.path.join(DATA_DIR, "cedict_ts.u8.gz")
+DB_PATH = os.path.join(DATA_DIR, "cedict.sqlite")
 CEDICT_URL = "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz"
 
 TONE_MARKS = {
@@ -45,17 +47,13 @@ def syllable_num_to_mark(syllable: str) -> str:
             marked = marked.upper()
         return base[:pos] + marked + base[pos + 1 :]
 
-    # Standard pinyin tone placement rules:
-    # 1. 'a' or 'e' always takes the tone mark
     for v in ("a", "e"):
         pos = lower.find(v)
         if pos != -1:
             return apply_at(pos)
-    # 2. 'ou' -> 'o' takes the mark
     pos = lower.find("ou")
     if pos != -1:
         return apply_at(pos)
-    # 3. Otherwise the last vowel takes the mark
     for pos in range(len(lower) - 1, -1, -1):
         if lower[pos] in "iouvü":
             return apply_at(pos)
@@ -63,12 +61,11 @@ def syllable_num_to_mark(syllable: str) -> str:
 
 
 def pinyin_num_to_marked(pinyin_num: str, join_word: bool = True) -> str:
-    """Convert space-separated numbered pinyin like 'ka1 fei1' to 'kāfēi' (or spaced)."""
+    """Convert space-separated numbered pinyin like 'ka1 fei1' to 'kāfēi'."""
     parts = pinyin_num.strip().split()
     converted = [syllable_num_to_mark(p) for p in parts]
     if not join_word:
         return " ".join(converted)
-    # Join syllables smoothly; add apostrophe before a/e/o when not first syllable
     out = ""
     for i, syl in enumerate(converted):
         if i > 0 and syl and syl[0].lower() in "aeoāáǎàēéěèōóǒò":
@@ -105,10 +102,14 @@ def clean_cedict_definitions(raw_defs: List[str]) -> str:
         if d.startswith("variant of ") or d.startswith("see ") or d.startswith("abbr. for "):
             fallback.append(d)
             continue
-        # Remove inline classifier notes like (CL:杯), bracketed pinyin, and (loanword)
         d_clean = re.sub(r"\s*\(CL:[^)]+\)", "", d)
         d_clean = re.sub(r"\s*\[[^\]]+\]", "", d_clean)
-        d_clean = re.sub(r"^\((?:loanword|coll\.|fig\.|lit\.|archaic|dialect|Taiwan|PRC)\)\s*", "", d_clean, flags=re.IGNORECASE)
+        d_clean = re.sub(
+            r"^\((?:loanword|coll\.|fig\.|lit\.|archaic|dialect|Taiwan|PRC)\)\s*",
+            "",
+            d_clean,
+            flags=re.IGNORECASE,
+        )
         d_clean = re.sub(r"\s+", " ", d_clean).strip(" ;,")
         if d_clean and d_clean not in good:
             good.append(d_clean)
@@ -117,28 +118,54 @@ def clean_cedict_definitions(raw_defs: List[str]) -> str:
 
 
 class CedictIndex:
-    def __init__(self, path: str = DATA_PATH):
-        self.path = path
-        self.by_simplified: Dict[str, List[dict]] = defaultdict(list)
-        self.by_traditional: Dict[str, List[dict]] = defaultdict(list)
-        self.by_pinyin_exact: Dict[str, List[str]] = defaultdict(list)
-        self.by_english_exact: Dict[str, List[Tuple[int, dict]]] = defaultdict(list)
-        self._loaded = False
+    """SQLite-backed CC-CEDICT index: <10 MB RAM, instant startup, sub-ms lookups."""
 
-    def load(self) -> None:
-        if self._loaded:
+    def __init__(self, gz_path: str = DATA_PATH, db_path: str = DB_PATH):
+        self.gz_path = gz_path
+        self.db_path = db_path
+        self._conn: Optional[sqlite3.Connection] = None
+
+    def _ensure_db(self) -> None:
+        if os.path.isfile(self.db_path) and os.path.getsize(self.db_path) > 100_000:
             return
-        if not os.path.exists(self.path):
-            try:
-                os.makedirs(os.path.dirname(self.path), exist_ok=True)
-                req = urllib.request.Request(CEDICT_URL, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=20) as resp, open(self.path, "wb") as out:
-                    out.write(resp.read())
-            except Exception:
-                return
-        if not os.path.exists(self.path):
-            return
-        with gzip.open(self.path, "rt", encoding="utf-8") as f:
+        os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
+        if not os.path.isfile(self.gz_path):
+            req = urllib.request.Request(CEDICT_URL, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=25) as resp, open(self.gz_path, "wb") as out:
+                out.write(resp.read())
+
+        tmp_db = self.db_path + ".tmp"
+        if os.path.exists(tmp_db):
+            os.remove(tmp_db)
+        conn = sqlite3.connect(tmp_db)
+        cur = conn.cursor()
+        cur.executescript(
+            """
+            PRAGMA synchronous = OFF;
+            PRAGMA journal_mode = MEMORY;
+            CREATE TABLE entries (
+                id INTEGER PRIMARY KEY,
+                simp TEXT NOT NULL,
+                trad TEXT NOT NULL,
+                py_raw TEXT NOT NULL,
+                py_lower TEXT NOT NULL,
+                py_marked TEXT NOT NULL,
+                py_num TEXT NOT NULL,
+                meaning TEXT NOT NULL,
+                is_surname INTEGER NOT NULL
+            );
+            CREATE TABLE eng_index (
+                term TEXT NOT NULL,
+                score INTEGER NOT NULL,
+                entry_id INTEGER NOT NULL
+            );
+            """
+        )
+
+        entry_rows = []
+        eng_rows = []
+        eid = 0
+        with gzip.open(self.gz_path, "rt", encoding="utf-8") as f:
             for line in f:
                 if not line or line.startswith("#"):
                     continue
@@ -147,101 +174,148 @@ class CedictIndex:
                     continue
                 trad, simp, py_num, defs_str = m.groups()
                 raw_defs = [d.strip() for d in defs_str.split("/") if d.strip()]
-                # Skip pure surname-only entries when ranking primary meanings
-                is_surname = all(d.lower().startswith("surname ") for d in raw_defs)
-                entry = {
-                    "traditional": trad,
-                    "simplified": simp,
-                    "pinyin_num_raw": py_num,
-                    "pinyin_marked": pinyin_num_to_marked(py_num, join_word=True),
-                    "pinyin_num": pinyin_num_compact(py_num),
-                    "raw_defs": raw_defs,
-                    "meaning": clean_cedict_definitions(raw_defs),
-                    "is_surname": is_surname,
-                }
-                self.by_simplified[simp].append(entry)
-                if trad != simp:
-                    self.by_traditional[trad].append(entry)
-
-                py_key = py_num.lower().strip()
-                if not is_surname and simp not in self.by_pinyin_exact[py_key]:
-                    self.by_pinyin_exact[py_key].append(simp)
-
+                is_surname = 1 if all(d.lower().startswith("surname ") for d in raw_defs) else 0
+                meaning = clean_cedict_definitions(raw_defs)
+                eid += 1
+                entry_rows.append(
+                    (
+                        eid,
+                        simp,
+                        trad,
+                        py_num,
+                        py_num.lower().strip(),
+                        pinyin_num_to_marked(py_num, join_word=True),
+                        pinyin_num_compact(py_num),
+                        meaning,
+                        is_surname,
+                    )
+                )
                 if not is_surname:
                     for rank, d in enumerate(raw_defs):
                         if d.startswith(("CL:", "variant of ", "old variant of ", "see ", "surname ")):
                             continue
-                        # Normalize simple English headwords like "to eat", "coffee", "happy (adj)"
                         base = re.sub(r"\([^)]*\)", "", d).strip().lower()
                         base = re.sub(r"\s+", " ", base)
                         if not base:
                             continue
-                        # Score: shorter chinese words (1-3 chars) & earlier definition rank win
                         score = rank * 10 + (0 if 1 <= len(simp) <= 2 else len(simp) * 3)
-                        if len(self.by_english_exact[base]) < 15:
-                            self.by_english_exact[base].append((score, entry))
-                        # Also index without leading "to " for verbs
+                        eng_rows.append((base, score, eid))
                         if base.startswith("to ") and len(base) > 3:
-                            verb_base = base[3:]
-                            if len(self.by_english_exact[verb_base]) < 15:
-                                self.by_english_exact[verb_base].append((score + 2, entry))
-        self._loaded = True
+                            eng_rows.append((base[3:], score + 2, eid))
+
+        cur.executemany(
+            "INSERT INTO entries VALUES (?,?,?,?,?,?,?,?,?)", entry_rows
+        )
+        cur.executemany("INSERT INTO eng_index VALUES (?,?,?)", eng_rows)
+        cur.executescript(
+            """
+            CREATE INDEX idx_entries_simp ON entries(simp);
+            CREATE INDEX idx_entries_trad ON entries(trad);
+            CREATE INDEX idx_entries_py ON entries(py_lower);
+            CREATE INDEX idx_eng_term ON eng_index(term);
+            """
+        )
+        conn.commit()
+        conn.close()
+        os.replace(tmp_db, self.db_path)
+
+    def load(self) -> None:
+        if self._conn is not None:
+            return
+        self._ensure_db()
+        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
 
     def lookup_chinese(self, text: str) -> Optional[dict]:
         self.load()
-        entries = self.by_simplified.get(text) or self.by_traditional.get(text)
-        if not entries:
+        assert self._conn is not None
+        cur = self._conn.cursor()
+        rows = cur.execute(
+            "SELECT * FROM entries WHERE simp = ?", (text,)
+        ).fetchall()
+        if not rows:
+            rows = cur.execute(
+                "SELECT * FROM entries WHERE trad = ?", (text,)
+            ).fetchall()
+        if not rows:
             return None
-        # Prefer non-surname, non-capitalized-proper-noun entries with real meanings
+
         ranked = sorted(
-            entries,
-            key=lambda e: (
-                1 if e["is_surname"] else 0,
-                1 if not e["meaning"] else 0,
-                1 if e["pinyin_num_raw"][0].isupper() else 0,
+            rows,
+            key=lambda r: (
+                r["is_surname"],
+                1 if not r["meaning"] else 0,
+                1 if r["py_raw"][0].isupper() else 0,
             ),
         )
         best = ranked[0]
-        # Collect alternate readings (homographs)
+
         readings = []
-        for e in ranked:
-            if e["pinyin_marked"] not in readings and not e["is_surname"]:
-                readings.append(e["pinyin_marked"])
+        for r in ranked:
+            if r["py_marked"] not in readings and not r["is_surname"]:
+                readings.append(r["py_marked"])
         homographs = ", ".join(readings[1:4]) if len(readings) > 1 else ""
 
-        # Collect homophones (other words with exact same pinyin & same char length)
-        py_key = best["pinyin_num_raw"].lower().strip()
-        same_py = self.by_pinyin_exact.get(py_key, [])
-        homophones = [
-            w for w in same_py if w != best["simplified"] and len(w) == len(best["simplified"])
-        ][:3]
+        same_py_rows = cur.execute(
+            "SELECT DISTINCT simp FROM entries WHERE py_lower = ? AND is_surname = 0 AND simp != ? AND length(simp) = ? LIMIT 3",
+            (best["py_lower"], best["simplified"] if "simplified" in best.keys() else best["simp"], len(best["simp"])),
+        ).fetchall()
+        homophones = [r["simp"] for r in same_py_rows]
 
         return {
-            "simplified": best["simplified"],
-            "traditional": best["traditional"],
-            "pinyin_marked": best["pinyin_marked"],
-            "pinyin_num": best["pinyin_num"],
-            "pinyin_num_raw": best["pinyin_num_raw"],
+            "simplified": best["simp"],
+            "traditional": best["trad"],
+            "pinyin_marked": best["py_marked"],
+            "pinyin_num": best["py_num"],
+            "pinyin_num_raw": best["py_raw"],
             "meaning": best["meaning"],
             "homophone": "，".join(homophones),
             "homograph": homographs,
-            "all_entries": ranked,
         }
 
     def lookup_english(self, query: str) -> List[dict]:
         self.load()
+        assert self._conn is not None
         q = re.sub(r"\s+", " ", query.strip().lower())
-        candidates = list(self.by_english_exact.get(q, []))
-        if not candidates and q.startswith("to "):
-            candidates = list(self.by_english_exact.get(q[3:], []))
-        candidates.sort(key=lambda x: x[0])
+        cur = self._conn.cursor()
+        rows = cur.execute(
+            """
+            SELECT e.* FROM eng_index i
+            JOIN entries e ON e.id = i.entry_id
+            WHERE i.term = ?
+            ORDER BY i.score ASC
+            LIMIT 15
+            """,
+            (q,),
+        ).fetchall()
+        if not rows and q.startswith("to "):
+            rows = cur.execute(
+                """
+                SELECT e.* FROM eng_index i
+                JOIN entries e ON e.id = i.entry_id
+                WHERE i.term = ?
+                ORDER BY i.score ASC
+                LIMIT 15
+                """,
+                (q[3:],),
+            ).fetchall()
         seen = set()
         results = []
-        for _, entry in candidates:
-            if entry["simplified"] not in seen:
-                seen.add(entry["simplified"])
-                results.append(entry)
-        return results[:5]
+        for r in rows:
+            if r["simp"] not in seen:
+                seen.add(r["simp"])
+                results.append(
+                    {
+                        "simplified": r["simp"],
+                        "traditional": r["trad"],
+                        "pinyin_marked": r["py_marked"],
+                        "pinyin_num": r["py_num"],
+                        "meaning": r["meaning"],
+                    }
+                )
+            if len(results) >= 5:
+                break
+        return results
 
 
 cedict = CedictIndex()

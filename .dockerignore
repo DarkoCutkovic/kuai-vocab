@@ -4,6 +4,8 @@ backend/.venv
 backend/__pycache__
 backend/media_cache/*
 backend/data/cedict_ts.u8.gz
+backend/data/cedict.sqlite
+backend/data/cedict.sqlite.tmp
 frontend/node_modules
 frontend/dist
 *.apkg

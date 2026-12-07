@@ -128,6 +128,9 @@ textarea:focus-visible {
   position: sticky;
   top: 0;
   z-index: 40;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   background: var(--bg-glass);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
@@ -157,6 +160,7 @@ textarea:focus-visible {
 }
 
 .deck-crumb {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -167,7 +171,7 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.35rem 0.72rem;
+  padding: 0.36rem 0.72rem;
   border-radius: var(--radius-pill);
   background: var(--bg-surface);
   border: 1px solid var(--hairline);
@@ -179,11 +183,24 @@ textarea:focus-visible {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.deck-badge:hover {
+  border-color: var(--hairline-strong);
+  color: var(--ink-primary);
+}
+
+.deck-badge[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .deck-badge strong {
   color: var(--ink-primary);
   font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .deck-dot {
@@ -192,6 +209,92 @@ textarea:focus-visible {
   border-radius: 50%;
   background: var(--green);
   flex-shrink: 0;
+}
+
+.deck-edit-icon {
+  opacity: 0.5;
+  flex-shrink: 0;
+  margin-left: 0.1rem;
+}
+
+/* Anchored translucent deck-destination popover (§7 Spatial consistency + §12 Materials) */
+.deck-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: min(360px, calc(100vw - 2rem));
+  z-index: 55;
+  background: var(--bg-glass-elevated);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-elevated);
+  padding: 0.95rem 1rem;
+  transform-origin: top left;
+}
+
+.deck-popover-title {
+  margin: 0 0 0.2rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  letter-spacing: -0.008em;
+}
+
+.deck-popover-hint {
+  margin: 0 0 0.65rem;
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+.deck-popover-hint code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+  background: var(--bg-surface-secondary);
+  color: var(--ink-primary);
+}
+
+.deck-popover-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+
+.deck-reset-btn {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  padding: 0.32rem 0.5rem;
+  border-radius: 7px;
+}
+
+.deck-reset-btn:hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.deck-reset-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.deck-save-btn {
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink-on-accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.deck-save-btn:hover {
+  background: var(--accent-hover);
 }
 
 .export-btn {
@@ -222,15 +325,17 @@ textarea:focus-visible {
 }
 
 .export-btn.success {
-  background: var(--green);
-  box-shadow: 0 2px 12px rgba(29, 127, 70, 0.25);
+  background: #248a3d;
+  box-shadow: 0 2px 12px rgba(36, 138, 61, 0.3);
 }
 
 /* Main workspace stage (pushes back slightly when Inspector sheet is open) */
 .workspace-stage {
   max-width: 820px;
   margin: 0 auto;
-  padding: 2rem 1.25rem 6rem;
+  padding: 2rem calc(1.25rem + env(safe-area-inset-right, 0px))
+    calc(6rem + env(safe-area-inset-bottom, 0px))
+    calc(1.25rem + env(safe-area-inset-left, 0px));
   transform-origin: center top;
 }
 
@@ -968,7 +1073,7 @@ textarea:focus-visible {
 /* Floating Undo Toast */
 .toast-container {
   position: fixed;
-  bottom: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 80;
@@ -1005,6 +1110,27 @@ textarea:focus-visible {
 
 /* Mobile responsiveness */
 @media (max-width: 640px) {
+  .header-inner {
+    padding: 0.72rem 0.9rem;
+    gap: 0.55rem;
+  }
+
+  .deck-badge {
+    font-size: 0.78rem;
+    padding: 0.34rem 0.62rem;
+  }
+
+  .export-btn {
+    padding: 0.52rem 0.88rem;
+    font-size: 0.8125rem;
+  }
+
+  .text-input,
+  .text-area,
+  .field-input-sm {
+    font-size: 16px; /* Prevents iOS Safari zoom-on-focus */
+  }
+
   .vocab-row {
     grid-template-columns: 58px minmax(0, 1fr);
     gap: 0.75rem;
@@ -1030,9 +1156,17 @@ textarea:focus-visible {
     top: auto;
     left: 0.5rem;
     right: 0.5rem;
-    bottom: 0.5rem;
+    bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
     width: auto;
-    height: 88vh;
+    height: 86dvh;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .deck-popover {
+    background: var(--bg-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 

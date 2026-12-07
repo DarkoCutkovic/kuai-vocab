@@ -4,16 +4,32 @@ import {
   Download,
   Layers,
   Loader2,
+  Pencil,
   Plus,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { autofillWord, DEFAULT_DECK_NAME, exportApkg } from "./api";
 import { CardInspectorSheet } from "./components/CardInspectorSheet";
 import { CardRow } from "./components/CardRow";
 import type { VocabCard } from "./types";
 
 const CJK_RE = /[\u4e00-\u9fff]/;
+const DECK_STORAGE_KEY = "kuai-vocab:deck-name";
+
+function loadSavedDeckName(): string {
+  try {
+    const saved = window.localStorage.getItem(DECK_STORAGE_KEY)?.trim();
+    return saved || DEFAULT_DECK_NAME;
+  } catch {
+    return DEFAULT_DECK_NAME;
+  }
+}
+
+function deckFilename(deckName: string): string {
+  const safe = deckName.replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "");
+  return `${safe || "Chinese__02_Daily_Learned_Words"}.apkg`;
+}
 
 function makeId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
@@ -82,6 +98,12 @@ export default function App() {
   const [cards, setCards] = useState<VocabCard[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  const [deckName, setDeckName] = useState<string>(loadSavedDeckName);
+  const [deckDraft, setDeckDraft] = useState<string>(deckName);
+  const [deckOpen, setDeckOpen] = useState(false);
+  const deckPopoverRef = useRef<HTMLDivElement | null>(null);
+  const deckInputRef = useRef<HTMLInputElement | null>(null);
+
   const [exportState, setExportState] = useState<"idle" | "exporting" | "done">("idle");
   const [exportError, setExportError] = useState("");
 
@@ -111,6 +133,58 @@ export default function App() {
     if (!trimmed) return null;
     return CJK_RE.test(trimmed) ? "zh" : "en";
   }, [word]);
+
+  const deckParts = useMemo(
+    () =>
+      deckName
+        .split("::")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    [deckName]
+  );
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(DECK_STORAGE_KEY, deckName);
+    } catch {
+      // Ignore storage failures in private browsing
+    }
+  }, [deckName]);
+
+  useEffect(() => {
+    if (!deckOpen) return;
+    setDeckDraft(deckName);
+    const focusTimer = window.setTimeout(() => deckInputRef.current?.select(), 40);
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        deckPopoverRef.current &&
+        !deckPopoverRef.current.contains(e.target as Node)
+      ) {
+        setDeckOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDeckOpen(false);
+    };
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [deckOpen, deckName]);
+
+  const handleSaveDeck = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = deckDraft
+      .split("::")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join("::");
+    setDeckName(cleaned || DEFAULT_DECK_NAME);
+    setDeckOpen(false);
+  };
 
   useEffect(() => {
     return () => {
@@ -242,11 +316,11 @@ export default function App() {
     try {
       // Export in the chronological order the user added them
       const ordered = [...readyCards].reverse();
-      const blob = await exportApkg(ordered, DEFAULT_DECK_NAME);
+      const blob = await exportApkg(ordered, deckName);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "Chinese__02_Daily_Learned_Words.apkg";
+      a.download = deckFilename(deckName);
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -265,13 +339,71 @@ export default function App() {
       {/* Translucent Floating Header (§12 Materials & depth) */}
       <header className="floating-header">
         <div className="header-inner">
-          <div className="deck-crumb" title={DEFAULT_DECK_NAME}>
-            <span className="deck-badge">
+          <div className="deck-crumb" ref={deckPopoverRef}>
+            <button
+              type="button"
+              className="deck-badge pressable"
+              onClick={() => setDeckOpen((v) => !v)}
+              aria-expanded={deckOpen}
+              aria-haspopup="dialog"
+              title={`Anki import destination: ${deckName} (click to change)`}
+            >
               <span className="deck-dot" />
-              <span>Chinese</span>
-              <ChevronRight size={13} style={{ opacity: 0.45 }} />
-              <strong>02_Daily Learned Words</strong>
-            </span>
+              {deckParts.map((part, i) => (
+                <Fragment key={`${part}-${i}`}>
+                  {i > 0 && <ChevronRight size={13} style={{ opacity: 0.45, flexShrink: 0 }} />}
+                  {i === deckParts.length - 1 ? <strong>{part}</strong> : <span>{part}</span>}
+                </Fragment>
+              ))}
+              <Pencil size={12} className="deck-edit-icon" />
+            </button>
+
+            <AnimatePresence>
+              {deckOpen && (
+                <motion.div
+                  role="dialog"
+                  aria-label="Anki destination deck"
+                  className="deck-popover"
+                  initial={{ opacity: 0, scale: 0.94, y: -4 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                  transition={{ type: "spring", bounce: 0, duration: 0.24 }}
+                >
+                  <p className="deck-popover-title">Anki Import Destination</p>
+                  <p className="deck-popover-hint">
+                    Use <code>::</code> to nest subdecks inside Anki.
+                  </p>
+                  <form onSubmit={handleSaveDeck}>
+                    <input
+                      ref={deckInputRef}
+                      type="text"
+                      className="field-input-sm"
+                      value={deckDraft}
+                      onChange={(e) => setDeckDraft(e.target.value)}
+                      placeholder={DEFAULT_DECK_NAME}
+                      aria-label="Destination deck path"
+                    />
+                    <div className="deck-popover-actions">
+                      <button
+                        type="button"
+                        className="deck-reset-btn pressable"
+                        disabled={deckName === DEFAULT_DECK_NAME && deckDraft === DEFAULT_DECK_NAME}
+                        onClick={() => {
+                          setDeckName(DEFAULT_DECK_NAME);
+                          setDeckDraft(DEFAULT_DECK_NAME);
+                          setDeckOpen(false);
+                        }}
+                      >
+                        Reset to default
+                      </button>
+                      <button type="submit" className="deck-save-btn pressable">
+                        Save
+                      </button>
+                    </div>
+                  </form>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           <button

@@ -1,3 +1,4 @@
+import hashlib
 import os
 import tempfile
 import time
@@ -93,14 +94,24 @@ def create_hsk_model() -> genanki.Model:
     )
 
 
+def deck_id_for_name(deck_name: str) -> int:
+    clean = (deck_name or "").strip()
+    if not clean or clean == DAILY_DECK_NAME:
+        return DAILY_DECK_ID
+    # Deterministic positive 31-bit-safe / JS-safe Anki deck ID for custom decks
+    digest = hashlib.sha1(f"kuai-vocab-deck:{clean}".encode("utf-8")).hexdigest()
+    return 1796000000000 + (int(digest[:10], 16) % 900000000)
+
+
 def build_apkg(
     cards: List[Dict[str, Any]],
     media_dir: str,
     deck_name: str = DAILY_DECK_NAME,
 ) -> bytes:
     """Build a valid .apkg matching the HSK note type and deck hierarchy."""
+    resolved_deck = (deck_name or "").strip() or DAILY_DECK_NAME
     model = create_hsk_model()
-    deck = genanki.Deck(DAILY_DECK_ID, deck_name or DAILY_DECK_NAME)
+    deck = genanki.Deck(deck_id_for_name(resolved_deck), resolved_deck)
     media_files: List[str] = []
     seen_media = set()
 

@@ -4,7 +4,8 @@ import io
 import os
 import re
 import time
-from typing import Any, Dict, List, Optional, Tuple
+import unicodedata
+from typing import Any, Dict, List, Optional, Set, Tuple
 from urllib.parse import quote
 
 import edge_tts
@@ -235,6 +236,16 @@ def chinese_sentence_pinyin(sentence: str) -> Tuple[str, str]:
     return finalize(marked_parts), finalize(num_parts)
 
 
+def _replace_word_span(text: str, word: str, replacement: str) -> str:
+    """Replace `word` in `text`, preferring an exact jieba token boundary over a substring inside a compound."""
+    if not word or word not in text:
+        return text
+    for tok, start, end in jieba.tokenize(text):
+        if tok == word:
+            return text[:start] + replacement + text[end:]
+    return text.replace(word, replacement, 1)
+
+
 def format_sentence_variants(
     sentence_simp: str,
     word_simp: str,
@@ -245,16 +256,16 @@ def format_sentence_variants(
     raw_trad = to_traditional(raw_simp)
 
     if word_simp and word_simp in raw_simp:
-        sent_simp_bold = raw_simp.replace(word_simp, f"<b>{word_simp}</b>", 1)
-        sent_simp_cloze = raw_simp.replace(word_simp, "[ ]", 1)
+        sent_simp_bold = _replace_word_span(raw_simp, word_simp, f"<b>{word_simp}</b>")
+        sent_simp_cloze = _replace_word_span(raw_simp, word_simp, "[ ]")
     else:
         sent_simp_bold = raw_simp
         sent_simp_cloze = raw_simp
 
     target_trad = word_trad if (word_trad and word_trad in raw_trad) else to_traditional(word_simp)
     if target_trad and target_trad in raw_trad:
-        sent_trad_bold = raw_trad.replace(target_trad, f"<b>{target_trad}</b>", 1)
-        sent_trad_cloze = raw_trad.replace(target_trad, "[ ]", 1)
+        sent_trad_bold = _replace_word_span(raw_trad, target_trad, f"<b>{target_trad}</b>")
+        sent_trad_cloze = _replace_word_span(raw_trad, target_trad, "[ ]")
     else:
         sent_trad_bold = raw_trad
         sent_trad_cloze = raw_trad
@@ -482,12 +493,261 @@ async def fetch_tatoeba_sentences(
     return results
 
 
+async def fetch_tatoeba_sentences_by_english(
+    client: httpx.AsyncClient, english_query: str, word_simp: str
+) -> List[Tuple[str, str]]:
+    """Fetch English->Mandarin Tatoeba sentences matching an English meaning keyword and containing `word_simp`."""
+    q = (english_query or "").strip()
+    if not q or not word_simp:
+        return []
+    results: List[Tuple[str, str]] = []
+    try:
+        r = await client.get(
+            "https://tatoeba.org/en/api_v0/search",
+            params={
+                "from": "eng",
+                "to": "cmn",
+                "query": q,
+                "trans_filter": "limit",
+                "trans_to": "cmn",
+            },
+            headers=HEADERS,
+            timeout=7.0,
+        )
+        if r.status_code != 200:
+            return []
+        data = r.json()
+        for item in data.get("results", []):
+            en_text = (item.get("text") or "").strip()
+            if not en_text:
+                continue
+            for trans_group in item.get("translations", []):
+                for tr in trans_group:
+                    if tr.get("lang") == "cmn" and tr.get("text"):
+                        zh_simp = to_simplified(tr["text"].strip())
+                        if word_simp in zh_simp:
+                            results.append((zh_simp, en_text))
+                            break
+    except Exception:
+        pass
+    return results
+
+
+EN_GLOSS_STOPWORDS = {
+    "to", "a", "an", "the", "of", "by", "for", "with", "from", "as", "or", "and",
+    "in", "on", "at", "be", "is", "are", "was", "were", "been", "being",
+    "sb", "sth", "etc", "also", "used", "variant", "see", "abbr", "fig", "lit",
+    "coll", "pr", "taiwan", "surname", "someone", "something", "oneself", "one",
+    "old", "archaic", "dialect", "slang", "idiom", "cl",
+}
+
+EN_IRREGULAR_GROUPS = (
+    ("be", "am", "is", "are", "was", "were", "been"),
+    ("have", "has", "had"),
+    ("do", "does", "did", "done"),
+    ("go", "goes", "went", "gone"),
+    ("come", "came"),
+    ("see", "saw", "seen"),
+    ("eat", "ate", "eaten"),
+    ("drink", "drank", "drunk"),
+    ("run", "ran"),
+    ("give", "gave", "given"),
+    ("take", "took", "taken"),
+    ("make", "made"),
+    ("buy", "bought"),
+    ("sell", "sold"),
+    ("write", "wrote", "written"),
+    ("speak", "spoke", "spoken"),
+    ("say", "said"),
+    ("tell", "told"),
+    ("know", "knew", "known"),
+    ("think", "thought"),
+    ("find", "found"),
+    ("leave", "left"),
+    ("feel", "felt"),
+    ("bring", "brought"),
+    ("begin", "began", "begun"),
+    ("keep", "kept"),
+    ("hold", "held"),
+    ("stand", "stood"),
+    ("hear", "heard"),
+    ("sleep", "slept"),
+    ("meet", "met"),
+    ("pay", "paid"),
+    ("sit", "sat"),
+    ("send", "sent"),
+    ("build", "built"),
+    ("spend", "spent"),
+    ("fall", "fell", "fallen"),
+    ("fly", "flew", "flown"),
+    ("swim", "swam", "swum"),
+    ("sing", "sang", "sung"),
+    ("drive", "drove", "driven"),
+    ("ride", "rode", "ridden"),
+    ("break", "broke", "broken"),
+    ("choose", "chose", "chosen"),
+    ("wear", "wore", "worn"),
+    ("win", "won"),
+    ("lose", "lost"),
+    ("teach", "taught"),
+    ("catch", "caught"),
+    ("grow", "grew", "grown"),
+    ("draw", "drew", "drawn"),
+    ("throw", "threw", "thrown"),
+    ("forget", "forgot", "forgotten"),
+    ("understand", "understood"),
+    ("get", "got", "gotten"),
+    ("child", "children"),
+    ("man", "men"),
+    ("woman", "women"),
+    ("person", "people"),
+    ("foot", "feet"),
+    ("tooth", "teeth"),
+    ("mouse", "mice"),
+    ("good", "better", "best"),
+    ("bad", "worse", "worst"),
+)
+
+_IRREGULAR_MAP: Dict[str, Set[str]] = {}
+for _grp in EN_IRREGULAR_GROUPS:
+    _grp_set = set(_grp)
+    for _w in _grp:
+        _IRREGULAR_MAP[_w] = _grp_set
+
+
+def _ascii_lower(text: str) -> str:
+    """Fold accents (e.g. sauté -> saute) and lowercase."""
+    decomposed = unicodedata.normalize("NFKD", text or "")
+    stripped = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return stripped.lower()
+
+
+def _english_inflections(word: str) -> Set[str]:
+    """Generate common English inflected forms for a base keyword so 'fry' matches 'fried'/'frying'."""
+    w = _ascii_lower(word).strip()
+    if not w:
+        return set()
+    forms: Set[str] = {w, w + "s", w + "es", w + "ed", w + "ing", w + "er", w + "est"}
+    if w in _IRREGULAR_MAP:
+        forms.update(_IRREGULAR_MAP[w])
+    if len(w) >= 2:
+        if w.endswith("y") and w[-2] not in "aeiou":
+            base = w[:-1]
+            forms.update({base + "ies", base + "ied", base + "ier", base + "iest"})
+        if w.endswith("e"):
+            base = w[:-1]
+            forms.update({w + "d", base + "ing", base + "er", base + "est", base + "ation", base + "ations"})
+        if len(w) <= 5 and w[-1] in "bdfglmnprt" and w[-2] in "aeiou":
+            doubled = w + w[-1]
+            forms.update({doubled + "ed", doubled + "ing", doubled + "er", doubled + "est"})
+    return forms
+
+
+def _extract_gloss_keywords(text: str) -> List[List[str]]:
+    """Split a dictionary meaning string into ordered glosses, each containing clean content keywords."""
+    if not text:
+        return []
+    gloss_groups: List[List[str]] = []
+    for raw_gloss in re.split(r"[;,/]", text):
+        # Remove parenthetical notes like "(in real estate etc)" and classifiers like "CL:..."
+        cleaned = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", raw_gloss)
+        cleaned = re.sub(r"\bCL:[^;,/]+", " ", cleaned)
+        norm = _ascii_lower(cleaned)
+        words = re.findall(r"[a-z]{2,}", norm)
+        filtered = [w for w in words if w not in EN_GLOSS_STOPWORDS]
+        if not filtered and words:
+            # Keep short functional words if the entire gloss was a function word (e.g., "in", "on")
+            filtered = [w for w in words if w not in ("to", "a", "an", "the")]
+        if filtered:
+            gloss_groups.append(filtered)
+    return gloss_groups
+
+
+def _primary_english_search_term(meaning: str, user_en_query: str = "") -> str:
+    """Pick a concise English keyword for reverse Tatoeba lookup."""
+    if user_en_query and not contains_cjk(user_en_query):
+        return _clean_image_search_term(user_en_query) or user_en_query.strip()
+    groups = _extract_gloss_keywords(meaning)
+    if not groups:
+        return ""
+    # Prefer the first short single-word gloss or last word of a hyphenated verb like "stir-fry" -> "fry"
+    for grp in groups[:2]:
+        if len(grp) == 1:
+            return grp[0]
+    return groups[0][-1]
+
+
+def _word_matches_token_boundary(zh: str, word_simp: str) -> Tuple[bool, str, bool]:
+    """
+    Check if `word_simp` appears as a standalone segmented word in `zh` (not trapped inside an idiom/compound).
+    Returns (is_exact_token, matched_pos_tag, is_trapped_in_idiom_or_name).
+    """
+    pairs = list(pseg.cut(zh))
+    for tok, flag in pairs:
+        if tok == word_simp:
+            return True, flag.lower(), False
+
+    # Handle rare multi-char words that jieba itself splits into sub-tokens even in isolation
+    word_parts = list(jieba.cut(word_simp))
+    if len(word_parts) > 1:
+        toks = [tok for tok, _ in pairs]
+        n = len(word_parts)
+        for i in range(len(toks) - n + 1):
+            if toks[i : i + n] == word_parts:
+                return True, pairs[i][1].lower(), False
+
+    # Otherwise word_simp is a substring inside a larger token (e.g. 炒 in 炒鱿鱼, 马 in 马上/托马斯)
+    trapped_idiom_or_name = False
+    for tok, flag in pairs:
+        if word_simp in tok and tok != word_simp:
+            fl = flag.lower()
+            if fl in ("i", "l", "nr", "ns", "nt", "nz") or len(tok) >= 4:
+                trapped_idiom_or_name = True
+                break
+    return False, "", trapped_idiom_or_name
+
+
 def pick_best_sentence(
-    candidates: List[Tuple[str, str]], word_simp: str
+    candidates: List[Tuple[str, str]],
+    word_simp: str,
+    meaning: str = "",
+    user_en_query: str = "",
+    pos: str = "",
 ) -> Optional[Tuple[str, str]]:
-    """Score candidate sentences for crisp, HSK-style learner friendliness (6-20 chars)."""
+    """
+    Score candidate sentences for crisp, HSK-style learner friendliness (6-20 chars),
+    strongly preferring standalone word usage (not idioms/compounds) whose English
+    translation aligns with the target word's English meaning.
+    """
     if not candidates:
         return None
+
+    # Deduplicate preserving order
+    seen_pairs: Set[Tuple[str, str]] = set()
+    unique_candidates: List[Tuple[str, str]] = []
+    for zh, en in candidates:
+        key = (zh.strip(), en.strip())
+        if key[0] and key[1] and key not in seen_pairs:
+            seen_pairs.add(key)
+            unique_candidates.append(key)
+
+    if not unique_candidates:
+        return None
+
+    user_en_forms: Set[str] = set()
+    if user_en_query and not contains_cjk(user_en_query):
+        for grp in _extract_gloss_keywords(user_en_query):
+            for kw in grp:
+                user_en_forms.update(_english_inflections(kw))
+
+    gloss_groups = _extract_gloss_keywords(meaning)
+    primary_gloss_forms: Set[str] = set()
+    secondary_gloss_forms: Set[str] = set()
+    for idx, grp in enumerate(gloss_groups):
+        target_set = primary_gloss_forms if idx < 2 else secondary_gloss_forms
+        for kw in grp:
+            target_set.update(_english_inflections(kw))
+    all_meaning_forms = user_en_forms | primary_gloss_forms | secondary_gloss_forms
 
     def score(pair: Tuple[str, str]) -> float:
         zh, en = pair
@@ -498,15 +758,44 @@ def pick_best_sentence(
             length_penalty += 15
         if cjk_len > 24:
             length_penalty += 25
-        # Prefer sentences containing the exact word cleanly
-        word_bonus = -10 if word_simp in zh else 20
-        # Slight penalty for weird brackets, quotes, URLs, numbers
+
+        # 1. Chinese word-boundary check (avoid matching 炒 inside 炒鱿鱼 or 马 inside 马上/托马斯)
+        if word_simp not in zh:
+            boundary_score = 40.0
+        else:
+            is_exact, tok_flag, is_idiom_or_name = _word_matches_token_boundary(zh, word_simp)
+            if is_exact:
+                boundary_score = -22.0
+                if pos and tok_flag:
+                    tok_pos = JIEBA_POS_MAP.get(tok_flag, JIEBA_POS_MAP.get(tok_flag[:1], ""))
+                    if tok_pos == pos:
+                        boundary_score -= 4.0
+            elif is_idiom_or_name:
+                boundary_score = 30.0
+            else:
+                boundary_score = 12.0
+
+        # 2. English meaning alignment check (ensure English translation matches the card's meaning)
+        meaning_score = 0.0
+        if all_meaning_forms:
+            en_tokens = set(re.findall(r"[a-z]{2,}", _ascii_lower(en)))
+            if user_en_forms and (en_tokens & user_en_forms):
+                meaning_score = -30.0
+            elif primary_gloss_forms and (en_tokens & primary_gloss_forms):
+                meaning_score = -24.0
+            elif secondary_gloss_forms and (en_tokens & secondary_gloss_forms):
+                meaning_score = -16.0
+            else:
+                # English sentence has no lexical overlap with any target gloss (likely idiom/different sense)
+                meaning_score = 20.0
+
+        # Slight penalty for weird brackets, quotes, URLs
         noise = 10 if re.search(r"[\[\](){}<>http]", zh + en) else 0
         # Prefer normal punctuation ending
         punct_bonus = -2 if zh.endswith(("。", "？", "！")) else 0
-        return length_penalty + word_bonus + noise + punct_bonus
+        return length_penalty + boundary_score + meaning_score + noise + punct_bonus
 
-    ranked = sorted(candidates, key=score)
+    ranked = sorted(unique_candidates, key=score)
     return ranked[0]
 
 
@@ -822,13 +1111,24 @@ async def autofill_card(word_input: str, sentence_input: str = "") -> Dict[str, 
                     s_zh = to_simplified(s_zh_raw) if s_zh_raw else ""
                     return s_zh, s_en
 
-            # Auto-find example sentence from Tatoeba + Youdao
-            tatoeba_pairs = await fetch_tatoeba_sentences(client, word_simp)
+            # Auto-find example sentence from Tatoeba (forward + reverse English) + Youdao
+            user_en_query = "" if is_zh_input else raw_word
+            en_search_term = _primary_english_search_term(meaning, user_en_query)
+            tatoeba_zh_pairs, tatoeba_en_pairs = await asyncio.gather(
+                fetch_tatoeba_sentences(client, word_simp),
+                fetch_tatoeba_sentences_by_english(client, en_search_term, word_simp),
+            )
             yd_pairs = extract_youdao_sentences(youdao_zh_data, word_simp)
             if not is_zh_input:
                 yd_pairs.extend(extract_youdao_sentences(youdao_data, word_simp))
 
-            best = pick_best_sentence(tatoeba_pairs + yd_pairs, word_simp)
+            best = pick_best_sentence(
+                tatoeba_en_pairs + tatoeba_zh_pairs + yd_pairs,
+                word_simp,
+                meaning=meaning,
+                user_en_query=user_en_query,
+                pos=pos,
+            )
             if best:
                 return best
 

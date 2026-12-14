@@ -52,3 +52,42 @@ export type AutofillResponse = Omit<
   VocabCard,
   "id" | "status" | "error" | "inputWord" | "inputSentence"
 >;
+
+export interface GrammarExample {
+  zh: string;
+  pinyin: string;
+  en: string;
+}
+
+export interface GrammarPoint {
+  id: number;
+  hsk_level: string;
+  hsk_order: number;
+  pattern: string;
+  short_title: string;
+  cluster_id: string;
+  cluster_name: string;
+  cluster_color: string;
+  subcategory: string;
+  importance: 1 | 2 | 3;
+  when_to_use: string;
+  how_to_use: string;
+  examples: GrammarExample[];
+}
+
+export interface GrammarClusterSummary {
+  id: string;
+  name: string;
+  description: string;
+  color: string;
+  total: number;
+  core_count: number;
+  by_level: Record<string, number>;
+}
+
+export interface GrammarSummary {
+  total: number;
+  levels: Array<{ level: string; order: number; count: number }>;
+  clusters: GrammarClusterSummary[];
+  importance_counts: Record<string, number>;
+}

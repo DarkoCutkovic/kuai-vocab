@@ -1,4 +1,11 @@
-import type { AiSettings, AutofillResponse, CardDirection, VocabCard } from "./types";
+import type {
+  AiSettings,
+  AutofillResponse,
+  CardDirection,
+  GrammarPoint,
+  GrammarSummary,
+  VocabCard,
+} from "./types";
 
 export const DEFAULT_DECK_NAME = "Chinese::02_Daily Learned Words";
 
@@ -130,6 +137,54 @@ export async function aiReviewCards(
   return data.results || [];
 }
 
+export async function aiAdjustCard(
+  card: VocabCard,
+  instruction: string,
+  settings: AiSettings
+): Promise<{ updates: Partial<VocabCard>; summary: string }> {
+  const res = await fetch("/api/ai-adjust-card", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      instruction,
+      card,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `AI adjust failed (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function aiAdjustGrammarPoint(
+  point: GrammarPoint,
+  instruction: string,
+  settings: AiSettings
+): Promise<{ point: GrammarPoint; summary: string }> {
+  const res = await fetch("/api/ai-adjust-grammar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      instruction,
+      point,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `AI adjust failed (${res.status})`);
+  }
+  return res.json();
+}
+
 export async function exportApkg(
   cards: VocabCard[],
   deckName: string = DEFAULT_DECK_NAME,
@@ -149,4 +204,34 @@ export async function exportApkg(
     throw new Error(err.detail || "Export failed");
   }
   return res.blob();
+}
+
+export async function fetchGrammarSummary(): Promise<GrammarSummary> {
+  const res = await fetch("/api/grammar/summary");
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Could not load grammar summary");
+  }
+  return res.json();
+}
+
+export async function fetchGrammarPoints(filters?: {
+  level?: string;
+  cluster?: string;
+  importance?: number | null;
+  q?: string;
+}): Promise<GrammarPoint[]> {
+  const params = new URLSearchParams();
+  if (filters?.level && filters.level !== "ALL") params.set("level", filters.level);
+  if (filters?.cluster && filters.cluster !== "ALL") params.set("cluster", filters.cluster);
+  if (filters?.importance) params.set("importance", String(filters.importance));
+  if (filters?.q?.trim()) params.set("q", filters.q.trim());
+  const qs = params.toString();
+  const res = await fetch(`/api/grammar/points${qs ? `?${qs}` : ""}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Could not load grammar points");
+  }
+  const data = await res.json();
+  return data.items || [];
 }

@@ -4,18 +4,24 @@ import {
   Download,
   Layers,
   Loader2,
+  Menu,
+  Network,
   Pencil,
   Plus,
   Settings,
   Wand2,
+  X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { aiReviewCards, autofillWord, DEFAULT_DECK_NAME, exportApkg } from "./api";
 import { CardInspectorSheet } from "./components/CardInspectorSheet";
 import { CardRow } from "./components/CardRow";
+import { GrammarWorkspace } from "./components/GrammarWorkspace";
 import { SettingsModal } from "./components/SettingsModal";
 import type { AiSettings, CardDirection, VocabCard } from "./types";
+
+type ActiveTab = "cards" | "grammar";
 
 const CJK_RE = /[\u4e00-\u9fff]/;
 const DECK_STORAGE_KEY = "kuai-vocab:deck-name";
@@ -142,6 +148,8 @@ const SAMPLE_WORDS = [
 ];
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState<ActiveTab>("cards");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mode, setMode] = useState<"single" | "batch">("single");
   const [word, setWord] = useState("");
   const [sentence, setSentence] = useState("");
@@ -461,10 +469,136 @@ export default function App() {
   };
 
   return (
-    <>
+    <div className="app-shell">
+      {/* Translucent Structural Sidebar (§12 Materials & §16 Wayfinding) */}
+      <aside className="app-sidebar" aria-label="Workspace navigation">
+        <div className="sidebar-brand">
+          <span className="sidebar-logo-mark">快</span>
+          <div>
+            <div className="sidebar-brand-title">Kuai Vocab</div>
+            <div className="sidebar-brand-sub">HSK Study Studio</div>
+          </div>
+        </div>
+
+        <nav className="sidebar-nav">
+          <button
+            type="button"
+            className={`sidebar-item pressable${activeTab === "cards" ? " active" : ""}`}
+            onClick={() => setActiveTab("cards")}
+          >
+            <Layers size={16} strokeWidth={2} />
+            <span>Anki Card Creator</span>
+            {cards.length > 0 && (
+              <span className="sidebar-badge">{cards.length}</span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            className={`sidebar-item pressable${activeTab === "grammar" ? " active" : ""}`}
+            onClick={() => setActiveTab("grammar")}
+          >
+            <Network size={16} strokeWidth={2} />
+            <span>HSK Grammar</span>
+          </button>
+        </nav>
+
+        <div className="sidebar-footer">
+          <button
+            type="button"
+            className="sidebar-settings-row pressable"
+            onClick={() => setSettingsOpen(true)}
+          >
+            <Settings size={15} strokeWidth={2} />
+            <span>AI Settings</span>
+            {hasAiKey && <span className="sidebar-dot-live" />}
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile Sidebar Drawer */}
+      <AnimatePresence>
+        {mobileNavOpen && (
+          <motion.div
+            className="mobile-nav-scrim"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setMobileNavOpen(false)}
+          >
+            <motion.aside
+              className="mobile-nav-drawer"
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", bounce: 0, duration: 0.3 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mobile-nav-top">
+                <div className="sidebar-brand">
+                  <span className="sidebar-logo-mark">快</span>
+                  <div>
+                    <div className="sidebar-brand-title">Kuai Vocab</div>
+                    <div className="sidebar-brand-sub">HSK Study Studio</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="icon-btn pressable"
+                  onClick={() => setMobileNavOpen(false)}
+                  aria-label="Close navigation"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <nav className="sidebar-nav">
+                <button
+                  type="button"
+                  className={`sidebar-item pressable${activeTab === "cards" ? " active" : ""}`}
+                  onClick={() => {
+                    setActiveTab("cards");
+                    setMobileNavOpen(false);
+                  }}
+                >
+                  <Layers size={16} strokeWidth={2} />
+                  <span>Anki Card Creator</span>
+                  {cards.length > 0 && (
+                    <span className="sidebar-badge">{cards.length}</span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className={`sidebar-item pressable${activeTab === "grammar" ? " active" : ""}`}
+                  onClick={() => {
+                    setActiveTab("grammar");
+                    setMobileNavOpen(false);
+                  }}
+                >
+                  <Network size={16} strokeWidth={2} />
+                  <span>HSK Grammar</span>
+                </button>
+              </nav>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="app-content">
       {/* Translucent Floating Header (§12 Materials & depth) */}
       <header className="floating-header">
-        <div className="header-inner">
+        <div className={`header-inner${activeTab === "grammar" ? " wide" : ""}`}>
+          <div className="header-left">
+            <button
+              type="button"
+              className="mobile-menu-btn pressable"
+              onClick={() => setMobileNavOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <Menu size={18} />
+            </button>
+
+          {activeTab === "cards" ? (
           <div className="deck-crumb" ref={deckPopoverRef}>
             <button
               type="button"
@@ -531,8 +665,18 @@ export default function App() {
               )}
             </AnimatePresence>
           </div>
+          ) : (
+            <div className="grammar-header-crumb">
+              <span className="deck-dot" />
+              <span>HSK 3.0 (2025)</span>
+              <ChevronRight size={13} style={{ opacity: 0.45 }} />
+              <strong>Grammar Reference</strong>
+            </div>
+          )}
+          </div>
 
           <div className="header-right">
+            {activeTab === "cards" && (
             <button
               type="button"
               className={`export-btn pressable${exportState === "done" ? " success" : ""}`}
@@ -568,6 +712,7 @@ export default function App() {
                 </>
               )}
             </button>
+            )}
 
             <button
               type="button"
@@ -587,7 +732,12 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Workspace Stage — subtly scales back when Inspector sheet is open (§12) */}
+      {activeTab === "grammar" ? (
+        <main className="workspace-stage wide">
+          <GrammarWorkspace aiSettings={aiSettings} />
+        </main>
+      ) : (
+      /* Main Workspace Stage — subtly scales back when Inspector sheet is open (§12) */
       <motion.main
         className="workspace-stage"
         animate={{
@@ -893,6 +1043,8 @@ export default function App() {
           )}
         </section>
       </motion.main>
+      )}
+      </div>
 
       {/* Settings Modal */}
       <AnimatePresence>
@@ -911,6 +1063,7 @@ export default function App() {
           <CardInspectorSheet
             card={selectedCard}
             direction={direction}
+            aiSettings={aiSettings}
             onUpdate={handleUpdateCard}
             onClose={() => setSelectedId(null)}
           />
@@ -945,6 +1098,6 @@ export default function App() {
           )}
         </AnimatePresence>
       </div>
-    </>
+    </div>
   );
 }

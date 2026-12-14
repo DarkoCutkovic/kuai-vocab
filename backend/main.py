@@ -15,8 +15,11 @@ from pydantic import BaseModel
 
 from apkg_exporter import CardDirection, DAILY_DECK_NAME, build_apkg
 from cedict import cedict
+from grammar_db import get_grammar_point, get_grammar_summary, query_grammar_points
 from services import (
     MEDIA_DIR,
+    adjust_grammar_point_with_ai,
+    adjust_vocab_card_with_ai,
     autofill_card,
     ensure_card_media_on_disk,
     fetch_candidate_images_with_urls,
@@ -101,9 +104,62 @@ class AiReviewRequest(BaseModel):
     cards: List[Dict[str, Any]]
 
 
+class AiAdjustCardRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    instruction: str
+    card: Dict[str, Any]
+
+
+class AiAdjustGrammarRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    instruction: str
+    point: Dict[str, Any]
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok", "deck": DAILY_DECK_NAME}
+
+
+@app.get("/api/grammar/summary")
+def api_grammar_summary():
+    try:
+        return get_grammar_summary()
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+
+
+@app.get("/api/grammar/points")
+def api_grammar_points(
+    level: Optional[str] = None,
+    cluster: Optional[str] = None,
+    importance: Optional[int] = None,
+    q: Optional[str] = None,
+):
+    try:
+        items = query_grammar_points(
+            level=level, cluster=cluster, importance=importance, q=q
+        )
+        return {"items": items, "total": len(items)}
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+
+
+@app.get("/api/grammar/points/{point_id}")
+def api_grammar_point_detail(point_id: int):
+    try:
+        item = get_grammar_point(point_id)
+        if not item:
+            raise HTTPException(status_code=404, detail="Grammar point not found.")
+        return item
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=503, detail=str(e))
 
 
 @app.post("/api/autofill")
@@ -209,6 +265,44 @@ async def api_ai_review(req: AiReviewRequest):
         raise HTTPException(status_code=502, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"AI review failed: {e}")
+
+
+@app.post("/api/ai-adjust-card")
+async def api_ai_adjust_card(req: AiAdjustCardRequest):
+    try:
+        return await adjust_vocab_card_with_ai(
+            req.card,
+            instruction=req.instruction,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"AI adjust failed: {e}")
+
+
+@app.post("/api/ai-adjust-grammar")
+async def api_ai_adjust_grammar(req: AiAdjustGrammarRequest):
+    try:
+        return await adjust_grammar_point_with_ai(
+            req.point,
+            instruction=req.instruction,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"AI adjust failed: {e}")
 
 
 @app.post("/api/export")

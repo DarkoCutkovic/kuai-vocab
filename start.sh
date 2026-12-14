@@ -11,7 +11,7 @@ trap cleanup EXIT
 echo "Starting backend on http://127.0.0.1:8000 ..."
 (
   cd "$ROOT_DIR/backend"
-  .venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000
+  .venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ) &
 
 echo "Starting frontend on http://localhost:5173 ..."

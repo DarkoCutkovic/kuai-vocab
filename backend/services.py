@@ -1711,3 +1711,268 @@ async def review_and_fix_cards(
             return {"id": cid, "changed": True, "reason": reason, "updates": updates}
 
         return list(await asyncio.gather(*(apply_fix(c) for c in cards)))
+
+
+async def _call_ai_json(
+    client: httpx.AsyncClient,
+    provider: str,
+    api_key: str,
+    model: str,
+    base_url: str,
+    system_prompt: str,
+    user_payload: Dict[str, Any],
+) -> Dict[str, Any]:
+    key = (api_key or "").strip()
+    if not key:
+        raise ValueError("Please enter an API key in Settings first.")
+    endpoint, chosen_model = _resolve_ai_endpoint(provider, model=model, base_url=base_url)
+    body: Dict[str, Any] = {
+        "model": chosen_model,
+        "temperature": 0.3,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
+        ],
+        "response_format": {"type": "json_object"},
+    }
+    try:
+        resp = await client.post(
+            endpoint,
+            headers={
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+            },
+            json=body,
+            timeout=50.0,
+        )
+    except httpx.TimeoutException:
+        raise RuntimeError("AI provider timed out. Please try again.")
+    except Exception as e:
+        raise RuntimeError(f"Could not reach AI provider: {e}")
+
+    if resp.status_code == 401:
+        raise ValueError("Invalid API key. Check your key in Settings.")
+    if resp.status_code == 402:
+        raise ValueError("Insufficient API balance on your provider account.")
+    if resp.status_code == 429:
+        raise RuntimeError("AI provider rate limit reached. Please wait a moment and retry.")
+    if resp.status_code >= 400:
+        raise RuntimeError(f"AI provider error ({resp.status_code}): {resp.text[:220]}")
+
+    data = resp.json()
+    content = (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+    return _extract_json_object(content)
+
+
+AI_ADJUST_VOCAB_PROMPT = """You are an expert Mandarin Chinese flashcard editor.
+The user wants to adjust a single Chinese Anki flashcard according to their custom instruction.
+Only modify the fields needed to fulfill the user's request; keep other fields accurate and natural.
+
+Respond ONLY with valid JSON matching this schema:
+{
+  "summary": "<short 4-12 word summary of what you changed>",
+  "Simplified": "<updated Simplified Chinese word, or omit if unchanged>",
+  "Meaning": "<updated English meaning, or omit if unchanged>",
+  "Part of speech": "<updated part of speech, or omit if unchanged>",
+  "SentenceSimplified": "<updated plain Simplified Chinese sentence without HTML tags, containing the Simplified word, or omit if unchanged>",
+  "SentenceMeaning": "<updated natural English translation of the sentence, or omit if unchanged>",
+  "imageQuery": "<updated 1-3 word English visual photo search query, or omit if unchanged>"
+}"""
+
+
+async def adjust_vocab_card_with_ai(
+    card: Dict[str, Any],
+    instruction: str,
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+) -> Dict[str, Any]:
+    instr = (instruction or "").strip()
+    if not instr:
+        raise ValueError("Please enter an instruction for the AI.")
+
+    cedict.load()
+    orig_simp = str(card.get("Simplified") or "").strip()
+    orig_meaning = str(card.get("Meaning") or "").strip()
+    orig_pos = str(card.get("Part of speech") or "").strip()
+    orig_sent_zh = re.sub(r"<[^>]+>", "", str(card.get("SentenceSimplified") or "")).strip()
+    orig_sent_en = str(card.get("SentenceMeaning") or "").strip()
+    orig_img_q = str(card.get("imageQuery") or "").strip()
+
+    async with httpx.AsyncClient() as client:
+        parsed = await _call_ai_json(
+            client,
+            provider=provider,
+            api_key=api_key,
+            model=model,
+            base_url=base_url,
+            system_prompt=AI_ADJUST_VOCAB_PROMPT,
+            user_payload={
+                "instruction": instr,
+                "card": {
+                    "Simplified": orig_simp,
+                    "Pinyin.1": str(card.get("Pinyin.1") or ""),
+                    "Meaning": orig_meaning,
+                    "Part of speech": orig_pos,
+                    "SentenceSimplified": orig_sent_zh,
+                    "SentenceMeaning": orig_sent_en,
+                    "imageQuery": orig_img_q,
+                },
+            },
+        )
+
+        new_simp = to_simplified(str(parsed.get("Simplified") or "").strip()) or orig_simp
+        new_meaning = str(parsed.get("Meaning") or "").strip() or orig_meaning
+        new_pos = str(parsed.get("Part of speech") or "").strip() or orig_pos
+        new_sent_zh = (
+            to_simplified(re.sub(r"<[^>]+>", "", str(parsed.get("SentenceSimplified") or "")).strip())
+            or orig_sent_zh
+        )
+        new_sent_en = str(parsed.get("SentenceMeaning") or "").strip() or orig_sent_en
+        new_img_q = str(parsed.get("imageQuery") or "").strip() or orig_img_q
+
+        word_changed = new_simp != orig_simp
+        sent_changed = new_sent_zh != orig_sent_zh
+        img_q_changed = new_img_q.lower() != orig_img_q.lower()
+
+        updates: Dict[str, Any] = {
+            "Simplified": new_simp,
+            "Meaning": new_meaning,
+            "Part of speech": new_pos,
+            "SentenceMeaning": new_sent_en,
+            "imageQuery": new_img_q,
+        }
+
+        word_trad = str(card.get("Traditional") or "").strip()
+        if word_changed:
+            ced = cedict.lookup_chinese(new_simp)
+            if ced:
+                word_trad = ced["traditional"]
+                updates["Traditional"] = word_trad
+                updates["Pinyin.1"] = ced["pinyin_marked"]
+                updates["Pinyin.2"] = ced["pinyin_num"]
+                updates["Homophone"] = ced["homophone"]
+                updates["Homograph"] = ced["homograph"]
+            else:
+                word_trad = to_traditional(new_simp)
+                py1, py2 = chinese_word_pinyin(new_simp)
+                updates["Traditional"] = word_trad
+                updates["Pinyin.1"] = py1
+                updates["Pinyin.2"] = py2
+
+        if word_changed or sent_changed:
+            sv = format_sentence_variants(new_sent_zh, new_simp, word_trad)
+            updates["SentenceSimplified"] = sv["SentenceSimplified"]
+            updates["SentenceTraditional"] = sv["SentenceTraditional"]
+            updates["SentenceSimplifiedCloze"] = sv["SentenceSimplifiedCloze"]
+            updates["SentenceTraditionalCloze"] = sv["SentenceTraditionalCloze"]
+            updates["SentencePinyin.1"] = sv["SentencePinyin.1"]
+            updates["SentencePinyin.2"] = sv["SentencePinyin.2"]
+
+        async def _noop_str() -> str:
+            return ""
+
+        async def _noop_imgs() -> Tuple[List[str], Dict[str, str]]:
+            return [], {}
+
+        w_audio, s_audio, (new_imgs, new_img_urls) = await asyncio.gather(
+            generate_tts_mp3(client, new_simp, prefix="kv_w") if word_changed else _noop_str(),
+            generate_tts_mp3(client, new_sent_zh, prefix="kv_s") if sent_changed else _noop_str(),
+            fetch_candidate_images_with_urls(client, new_img_q, limit=4)
+            if (img_q_changed and new_img_q)
+            else _noop_imgs(),
+        )
+
+        if word_changed and w_audio:
+            updates["audioFile"] = w_audio
+            updates["Audio"] = f"[sound:{w_audio}]"
+        if sent_changed and s_audio:
+            updates["sentenceAudioFile"] = s_audio
+            updates["SentenceAudio"] = f"[sound:{s_audio}]"
+        if img_q_changed and new_imgs:
+            updates["imageFile"] = new_imgs[0]
+            updates["SentenceImage"] = f'<img src="{new_imgs[0]}">'
+            updates["candidateImages"] = new_imgs
+            updates["imageUrls"] = {**(card.get("imageUrls") or {}), **new_img_urls}
+
+        summary = str(parsed.get("summary") or "Card updated by AI").strip()
+        return {"updates": updates, "summary": summary}
+
+
+AI_ADJUST_GRAMMAR_PROMPT = """You are an expert Mandarin Chinese (HSK) grammar tutor.
+The user wants to adjust a single HSK grammar study card according to their custom instruction (e.g. simplify the explanation, add a nuance/mistake note, change/add example sentences, or make examples more conversational).
+Keep explanations in clear, plain English without academic jargon, and ensure at least 3 diverse example sentences remain unless the user asked otherwise.
+
+Respond ONLY with valid JSON matching this schema:
+{
+  "summary": "<short 4-12 word summary of what you changed>",
+  "short_title": "<updated concise plain-English title, or omit if unchanged>",
+  "pattern": "<updated Chinese pattern, or omit if unchanged>",
+  "when_to_use": "<updated English explanation of when to use this grammar point, or omit if unchanged>",
+  "how_to_use": "<updated English rules & formula, or omit if unchanged>",
+  "examples": [
+    {"zh": "<Simplified Chinese sentence>", "en": "<Natural English translation>"}
+  ]
+}
+If `examples` does not need to change, omit `examples`."""
+
+
+async def adjust_grammar_point_with_ai(
+    point: Dict[str, Any],
+    instruction: str,
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+) -> Dict[str, Any]:
+    instr = (instruction or "").strip()
+    if not instr:
+        raise ValueError("Please enter an instruction for the AI.")
+
+    cedict.load()
+    async with httpx.AsyncClient() as client:
+        parsed = await _call_ai_json(
+            client,
+            provider=provider,
+            api_key=api_key,
+            model=model,
+            base_url=base_url,
+            system_prompt=AI_ADJUST_GRAMMAR_PROMPT,
+            user_payload={
+                "instruction": instr,
+                "grammar_point": {
+                    "hsk_level": point.get("hsk_level", ""),
+                    "pattern": point.get("pattern", ""),
+                    "short_title": point.get("short_title", ""),
+                    "when_to_use": point.get("when_to_use", ""),
+                    "how_to_use": point.get("how_to_use", ""),
+                    "examples": [
+                        {"zh": e.get("zh", ""), "en": e.get("en", "")}
+                        for e in (point.get("examples") or [])
+                    ],
+                },
+            },
+        )
+
+    updated = dict(point)
+    for field in ("short_title", "pattern", "when_to_use", "how_to_use"):
+        val = str(parsed.get(field) or "").strip()
+        if val:
+            updated[field] = val
+
+    raw_examples = parsed.get("examples")
+    if isinstance(raw_examples, list) and len(raw_examples) > 0:
+        rebuilt = []
+        for ex in raw_examples:
+            zh = to_simplified(str(ex.get("zh") or "").strip())
+            en = str(ex.get("en") or "").strip()
+            if not zh:
+                continue
+            py_marked, _ = chinese_sentence_pinyin(zh)
+            rebuilt.append({"zh": zh, "pinyin": py_marked, "en": en})
+        if rebuilt:
+            updated["examples"] = rebuilt
+
+    summary = str(parsed.get("summary") or "Grammar note updated by AI").strip()
+    return {"point": updated, "summary": summary}

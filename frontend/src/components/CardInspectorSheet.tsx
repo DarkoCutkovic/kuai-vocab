@@ -1,26 +1,31 @@
 import {
   ChevronDown,
   ChevronUp,
+  Loader2,
   RefreshCw,
   Search,
+  Send,
   Upload,
+  Wand2,
   X,
 } from "lucide-react";
 import { animate, motion, useMotionValue } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import {
+  aiAdjustCard,
   mediaUrl,
   recomputeSentence,
   regenerateAudio,
   searchImages,
   uploadImage,
 } from "../api";
-import type { CardDirection, VocabCard } from "../types";
+import type { AiSettings, CardDirection, VocabCard } from "../types";
 import { AudioPill } from "./AudioPill";
 
 interface CardInspectorSheetProps {
   card: VocabCard;
   direction: CardDirection;
+  aiSettings: AiSettings;
   onUpdate: (updated: VocabCard) => void;
   onClose: () => void;
 }
@@ -47,6 +52,7 @@ function renderBoldHtml(text: string) {
 export function CardInspectorSheet({
   card,
   direction,
+  aiSettings,
   onUpdate,
   onClose,
 }: CardInspectorSheetProps) {
@@ -54,6 +60,10 @@ export function CardInspectorSheet({
   const [previewSide, setPreviewSide] = useState<"en-to-zh" | "zh-to-en">(
     direction === "zh-to-en" ? "zh-to-en" : "en-to-zh"
   );
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiStatus, setAiStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const hasAiKey = aiSettings.apiKey.trim().length > 0;
   const [showAllFields, setShowAllFields] = useState(false);
 
   const activePreviewDir: "en-to-zh" | "zh-to-en" =
@@ -152,6 +162,31 @@ export function CardInspectorSheet({
         duration: 0.36,
         velocity,
       });
+    }
+  };
+
+  const handleAiAdjust = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const instr = aiPrompt.trim();
+    if (!instr || !hasAiKey || aiBusy) return;
+    setAiBusy(true);
+    setAiStatus(null);
+    try {
+      const res = await aiAdjustCard(card, instr, aiSettings);
+      onUpdate({
+        ...card,
+        ...res.updates,
+        aiFixedReason: res.summary,
+      });
+      setAiPrompt("");
+      setAiStatus({ kind: "ok", text: res.summary });
+    } catch (err) {
+      setAiStatus({
+        kind: "err",
+        text: err instanceof Error ? err.message : "Could not adjust card",
+      });
+    } finally {
+      setAiBusy(false);
     }
   };
 
@@ -389,6 +424,36 @@ export function CardInspectorSheet({
               </motion.div>
             )}
           </div>
+
+          {/* Per-card AI Prompt (visible only when API key is configured) */}
+          {hasAiKey && (
+            <section className="ai-prompt-card">
+              <form onSubmit={handleAiAdjust} className="ai-prompt-form">
+                <Wand2 size={14} className="ai-prompt-icon" />
+                <input
+                  type="text"
+                  className="ai-prompt-input"
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  placeholder="Ask AI to adjust this card (e.g. simpler sentence, different context)…"
+                  disabled={aiBusy}
+                />
+                <button
+                  type="submit"
+                  className="ai-prompt-send pressable"
+                  disabled={!aiPrompt.trim() || aiBusy}
+                  aria-label="Apply AI adjustment"
+                >
+                  {aiBusy ? <Loader2 size={14} className="spin" /> : <Send size={13} />}
+                </button>
+              </form>
+              {aiStatus && (
+                <p className={`ai-prompt-status${aiStatus.kind === "err" ? " err" : ""}`}>
+                  {aiStatus.text}
+                </p>
+              )}
+            </section>
+          )}
 
           {/* Picture Picker */}
           <section>

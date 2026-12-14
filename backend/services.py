@@ -1976,3 +1976,513 @@ async def adjust_grammar_point_with_ai(
 
     summary = str(parsed.get("summary") or "Grammar note updated by AI").strip()
     return {"point": updated, "summary": summary}
+
+
+PRACTICE_PROMPT_SYSTEM = """You are a sharp Mandarin Chinese speaking coach designing an "Express Yourself" active-recall exercise for a specific HSK grammar card.
+
+GOAL: Train the learner to actually master the BOUNDARIES and DISTINCTIONS of this grammar point when speaking — not just produce a vague one-liner.
+
+RULES:
+1. Never reveal the Chinese characters or pinyin of the target grammar structure in your prompt.
+2. TEST THE BOUNDARIES & CONTRASTS:
+   - If the grammar card covers 2+ related/contrasting items (e.g. 会 vs 能, 才 vs 就, 有点儿 vs 一点儿, 又 vs 再, 小- vs 第-), explicitly ask the learner to differentiate between them! Tell them to write 2 short sentences — one for each distinct meaning/boundary (e.g. "Show the difference between a learned skill and physical/situational ability. Write one sentence about a skill you learned, and one about what you can or can't physically do right now.").
+   - If the grammar card covers a single structure with an important rule or boundary (e.g. 把 requiring a result/change, 过 for past life experience, 离合词 splitting with 了), explicitly frame the task so the learner must demonstrate that exact boundary.
+3. KEEP THE DESCRIPTION SHORT & CRISP:
+   - Write `intention` as 2–3 short, direct sentences (NEVER one giant run-on sentence). Make it crystal clear what the learner needs to build to pass the card.
+4. Provide 2 to 3 fresh, diverse, everyday English example ideas (`english_cues`) that clearly match the required boundary or contrast (e.g. for a contrast card, give paired cues that highlight each side of the distinction).
+5. Vary real-life topics (food, work, friends, travel, plans, feelings) and NEVER repeat any `avoid_repeating` prompts.
+
+Respond ONLY with valid JSON matching this schema:
+{
+  "context_tag": "<1-2 word everyday context like 'Daily Life', 'Work', 'Friends', 'Travel'>",
+  "intention": "<2-3 short, punchy English sentences explaining what to express and what distinction/boundary to show, with NO Chinese characters>",
+  "english_cues": [
+    "<fresh natural English cue 1>",
+    "<fresh natural English cue 2>",
+    "<fresh natural English cue 3>"
+  ]
+}"""
+
+
+PRACTICE_EVALUATE_SYSTEM = """You are a supportive, sharp Mandarin Chinese speaking coach evaluating a learner's Chinese sentence(s) for an "Express Yourself" grammar exercise.
+
+Evaluate the learner's response on three things:
+1. BOUNDARIES & DISTINCTIONS: Did they accurately demonstrate the specific distinction or usage boundary asked for in the prompt (e.g. contrasting 会 for learned skill vs 能 for physical/situational ability, rather than mixing them up or skipping one)?
+2. GRAMMAR: Is the Chinese grammar correct?
+3. NATURALNESS: Does it sound natural to a native Mandarin speaker in everyday speech?
+
+RULES:
+- Write your explanation in concise, clear English using short sentences (2–4 sentences max). Be direct about WHY something is wrong, unnatural, or crosses a usage boundary — or briefly confirm what they nailed.
+- Always provide a natural, idiomatic Simplified Chinese version (`corrected_zh`) that cleanly demonstrates what the learner was trying to express (if the task asked for 2 contrasting sentences, provide both separated cleanly).
+- Choose `verdict`:
+  - "great": grammatically accurate, nails the target boundary/distinction, and sounds natural.
+  - "almost": understandable and close, with a minor grammar, boundary, or naturalness issue.
+  - "needs_work": missed the target structure/distinction, swapped contrasting words, or has a major grammar error.
+- Choose `suggested_rating` for FSRS (1=Again, 2=Hard, 3=Good, 4=Easy).
+
+Respond ONLY with valid JSON matching this schema:
+{
+  "verdict": "great" | "almost" | "needs_work",
+  "feedback": "<concise English explanation in short sentences>",
+  "corrected_zh": "<natural Simplified Chinese version>",
+  "corrected_en": "<natural English translation of corrected_zh>",
+  "suggested_rating": 1 | 2 | 3 | 4
+}"""
+
+
+async def generate_practice_prompt(
+    point: Dict[str, Any],
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+    previous_intentions: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    key = (api_key or "").strip()
+    if not key:
+        raise ValueError("Please enter an API key in Settings to use Practice Mode.")
+
+    endpoint, chosen_model = _resolve_ai_endpoint(provider, model=model, base_url=base_url)
+    seed = uuid.uuid4().hex[:8]
+    user_payload = {
+        "variation_seed": seed,
+        "grammar_point": {
+            "hsk_level": point.get("hsk_level", ""),
+            "pattern": point.get("pattern", ""),
+            "short_title": point.get("short_title", ""),
+            "when_to_use": point.get("when_to_use", ""),
+            "how_to_use": point.get("how_to_use", ""),
+            "reference_examples": [
+                {"zh": e.get("zh", ""), "en": e.get("en", "")}
+                for e in (point.get("examples") or [])[:3]
+            ],
+        },
+        "avoid_repeating": (previous_intentions or [])[-4:],
+    }
+
+    body: Dict[str, Any] = {
+        "model": chosen_model,
+        "temperature": 0.85,
+        "messages": [
+            {"role": "system", "content": PRACTICE_PROMPT_SYSTEM},
+            {"role": "user", "content": json.dumps(user_payload, ensure_ascii=False)},
+        ],
+        "response_format": {"type": "json_object"},
+    }
+
+    async with httpx.AsyncClient() as client:
+        try:
+            resp = await client.post(
+                endpoint,
+                headers={
+                    "Authorization": f"Bearer {key}",
+                    "Content-Type": "application/json",
+                },
+                json=body,
+                timeout=45.0,
+            )
+        except httpx.TimeoutException:
+            raise RuntimeError("AI provider timed out. Please try again.")
+        except Exception as e:
+            raise RuntimeError(f"Could not reach AI provider: {e}")
+
+        if resp.status_code == 401:
+            raise ValueError("Invalid API key. Check your key in Settings.")
+        if resp.status_code == 402:
+            raise ValueError("Insufficient API balance on your provider account.")
+        if resp.status_code == 429:
+            raise RuntimeError("AI provider rate limit reached. Please wait a moment and retry.")
+        if resp.status_code >= 400:
+            raise RuntimeError(f"AI provider error ({resp.status_code}): {resp.text[:220]}")
+
+        data = resp.json()
+        content = (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
+        parsed = _extract_json_object(content)
+
+    cues = [str(x).strip() for x in (parsed.get("english_cues") or []) if str(x).strip()]
+    return {
+        "context_tag": str(parsed.get("context_tag") or "Everyday").strip(),
+        "intention": str(parsed.get("intention") or point.get("when_to_use") or "").strip(),
+        "english_cues": cues[:3],
+    }
+
+
+async def evaluate_practice_answer(
+    point: Dict[str, Any],
+    intention: str,
+    english_cues: List[str],
+    user_answer: str,
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+) -> Dict[str, Any]:
+    ans = (user_answer or "").strip()
+    if not ans:
+        raise ValueError("Please type a Chinese sentence before submitting.")
+
+    cedict.load()
+    async with httpx.AsyncClient() as client:
+        parsed = await _call_ai_json(
+            client,
+            provider=provider,
+            api_key=api_key,
+            model=model,
+            base_url=base_url,
+            system_prompt=PRACTICE_EVALUATE_SYSTEM,
+            user_payload={
+                "grammar_point": {
+                    "hsk_level": point.get("hsk_level", ""),
+                    "pattern": point.get("pattern", ""),
+                    "short_title": point.get("short_title", ""),
+                    "when_to_use": point.get("when_to_use", ""),
+                    "how_to_use": point.get("how_to_use", ""),
+                },
+                "prompt_given": {
+                    "intention": intention,
+                    "english_cues": english_cues,
+                },
+                "user_answer": ans,
+            },
+        )
+
+    verdict = str(parsed.get("verdict") or "almost").strip().lower()
+    if verdict not in ("great", "almost", "needs_work"):
+        verdict = "almost"
+
+    corrected_zh = to_simplified(str(parsed.get("corrected_zh") or "").strip())
+    corrected_pinyin = ""
+    if corrected_zh:
+        corrected_pinyin, _ = chinese_sentence_pinyin(corrected_zh)
+
+    try:
+        suggested = int(parsed.get("suggested_rating") or 3)
+    except (ValueError, TypeError):
+        suggested = 3
+    suggested = max(1, min(4, suggested))
+
+    return {
+        "verdict": verdict,
+        "feedback": str(parsed.get("feedback") or "").strip(),
+        "corrected_zh": corrected_zh,
+        "corrected_pinyin": corrected_pinyin,
+        "corrected_en": str(parsed.get("corrected_en") or "").strip(),
+        "suggested_rating": suggested,
+    }
+
+
+PRACTICE_FOLLOWUP_SYSTEM = """You are a concise, expert Mandarin Chinese speaking tutor.
+The learner just finished an "Express Yourself" grammar exercise and is asking a follow-up question.
+Answer in clear, direct English (2–5 sentences unless they asked for more), giving natural Simplified Chinese examples with brief English glosses where helpful.
+Respond ONLY with valid JSON:
+{
+  "answer": "<clear English explanation answering the user's question>",
+  "examples": [
+    {"zh": "<optional Simplified Chinese example>", "en": "<English translation>"}
+  ]
+}"""
+
+
+PRACTICE_EXAMPLES_SYSTEM = """You are a Mandarin Chinese speaking tutor.
+Generate the EXACT requested number of fresh, diverse, natural everyday Simplified Chinese example sentences demonstrating the given HSK grammar structure across varied real-life situations.
+Respond ONLY with valid JSON:
+{
+  "examples": [
+    {"zh": "<natural Simplified Chinese sentence using the target grammar>", "en": "<natural English translation>"}
+  ]
+}"""
+
+
+async def practice_followup_chat(
+    point: Dict[str, Any],
+    intention: str,
+    user_answer: str,
+    evaluation: Dict[str, Any],
+    history: List[Dict[str, str]],
+    question: str,
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+) -> Dict[str, Any]:
+    q = (question or "").strip()
+    if not q:
+        raise ValueError("Please enter a follow-up question.")
+
+    cedict.load()
+    async with httpx.AsyncClient() as client:
+        parsed = await _call_ai_json(
+            client,
+            provider=provider,
+            api_key=api_key,
+            model=model,
+            base_url=base_url,
+            system_prompt=PRACTICE_FOLLOWUP_SYSTEM,
+            user_payload={
+                "grammar_point": {
+                    "hsk_level": point.get("hsk_level", ""),
+                    "pattern": point.get("pattern", ""),
+                    "short_title": point.get("short_title", ""),
+                    "when_to_use": point.get("when_to_use", ""),
+                    "how_to_use": point.get("how_to_use", ""),
+                },
+                "exercise": {
+                    "intention": intention,
+                    "user_answer": user_answer,
+                    "feedback": evaluation.get("feedback", ""),
+                    "corrected_zh": evaluation.get("corrected_zh", ""),
+                },
+                "conversation_history": history[-8:],
+                "question": q,
+            },
+        )
+
+    examples_out = []
+    for ex in parsed.get("examples") or []:
+        zh = to_simplified(str(ex.get("zh") or "").strip())
+        en = str(ex.get("en") or "").strip()
+        if not zh:
+            continue
+        py, _ = chinese_sentence_pinyin(zh)
+        examples_out.append({"zh": zh, "pinyin": py, "en": en})
+
+    return {
+        "answer": str(parsed.get("answer") or "").strip(),
+        "examples": examples_out,
+    }
+
+
+async def generate_practice_examples(
+    point: Dict[str, Any],
+    count: int,
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+) -> Dict[str, Any]:
+    n = max(1, min(10, int(count or 3)))
+    cedict.load()
+    async with httpx.AsyncClient() as client:
+        parsed = await _call_ai_json(
+            client,
+            provider=provider,
+            api_key=api_key,
+            model=model,
+            base_url=base_url,
+            system_prompt=PRACTICE_EXAMPLES_SYSTEM,
+            user_payload={
+                "count": n,
+                "variation_seed": uuid.uuid4().hex[:8],
+                "grammar_point": {
+                    "hsk_level": point.get("hsk_level", ""),
+                    "pattern": point.get("pattern", ""),
+                    "short_title": point.get("short_title", ""),
+                    "when_to_use": point.get("when_to_use", ""),
+                    "how_to_use": point.get("how_to_use", ""),
+                },
+            },
+        )
+
+    examples_out = []
+    for ex in (parsed.get("examples") or [])[:n]:
+        zh = to_simplified(str(ex.get("zh") or "").strip())
+        en = str(ex.get("en") or "").strip()
+        if not zh:
+            continue
+        py, _ = chinese_sentence_pinyin(zh)
+        examples_out.append({"zh": zh, "pinyin": py, "en": en})
+
+    return {"examples": examples_out}
+
+
+GRAMMAR_DRAFT_SYSTEM = """You are an expert Mandarin Chinese grammar curriculum author.
+The user will describe a Chinese grammar point, pattern, phrase, or nuance they want to add to their personal grammar map.
+You will also receive `existing_candidates` — the closest grammar points ALREADY in the user's library.
+
+STEP 1 — DUPLICATE CHECK:
+Check if the user's requested grammar point is ALREADY covered by one of `existing_candidates` (same Chinese structure/particle/pattern, or a specific use-case of an existing card).
+- If YES: set `duplicate_of_id` to that existing card's integer `id`, and write `duplicate_reason` (1-2 crisp English sentences explaining that this card already exists and suggesting they open it to add their specific use-case or extra examples via AI Adjust instead). Still fill out the `draft` fields in case they choose to create a separate card anyway.
+- If NO: set `duplicate_of_id` to null and `duplicate_reason` to "".
+
+STEP 2 — DRAFT CARD:
+Construct a complete, clear, learner-friendly grammar card in plain English (no academic jargon).
+Pick the single best `cluster_id` from these EXACT 8 IDs:
+- "verbs-aspect": modal verbs, separable verbs, aspect (了/着/过/正在), complements
+- "sentence-patterns": special constructions (把, 被, 是…的, comparisons, questions, existentials)
+- "connectors-clauses": conjunctions, complex/compound clauses, discourse links
+- "fixed-patterns": paired frames (越…越…, 一边…一边…, 除了…以外…) & idiomatic frames
+- "adverbs-particles": adverbs, structural/modal particles (的/地/得/吗/呢/吧), interjections
+- "prepositions-time": prepositions, spatial/location words, time expressions
+- "nouns-measures": pronouns, measure words, numbers, counting
+- "word-building": prefixes, suffixes, phrase structures
+
+TITLE STYLE: Short, descriptive plain English (3-7 words) + key Chinese character(s) in parentheses, e.g. "Almost Didn't Happen (差一点没)".
+
+Respond ONLY with valid JSON matching this schema:
+{
+  "duplicate_of_id": <integer id from existing_candidates, or null>,
+  "duplicate_reason": "<1-2 crisp English sentences suggesting they add their use-case to the existing card, or empty string>",
+  "pattern": "<concise Simplified Chinese grammar pattern>",
+  "short_title": "<short, plain-English title with key Chinese in parentheses>",
+  "cluster_id": "<one of the 8 exact cluster_id values>",
+  "subcategory": "<short 2-3 word English subcategory>",
+  "when_to_use": "<1-2 crisp English sentences explaining when and why to use it>",
+  "how_to_use": "<1-2 crisp English sentences with clear structural formula and rules>",
+  "examples": [
+    {"zh": "<natural Simplified Chinese sentence 1>", "en": "<natural English translation 1>"},
+    {"zh": "<natural Simplified Chinese sentence 2>", "en": "<natural English translation 2>"},
+    {"zh": "<natural Simplified Chinese sentence 3>", "en": "<natural English translation 3>"}
+  ]
+}"""
+
+GRAMMAR_CLUSTER_META: Dict[str, Tuple[str, str]] = {
+    "verbs-aspect": ("Verbs, Aspect & Complements", "#0071e3"),
+    "sentence-patterns": ("Sentence Patterns & Structures", "#5856d6"),
+    "connectors-clauses": ("Connectors & Complex Clauses", "#0d9488"),
+    "fixed-patterns": ("Fixed Patterns & Frames", "#d97706"),
+    "adverbs-particles": ("Adverbs & Particles", "#db2777"),
+    "prepositions-time": ("Prepositions, Space & Time", "#1d7f46"),
+    "nouns-measures": ("Nouns, Pronouns & Measures", "#0284c7"),
+    "word-building": ("Word Building & Phrases", "#7c3aed"),
+}
+
+
+def _find_similar_grammar_candidates(
+    prompt_text: str, all_points: List[Dict[str, Any]], limit: int = 10
+) -> List[Dict[str, Any]]:
+    """Find the closest existing grammar points by Chinese char/substring and English keyword overlap."""
+    q = (prompt_text or "").strip()
+    q_simp = to_simplified(q)
+    q_cjk_chars = set(CJK_RE.findall(q_simp))
+    q_cjk_tokens = [t for t in CJK_TOKEN_RE.findall(q_simp) if len(t) >= 1]
+    q_en_words = {
+        w for w in re.findall(r"[a-z]{3,}", _ascii_lower(q)) if w not in EN_GLOSS_STOPWORDS
+    }
+
+    scored: List[Tuple[float, Dict[str, Any]]] = []
+    for pt in all_points:
+        pat = str(pt.get("pattern") or "")
+        title = str(pt.get("short_title") or "")
+        when = str(pt.get("when_to_use") or "")
+        score = 0.0
+
+        # Exact or substring Chinese token matches against pattern
+        for tok in q_cjk_tokens:
+            if tok in pat:
+                score += 12.0 * len(tok)
+            elif tok in title:
+                score += 6.0 * len(tok)
+
+        if q_cjk_chars:
+            pat_chars = set(CJK_RE.findall(pat))
+            overlap = len(q_cjk_chars & pat_chars)
+            if overlap:
+                score += overlap * 5.0
+
+        if q_en_words:
+            hay = set(re.findall(r"[a-z]{3,}", _ascii_lower(title + " " + when)))
+            en_overlap = len(q_en_words & hay)
+            if en_overlap:
+                score += en_overlap * 3.0
+
+        if score > 0:
+            scored.append((score, pt))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [
+        {
+            "id": p["id"],
+            "hsk_level": p.get("hsk_level", ""),
+            "pattern": p.get("pattern", ""),
+            "short_title": p.get("short_title", ""),
+            "when_to_use": p.get("when_to_use", ""),
+        }
+        for _, p in scored[:limit]
+    ]
+
+
+async def generate_grammar_draft_with_ai(
+    prompt_text: str,
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+    existing_points: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    q = (prompt_text or "").strip()
+    if not q:
+        raise ValueError("Please describe the grammar point you want to create.")
+
+    cedict.load()
+    candidates = _find_similar_grammar_candidates(q, existing_points or [], limit=10)
+    candidate_ids = {c["id"] for c in candidates}
+
+    async with httpx.AsyncClient() as client:
+        parsed = await _call_ai_json(
+            client,
+            provider=provider,
+            api_key=api_key,
+            model=model,
+            base_url=base_url,
+            system_prompt=GRAMMAR_DRAFT_SYSTEM,
+            user_payload={
+                "user_request": q,
+                "existing_candidates": candidates,
+            },
+        )
+
+    cid = str(parsed.get("cluster_id") or "fixed-patterns").strip()
+    if cid not in GRAMMAR_CLUSTER_META:
+        cid = "fixed-patterns"
+    cname, ccolor = GRAMMAR_CLUSTER_META[cid]
+
+    examples_out = []
+    for ex in parsed.get("examples") or []:
+        zh = to_simplified(str(ex.get("zh") or "").strip())
+        en = str(ex.get("en") or "").strip()
+        if not zh:
+            continue
+        py, _ = chinese_sentence_pinyin(zh)
+        examples_out.append({"zh": zh, "pinyin": py, "en": en})
+
+    pattern = to_simplified(str(parsed.get("pattern") or q).strip())
+    draft = {
+        "id": 0,
+        "hsk_level": "Additional",
+        "hsk_order": 8,
+        "pattern": pattern,
+        "short_title": str(parsed.get("short_title") or pattern).strip(),
+        "cluster_id": cid,
+        "cluster_name": cname,
+        "cluster_color": ccolor,
+        "subcategory": str(parsed.get("subcategory") or "Custom").strip(),
+        "importance": 2,
+        "when_to_use": str(parsed.get("when_to_use") or "").strip(),
+        "how_to_use": str(parsed.get("how_to_use") or "").strip(),
+        "examples": examples_out,
+    }
+
+    dup_id_raw = parsed.get("duplicate_of_id")
+    duplicate_match: Optional[Dict[str, Any]] = None
+    if dup_id_raw is not None:
+        try:
+            dup_id = int(dup_id_raw)
+            if dup_id in candidate_ids:
+                duplicate_match = next((c for c in candidates if c["id"] == dup_id), None)
+        except (ValueError, TypeError):
+            pass
+
+    return {
+        "draft": draft,
+        "duplicate": (
+            {
+                "id": duplicate_match["id"],
+                "hsk_level": duplicate_match["hsk_level"],
+                "pattern": duplicate_match["pattern"],
+                "short_title": duplicate_match["short_title"],
+                "reason": str(parsed.get("duplicate_reason") or "").strip(),
+            }
+            if duplicate_match
+            else None
+        ),
+    }

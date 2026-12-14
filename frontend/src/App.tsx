@@ -2,6 +2,7 @@ import {
   Check,
   ChevronRight,
   Download,
+  Flame,
   Layers,
   Loader2,
   Menu,
@@ -18,10 +19,22 @@ import { aiReviewCards, autofillWord, DEFAULT_DECK_NAME, exportApkg } from "./ap
 import { CardInspectorSheet } from "./components/CardInspectorSheet";
 import { CardRow } from "./components/CardRow";
 import { GrammarWorkspace } from "./components/GrammarWorkspace";
+import { PracticeWorkspace } from "./components/PracticeWorkspace";
 import { SettingsModal } from "./components/SettingsModal";
+import { isFsrsCardDue, type FsrsRating } from "./fsrs";
+import {
+  addGrammarToPractice,
+  countReviewedToday,
+  loadPracticeDeck,
+  recordFsrsReview,
+  removeGrammarFromPractice,
+  savePracticeDeck,
+  setDailyPracticeLimit,
+  type PracticeDeckState,
+} from "./practiceStore";
 import type { AiSettings, CardDirection, VocabCard } from "./types";
 
-type ActiveTab = "cards" | "grammar";
+type ActiveTab = "cards" | "grammar" | "practice";
 
 const CJK_RE = /[\u4e00-\u9fff]/;
 const DECK_STORAGE_KEY = "kuai-vocab:deck-name";
@@ -168,6 +181,7 @@ export default function App() {
   const [exportError, setExportError] = useState("");
 
   const [aiSettings, setAiSettings] = useState<AiSettings>(loadSavedAiSettings);
+  const [practiceDeck, setPracticeDeck] = useState<PracticeDeckState>(loadPracticeDeck);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [aiReviewing, setAiReviewing] = useState(false);
   const [aiNotice, setAiNotice] = useState<{ kind: "info" | "error"; text: string } | null>(
@@ -236,6 +250,42 @@ export default function App() {
       // Ignore storage failures in private browsing
     }
   }, [aiSettings]);
+
+  useEffect(() => {
+    savePracticeDeck(practiceDeck);
+  }, [practiceDeck]);
+
+  const practiceDueCount = useMemo(() => {
+    const now = new Date();
+    const totalDue = Object.values(practiceDeck.cards).filter((e) =>
+      isFsrsCardDue(e.fsrs, now)
+    ).length;
+    const remaining = Math.max(0, practiceDeck.dailyLimit - countReviewedToday(practiceDeck, now));
+    return Math.min(totalDue, remaining);
+  }, [practiceDeck]);
+
+  const handleTogglePractice = useCallback((grammarId: number) => {
+    setPracticeDeck((prev) =>
+      prev.cards[grammarId]
+        ? removeGrammarFromPractice(prev, grammarId)
+        : addGrammarToPractice(prev, grammarId)
+    );
+  }, []);
+
+  const handleSetDailyLimit = useCallback((limit: number) => {
+    setPracticeDeck((prev) => setDailyPracticeLimit(prev, limit));
+  }, []);
+
+  const handleRatePracticeCard = useCallback(
+    (grammarId: number, rating: FsrsRating) => {
+      setPracticeDeck((prev) => recordFsrsReview(prev, grammarId, rating));
+    },
+    []
+  );
+
+  const handleRemovePracticeCard = useCallback((grammarId: number) => {
+    setPracticeDeck((prev) => removeGrammarFromPractice(prev, grammarId));
+  }, []);
 
   useEffect(() => {
     if (!deckOpen) return;
@@ -501,6 +551,18 @@ export default function App() {
             <Network size={16} strokeWidth={2} />
             <span>HSK Grammar</span>
           </button>
+
+          <button
+            type="button"
+            className={`sidebar-item pressable${activeTab === "practice" ? " active" : ""}`}
+            onClick={() => setActiveTab("practice")}
+          >
+            <Flame size={16} strokeWidth={2} />
+            <span>Practice Mode</span>
+            {practiceDueCount > 0 && (
+              <span className="sidebar-badge">{practiceDueCount}</span>
+            )}
+          </button>
         </nav>
 
         <div className="sidebar-footer">
@@ -578,7 +640,35 @@ export default function App() {
                   <Network size={16} strokeWidth={2} />
                   <span>HSK Grammar</span>
                 </button>
+                <button
+                  type="button"
+                  className={`sidebar-item pressable${activeTab === "practice" ? " active" : ""}`}
+                  onClick={() => {
+                    setActiveTab("practice");
+                    setMobileNavOpen(false);
+                  }}
+                >
+                  <Flame size={16} strokeWidth={2} />
+                  <span>Practice Mode</span>
+                  {practiceDueCount > 0 && (
+                    <span className="sidebar-badge">{practiceDueCount}</span>
+                  )}
+                </button>
               </nav>
+              <div className="sidebar-footer">
+                <button
+                  type="button"
+                  className="sidebar-settings-row pressable"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setSettingsOpen(true);
+                  }}
+                >
+                  <Settings size={15} strokeWidth={2} />
+                  <span>AI Settings</span>
+                  {hasAiKey && <span className="sidebar-dot-live" />}
+                </button>
+              </div>
             </motion.aside>
           </motion.div>
         )}
@@ -665,12 +755,19 @@ export default function App() {
               )}
             </AnimatePresence>
           </div>
-          ) : (
+          ) : activeTab === "grammar" ? (
             <div className="grammar-header-crumb">
               <span className="deck-dot" />
               <span>HSK 3.0 (2025)</span>
               <ChevronRight size={13} style={{ opacity: 0.45 }} />
               <strong>Grammar Reference</strong>
+            </div>
+          ) : (
+            <div className="grammar-header-crumb">
+              <span className="deck-dot" />
+              <span>Practice Mode</span>
+              <ChevronRight size={13} style={{ opacity: 0.45 }} />
+              <strong>Grammar Practice</strong>
             </div>
           )}
           </div>
@@ -713,28 +810,29 @@ export default function App() {
               )}
             </button>
             )}
-
-            <button
-              type="button"
-              className={`settings-icon-btn pressable${hasAiKey ? " configured" : ""}`}
-              onClick={() => setSettingsOpen(true)}
-              title={
-                hasAiKey
-                  ? `AI Settings (${aiSettings.provider} connected)`
-                  : "Settings — Add DeepSeek / AI API key"
-              }
-              aria-label="Open AI settings"
-            >
-              <Settings size={17} strokeWidth={2} />
-              {hasAiKey && <span className="settings-active-dot" aria-hidden="true" />}
-            </button>
           </div>
         </div>
       </header>
 
       {activeTab === "grammar" ? (
         <main className="workspace-stage wide">
-          <GrammarWorkspace aiSettings={aiSettings} />
+          <GrammarWorkspace
+            aiSettings={aiSettings}
+            practiceCards={practiceDeck.cards}
+            onTogglePractice={handleTogglePractice}
+          />
+        </main>
+      ) : activeTab === "practice" ? (
+        <main className="workspace-stage">
+          <PracticeWorkspace
+            deckState={practiceDeck}
+            aiSettings={aiSettings}
+            onRateCard={handleRatePracticeCard}
+            onRemoveCard={handleRemovePracticeCard}
+            onSetDailyLimit={handleSetDailyLimit}
+            onImportDeck={setPracticeDeck}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
         </main>
       ) : (
       /* Main Workspace Stage — subtly scales back when Inspector sheet is open (§12) */

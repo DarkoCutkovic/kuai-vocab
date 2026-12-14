@@ -1,8 +1,10 @@
 import {
+  Check,
   ChevronRight,
   List,
   Loader2,
   Network,
+  Plus,
   Search,
   Star,
   X,
@@ -10,15 +12,30 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { fetchGrammarPoints, fetchGrammarSummary } from "../api";
+import { formatPracticeBadge } from "../fsrs";
+import type { PracticeCardEntry } from "../practiceStore";
 import type { AiSettings, GrammarPoint, GrammarSummary } from "../types";
+import { AddGrammarModal } from "./AddGrammarModal";
 import { GrammarDetailSheet } from "./GrammarDetailSheet";
 import { GrammarMindmap } from "./GrammarMindmap";
 
 type GrammarViewMode = "mindmap" | "list";
 
-const HSK_LEVELS = ["ALL", "HSK1", "HSK2", "HSK3", "HSK4", "HSK5", "HSK6", "HSK7-9"];
+const HSK_LEVELS = ["ALL", "HSK1", "HSK2", "HSK3", "HSK4", "HSK5", "HSK6", "HSK7-9", "Additional"];
 const STARRED_STORAGE_KEY = "kuai-vocab:grammar-starred";
 const OVERRIDES_STORAGE_KEY = "kuai-vocab:grammar-overrides";
+export const CUSTOM_GRAMMAR_STORAGE_KEY = "kuai-vocab:custom-grammar-v1";
+
+export function loadCustomGrammarPoints(): GrammarPoint[] {
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_GRAMMAR_STORAGE_KEY);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
 
 function loadGrammarOverrides(): Record<number, GrammarPoint> {
   try {
@@ -33,6 +50,8 @@ function loadGrammarOverrides(): Record<number, GrammarPoint> {
 
 interface GrammarWorkspaceProps {
   aiSettings: AiSettings;
+  practiceCards: Record<number, PracticeCardEntry>;
+  onTogglePractice: (id: number) => void;
 }
 
 function loadStarredIds(): Set<number> {
@@ -49,7 +68,11 @@ function loadStarredIds(): Set<number> {
   return new Set();
 }
 
-export function GrammarWorkspace({ aiSettings }: GrammarWorkspaceProps) {
+export function GrammarWorkspace({
+  aiSettings,
+  practiceCards,
+  onTogglePractice,
+}: GrammarWorkspaceProps) {
   const [viewMode, setViewMode] = useState<GrammarViewMode>("mindmap");
   const [summary, setSummary] = useState<GrammarSummary | null>(null);
   const [allPoints, setAllPoints] = useState<GrammarPoint[]>([]);
@@ -65,6 +88,7 @@ export function GrammarWorkspace({ aiSettings }: GrammarWorkspaceProps) {
 
   const [focusedClusterId, setFocusedClusterId] = useState<string | null>(null);
   const [selectedPoint, setSelectedPoint] = useState<GrammarPoint | null>(null);
+  const [addModalOpen, setAddModalOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -99,7 +123,12 @@ export function GrammarWorkspace({ aiSettings }: GrammarWorkspaceProps) {
         if (!cancelled) {
           setSummary(sum);
           const savedOverrides = loadGrammarOverrides();
-          setAllPoints(pts.map((p) => savedOverrides[p.id] || p));
+          const customPts = loadCustomGrammarPoints();
+          const merged = [
+            ...customPts.map((p) => savedOverrides[p.id] || p),
+            ...pts.map((p) => savedOverrides[p.id] || p),
+          ];
+          setAllPoints(merged);
         }
       } catch (err) {
         if (!cancelled) {
@@ -175,19 +204,50 @@ export function GrammarWorkspace({ aiSettings }: GrammarWorkspaceProps) {
   // Suppress unused variable warning for overrides state
   void overrides;
 
+  const handleAddCustomGrammar = (draft: GrammarPoint, alsoAddToPractice: boolean) => {
+    const existingCustom = loadCustomGrammarPoints();
+    const maxId = existingCustom.reduce((m, p) => Math.max(m, p.id), 10000);
+    const saved: GrammarPoint = {
+      ...draft,
+      id: maxId + 1,
+      hsk_level: "Additional",
+      hsk_order: 8,
+    };
+    const nextCustom = [saved, ...existingCustom];
+    try {
+      window.localStorage.setItem(CUSTOM_GRAMMAR_STORAGE_KEY, JSON.stringify(nextCustom));
+    } catch {
+      // ignore
+    }
+    setAllPoints((prev) => [saved, ...prev]);
+    if (alsoAddToPractice) {
+      onTogglePractice(saved.id);
+    }
+  };
+
   return (
     <div className="grammar-workspace">
       <div className="grammar-hero">
         <div>
           <h1 className="hero-title">HSK Grammar Map</h1>
           <p className="hero-subtitle">
-            All {summary?.total || 593} official HSK 2025 grammar points clustered by
+            All {allPoints.length || summary?.total || 593} grammar points clustered by
             level and topic — with clear rules and diverse examples.
           </p>
         </div>
 
-        {/* Segmented View Switcher: Mindmap | List */}
-        <div className="mode-segmented grammar-view-toggle" role="tablist" aria-label="Grammar view mode">
+        <div className="grammar-hero-actions">
+          <button
+            type="button"
+            className="add-grammar-btn pressable"
+            onClick={() => setAddModalOpen(true)}
+          >
+            <Plus size={15} strokeWidth={2.5} />
+            <span>Add Grammar</span>
+          </button>
+
+          {/* Segmented View Switcher: Mindmap | List */}
+          <div className="mode-segmented grammar-view-toggle" role="tablist" aria-label="Grammar view mode">
           <button
             type="button"
             role="tab"
@@ -222,6 +282,7 @@ export function GrammarWorkspace({ aiSettings }: GrammarWorkspaceProps) {
             <List size={14} />
             <span>List</span>
           </button>
+        </div>
         </div>
       </div>
 
@@ -315,7 +376,9 @@ export function GrammarWorkspace({ aiSettings }: GrammarWorkspaceProps) {
           points={filteredPoints}
           activeLevel={level}
           starredIds={starredIds}
+          practiceCards={practiceCards}
           onToggleStar={toggleStar}
+          onTogglePractice={onTogglePractice}
           focusedClusterId={focusedClusterId}
           onFocusCluster={setFocusedClusterId}
           onSelectPoint={setSelectedPoint}
@@ -334,24 +397,12 @@ export function GrammarWorkspace({ aiSettings }: GrammarWorkspaceProps) {
           ) : (
             filteredPoints.map((pt) => {
               const isStarred = starredIds.has(pt.id);
-              const handleUpdatePoint = (updated: GrammarPoint) => {
-    setAllPoints((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
-    setSelectedPoint(updated);
-    setOverrides((prev) => {
-      const next = { ...prev, [updated.id]: updated };
-      try {
-        window.localStorage.setItem(OVERRIDES_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  };
-
-  // Suppress unused variable warning for overrides state
-  void overrides;
-
-  return (
+              const practiceEntry = practiceCards[pt.id] || null;
+              const inPractice = Boolean(practiceEntry);
+              const badgeText = practiceEntry
+                ? formatPracticeBadge(practiceEntry.fsrs)
+                : "Practice";
+              return (
                 <div
                   key={pt.id}
                   role="button"
@@ -385,6 +436,18 @@ export function GrammarWorkspace({ aiSettings }: GrammarWorkspaceProps) {
                   <div className="grammar-list-right">
                     <button
                       type="button"
+                      className={`practice-chip-btn pressable${inPractice ? " active" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onTogglePractice(pt.id);
+                      }}
+                      title={inPractice ? `${badgeText} (click to remove)` : "Add to Grammar Practice"}
+                    >
+                      {inPractice ? <Check size={12} strokeWidth={2.5} /> : <Plus size={12} strokeWidth={2.5} />}
+                      <span>{badgeText}</span>
+                    </button>
+                    <button
+                      type="button"
                       className={`star-btn pressable${isStarred ? " starred" : ""}`}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -410,10 +473,28 @@ export function GrammarWorkspace({ aiSettings }: GrammarWorkspaceProps) {
           <GrammarDetailSheet
             point={selectedPoint}
             starred={starredIds.has(selectedPoint.id)}
+            practiceEntry={practiceCards[selectedPoint.id] || null}
             aiSettings={aiSettings}
             onUpdatePoint={handleUpdatePoint}
             onToggleStar={toggleStar}
+            onTogglePractice={onTogglePractice}
             onClose={() => setSelectedPoint(null)}
+          />
+        )}
+      </AnimatePresence>
+      {/* Add Custom Grammar Modal */}
+      <AnimatePresence>
+        {addModalOpen && summary && (
+          <AddGrammarModal
+            clusters={summary.clusters}
+            customPoints={loadCustomGrammarPoints()}
+            aiSettings={aiSettings}
+            onSave={handleAddCustomGrammar}
+            onOpenExisting={(id) => {
+              const found = allPoints.find((p) => p.id === id);
+              if (found) setSelectedPoint(found);
+            }}
+            onClose={() => setAddModalOpen(false)}
           />
         )}
       </AnimatePresence>

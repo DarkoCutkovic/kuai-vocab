@@ -1,26 +1,36 @@
-import { BookOpen, Compass, Loader2, Send, Sparkles, Star, Volume2, Wand2, X } from "lucide-react";
+import { BookOpen, Check, Compass, Loader2, Plus, Send, Sparkles, Star, Volume2, Wand2, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { aiAdjustGrammarPoint, mediaUrl, regenerateAudio } from "../api";
+import { formatPracticeBadge } from "../fsrs";
+import type { PracticeCardEntry } from "../practiceStore";
 import type { AiSettings, GrammarPoint } from "../types";
 
 interface GrammarDetailSheetProps {
   point: GrammarPoint;
   starred: boolean;
+  practiceEntry?: PracticeCardEntry | null;
   aiSettings: AiSettings;
   onUpdatePoint: (updated: GrammarPoint) => void;
   onToggleStar: (id: number) => void;
+  onTogglePractice?: (id: number) => void;
   onClose: () => void;
 }
 
 export function GrammarDetailSheet({
   point,
   starred,
+  practiceEntry = null,
   aiSettings,
   onUpdatePoint,
   onToggleStar,
+  onTogglePractice,
   onClose,
 }: GrammarDetailSheetProps) {
+  const inPractice = Boolean(practiceEntry);
+  const practiceLabel = practiceEntry
+    ? formatPracticeBadge(practiceEntry.fsrs)
+    : "Add to Practice";
   const [playingIdx, setPlayingIdx] = useState<number | null>(null);
   const [loadingIdx, setLoadingIdx] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -122,6 +132,21 @@ export function GrammarDetailSheet({
             </span>
           </div>
           <div className="grammar-modal-actions">
+            {onTogglePractice && (
+              <button
+                type="button"
+                className={`practice-toggle-btn pressable${inPractice ? " active" : ""}`}
+                onClick={() => onTogglePractice(point.id)}
+                title={
+                  inPractice
+                    ? "In Grammar Practice deck (click to remove)"
+                    : "Add to Grammar Practice deck"
+                }
+              >
+                {inPractice ? <Check size={13} strokeWidth={2.5} /> : <Plus size={13} strokeWidth={2.5} />}
+                <span>{practiceLabel}</span>
+              </button>
+            )}
             <button
               type="button"
               className={`star-btn pressable${starred ? " starred" : ""}`}

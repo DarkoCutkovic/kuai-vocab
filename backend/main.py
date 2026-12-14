@@ -22,9 +22,14 @@ from services import (
     adjust_vocab_card_with_ai,
     autofill_card,
     ensure_card_media_on_disk,
+    evaluate_practice_answer,
     fetch_candidate_images_with_urls,
     format_sentence_variants,
+    generate_grammar_draft_with_ai,
+    generate_practice_examples,
+    generate_practice_prompt,
     generate_tts_mp3,
+    practice_followup_chat,
     review_and_fix_cards,
     short_hash,
 )
@@ -120,6 +125,57 @@ class AiAdjustGrammarRequest(BaseModel):
     base_url: str = ""
     instruction: str
     point: Dict[str, Any]
+
+
+class PracticePromptRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    point: Dict[str, Any]
+    previous_intentions: List[str] = []
+
+
+class PracticeEvaluateRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    point: Dict[str, Any]
+    intention: str = ""
+    english_cues: List[str] = []
+    user_answer: str
+
+
+class PracticeFollowupRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    point: Dict[str, Any]
+    intention: str = ""
+    user_answer: str = ""
+    evaluation: Dict[str, Any] = {}
+    history: List[Dict[str, str]] = []
+    question: str
+
+
+class PracticeExamplesRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    point: Dict[str, Any]
+    count: int = 3
+
+
+class GrammarDraftRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    prompt: str
+    custom_points: List[Dict[str, Any]] = []
 
 
 @app.get("/api/health")
@@ -303,6 +359,109 @@ async def api_ai_adjust_grammar(req: AiAdjustGrammarRequest):
         raise HTTPException(status_code=502, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"AI adjust failed: {e}")
+
+
+@app.post("/api/practice/generate-prompt")
+async def api_practice_generate_prompt(req: PracticePromptRequest):
+    try:
+        return await generate_practice_prompt(
+            req.point,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+            previous_intentions=req.previous_intentions,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Could not generate practice prompt: {e}")
+
+
+@app.post("/api/practice/evaluate")
+async def api_practice_evaluate(req: PracticeEvaluateRequest):
+    try:
+        return await evaluate_practice_answer(
+            req.point,
+            intention=req.intention,
+            english_cues=req.english_cues,
+            user_answer=req.user_answer,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Could not evaluate answer: {e}")
+
+
+@app.post("/api/practice/followup")
+async def api_practice_followup(req: PracticeFollowupRequest):
+    try:
+        return await practice_followup_chat(
+            req.point,
+            intention=req.intention,
+            user_answer=req.user_answer,
+            evaluation=req.evaluation,
+            history=req.history,
+            question=req.question,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Follow-up failed: {e}")
+
+
+@app.post("/api/practice/examples")
+async def api_practice_examples(req: PracticeExamplesRequest):
+    try:
+        return await generate_practice_examples(
+            req.point,
+            count=req.count,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Could not generate examples: {e}")
+
+
+@app.post("/api/grammar/generate-draft")
+async def api_grammar_generate_draft(req: GrammarDraftRequest):
+    try:
+        db_points = query_grammar_points()
+        all_existing = list(req.custom_points or []) + db_points
+        return await generate_grammar_draft_with_ai(
+            req.prompt,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+            existing_points=all_existing,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Could not generate grammar draft: {e}")
 
 
 @app.post("/api/export")

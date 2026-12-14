@@ -1,6 +1,8 @@
-import { ArrowLeft, ChevronRight, Star } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Plus, Star } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo } from "react";
+import { formatPracticeBadge } from "../fsrs";
+import type { PracticeCardEntry } from "../practiceStore";
 import type { GrammarClusterSummary, GrammarPoint } from "../types";
 
 interface GrammarMindmapProps {
@@ -8,7 +10,9 @@ interface GrammarMindmapProps {
   points: GrammarPoint[];
   activeLevel: string;
   starredIds: Set<number>;
+  practiceCards: Record<number, PracticeCardEntry>;
   onToggleStar: (id: number) => void;
+  onTogglePractice: (id: number) => void;
   focusedClusterId: string | null;
   onFocusCluster: (clusterId: string | null) => void;
   onSelectPoint: (point: GrammarPoint) => void;
@@ -19,7 +23,9 @@ export function GrammarMindmap({
   points,
   activeLevel,
   starredIds,
+  practiceCards,
   onToggleStar,
+  onTogglePractice,
   focusedClusterId,
   onFocusCluster,
   onSelectPoint,
@@ -186,6 +192,11 @@ export function GrammarMindmap({
                   <div className="branch-leaves">
                     {items.map((pt) => {
                       const isStarred = starredIds.has(pt.id);
+                      const practiceEntry = practiceCards[pt.id] || null;
+                      const inPractice = Boolean(practiceEntry);
+                      const badgeText = practiceEntry
+                        ? formatPracticeBadge(practiceEntry.fsrs)
+                        : "Practice";
                       return (
                         <div
                           key={pt.id}
@@ -202,17 +213,32 @@ export function GrammarMindmap({
                         >
                           <div className="leaf-top">
                             <span className="hsk-level-pill small">{pt.hsk_level}</span>
-                            <button
-                              type="button"
-                              className={`star-btn compact pressable${isStarred ? " starred" : ""}`}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onToggleStar(pt.id);
-                              }}
-                              aria-label={isStarred ? "Unstar" : "Star"}
-                            >
-                              <Star size={13} fill={isStarred ? "currentColor" : "none"} />
-                            </button>
+                            <div className="leaf-top-actions">
+                              <button
+                                type="button"
+                                className={`practice-chip-btn pressable${inPractice ? " active" : ""}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onTogglePractice(pt.id);
+                                }}
+                                title={inPractice ? `${badgeText} (click to remove)` : "Add to Practice Mode"}
+                                aria-label={inPractice ? "Remove from Practice Mode" : "Add to Practice Mode"}
+                              >
+                                {inPractice ? <Check size={11} strokeWidth={2.6} /> : <Plus size={11} strokeWidth={2.6} />}
+                                <span>{badgeText}</span>
+                              </button>
+                              <button
+                                type="button"
+                                className={`star-btn compact pressable${isStarred ? " starred" : ""}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onToggleStar(pt.id);
+                                }}
+                                aria-label={isStarred ? "Unstar" : "Star"}
+                              >
+                                <Star size={13} fill={isStarred ? "currentColor" : "none"} />
+                              </button>
+                            </div>
                           </div>
                           <div className="leaf-pattern">{pt.pattern}</div>
                           <div className="leaf-title">{pt.short_title}</div>

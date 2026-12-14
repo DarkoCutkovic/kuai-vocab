@@ -235,3 +235,166 @@ export async function fetchGrammarPoints(filters?: {
   const data = await res.json();
   return data.items || [];
 }
+
+
+export interface PracticePrompt {
+  context_tag: string;
+  intention: string;
+  english_cues: string[];
+}
+
+export interface PracticeEvaluation {
+  verdict: "great" | "almost" | "needs_work";
+  feedback: string;
+  corrected_zh: string;
+  corrected_pinyin: string;
+  corrected_en: string;
+  suggested_rating: 1 | 2 | 3 | 4;
+}
+
+export async function generatePracticePromptApi(
+  point: GrammarPoint,
+  settings: AiSettings,
+  previousIntentions: string[] = []
+): Promise<PracticePrompt> {
+  const res = await fetch("/api/practice/generate-prompt", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      point,
+      previous_intentions: previousIntentions,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Prompt generation failed (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function evaluatePracticeAnswerApi(
+  point: GrammarPoint,
+  prompt: PracticePrompt,
+  userAnswer: string,
+  settings: AiSettings
+): Promise<PracticeEvaluation> {
+  const res = await fetch("/api/practice/evaluate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      point,
+      intention: prompt.intention,
+      english_cues: prompt.english_cues,
+      user_answer: userAnswer,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Evaluation failed (${res.status})`);
+  }
+  return res.json();
+}
+
+
+export interface PracticeFollowupReply {
+  answer: string;
+  examples: Array<{ zh: string; pinyin: string; en: string }>;
+}
+
+export async function practiceFollowupApi(
+  point: GrammarPoint,
+  intention: string,
+  userAnswer: string,
+  evaluation: PracticeEvaluation,
+  history: Array<{ role: string; content: string }>,
+  question: string,
+  settings: AiSettings
+): Promise<PracticeFollowupReply> {
+  const res = await fetch("/api/practice/followup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      point,
+      intention,
+      user_answer: userAnswer,
+      evaluation,
+      history,
+      question,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Follow-up failed (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function generatePracticeExamplesApi(
+  point: GrammarPoint,
+  count: number,
+  settings: AiSettings
+): Promise<Array<{ zh: string; pinyin: string; en: string }>> {
+  const res = await fetch("/api/practice/examples", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      point,
+      count,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not generate examples (${res.status})`);
+  }
+  const data = await res.json();
+  return data.examples || [];
+}
+
+
+export interface GrammarDuplicateMatch {
+  id: number;
+  hsk_level: string;
+  pattern: string;
+  short_title: string;
+  reason: string;
+}
+
+export async function generateGrammarDraftApi(
+  prompt: string,
+  settings: AiSettings,
+  customPoints: GrammarPoint[] = []
+): Promise<{ draft: GrammarPoint; duplicate: GrammarDuplicateMatch | null }> {
+  const res = await fetch("/api/grammar/generate-draft", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      prompt,
+      custom_points: customPoints,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not generate draft (${res.status})`);
+  }
+  return res.json();
+}

@@ -1,3 +1,4 @@
+import base64
 import io
 import os
 import re
@@ -17,9 +18,11 @@ from cedict import cedict
 from services import (
     MEDIA_DIR,
     autofill_card,
-    fetch_candidate_images,
+    ensure_card_media_on_disk,
+    fetch_candidate_images_with_urls,
     format_sentence_variants,
     generate_tts_mp3,
+    review_and_fix_cards,
     short_hash,
 )
 
@@ -90,6 +93,14 @@ class ExportRequest(BaseModel):
     cards: List[Dict[str, Any]]
 
 
+class AiReviewRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    cards: List[Dict[str, Any]]
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok", "deck": DAILY_DECK_NAME}
@@ -132,8 +143,10 @@ def api_recompute_sentence(req: RecomputeSentenceRequest):
 @app.post("/api/search-images")
 async def api_search_images(req: SearchImagesRequest):
     async with httpx.AsyncClient() as client:
-        images = await fetch_candidate_images(client, req.query, limit=max(1, min(req.limit, 8)))
-    return {"images": images}
+        images, image_urls = await fetch_candidate_images_with_urls(
+            client, req.query, limit=max(1, min(req.limit, 8))
+        )
+    return {"images": images, "imageUrls": image_urls}
 
 
 @app.post("/api/upload-image")
@@ -155,9 +168,12 @@ async def api_upload_image(file: UploadFile = File(...)):
         filename = f"kv_up_{short_hash(str(len(raw)) + (file.filename or '') + repr(raw[:64]))}.jpg"
         out_path = os.path.join(MEDIA_DIR, filename)
         img.save(out_path, format="JPEG", quality=85, optimize=True)
+        with open(out_path, "rb") as f:
+            data_url = "data:image/jpeg;base64," + base64.b64encode(f.read()).decode("ascii")
         return {
             "filename": filename,
             "field": f'<img src="{filename}">',
+            "dataUrl": data_url,
         }
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Invalid image file: {e}")
@@ -174,12 +190,34 @@ def api_get_media(filename: str):
     return FileResponse(path, media_type=media_type)
 
 
+@app.post("/api/ai-review")
+async def api_ai_review(req: AiReviewRequest):
+    if not req.cards:
+        raise HTTPException(status_code=400, detail="Add at least one ready card before reviewing.")
+    try:
+        results = await review_and_fix_cards(
+            req.cards,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+        )
+        return {"results": results}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"AI review failed: {e}")
+
+
 @app.post("/api/export")
-def api_export(req: ExportRequest):
+async def api_export(req: ExportRequest):
     if not req.cards:
         raise HTTPException(status_code=400, detail="Add at least one card before exporting.")
+    restored_cards = await ensure_card_media_on_disk(req.cards)
     apkg_bytes = build_apkg(
-        req.cards,
+        restored_cards,
         MEDIA_DIR,
         deck_name=req.deck_name or DAILY_DECK_NAME,
         direction=req.direction,

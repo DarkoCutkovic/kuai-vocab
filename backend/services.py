@@ -1,10 +1,13 @@
 import asyncio
+import base64
 import hashlib
 import io
+import json
 import os
 import re
 import time
 import unicodedata
+import uuid
 from typing import Any, Dict, List, Optional, Set, Tuple
 from urllib.parse import quote
 
@@ -694,7 +697,7 @@ def _word_matches_token_boundary(zh: str, word_simp: str) -> Tuple[bool, str, bo
         n = len(word_parts)
         for i in range(len(toks) - n + 1):
             if toks[i : i + n] == word_parts:
-                return True, pairs[i][1].lower(), False
+                return True, pairs[i].flag.lower(), False
 
     # Otherwise word_simp is a substring inside a larger token (e.g. 炒 in 炒鱿鱼, 马 in 马上/托马斯)
     trapped_idiom_or_name = False
@@ -799,10 +802,47 @@ def pick_best_sentence(
     return ranked[0]
 
 
+_TTS_SEMAPHORES: Dict[int, asyncio.Semaphore] = {}
+_IMG_SEMAPHORES: Dict[int, asyncio.Semaphore] = {}
+
+
+def _get_tts_sem() -> asyncio.Semaphore:
+    loop_id = id(asyncio.get_running_loop())
+    sem = _TTS_SEMAPHORES.get(loop_id)
+    if sem is None:
+        sem = asyncio.Semaphore(2)
+        _TTS_SEMAPHORES[loop_id] = sem
+    return sem
+
+
+def _get_img_sem() -> asyncio.Semaphore:
+    loop_id = id(asyncio.get_running_loop())
+    sem = _IMG_SEMAPHORES.get(loop_id)
+    if sem is None:
+        sem = asyncio.Semaphore(4)
+        _IMG_SEMAPHORES[loop_id] = sem
+    return sem
+
+
+def _atomic_write_bytes(out_path: str, data: bytes) -> None:
+    tmp_path = f"{out_path}.{uuid.uuid4().hex[:8]}.tmp"
+    try:
+        with open(tmp_path, "wb") as f:
+            f.write(data)
+        os.replace(tmp_path, out_path)
+    except Exception:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+        raise
+
+
 async def generate_tts_mp3(
     client: httpx.AsyncClient, text: str, prefix: str = "kv_w"
 ) -> str:
-    """Generate Mandarin Chinese MP3 audio via Edge-TTS with Youdao TTS fallback."""
+    """Generate Mandarin Chinese MP3 audio via Edge-TTS, Google Translate TTS, and Youdao TTS fallbacks."""
     clean = re.sub(r"<[^>]+>", "", text).strip()
     if not clean:
         return ""
@@ -811,32 +851,62 @@ async def generate_tts_mp3(
     if os.path.isfile(out_path) and os.path.getsize(out_path) > 500:
         return filename
 
-    # Primary: Microsoft Edge Neural Mandarin Chinese voice
-    try:
-        comm = edge_tts.Communicate(clean, "zh-CN-XiaoxiaoNeural")
-        await asyncio.wait_for(comm.save(out_path), timeout=12.0)
+    async with _get_tts_sem():
+        # Re-check cache after acquiring semaphore (another concurrent request may have generated it)
         if os.path.isfile(out_path) and os.path.getsize(out_path) > 500:
             return filename
-    except Exception:
-        if os.path.exists(out_path):
-            try:
-                os.remove(out_path)
-            except OSError:
-                pass
 
-    # Fallback: Youdao Mandarin TTS
-    try:
-        r = await client.get(
-            f"https://dict.youdao.com/dictvoice?audio={quote(clean)}&le=zh",
-            headers=HEADERS,
-            timeout=8.0,
-        )
-        if r.status_code == 200 and len(r.content) > 500:
-            with open(out_path, "wb") as f:
-                f.write(r.content)
-            return filename
-    except Exception:
-        pass
+        # Tier 1: Microsoft Edge Neural Mandarin Chinese voice (1 retry on transient socket error)
+        for attempt in range(2):
+            tmp_path = f"{out_path}.{uuid.uuid4().hex[:8]}.mp3"
+            try:
+                comm = edge_tts.Communicate(clean, "zh-CN-XiaoxiaoNeural")
+                await asyncio.wait_for(comm.save(tmp_path), timeout=12.0)
+                if os.path.isfile(tmp_path) and os.path.getsize(tmp_path) > 500:
+                    os.replace(tmp_path, out_path)
+                    return filename
+            except Exception:
+                pass
+            finally:
+                if os.path.exists(tmp_path):
+                    try:
+                        os.remove(tmp_path)
+                    except OSError:
+                        pass
+            if attempt == 0:
+                await asyncio.sleep(0.45)
+
+        # Tier 2: Google Translate Mandarin TTS (reliable for both single words and full sentences)
+        try:
+            r = await client.get(
+                f"https://translate.google.com/translate_tts?ie=UTF-8&q={quote(clean)}&tl=zh-CN&client=tw-ob",
+                headers={
+                    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                    "Referer": "https://translate.google.com/",
+                },
+                timeout=10.0,
+            )
+            ct = (r.headers.get("content-type") or "").lower()
+            if r.status_code == 200 and len(r.content) > 500 and ("audio" in ct or "mpeg" in ct):
+                _atomic_write_bytes(out_path, r.content)
+                return filename
+        except Exception:
+            pass
+
+        # Tier 3: Youdao Mandarin TTS (strip trailing punctuation that causes HTTP 500)
+        try:
+            yd_clean = re.sub(r"[。！？!?.,，；;：:]+$", "", clean).strip() or clean
+            r = await client.get(
+                f"https://dict.youdao.com/dictvoice?audio={quote(yd_clean)}&le=zh",
+                headers=HEADERS,
+                timeout=8.0,
+            )
+            ct = (r.headers.get("content-type") or "").lower()
+            if r.status_code == 200 and len(r.content) > 500 and "json" not in ct and "html" not in ct:
+                _atomic_write_bytes(out_path, r.content)
+                return filename
+        except Exception:
+            pass
     return ""
 
 
@@ -853,34 +923,70 @@ def _is_good_image_title(title: str, mime: str = "") -> bool:
 
 
 async def _download_and_save_jpeg(
-    client: httpx.AsyncClient, url: str, key_hint: str
+    client: httpx.AsyncClient,
+    url: str,
+    key_hint: str,
+    exact_filename: Optional[str] = None,
 ) -> Optional[str]:
-    filename = f"kv_img_{short_hash(url + key_hint)}.jpg"
+    filename = exact_filename or f"kv_img_{short_hash(url + key_hint)}.jpg"
+    if not re.match(r"^[A-Za-z0-9._-]+$", filename):
+        return None
     out_path = os.path.join(MEDIA_DIR, filename)
     if os.path.isfile(out_path) and os.path.getsize(out_path) > 1000:
         return filename
-    try:
-        r = await client.get(url, headers=HEADERS, timeout=8.0, follow_redirects=True)
-        if r.status_code != 200 or len(r.content) < 1000:
+
+    async with _get_img_sem():
+        if os.path.isfile(out_path) and os.path.getsize(out_path) > 1000:
+            return filename
+
+        r: Optional[httpx.Response] = None
+        for attempt in range(2):
+            try:
+                resp = await client.get(url, headers=HEADERS, timeout=10.0, follow_redirects=True)
+                if resp.status_code == 200 and len(resp.content) >= 1000:
+                    r = resp
+                    break
+                if resp.status_code in (429, 500, 502, 503, 504) and attempt == 0:
+                    retry_after = resp.headers.get("retry-after")
+                    delay = 0.75
+                    if retry_after:
+                        try:
+                            delay = min(max(float(retry_after), 0.4), 2.5)
+                        except ValueError:
+                            pass
+                    await asyncio.sleep(delay)
+                    continue
+                return None
+            except Exception:
+                if attempt == 0:
+                    await asyncio.sleep(0.5)
+                    continue
+                return None
+
+        if r is None:
             return None
-        img = Image.open(io.BytesIO(r.content))
-        if img.mode in ("RGBA", "P", "LA"):
-            bg = Image.new("RGB", img.size, (255, 255, 255))
-            if img.mode == "P":
-                img = img.convert("RGBA")
-            bg.paste(img, mask=img.split()[-1] if img.mode in ("RGBA", "LA") else None)
-            img = bg
-        elif img.mode != "RGB":
-            img = img.convert("RGB")
-        # Reject tiny icons or ultra-weird aspect ratios
-        w, h = img.size
-        if w < 80 or h < 80:
+
+        try:
+            img = Image.open(io.BytesIO(r.content))
+            if img.mode in ("RGBA", "P", "LA"):
+                bg = Image.new("RGB", img.size, (255, 255, 255))
+                if img.mode == "P":
+                    img = img.convert("RGBA")
+                bg.paste(img, mask=img.split()[-1] if img.mode in ("RGBA", "LA") else None)
+                img = bg
+            elif img.mode != "RGB":
+                img = img.convert("RGB")
+            # Reject tiny icons
+            w, h = img.size
+            if w < 80 or h < 80:
+                return None
+            img.thumbnail((440, 440), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            img.save(buf, format="JPEG", quality=84, optimize=True)
+            _atomic_write_bytes(out_path, buf.getvalue())
+            return filename
+        except Exception:
             return None
-        img.thumbnail((440, 440), Image.Resampling.LANCZOS)
-        img.save(out_path, format="JPEG", quality=84, optimize=True)
-        return filename
-    except Exception:
-        return None
 
 
 def _clean_image_search_term(english_meaning: str) -> str:
@@ -903,13 +1009,13 @@ def _clean_image_search_term(english_meaning: str) -> str:
     return first
 
 
-async def fetch_candidate_images(
+async def fetch_candidate_images_with_urls(
     client: httpx.AsyncClient, query: str, limit: int = 4
-) -> List[str]:
-    """Fetch up to `limit` clean JPEG photos from Wikipedia PageImages + Wikimedia Commons."""
+) -> Tuple[List[str], Dict[str, str]]:
+    """Fetch up to `limit` clean JPEG photos from Wikipedia PageImages + Wikimedia Commons, returning (filenames, {filename: source_url})."""
     q = query.strip()
     if not q:
-        return []
+        return [], {}
 
     candidate_urls: List[str] = []
 
@@ -991,19 +1097,155 @@ async def fetch_candidate_images(
             seen_u.add(u)
             candidate_urls.append(u)
 
-    # Download concurrently until we have `limit` valid JPEGs
-    tasks = [
-        _download_and_save_jpeg(client, u, q)
-        for u in candidate_urls[: limit + 3]
-    ]
-    results = await asyncio.gather(*tasks)
+    # Download in two polite waves so we don't trigger Wikimedia 429 rate limits
     saved: List[str] = []
-    for fn in results:
-        if fn and fn not in saved:
-            saved.append(fn)
-        if len(saved) >= limit:
-            break
+    url_map: Dict[str, str] = {}
+
+    async def download_wave(urls_batch: List[str]) -> None:
+        if not urls_batch:
+            return
+        results = await asyncio.gather(
+            *(_download_and_save_jpeg(client, u, q) for u in urls_batch)
+        )
+        for fn, src_url in zip(results, urls_batch):
+            if fn and fn not in saved:
+                saved.append(fn)
+                url_map[fn] = src_url
+            if len(saved) >= limit:
+                break
+
+    await download_wave(candidate_urls[:limit])
+    if len(saved) < limit and len(candidate_urls) > limit:
+        await download_wave(candidate_urls[limit : limit + 4])
+    return saved, url_map
+
+
+async def fetch_candidate_images(
+    client: httpx.AsyncClient, query: str, limit: int = 4
+) -> List[str]:
+    """Fetch up to `limit` clean JPEG photos from Wikipedia PageImages + Wikimedia Commons."""
+    saved, _ = await fetch_candidate_images_with_urls(client, query, limit=limit)
     return saved
+
+
+def _restore_data_url_jpeg(data_url: str, filename: str) -> Optional[str]:
+    """Decode a base64 data URL (e.g. from an uploaded image) and write it to MEDIA_DIR."""
+    if not data_url or not filename or not re.match(r"^[A-Za-z0-9._-]+$", filename):
+        return None
+    try:
+        payload = data_url.split(",", 1)[1] if "," in data_url else data_url
+        raw = base64.b64decode(payload)
+        if len(raw) < 100:
+            return None
+        out_path = os.path.join(MEDIA_DIR, filename)
+        with open(out_path, "wb") as f:
+            f.write(raw)
+        return filename
+    except Exception:
+        return None
+
+
+def _extract_img_src(html: str) -> str:
+    m = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', html or "", flags=re.IGNORECASE)
+    return os.path.basename(m.group(1).strip()) if m else ""
+
+
+async def ensure_card_media_on_disk(cards: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Guarantee every card's image and TTS audio files exist in MEDIA_DIR before building an .apkg.
+    Self-heals ephemeral disk wipes (e.g. Render free-tier spin-downs or redeploys) by:
+      1. Restoring uploaded images from imageDataUrls
+      2. Re-downloading selected Wikipedia/Commons images from imageUrls
+      3. Falling back to a fresh image search by imageQuery / Meaning
+      4. Regenerating missing TTS MP3s deterministically
+    """
+    if not cards:
+        return cards
+
+    def _has_media(fn: str, min_bytes: int = 500) -> bool:
+        if not fn:
+            return False
+        safe = os.path.basename(fn.strip())
+        path = os.path.join(MEDIA_DIR, safe)
+        return os.path.isfile(path) and os.path.getsize(path) >= min_bytes
+
+    async with httpx.AsyncClient() as client:
+        async def restore_one(raw_card: Dict[str, Any]) -> Dict[str, Any]:
+            card = dict(raw_card)
+
+            # 1. Restore missing image
+            image_file = (card.get("imageFile") or "").strip() or _extract_img_src(
+                str(card.get("SentenceImage") or "")
+            )
+            if image_file and not _has_media(image_file, min_bytes=500):
+                restored: Optional[str] = None
+                data_urls = card.get("imageDataUrls") or {}
+                if isinstance(data_urls, dict) and data_urls.get(image_file):
+                    restored = _restore_data_url_jpeg(data_urls[image_file], image_file)
+
+                if not restored:
+                    img_urls = card.get("imageUrls") or {}
+                    src_url = img_urls.get(image_file) if isinstance(img_urls, dict) else None
+                    if src_url:
+                        restored = await _download_and_save_jpeg(
+                            client,
+                            src_url,
+                            str(card.get("imageQuery") or ""),
+                            exact_filename=image_file,
+                        )
+
+                if not restored:
+                    fallback_q = (
+                        str(card.get("imageQuery") or "").strip()
+                        or _clean_image_search_term(str(card.get("Meaning") or ""))
+                        or str(card.get("Meaning") or "").strip()
+                    )
+                    if fallback_q:
+                        fresh_imgs, _ = await fetch_candidate_images_with_urls(
+                            client, fallback_q, limit=1
+                        )
+                        if fresh_imgs:
+                            restored = fresh_imgs[0]
+
+                if restored and _has_media(restored, min_bytes=500):
+                    card["imageFile"] = restored
+                    card["SentenceImage"] = f'<img src="{restored}">'
+                else:
+                    # Never emit a broken <img src="..."> into the exported .apkg
+                    card["imageFile"] = ""
+                    card["SentenceImage"] = ""
+
+            # 2. Restore missing word TTS audio
+            audio_file = (card.get("audioFile") or "").strip()
+            word_simp = str(card.get("Simplified") or "").strip()
+            if (audio_file or card.get("Audio")) and not _has_media(audio_file, min_bytes=500):
+                if word_simp:
+                    regen = await generate_tts_mp3(client, word_simp, prefix="kv_w")
+                    if regen:
+                        card["audioFile"] = regen
+                        card["Audio"] = f"[sound:{regen}]"
+                    else:
+                        card["audioFile"] = ""
+                        card["Audio"] = ""
+
+            # 3. Restore missing sentence TTS audio
+            sent_audio_file = (card.get("sentenceAudioFile") or "").strip()
+            raw_sent = re.sub(r"<[^>]+>", "", str(card.get("SentenceSimplified") or "")).strip()
+            if (sent_audio_file or card.get("SentenceAudio")) and not _has_media(
+                sent_audio_file, min_bytes=500
+            ):
+                if raw_sent:
+                    regen = await generate_tts_mp3(client, raw_sent, prefix="kv_s")
+                    if regen:
+                        card["sentenceAudioFile"] = regen
+                        card["SentenceAudio"] = f"[sound:{regen}]"
+                    else:
+                        card["sentenceAudioFile"] = ""
+                        card["SentenceAudio"] = ""
+
+            return card
+
+        return list(await asyncio.gather(*(restore_one(c) for c in cards)))
 
 
 async def autofill_card(word_input: str, sentence_input: str = "") -> Dict[str, Any]:
@@ -1137,16 +1379,18 @@ async def autofill_card(word_input: str, sentence_input: str = "") -> Dict[str, 
             fallback_en = f'I learned the word "{_clean_image_search_term(meaning) or word_simp}" today.'
             return fallback_zh, fallback_en
 
-        (sent_zh, sent_en), candidate_images = await asyncio.gather(
+        (sent_zh, sent_en), (candidate_images, candidate_image_urls) = await asyncio.gather(
             resolve_sentence(),
-            fetch_candidate_images(client, image_query, limit=4),
+            fetch_candidate_images_with_urls(client, image_query, limit=4),
         )
 
         # If first image search returned nothing and we have an English sentence, try a broader keyword
         if not candidate_images and sent_en:
             words_en = [w for w in re.findall(r"[A-Za-z]{4,}", sent_en) if w.lower() not in ("this", "that", "with", "have", "from", "they", "what", "today", "learned", "word")]
             if words_en:
-                candidate_images = await fetch_candidate_images(client, words_en[0], limit=4)
+                candidate_images, candidate_image_urls = await fetch_candidate_images_with_urls(
+                    client, words_en[0], limit=4
+                )
 
         sent_fields = format_sentence_variants(sent_zh, word_simp, word_trad)
 
@@ -1184,6 +1428,286 @@ async def autofill_card(word_input: str, sentence_input: str = "") -> Dict[str, 
             "sentenceAudioFile": sent_audio_file,
             "imageFile": chosen_image,
             "candidateImages": candidate_images,
+            "imageUrls": candidate_image_urls,
             "imageQuery": image_query,
             "inputLanguage": "zh" if is_zh_input else "en",
         }
+
+
+AI_PROVIDER_PRESETS: Dict[str, Tuple[str, str]] = {
+    "deepseek": ("https://api.deepseek.com/chat/completions", "deepseek-chat"),
+    "openai": ("https://api.openai.com/v1/chat/completions", "gpt-4o-mini"),
+    "gemini": (
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "gemini-2.5-flash",
+    ),
+}
+
+AI_REVIEW_SYSTEM_PROMPT = """You are an expert Mandarin Chinese (HSK) flashcard editor.
+You will receive a JSON array of flashcards. For each card, check:
+1. Does `Simplified` accurately match `Meaning` (and `inputWord`)?
+2. Is `Part of speech` accurate (e.g. noun, verb, adjective, adverb, phrase)?
+3. Does `SentenceSimplified` use the EXACT target word in its intended `Meaning` (NOT an idiom, unrelated compound, or transliterated name — e.g. do NOT use 炒鱿鱼 "get fired" for 炒 "to stir-fry")? Is it natural, everyday, learner-friendly Mandarin (6-22 characters)?
+4. Does `SentenceMeaning` accurately and naturally translate `SentenceSimplified`?
+5. Is `imageQuery` a crisp, concrete 1-3 word English visual search phrase for a photo representing the card's meaning?
+
+CRITICAL RULE:
+- ONLY fix cards that genuinely have an error, unnatural/idiomatic-mismatch sentence, bad translation, wrong part of speech, or broken/poor imageQuery.
+- If a card is already accurate, natural, and well-aligned, set `"needs_fix": false` and DO NOT change it.
+
+Respond ONLY with valid JSON matching this exact schema:
+{
+  "results": [
+    {
+      "id": "<card id>",
+      "needs_fix": true | false,
+      "reason": "<short 4-12 word explanation if needs_fix is true, else empty string>",
+      "Simplified": "<corrected simplified Chinese word, or omit if unchanged>",
+      "Meaning": "<corrected concise English meaning, or omit if unchanged>",
+      "Part of speech": "<corrected POS, or omit if unchanged>",
+      "SentenceSimplified": "<corrected plain Simplified Chinese sentence without HTML tags, MUST contain the target Simplified word, or omit if unchanged>",
+      "SentenceMeaning": "<corrected natural English translation of SentenceSimplified, or omit if unchanged>",
+      "imageQuery": "<corrected 1-3 word English photo search query, or omit if unchanged>"
+    }
+  ]
+}"""
+
+
+def _resolve_ai_endpoint(
+    provider: str, model: str = "", base_url: str = ""
+) -> Tuple[str, str]:
+    prov = (provider or "deepseek").strip().lower()
+    if prov in AI_PROVIDER_PRESETS:
+        default_url, default_model = AI_PROVIDER_PRESETS[prov]
+        endpoint = (base_url or "").strip() or default_url
+        chosen_model = (model or "").strip() or default_model
+    else:
+        endpoint = (base_url or "").strip()
+        if not endpoint:
+            raise ValueError("Please provide an API Base URL for custom providers.")
+        if not endpoint.endswith("/chat/completions"):
+            endpoint = endpoint.rstrip("/") + "/chat/completions"
+        chosen_model = (model or "").strip()
+        if not chosen_model:
+            raise ValueError("Please provide a model name for custom providers.")
+    return endpoint, chosen_model
+
+
+def _extract_json_object(raw_text: str) -> Dict[str, Any]:
+    text = (raw_text or "").strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*", "", text)
+        text = re.sub(r"\s*```$", "", text).strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start != -1 and end > start:
+            return json.loads(text[start : end + 1])
+        raise
+
+
+async def review_and_fix_cards(
+    cards: List[Dict[str, Any]],
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+) -> List[Dict[str, Any]]:
+    """
+    Review flashcards with an OpenAI-compatible LLM (DeepSeek, OpenAI, Gemini, or custom).
+    Only modifies cards that have actual issues, then deterministically recomputes
+    Pinyin/Traditional/Cloze and regenerates affected TTS audio or photos.
+    """
+    key = (api_key or "").strip()
+    if not key:
+        raise ValueError("Please enter an API key in Settings first.")
+    if not cards:
+        return []
+
+    cedict.load()
+    endpoint, chosen_model = _resolve_ai_endpoint(provider, model=model, base_url=base_url)
+
+    async with httpx.AsyncClient() as client:
+        # Process in chunks of 12 cards for speed & clean JSON output
+        all_verdicts: Dict[str, Dict[str, Any]] = {}
+        chunk_size = 12
+        for start in range(0, len(cards), chunk_size):
+            chunk = cards[start : start + chunk_size]
+            compact_payload = [
+                {
+                    "id": str(c.get("id") or ""),
+                    "inputWord": str(c.get("inputWord") or ""),
+                    "Simplified": str(c.get("Simplified") or ""),
+                    "Pinyin.1": str(c.get("Pinyin.1") or ""),
+                    "Meaning": str(c.get("Meaning") or ""),
+                    "Part of speech": str(c.get("Part of speech") or ""),
+                    "SentenceSimplified": re.sub(
+                        r"<[^>]+>", "", str(c.get("SentenceSimplified") or "")
+                    ).strip(),
+                    "SentenceMeaning": str(c.get("SentenceMeaning") or ""),
+                    "imageQuery": str(c.get("imageQuery") or ""),
+                }
+                for c in chunk
+            ]
+
+            body: Dict[str, Any] = {
+                "model": chosen_model,
+                "temperature": 0.2,
+                "messages": [
+                    {"role": "system", "content": AI_REVIEW_SYSTEM_PROMPT},
+                    {
+                        "role": "user",
+                        "content": json.dumps({"cards": compact_payload}, ensure_ascii=False),
+                    },
+                ],
+                "response_format": {"type": "json_object"},
+            }
+
+            try:
+                resp = await client.post(
+                    endpoint,
+                    headers={
+                        "Authorization": f"Bearer {key}",
+                        "Content-Type": "application/json",
+                    },
+                    json=body,
+                    timeout=60.0,
+                )
+            except httpx.TimeoutException:
+                raise RuntimeError("AI provider timed out. Please try again.")
+            except Exception as e:
+                raise RuntimeError(f"Could not reach AI provider: {e}")
+
+            if resp.status_code == 401:
+                raise ValueError("Invalid API key. Check your key in Settings.")
+            if resp.status_code == 402:
+                raise ValueError("Insufficient API balance on your provider account.")
+            if resp.status_code == 429:
+                raise RuntimeError("AI provider rate limit reached. Please wait a moment and retry.")
+            if resp.status_code >= 400:
+                detail = resp.text[:220]
+                raise RuntimeError(f"AI provider error ({resp.status_code}): {detail}")
+
+            data = resp.json()
+            content = (
+                ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+            )
+            parsed = _extract_json_object(content)
+            for item in parsed.get("results") or []:
+                cid = str(item.get("id") or "")
+                if cid:
+                    all_verdicts[cid] = item
+
+        # Apply verified fixes concurrently (recomputing pinyin/variants + regenerating audio/images)
+        async def apply_fix(card: Dict[str, Any]) -> Dict[str, Any]:
+            cid = str(card.get("id") or "")
+            verdict = all_verdicts.get(cid)
+            if not verdict or not verdict.get("needs_fix"):
+                return {"id": cid, "changed": False, "reason": "", "updates": {}}
+
+            orig_simp = str(card.get("Simplified") or "").strip()
+            orig_meaning = str(card.get("Meaning") or "").strip()
+            orig_pos = str(card.get("Part of speech") or "").strip()
+            orig_sent_zh = re.sub(
+                r"<[^>]+>", "", str(card.get("SentenceSimplified") or "")
+            ).strip()
+            orig_sent_en = str(card.get("SentenceMeaning") or "").strip()
+            orig_img_q = str(card.get("imageQuery") or "").strip()
+
+            new_simp = to_simplified(str(verdict.get("Simplified") or "").strip()) or orig_simp
+            new_meaning = str(verdict.get("Meaning") or "").strip() or orig_meaning
+            new_pos = str(verdict.get("Part of speech") or "").strip() or orig_pos
+            new_sent_zh = (
+                to_simplified(
+                    re.sub(r"<[^>]+>", "", str(verdict.get("SentenceSimplified") or "")).strip()
+                )
+                or orig_sent_zh
+            )
+            new_sent_en = str(verdict.get("SentenceMeaning") or "").strip() or orig_sent_en
+            new_img_q = str(verdict.get("imageQuery") or "").strip() or orig_img_q
+
+            word_changed = new_simp != orig_simp
+            sent_changed = new_sent_zh != orig_sent_zh
+            img_q_changed = new_img_q.lower() != orig_img_q.lower()
+            anything_changed = (
+                word_changed
+                or sent_changed
+                or img_q_changed
+                or new_meaning != orig_meaning
+                or new_pos != orig_pos
+                or new_sent_en != orig_sent_en
+            )
+            if not anything_changed:
+                return {"id": cid, "changed": False, "reason": "", "updates": {}}
+
+            updates: Dict[str, Any] = {
+                "Simplified": new_simp,
+                "Meaning": new_meaning,
+                "Part of speech": new_pos,
+                "SentenceMeaning": new_sent_en,
+                "imageQuery": new_img_q,
+            }
+
+            word_trad = str(card.get("Traditional") or "").strip()
+            if word_changed:
+                ced = cedict.lookup_chinese(new_simp)
+                if ced:
+                    word_trad = ced["traditional"]
+                    updates["Traditional"] = word_trad
+                    updates["Pinyin.1"] = ced["pinyin_marked"]
+                    updates["Pinyin.2"] = ced["pinyin_num"]
+                    updates["Homophone"] = ced["homophone"]
+                    updates["Homograph"] = ced["homograph"]
+                else:
+                    word_trad = to_traditional(new_simp)
+                    py1, py2 = chinese_word_pinyin(new_simp)
+                    updates["Traditional"] = word_trad
+                    updates["Pinyin.1"] = py1
+                    updates["Pinyin.2"] = py2
+
+            if word_changed or sent_changed:
+                sv = format_sentence_variants(new_sent_zh, new_simp, word_trad)
+                updates["SentenceSimplified"] = sv["SentenceSimplified"]
+                updates["SentenceTraditional"] = sv["SentenceTraditional"]
+                updates["SentenceSimplifiedCloze"] = sv["SentenceSimplifiedCloze"]
+                updates["SentenceTraditionalCloze"] = sv["SentenceTraditionalCloze"]
+                updates["SentencePinyin.1"] = sv["SentencePinyin.1"]
+                updates["SentencePinyin.2"] = sv["SentencePinyin.2"]
+
+            # Regenerate affected audio / images concurrently
+            need_word_audio = word_changed or not str(card.get("audioFile") or "").strip()
+            need_sent_audio = sent_changed or not str(card.get("sentenceAudioFile") or "").strip()
+            need_image = img_q_changed or not str(card.get("imageFile") or "").strip()
+
+            async def _noop_str() -> str:
+                return ""
+
+            async def _noop_imgs() -> Tuple[List[str], Dict[str, str]]:
+                return [], {}
+
+            w_audio, s_audio, (new_imgs, new_img_urls) = await asyncio.gather(
+                generate_tts_mp3(client, new_simp, prefix="kv_w") if need_word_audio else _noop_str(),
+                generate_tts_mp3(client, new_sent_zh, prefix="kv_s") if need_sent_audio else _noop_str(),
+                fetch_candidate_images_with_urls(client, new_img_q, limit=4)
+                if (need_image and new_img_q)
+                else _noop_imgs(),
+            )
+
+            if need_word_audio and w_audio:
+                updates["audioFile"] = w_audio
+                updates["Audio"] = f"[sound:{w_audio}]"
+            if need_sent_audio and s_audio:
+                updates["sentenceAudioFile"] = s_audio
+                updates["SentenceAudio"] = f"[sound:{s_audio}]"
+            if need_image and new_imgs:
+                updates["imageFile"] = new_imgs[0]
+                updates["SentenceImage"] = f'<img src="{new_imgs[0]}">'
+                updates["candidateImages"] = new_imgs
+                updates["imageUrls"] = {**(card.get("imageUrls") or {}), **new_img_urls}
+
+            reason = str(verdict.get("reason") or "Improved card accuracy").strip()
+            return {"id": cid, "changed": True, "reason": reason, "updates": updates}
+
+        return list(await asyncio.gather(*(apply_fix(c) for c in cards)))

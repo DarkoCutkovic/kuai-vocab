@@ -1,4 +1,4 @@
-import type { AutofillResponse, CardDirection, VocabCard } from "./types";
+import type { AiSettings, AutofillResponse, CardDirection, VocabCard } from "./types";
 
 export const DEFAULT_DECK_NAME = "Chinese::02_Daily Learned Words";
 
@@ -70,7 +70,10 @@ export async function recomputeSentence(
   return res.json();
 }
 
-export async function searchImages(query: string, limit = 6): Promise<string[]> {
+export async function searchImages(
+  query: string,
+  limit = 6
+): Promise<{ images: string[]; imageUrls: Record<string, string> }> {
   const res = await fetch("/api/search-images", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -78,12 +81,12 @@ export async function searchImages(query: string, limit = 6): Promise<string[]> 
   });
   if (!res.ok) throw new Error("Image search failed");
   const data = await res.json();
-  return data.images || [];
+  return { images: data.images || [], imageUrls: data.imageUrls || {} };
 }
 
 export async function uploadImage(
   file: File
-): Promise<{ filename: string; field: string }> {
+): Promise<{ filename: string; field: string; dataUrl?: string }> {
   const form = new FormData();
   form.append("file", file);
   const res = await fetch("/api/upload-image", {
@@ -95,6 +98,36 @@ export async function uploadImage(
     throw new Error(err.detail || "Image upload failed");
   }
   return res.json();
+}
+
+export interface AiReviewResultItem {
+  id: string;
+  changed: boolean;
+  reason: string;
+  updates: Partial<VocabCard>;
+}
+
+export async function aiReviewCards(
+  cards: VocabCard[],
+  settings: AiSettings
+): Promise<AiReviewResultItem[]> {
+  const res = await fetch("/api/ai-review", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      cards,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `AI review failed (${res.status})`);
+  }
+  const data = await res.json();
+  return data.results || [];
 }
 
 export async function exportApkg(

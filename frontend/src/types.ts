@@ -1,4 +1,12 @@
 export type CardDirection = "en-to-zh" | "zh-to-en" | "both";
+export type AiProvider = "deepseek" | "openai" | "gemini" | "custom";
+
+export interface AiSettings {
+  provider: AiProvider;
+  apiKey: string;
+  model: string;
+  baseUrl: string;
+}
 
 export interface VocabCard {
   id: string;
@@ -33,8 +41,11 @@ export interface VocabCard {
   sentenceAudioFile: string;
   imageFile: string;
   candidateImages: string[];
+  imageUrls?: Record<string, string>;
+  imageDataUrls?: Record<string, string>;
   imageQuery: string;
   inputLanguage?: "zh" | "en";
+  aiFixedReason?: string;
 }
 
 export type AutofillResponse = Omit<

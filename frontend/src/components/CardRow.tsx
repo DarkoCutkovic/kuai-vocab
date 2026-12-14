@@ -1,4 +1,4 @@
-import { AlertCircle, Image as ImageIcon, RotateCcw, SlidersHorizontal, Trash2 } from "lucide-react";
+import { AlertCircle, Image as ImageIcon, RotateCcw, SlidersHorizontal, Sparkles, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { mediaUrl } from "../api";
 import type { VocabCard } from "../types";
@@ -94,6 +94,12 @@ export function CardRow({ card, onInspect, onRemove, onRetry }: CardRowProps) {
               <span className="vocab-pinyin">{card["Pinyin.1"]}</span>
               {card["Part of speech"] && (
                 <span className="vocab-pos">{card["Part of speech"]}</span>
+              )}
+              {card.aiFixedReason && (
+                <span className="vocab-ai-badge" title={card.aiFixedReason}>
+                  <Sparkles size={11} />
+                  AI fixed
+                </span>
               )}
             </div>
             <div className="vocab-meaning" title={card.Meaning}>

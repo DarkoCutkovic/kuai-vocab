@@ -6,17 +6,49 @@ import {
   Loader2,
   Pencil,
   Plus,
+  Settings,
+  Wand2,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { autofillWord, DEFAULT_DECK_NAME, exportApkg } from "./api";
+import { aiReviewCards, autofillWord, DEFAULT_DECK_NAME, exportApkg } from "./api";
 import { CardInspectorSheet } from "./components/CardInspectorSheet";
 import { CardRow } from "./components/CardRow";
-import type { CardDirection, VocabCard } from "./types";
+import { SettingsModal } from "./components/SettingsModal";
+import type { AiSettings, CardDirection, VocabCard } from "./types";
 
 const CJK_RE = /[\u4e00-\u9fff]/;
 const DECK_STORAGE_KEY = "kuai-vocab:deck-name";
 const DIR_STORAGE_KEY = "kuai-vocab:card-direction";
+const AI_STORAGE_KEY = "kuai-vocab:ai-settings";
+
+const DEFAULT_AI_SETTINGS: AiSettings = {
+  provider: "deepseek",
+  apiKey: "",
+  model: "",
+  baseUrl: "",
+};
+
+function loadSavedAiSettings(): AiSettings {
+  try {
+    const raw = window.localStorage.getItem(AI_STORAGE_KEY);
+    if (!raw) return DEFAULT_AI_SETTINGS;
+    const parsed = JSON.parse(raw);
+    const prov = parsed?.provider;
+    const validProv =
+      prov === "deepseek" || prov === "openai" || prov === "gemini" || prov === "custom"
+        ? prov
+        : "deepseek";
+    return {
+      provider: validProv,
+      apiKey: typeof parsed?.apiKey === "string" ? parsed.apiKey : "",
+      model: typeof parsed?.model === "string" ? parsed.model : "",
+      baseUrl: typeof parsed?.baseUrl === "string" ? parsed.baseUrl : "",
+    };
+  } catch {
+    return DEFAULT_AI_SETTINGS;
+  }
+}
 
 const DIRECTION_OPTIONS: Array<{ value: CardDirection; label: string; title: string }> = [
   { value: "en-to-zh", label: "EN → 中文", title: "Front: English · Back: Chinese (default HSK format)" },
@@ -127,6 +159,16 @@ export default function App() {
   const [exportState, setExportState] = useState<"idle" | "exporting" | "done">("idle");
   const [exportError, setExportError] = useState("");
 
+  const [aiSettings, setAiSettings] = useState<AiSettings>(loadSavedAiSettings);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [aiReviewing, setAiReviewing] = useState(false);
+  const [aiNotice, setAiNotice] = useState<{ kind: "info" | "error"; text: string } | null>(
+    null
+  );
+  const aiNoticeTimerRef = useRef<number | null>(null);
+
+  const hasAiKey = aiSettings.apiKey.trim().length > 0;
+
   const [undoToast, setUndoToast] = useState<{
     card: VocabCard;
     index: number;
@@ -180,6 +222,14 @@ export default function App() {
   }, [direction]);
 
   useEffect(() => {
+    try {
+      window.localStorage.setItem(AI_STORAGE_KEY, JSON.stringify(aiSettings));
+    } catch {
+      // Ignore storage failures in private browsing
+    }
+  }, [aiSettings]);
+
+  useEffect(() => {
     if (!deckOpen) return;
     setDeckDraft(deckName);
     const focusTimer = window.setTimeout(() => deckInputRef.current?.select(), 40);
@@ -217,6 +267,7 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current);
+      if (aiNoticeTimerRef.current) window.clearTimeout(aiNoticeTimerRef.current);
     };
   }, []);
 
@@ -362,6 +413,53 @@ export default function App() {
     }
   };
 
+  const handleAiReview = async () => {
+    if (!hasAiKey || readyCards.length === 0 || aiReviewing) return;
+    setAiReviewing(true);
+    setAiNotice(null);
+    if (aiNoticeTimerRef.current) window.clearTimeout(aiNoticeTimerRef.current);
+    try {
+      const results = await aiReviewCards(readyCards, aiSettings);
+      const fixMap = new Map(
+        results.filter((r) => r.changed).map((r) => [r.id, r])
+      );
+      if (fixMap.size > 0) {
+        setCards((prev) =>
+          prev.map((c) => {
+            const fix = fixMap.get(c.id);
+            if (!fix) return c;
+            return {
+              ...c,
+              ...fix.updates,
+              aiFixedReason: fix.reason || "Improved by AI review",
+            };
+          })
+        );
+        setAiNotice({
+          kind: "info",
+          text: `AI checked ${readyCards.length} ${
+            readyCards.length === 1 ? "card" : "cards"
+          } · fixed ${fixMap.size}`,
+        });
+      } else {
+        setAiNotice({
+          kind: "info",
+          text: `AI checked ${readyCards.length} ${
+            readyCards.length === 1 ? "card" : "cards"
+          } · all look good, no fixes needed`,
+        });
+      }
+      aiNoticeTimerRef.current = window.setTimeout(() => setAiNotice(null), 6500);
+    } catch (err) {
+      setAiNotice({
+        kind: "error",
+        text: err instanceof Error ? err.message : "AI review failed",
+      });
+    } finally {
+      setAiReviewing(false);
+    }
+  };
+
   return (
     <>
       {/* Translucent Floating Header (§12 Materials & depth) */}
@@ -434,41 +532,58 @@ export default function App() {
             </AnimatePresence>
           </div>
 
-          <button
-            type="button"
-            className={`export-btn pressable${exportState === "done" ? " success" : ""}`}
-            onClick={handleExport}
-            disabled={readyCards.length === 0 || exportState === "exporting"}
-          >
-            {exportState === "exporting" ? (
-              <>
-                <Loader2 size={15} className="spin" />
-                <span>Packaging…</span>
-              </>
-            ) : exportState === "done" ? (
-              <>
-                <Check size={15} strokeWidth={2.5} />
-                <span>Exported .apkg</span>
-              </>
-            ) : (
-              <>
-                <Download size={15} strokeWidth={2.2} />
-                <span>
-                  {readyCards.length === 0
-                    ? "Export .apkg"
-                    : (() => {
-                        const totalCards =
-                          direction === "both"
-                            ? readyCards.length * 2
-                            : readyCards.length;
-                        return `Export ${totalCards} ${
-                          totalCards === 1 ? "Card" : "Cards"
-                        }`;
-                      })()}
-                </span>
-              </>
-            )}
-          </button>
+          <div className="header-right">
+            <button
+              type="button"
+              className={`export-btn pressable${exportState === "done" ? " success" : ""}`}
+              onClick={handleExport}
+              disabled={readyCards.length === 0 || exportState === "exporting"}
+            >
+              {exportState === "exporting" ? (
+                <>
+                  <Loader2 size={15} className="spin" />
+                  <span>Packaging…</span>
+                </>
+              ) : exportState === "done" ? (
+                <>
+                  <Check size={15} strokeWidth={2.5} />
+                  <span>Exported .apkg</span>
+                </>
+              ) : (
+                <>
+                  <Download size={15} strokeWidth={2.2} />
+                  <span>
+                    {readyCards.length === 0
+                      ? "Export .apkg"
+                      : (() => {
+                          const totalCards =
+                            direction === "both"
+                              ? readyCards.length * 2
+                              : readyCards.length;
+                          return `Export ${totalCards} ${
+                            totalCards === 1 ? "Card" : "Cards"
+                          }`;
+                        })()}
+                  </span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              className={`settings-icon-btn pressable${hasAiKey ? " configured" : ""}`}
+              onClick={() => setSettingsOpen(true)}
+              title={
+                hasAiKey
+                  ? `AI Settings (${aiSettings.provider} connected)`
+                  : "Settings — Add DeepSeek / AI API key"
+              }
+              aria-label="Open AI settings"
+            >
+              <Settings size={17} strokeWidth={2} />
+              {hasAiKey && <span className="settings-active-dot" aria-hidden="true" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -659,6 +774,27 @@ export default function App() {
               {loadingCount > 0 ? ` (${loadingCount} autofilling…)` : ""}
             </h2>
             <div className="queue-header-right">
+              {hasAiKey && readyCards.length > 0 && (
+                <button
+                  type="button"
+                  className="ai-wand-btn pressable"
+                  onClick={handleAiReview}
+                  disabled={aiReviewing}
+                  title="Review all queued cards with AI and fix only the ones with errors or awkward sentences"
+                >
+                  {aiReviewing ? (
+                    <>
+                      <Loader2 size={14} className="spin" />
+                      <span>Checking…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Wand2 size={14} strokeWidth={2.2} />
+                      <span>AI Fix</span>
+                    </>
+                  )}
+                </button>
+              )}
               <div
                 className="dir-segmented"
                 role="radiogroup"
@@ -700,6 +836,23 @@ export default function App() {
             </div>
           </div>
 
+          {aiNotice && (
+            <div
+              role="status"
+              className={`ai-notice${aiNotice.kind === "error" ? " error" : ""}`}
+            >
+              <span>{aiNotice.text}</span>
+              <button
+                type="button"
+                className="ai-notice-close"
+                onClick={() => setAiNotice(null)}
+                aria-label="Dismiss notice"
+              >
+                ×
+              </button>
+            </div>
+          )}
+
           {cards.length === 0 ? (
             <div className="empty-state">
               <Layers size={28} strokeWidth={1.6} style={{ opacity: 0.45 }} />
@@ -740,6 +893,17 @@ export default function App() {
           )}
         </section>
       </motion.main>
+
+      {/* Settings Modal */}
+      <AnimatePresence>
+        {settingsOpen && (
+          <SettingsModal
+            settings={aiSettings}
+            onSave={setAiSettings}
+            onClose={() => setSettingsOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Gesture-driven Inspector Sheet */}
       <AnimatePresence>

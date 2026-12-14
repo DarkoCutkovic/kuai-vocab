@@ -171,11 +171,12 @@ export function CardInspectorSheet({
     if (!imgQuery.trim()) return;
     setSearchingImgs(true);
     try {
-      const imgs = await searchImages(imgQuery.trim(), 8);
+      const { images: imgs, imageUrls } = await searchImages(imgQuery.trim(), 8);
       if (imgs.length > 0) {
         onUpdate({
           ...card,
           candidateImages: imgs,
+          imageUrls: { ...(card.imageUrls || {}), ...imageUrls },
           imageQuery: imgQuery.trim(),
           imageFile: imgs[0],
           SentenceImage: `<img src="${imgs[0]}">`,
@@ -196,11 +197,15 @@ export function CardInspectorSheet({
         res.filename,
         ...card.candidateImages.filter((c) => c !== res.filename),
       ].slice(0, 8);
+      const nextDataUrls = res.dataUrl
+        ? { ...(card.imageDataUrls || {}), [res.filename]: res.dataUrl }
+        : card.imageDataUrls;
       onUpdate({
         ...card,
         imageFile: res.filename,
         SentenceImage: res.field,
         candidateImages: nextCandidates,
+        imageDataUrls: nextDataUrls,
       });
     } finally {
       setUploadingImg(false);

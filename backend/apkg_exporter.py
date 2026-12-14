@@ -1,5 +1,6 @@
 import hashlib
 import os
+import re
 import tempfile
 import time
 from typing import Any, Dict, List, Literal
@@ -188,14 +189,17 @@ def build_apkg(
     media_files: List[str] = []
     seen_media = set()
 
-    def register_media(filename: str) -> None:
+    def register_media(filename: str) -> bool:
         if not filename:
-            return
+            return False
         safe_name = os.path.basename(filename)
         full_path = os.path.join(media_dir, safe_name)
-        if os.path.isfile(full_path) and full_path not in seen_media:
-            seen_media.add(full_path)
-            media_files.append(full_path)
+        if os.path.isfile(full_path) and os.path.getsize(full_path) > 0:
+            if full_path not in seen_media:
+                seen_media.add(full_path)
+                media_files.append(full_path)
+            return True
+        return False
 
     stamp = time.strftime("%Y%m%d")
     for idx, card in enumerate(cards, start=1):
@@ -203,18 +207,25 @@ def build_apkg(
         audio_file = (card.get("audioFile") or "").strip()
         sent_audio_file = (card.get("sentenceAudioFile") or "").strip()
         image_file = (card.get("imageFile") or "").strip()
+        raw_img_field = str(card.get("SentenceImage") or "")
+        if not image_file and raw_img_field:
+            m_src = re.search(r'<img[^>]+src=["\']([^"\']+)["\']', raw_img_field, flags=re.IGNORECASE)
+            if m_src:
+                image_file = os.path.basename(m_src.group(1).strip())
 
-        audio_field = card.get("Audio") or (f"[sound:{audio_file}]" if audio_file else "")
-        sent_audio_field = card.get("SentenceAudio") or (
-            f"[sound:{sent_audio_file}]" if sent_audio_file else ""
-        )
-        image_field = card.get("SentenceImage") or (
-            f'<img src="{image_file}">' if image_file else ""
-        )
+        has_audio = register_media(audio_file)
+        has_sent_audio = register_media(sent_audio_file)
+        has_image = register_media(image_file)
 
-        register_media(audio_file)
-        register_media(sent_audio_file)
-        register_media(image_file)
+        audio_field = (
+            (card.get("Audio") or f"[sound:{audio_file}]") if has_audio else ""
+        )
+        sent_audio_field = (
+            (card.get("SentenceAudio") or f"[sound:{sent_audio_file}]") if has_sent_audio else ""
+        )
+        image_field = (
+            (raw_img_field or f'<img src="{image_file}">') if has_image else ""
+        )
 
         field_map = {
             "Key": key_val,

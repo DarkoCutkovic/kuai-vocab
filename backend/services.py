@@ -1900,19 +1900,115 @@ async def adjust_vocab_card_with_ai(
         return {"updates": updates, "summary": summary}
 
 
+def _find_related_grammar_cards(
+    current_point: Dict[str, Any],
+    all_points: List[Dict[str, Any]],
+    user_query: str = "",
+    limit: int = 8,
+) -> List[Dict[str, Any]]:
+    """Find the most semantically related existing grammar cards to `current_point` + `user_query`."""
+    cur_id = current_point.get("id")
+    cur_cluster = str(current_point.get("cluster_id") or "")
+    cur_subcat = str(current_point.get("subcategory") or "").lower()
+    cur_text = " ".join(
+        [
+            str(current_point.get("short_title") or ""),
+            str(current_point.get("when_to_use") or ""),
+            str(current_point.get("subcategory") or ""),
+        ]
+    )
+    cur_en_words = {
+        w
+        for w in re.findall(r"[a-z]{3,}", _ascii_lower(cur_text))
+        if w not in EN_GLOSS_STOPWORDS and w not in ("use", "used", "card", "chinese", "sentence", "sentences", "express", "saying", "action", "word", "words")
+    }
+
+    q_simp = to_simplified(user_query or "")
+    q_cjk_tokens = [t for t in CJK_TOKEN_RE.findall(q_simp) if len(t) >= 1]
+    q_en_words = {
+        w
+        for w in re.findall(r"[a-z]{3,}", _ascii_lower(user_query or ""))
+        if w not in EN_GLOSS_STOPWORDS and w not in ("card", "cards", "search", "find", "similar", "related", "existing", "difference", "differ", "between", "compare", "add", "this", "that", "there", "check", "have", "any", "topics")
+    }
+
+    scored: List[Tuple[float, Dict[str, Any]]] = []
+    for pt in all_points:
+        if pt.get("id") == cur_id:
+            continue
+        pat = str(pt.get("pattern") or "")
+        title = str(pt.get("short_title") or "")
+        when = str(pt.get("when_to_use") or "")
+        subcat = str(pt.get("subcategory") or "").lower()
+        score = 0.0
+
+        # Explicit Chinese mentions in user query get top priority (e.g. "compare with 如果")
+        for tok in q_cjk_tokens:
+            if tok in pat:
+                score += 24.0 * len(tok)
+            elif tok in title:
+                score += 10.0 * len(tok)
+
+        # Explicit English topic mentions in user query
+        hay_words = set(re.findall(r"[a-z]{3,}", _ascii_lower(title + " " + when + " " + subcat)))
+        if q_en_words:
+            score += len(q_en_words & hay_words) * 7.0
+
+        # Semantic overlap with the current card's meaning & subcategory
+        if cur_subcat and subcat == cur_subcat:
+            score += 8.0
+        elif cur_cluster and str(pt.get("cluster_id") or "") == cur_cluster:
+            score += 2.0
+
+        if cur_en_words:
+            score += len(cur_en_words & hay_words) * 3.5
+
+        if score > 2.5:
+            scored.append((score, pt))
+
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [
+        {
+            "id": p["id"],
+            "hsk_level": p.get("hsk_level", ""),
+            "pattern": p.get("pattern", ""),
+            "short_title": p.get("short_title", ""),
+            "subcategory": p.get("subcategory", ""),
+            "when_to_use": p.get("when_to_use", ""),
+            "how_to_use": p.get("how_to_use", ""),
+        }
+        for _, p in scored[:limit]
+    ]
+
+
 AI_ADJUST_GRAMMAR_PROMPT = """You are an expert Mandarin Chinese (HSK) grammar tutor.
-The user wants to adjust a single HSK grammar study card according to their custom instruction (e.g. simplify the explanation, add a nuance/mistake note, change/add example sentences, or make examples more conversational).
+The user wants to adjust a single HSK grammar study card according to their custom instruction (e.g. simplify the explanation, add a nuance/mistake note, compare/contrast with a related existing card, or change/add example sentences).
+You also receive `related_existing_cards` from the user's library so you can accurately reference and contrast related grammar points (like 要是 vs 如果).
 Keep explanations in clear, plain English without academic jargon, and ensure at least 3 diverse example sentences remain unless the user asked otherwise.
+
+FORMATTING FOR READABILITY:
+- Make `when_to_use` and `how_to_use` easy to scan — NEVER write a dense wall of prose.
+- Use short lines separated by `\n`, bullet points (`- `) for distinct uses/rules, `Formula: ...` or `Tip: ...` prefixes on their own lines, `**bold**` for key contrasts, and backticks (`` `...` ``) for patterns/formulas.
+
+CROSS-CARD UPDATES:
+- By default, ONLY update the current card.
+- ONLY if the user explicitly asks to ALSO update another existing card from `related_existing_cards` (e.g. "add the difference to both cards"), include an entry in `also_update_cards` with that card's `id` and its updated fields. Otherwise leave `also_update_cards` as `[]`.
 
 Respond ONLY with valid JSON matching this schema:
 {
-  "summary": "<short 4-12 word summary of what you changed>",
+  "summary": "<short 4-14 word summary of what you changed>",
   "short_title": "<updated concise plain-English title, or omit if unchanged>",
   "pattern": "<updated Chinese pattern, or omit if unchanged>",
   "when_to_use": "<updated English explanation of when to use this grammar point, or omit if unchanged>",
   "how_to_use": "<updated English rules & formula, or omit if unchanged>",
   "examples": [
     {"zh": "<Simplified Chinese sentence>", "en": "<Natural English translation>"}
+  ],
+  "also_update_cards": [
+    {
+      "id": <integer id from related_existing_cards>,
+      "when_to_use": "<updated when_to_use, or omit if unchanged>",
+      "how_to_use": "<updated how_to_use, or omit if unchanged>"
+    }
   ]
 }
 If `examples` does not need to change, omit `examples`."""
@@ -1925,12 +2021,18 @@ async def adjust_grammar_point_with_ai(
     api_key: str,
     model: str = "",
     base_url: str = "",
+    all_existing_points: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     instr = (instruction or "").strip()
     if not instr:
         raise ValueError("Please enter an instruction for the AI.")
 
     cedict.load()
+    related = _find_related_grammar_cards(
+        point, all_existing_points or [], user_query=instr, limit=8
+    )
+    by_id_existing = {p["id"]: p for p in (all_existing_points or [])}
+
     async with httpx.AsyncClient() as client:
         parsed = await _call_ai_json(
             client,
@@ -1942,6 +2044,7 @@ async def adjust_grammar_point_with_ai(
             user_payload={
                 "instruction": instr,
                 "grammar_point": {
+                    "id": point.get("id"),
                     "hsk_level": point.get("hsk_level", ""),
                     "pattern": point.get("pattern", ""),
                     "short_title": point.get("short_title", ""),
@@ -1952,6 +2055,7 @@ async def adjust_grammar_point_with_ai(
                         for e in (point.get("examples") or [])
                     ],
                 },
+                "related_existing_cards": related,
             },
         )
 
@@ -1974,58 +2078,95 @@ async def adjust_grammar_point_with_ai(
         if rebuilt:
             updated["examples"] = rebuilt
 
+    also_updated: List[Dict[str, Any]] = []
+    for item in parsed.get("also_update_cards") or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            oid = int(item.get("id"))
+        except (ValueError, TypeError):
+            continue
+        base_card = by_id_existing.get(oid)
+        if not base_card or oid == point.get("id"):
+            continue
+        patched = dict(base_card)
+        changed = False
+        for field in ("short_title", "pattern", "when_to_use", "how_to_use"):
+            val = str(item.get(field) or "").strip()
+            if val and val != patched.get(field):
+                patched[field] = val
+                changed = True
+        if changed:
+            also_updated.append(patched)
+
     summary = str(parsed.get("summary") or "Grammar note updated by AI").strip()
-    return {"point": updated, "summary": summary}
+    return {"point": updated, "also_updated": also_updated, "summary": summary}
 
 
-PRACTICE_PROMPT_SYSTEM = """You are a sharp Mandarin Chinese speaking coach designing an "Express Yourself" active-recall exercise for a specific HSK grammar card.
+PRACTICE_PROMPT_SYSTEM = """You are a Mandarin Chinese speaking coach designing an "Express Yourself" active-recall exercise for a specific HSK grammar card.
 
-GOAL: Train the learner to actually master the BOUNDARIES and DISTINCTIONS of this grammar point when speaking — not just produce a vague one-liner.
+GOAL: Emulate real-life speaking! Pose natural, conversational English sentences that convey the EXACT semantic meaning and cover ALL grounds / distinct use cases of this grammar card.
 
 RULES:
-1. Never reveal the Chinese characters or pinyin of the target grammar structure in your prompt.
-2. TEST THE BOUNDARIES & CONTRASTS:
-   - If the grammar card covers 2+ related/contrasting items (e.g. 会 vs 能, 才 vs 就, 有点儿 vs 一点儿, 又 vs 再, 小- vs 第-), explicitly ask the learner to differentiate between them! Tell them to write 2 short sentences — one for each distinct meaning/boundary (e.g. "Show the difference between a learned skill and physical/situational ability. Write one sentence about a skill you learned, and one about what you can or can't physically do right now.").
-   - If the grammar card covers a single structure with an important rule or boundary (e.g. 把 requiring a result/change, 过 for past life experience, 离合词 splitting with 了), explicitly frame the task so the learner must demonstrate that exact boundary.
-3. KEEP THE DESCRIPTION SHORT & CRISP:
-   - Write `intention` as 2–3 short, direct sentences (NEVER one giant run-on sentence). Make it crystal clear what the learner needs to build to pass the card.
-4. Provide 2 to 3 fresh, diverse, everyday English example ideas (`english_cues`) that clearly match the required boundary or contrast (e.g. for a contrast card, give paired cues that highlight each side of the distinction).
-5. Vary real-life topics (food, work, friends, travel, plans, feelings) and NEVER repeat any `avoid_repeating` prompts.
+1. COVER ALL GROUNDS OF THE CARD:
+   - Read the grammar card's `pattern`, `when_to_use`, and `how_to_use` carefully.
+   - Generate 2 to 4 natural, everyday English sentences (`sentences`) so EVERY distinct use case or contrast in the card is covered!
+   - Examples:
+     * For `会、能`: 1 sentence for a learned skill, 1 sentence for physical/situational ability.
+     * For `过` vs `了`: 1 sentence for past life experience ("have ever done"), 1 sentence for a completed action / change of state.
+     * For `小—、第—`: 1 sentence calling a younger friend affectionately by surname (with an English remark explaining the friendly address), 1 sentence using an ordinal number ("first / second").
+     * For a single-use structure: 2–3 diverse everyday sentences showing its key boundaries (e.g. affirmative + negative, or different real-life contexts).
+2. CLARIFY WITH REMARKS WHEN NEEDED:
+   - Whenever pure English alone would be ambiguous (e.g. `小 + Surname`, `把` disposal, `过` vs `了`, `才` vs `就`), add a short, crisp English `remark` right on that sentence explaining what nuance or tone to express. If the English sentence is already 100% clear on its own, set `remark` to `""`.
+3. NEVER SPOIL THE TARGET GRAMMAR:
+   - Never include the target Chinese grammar characters or pinyin in `intention`, `en`, `remark`, or `vocab_hints`!
+4. VOCAB HINTS FOR HOVER TOOLTIPS:
+   - For each English sentence, provide `vocab_hints`: 3 to 6 helpful content words/short phrases that appear VERBATIM in `en` (nouns, verbs, adjectives the learner might forget in Chinese — NEVER the target grammar word itself!).
+   - Each hint has: `word` (exact substring from `en`), `zh` (Simplified Chinese), `pinyin` (tone-marked), `meaning` (short English gloss).
+5. INTRO STYLE (`intention`) — PLAIN, CONVERSATIONAL, ZERO JARGON:
+   - Write `intention` as 1–2 short, natural, friendly English sentences explaining what this lets you express and roughly how it works — NEVER use academic linguistic jargon like "separable verb-object compounds", "aspect markers", "modifiers", "predicates", or "complements".
+   - Good style example: "In Chinese, some everyday action verbs split apart so you can slip 'how long' or 'how many times' right into the middle. Try it out with these sentences."
+   - Good style example: "You can use these to separate skills you've learned from what you're physically or situationally able to do right now. Practice telling them apart with these sentences."
+   - Never repeat `avoid_repeating` prompts.
 
 Respond ONLY with valid JSON matching this schema:
 {
-  "context_tag": "<1-2 word everyday context like 'Daily Life', 'Work', 'Friends', 'Travel'>",
-  "intention": "<2-3 short, punchy English sentences explaining what to express and what distinction/boundary to show, with NO Chinese characters>",
-  "english_cues": [
-    "<fresh natural English cue 1>",
-    "<fresh natural English cue 2>",
-    "<fresh natural English cue 3>"
+  "context_tag": "<1-2 word context like 'Daily Life', 'Work', 'Friends', 'Travel'>",
+  "intention": "<1-2 short English sentences introducing what to express, NO Chinese characters>",
+  "sentences": [
+    {
+      "en": "<natural conversational English sentence 1>",
+      "remark": "<optional short English clarification of nuance/intent, or empty string>",
+      "vocab_hints": [
+        {"word": "<exact word/phrase in en>", "zh": "<Simplified Chinese>", "pinyin": "<tone-marked pinyin>", "meaning": "<short English meaning>"}
+      ]
+    }
   ]
 }"""
 
 
 PRACTICE_EVALUATE_SYSTEM = """You are a supportive, sharp Mandarin Chinese speaking coach evaluating a learner's Chinese sentence(s) for an "Express Yourself" grammar exercise.
 
-Evaluate the learner's response on three things:
-1. BOUNDARIES & DISTINCTIONS: Did they accurately demonstrate the specific distinction or usage boundary asked for in the prompt (e.g. contrasting 会 for learned skill vs 能 for physical/situational ability, rather than mixing them up or skipping one)?
-2. GRAMMAR: Is the Chinese grammar correct?
+The learner was given 1 or more English sentences covering the distinct use cases of a grammar card, and may also have written extra sentences of their own.
+
+Evaluate ALL sentences the learner wrote on three things:
+1. COVERAGE & BOUNDARIES: Did they accurately express each posed use case and respect the grammar's distinctions/boundaries?
+2. GRAMMAR: Is each Chinese sentence grammatically correct?
 3. NATURALNESS: Does it sound natural to a native Mandarin speaker in everyday speech?
 
 RULES:
-- Write your explanation in concise, clear English using short sentences (2–4 sentences max). Be direct about WHY something is wrong, unnatural, or crosses a usage boundary — or briefly confirm what they nailed.
-- Always provide a natural, idiomatic Simplified Chinese version (`corrected_zh`) that cleanly demonstrates what the learner was trying to express (if the task asked for 2 contrasting sentences, provide both separated cleanly).
-- Choose `verdict`:
-  - "great": grammatically accurate, nails the target boundary/distinction, and sounds natural.
-  - "almost": understandable and close, with a minor grammar, boundary, or naturalness issue.
-  - "needs_work": missed the target structure/distinction, swapped contrasting words, or has a major grammar error.
-- Choose `suggested_rating` for FSRS (1=Again, 2=Hard, 3=Good, 4=Easy).
+- Write your explanation in concise, scannable English — NEVER a dense wall of text!
+- Use short lines separated by `\n`, numbered points (`1. ...`, `2. ...`) when addressing multiple sentences, `- ` bullets for quick tips, and `**bold**` for key words or fixes.
+- Provide natural, idiomatic Simplified Chinese version(s) in `corrected_sentences` — an array of objects, ONE per sentence (matching the sentences the learner wrote / the posed scenarios).
 
 Respond ONLY with valid JSON matching this schema:
 {
   "verdict": "great" | "almost" | "needs_work",
   "feedback": "<concise English explanation in short sentences>",
-  "corrected_zh": "<natural Simplified Chinese version>",
-  "corrected_en": "<natural English translation of corrected_zh>",
+  "corrected_sentences": [
+    {"zh": "<natural Simplified Chinese sentence 1>", "en": "<natural English translation 1>"},
+    {"zh": "<natural Simplified Chinese sentence 2>", "en": "<natural English translation 2>"}
+  ],
   "suggested_rating": 1 | 2 | 3 | 4
 }"""
 
@@ -2037,14 +2178,17 @@ async def generate_practice_prompt(
     model: str = "",
     base_url: str = "",
     previous_intentions: Optional[List[str]] = None,
+    custom_instruction: str = "",
+    current_prompt: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     key = (api_key or "").strip()
     if not key:
         raise ValueError("Please enter an API key in Settings to use Practice Mode.")
 
+    cedict.load()
     endpoint, chosen_model = _resolve_ai_endpoint(provider, model=model, base_url=base_url)
     seed = uuid.uuid4().hex[:8]
-    user_payload = {
+    user_payload: Dict[str, Any] = {
         "variation_seed": seed,
         "grammar_point": {
             "hsk_level": point.get("hsk_level", ""),
@@ -2054,11 +2198,21 @@ async def generate_practice_prompt(
             "how_to_use": point.get("how_to_use", ""),
             "reference_examples": [
                 {"zh": e.get("zh", ""), "en": e.get("en", "")}
-                for e in (point.get("examples") or [])[:3]
+                for e in (point.get("examples") or [])[:4]
             ],
         },
         "avoid_repeating": (previous_intentions or [])[-4:],
     }
+    if (custom_instruction or "").strip():
+        user_payload["user_adjustment_request"] = custom_instruction.strip()
+        if current_prompt:
+            user_payload["current_prompt"] = {
+                "intention": current_prompt.get("intention", ""),
+                "sentences": [
+                    {"en": s.get("en", ""), "remark": s.get("remark", "")}
+                    for s in (current_prompt.get("sentences") or [])
+                ],
+            }
 
     body: Dict[str, Any] = {
         "model": chosen_model,
@@ -2099,11 +2253,55 @@ async def generate_practice_prompt(
         content = (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
         parsed = _extract_json_object(content)
 
-    cues = [str(x).strip() for x in (parsed.get("english_cues") or []) if str(x).strip()]
+    # Extract target grammar tokens so hover hints never spoil the grammar answer
+    pattern_raw = str(point.get("pattern") or "")
+    target_tokens = {t for t in CJK_TOKEN_RE.findall(to_simplified(pattern_raw)) if t}
+
+    sentences_out: List[Dict[str, Any]] = []
+    for item in (parsed.get("sentences") or [])[:4]:
+        if not isinstance(item, dict):
+            continue
+        en_text = str(item.get("en") or "").strip()
+        if not en_text:
+            continue
+        remark = str(item.get("remark") or "").strip()
+        hints_out: List[Dict[str, str]] = []
+        seen_words: Set[str] = set()
+        for h in item.get("vocab_hints") or []:
+            if not isinstance(h, dict):
+                continue
+            w = str(h.get("word") or "").strip()
+            zh = to_simplified(str(h.get("zh") or "").strip())
+            meaning = str(h.get("meaning") or w).strip()
+            if not w or not zh or w.lower() in seen_words:
+                continue
+            # Never spoil the target grammar pattern in a vocab hint
+            if zh in target_tokens:
+                continue
+            if w.lower() not in en_text.lower():
+                continue
+            seen_words.add(w.lower())
+            py = str(h.get("pinyin") or "").strip()
+            if not py:
+                py, _ = chinese_word_pinyin(zh)
+            hints_out.append({"word": w, "zh": zh, "pinyin": py, "meaning": meaning})
+
+        sentences_out.append(
+            {
+                "en": en_text,
+                "remark": remark,
+                "vocab_hints": hints_out,
+            }
+        )
+
+    cues = [s["en"] for s in sentences_out] or [
+        str(x).strip() for x in (parsed.get("english_cues") or []) if str(x).strip()
+    ]
     return {
         "context_tag": str(parsed.get("context_tag") or "Everyday").strip(),
         "intention": str(parsed.get("intention") or point.get("when_to_use") or "").strip(),
-        "english_cues": cues[:3],
+        "sentences": sentences_out,
+        "english_cues": cues[:4],
     }
 
 
@@ -2116,6 +2314,7 @@ async def evaluate_practice_answer(
     api_key: str,
     model: str = "",
     base_url: str = "",
+    sentences: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     ans = (user_answer or "").strip()
     if not ans:
@@ -2140,7 +2339,12 @@ async def evaluate_practice_answer(
                 },
                 "prompt_given": {
                     "intention": intention,
-                    "english_cues": english_cues,
+                    "sentences": [
+                        {"en": s.get("en", ""), "remark": s.get("remark", "")}
+                        for s in (sentences or [])
+                    ]
+                    if sentences
+                    else [{"en": c, "remark": ""} for c in english_cues],
                 },
                 "user_answer": ans,
             },
@@ -2150,10 +2354,39 @@ async def evaluate_practice_answer(
     if verdict not in ("great", "almost", "needs_work"):
         verdict = "almost"
 
-    corrected_zh = to_simplified(str(parsed.get("corrected_zh") or "").strip())
-    corrected_pinyin = ""
-    if corrected_zh:
-        corrected_pinyin, _ = chinese_sentence_pinyin(corrected_zh)
+    corrected_sentences: List[Dict[str, str]] = []
+    raw_cs = parsed.get("corrected_sentences")
+    if isinstance(raw_cs, list):
+        for item in raw_cs:
+            if not isinstance(item, dict):
+                continue
+            zh = to_simplified(str(item.get("zh") or "").strip())
+            zh = re.sub(r"^\d+[\.\)、]\s*", "", zh).strip()
+            en = str(item.get("en") or "").strip()
+            en = re.sub(r"^\d+[\.\)]\s*", "", en).strip()
+            if not zh:
+                continue
+            py, _ = chinese_sentence_pinyin(zh)
+            corrected_sentences.append({"zh": zh, "pinyin": py, "en": en})
+
+    # Fallback if model returned legacy corrected_zh / corrected_en strings
+    if not corrected_sentences:
+        legacy_zh = to_simplified(str(parsed.get("corrected_zh") or "").strip())
+        legacy_en = str(parsed.get("corrected_en") or "").strip()
+        if legacy_zh:
+            zh_parts = [p.strip() for p in re.split(r"(?:\n+|\s*(?=\d+[\.\)、]\s*))", legacy_zh) if p.strip()]
+            en_parts = [p.strip() for p in re.split(r"(?:\n+|\s*(?=\d+[\.\)]\s*))", legacy_en) if p.strip()]
+            for i, zp in enumerate(zh_parts):
+                zc = re.sub(r"^\d+[\.\)、]\s*", "", zp).strip()
+                ec = re.sub(r"^\d+[\.\)]\s*", "", en_parts[i]).strip() if i < len(en_parts) else ""
+                if not zc:
+                    continue
+                py, _ = chinese_sentence_pinyin(zc)
+                corrected_sentences.append({"zh": zc, "pinyin": py, "en": ec})
+
+    corrected_zh = "\n".join(s["zh"] for s in corrected_sentences)
+    corrected_pinyin = "\n".join(s["pinyin"] for s in corrected_sentences)
+    corrected_en = "\n".join(s["en"] for s in corrected_sentences)
 
     try:
         suggested = int(parsed.get("suggested_rating") or 3)
@@ -2164,19 +2397,25 @@ async def evaluate_practice_answer(
     return {
         "verdict": verdict,
         "feedback": str(parsed.get("feedback") or "").strip(),
+        "corrected_sentences": corrected_sentences,
         "corrected_zh": corrected_zh,
         "corrected_pinyin": corrected_pinyin,
-        "corrected_en": str(parsed.get("corrected_en") or "").strip(),
+        "corrected_en": corrected_en,
         "suggested_rating": suggested,
     }
 
 
-PRACTICE_FOLLOWUP_SYSTEM = """You are a concise, expert Mandarin Chinese speaking tutor.
-The learner just finished an "Express Yourself" grammar exercise and is asking a follow-up question.
-Answer in clear, direct English (2–5 sentences unless they asked for more), giving natural Simplified Chinese examples with brief English glosses where helpful.
+PRACTICE_FOLLOWUP_SYSTEM = """You are a friendly, sharp Mandarin Chinese grammar tutor having a conversation with a learner.
+You also receive `related_existing_cards` — the closest grammar cards already in the user's HSK + custom library.
+If the user asks whether they have similar/related cards or asks how this compares to another grammar point, explicitly inspect `related_existing_cards`, name the relevant cards, clearly explain how they differ, and include their IDs in `referenced_card_ids`.
+
+Make your answer scannable and visually clear — NEVER dump a dense wall of text:
+- Use short paragraphs separated by `\n\n`, bullet points (`- `) for distinct rules/contrasts, `Tip: ...` or `Formula: ...` on its own line when helpful, and `**bold**` for key words.
+- Include natural Simplified Chinese examples in `examples` whenever helpful.
 Respond ONLY with valid JSON:
 {
-  "answer": "<clear English explanation answering the user's question>",
+  "answer": "<clear, scannable plain-English explanation with line breaks/bullets>",
+  "referenced_card_ids": [<optional integer ids from related_existing_cards that you discussed>],
   "examples": [
     {"zh": "<optional Simplified Chinese example>", "en": "<English translation>"}
   ]
@@ -2204,12 +2443,18 @@ async def practice_followup_chat(
     api_key: str,
     model: str = "",
     base_url: str = "",
+    all_existing_points: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     q = (question or "").strip()
     if not q:
         raise ValueError("Please enter a follow-up question.")
 
     cedict.load()
+    related = _find_related_grammar_cards(
+        point, all_existing_points or [], user_query=q, limit=8
+    )
+    related_by_id = {c["id"]: c for c in related}
+
     async with httpx.AsyncClient() as client:
         parsed = await _call_ai_json(
             client,
@@ -2220,12 +2465,14 @@ async def practice_followup_chat(
             system_prompt=PRACTICE_FOLLOWUP_SYSTEM,
             user_payload={
                 "grammar_point": {
+                    "id": point.get("id"),
                     "hsk_level": point.get("hsk_level", ""),
                     "pattern": point.get("pattern", ""),
                     "short_title": point.get("short_title", ""),
                     "when_to_use": point.get("when_to_use", ""),
                     "how_to_use": point.get("how_to_use", ""),
                 },
+                "related_existing_cards": related,
                 "exercise": {
                     "intention": intention,
                     "user_answer": user_answer,
@@ -2246,8 +2493,28 @@ async def practice_followup_chat(
         py, _ = chinese_sentence_pinyin(zh)
         examples_out.append({"zh": zh, "pinyin": py, "en": en})
 
+    referenced_cards = []
+    seen_ref: Set[int] = set()
+    for rid_raw in parsed.get("referenced_card_ids") or []:
+        try:
+            rid = int(rid_raw)
+        except (ValueError, TypeError):
+            continue
+        if rid in related_by_id and rid not in seen_ref:
+            seen_ref.add(rid)
+            rc = related_by_id[rid]
+            referenced_cards.append(
+                {
+                    "id": rc["id"],
+                    "hsk_level": rc["hsk_level"],
+                    "pattern": rc["pattern"],
+                    "short_title": rc["short_title"],
+                }
+            )
+
     return {
         "answer": str(parsed.get("answer") or "").strip(),
+        "referenced_cards": referenced_cards,
         "examples": examples_out,
     }
 
@@ -2306,6 +2573,7 @@ Check if the user's requested grammar point is ALREADY covered by one of `existi
 
 STEP 2 — DRAFT CARD:
 Construct a complete, clear, learner-friendly grammar card in plain English (no academic jargon).
+Make `when_to_use` and `how_to_use` super scannable (use short lines with `\n`, `- ` bullets for distinct uses/rules, `Formula: ...` / `Tip: ...` prefixes, `**bold**` for key contrasts, and backticks for patterns — never a dense block of prose).
 Pick the single best `cluster_id` from these EXACT 8 IDs:
 - "verbs-aspect": modal verbs, separable verbs, aspect (了/着/过/正在), complements
 - "sentence-patterns": special constructions (把, 被, 是…的, comparisons, questions, existentials)

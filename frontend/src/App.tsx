@@ -283,6 +283,10 @@ export default function App() {
     []
   );
 
+  const handleAddPracticeCard = useCallback((grammarId: number) => {
+    setPracticeDeck((prev) => addGrammarToPractice(prev, grammarId));
+  }, []);
+
   const handleRemovePracticeCard = useCallback((grammarId: number) => {
     setPracticeDeck((prev) => removeGrammarFromPractice(prev, grammarId));
   }, []);
@@ -828,6 +832,7 @@ export default function App() {
             deckState={practiceDeck}
             aiSettings={aiSettings}
             onRateCard={handleRatePracticeCard}
+            onAddCard={handleAddPracticeCard}
             onRemoveCard={handleRemovePracticeCard}
             onSetDailyLimit={handleSetDailyLimit}
             onImportDeck={setPracticeDeck}

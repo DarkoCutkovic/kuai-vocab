@@ -478,6 +478,10 @@ export function GrammarWorkspace({
             onUpdatePoint={handleUpdatePoint}
             onToggleStar={toggleStar}
             onTogglePractice={onTogglePractice}
+            onOpenRelatedCard={(id) => {
+              const found = allPoints.find((p) => p.id === id);
+              if (found) setSelectedPoint(found);
+            }}
             onClose={() => setSelectedPoint(null)}
           />
         )}

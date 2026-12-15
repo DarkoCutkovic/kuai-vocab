@@ -125,6 +125,7 @@ class AiAdjustGrammarRequest(BaseModel):
     base_url: str = ""
     instruction: str
     point: Dict[str, Any]
+    custom_points: List[Dict[str, Any]] = []
 
 
 class PracticePromptRequest(BaseModel):
@@ -134,6 +135,8 @@ class PracticePromptRequest(BaseModel):
     base_url: str = ""
     point: Dict[str, Any]
     previous_intentions: List[str] = []
+    custom_instruction: str = ""
+    current_prompt: Optional[Dict[str, Any]] = None
 
 
 class PracticeEvaluateRequest(BaseModel):
@@ -144,6 +147,7 @@ class PracticeEvaluateRequest(BaseModel):
     point: Dict[str, Any]
     intention: str = ""
     english_cues: List[str] = []
+    sentences: List[Dict[str, Any]] = []
     user_answer: str
 
 
@@ -158,6 +162,7 @@ class PracticeFollowupRequest(BaseModel):
     evaluation: Dict[str, Any] = {}
     history: List[Dict[str, str]] = []
     question: str
+    custom_points: List[Dict[str, Any]] = []
 
 
 class PracticeExamplesRequest(BaseModel):
@@ -345,6 +350,7 @@ async def api_ai_adjust_card(req: AiAdjustCardRequest):
 @app.post("/api/ai-adjust-grammar")
 async def api_ai_adjust_grammar(req: AiAdjustGrammarRequest):
     try:
+        all_existing = list(req.custom_points or []) + query_grammar_points()
         return await adjust_grammar_point_with_ai(
             req.point,
             instruction=req.instruction,
@@ -352,6 +358,7 @@ async def api_ai_adjust_grammar(req: AiAdjustGrammarRequest):
             api_key=req.api_key,
             model=req.model,
             base_url=req.base_url,
+            all_existing_points=all_existing,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -371,6 +378,8 @@ async def api_practice_generate_prompt(req: PracticePromptRequest):
             model=req.model,
             base_url=req.base_url,
             previous_intentions=req.previous_intentions,
+            custom_instruction=req.custom_instruction,
+            current_prompt=req.current_prompt,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -387,6 +396,7 @@ async def api_practice_evaluate(req: PracticeEvaluateRequest):
             req.point,
             intention=req.intention,
             english_cues=req.english_cues,
+            sentences=req.sentences,
             user_answer=req.user_answer,
             provider=req.provider,
             api_key=req.api_key,
@@ -404,6 +414,7 @@ async def api_practice_evaluate(req: PracticeEvaluateRequest):
 @app.post("/api/practice/followup")
 async def api_practice_followup(req: PracticeFollowupRequest):
     try:
+        all_existing = list(req.custom_points or []) + query_grammar_points()
         return await practice_followup_chat(
             req.point,
             intention=req.intention,
@@ -415,6 +426,7 @@ async def api_practice_followup(req: PracticeFollowupRequest):
             api_key=req.api_key,
             model=req.model,
             base_url=req.base_url,
+            all_existing_points=all_existing,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

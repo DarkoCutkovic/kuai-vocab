@@ -164,8 +164,9 @@ export async function aiAdjustCard(
 export async function aiAdjustGrammarPoint(
   point: GrammarPoint,
   instruction: string,
-  settings: AiSettings
-): Promise<{ point: GrammarPoint; summary: string }> {
+  settings: AiSettings,
+  customPoints: GrammarPoint[] = []
+): Promise<{ point: GrammarPoint; also_updated?: GrammarPoint[]; summary: string }> {
   const res = await fetch("/api/ai-adjust-grammar", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -176,6 +177,7 @@ export async function aiAdjustGrammarPoint(
       base_url: settings.baseUrl,
       instruction,
       point,
+      custom_points: customPoints,
     }),
   });
   if (!res.ok) {
@@ -237,15 +239,30 @@ export async function fetchGrammarPoints(filters?: {
 }
 
 
+export interface PracticeVocabHint {
+  word: string;
+  zh: string;
+  pinyin: string;
+  meaning: string;
+}
+
+export interface PracticeSentenceItem {
+  en: string;
+  remark?: string;
+  vocab_hints: PracticeVocabHint[];
+}
+
 export interface PracticePrompt {
   context_tag: string;
   intention: string;
+  sentences: PracticeSentenceItem[];
   english_cues: string[];
 }
 
 export interface PracticeEvaluation {
   verdict: "great" | "almost" | "needs_work";
   feedback: string;
+  corrected_sentences?: Array<{ zh: string; pinyin: string; en: string }>;
   corrected_zh: string;
   corrected_pinyin: string;
   corrected_en: string;
@@ -255,7 +272,9 @@ export interface PracticeEvaluation {
 export async function generatePracticePromptApi(
   point: GrammarPoint,
   settings: AiSettings,
-  previousIntentions: string[] = []
+  previousIntentions: string[] = [],
+  customInstruction: string = "",
+  currentPrompt?: PracticePrompt | null
 ): Promise<PracticePrompt> {
   const res = await fetch("/api/practice/generate-prompt", {
     method: "POST",
@@ -267,6 +286,8 @@ export async function generatePracticePromptApi(
       base_url: settings.baseUrl,
       point,
       previous_intentions: previousIntentions,
+      custom_instruction: customInstruction,
+      current_prompt: currentPrompt || null,
     }),
   });
   if (!res.ok) {
@@ -293,6 +314,7 @@ export async function evaluatePracticeAnswerApi(
       point,
       intention: prompt.intention,
       english_cues: prompt.english_cues,
+      sentences: prompt.sentences || [],
       user_answer: userAnswer,
     }),
   });
@@ -304,8 +326,16 @@ export async function evaluatePracticeAnswerApi(
 }
 
 
+export interface ReferencedGrammarCard {
+  id: number;
+  hsk_level: string;
+  pattern: string;
+  short_title: string;
+}
+
 export interface PracticeFollowupReply {
   answer: string;
+  referenced_cards?: ReferencedGrammarCard[];
   examples: Array<{ zh: string; pinyin: string; en: string }>;
 }
 
@@ -316,7 +346,8 @@ export async function practiceFollowupApi(
   evaluation: PracticeEvaluation,
   history: Array<{ role: string; content: string }>,
   question: string,
-  settings: AiSettings
+  settings: AiSettings,
+  customPoints: GrammarPoint[] = []
 ): Promise<PracticeFollowupReply> {
   const res = await fetch("/api/practice/followup", {
     method: "POST",
@@ -332,6 +363,7 @@ export async function practiceFollowupApi(
       evaluation,
       history,
       question,
+      custom_points: customPoints,
     }),
   });
   if (!res.ok) {

@@ -3,25 +3,25 @@ import {
   BookOpen,
   CheckCircle2,
   Download,
-  Eye,
-  EyeOff,
   Flame,
   KeyRound,
   Loader2,
   MessageCircle,
   Play,
+  Plus,
   RefreshCw,
   Send,
   Sparkles,
   Upload,
   Volume2,
+  Wand2,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   evaluatePracticeAnswerApi,
   fetchGrammarPoints,
-  generatePracticeExamplesApi,
+  fetchGrammarSummary,
   generatePracticePromptApi,
   mediaUrl,
   practiceFollowupApi,
@@ -41,14 +41,26 @@ import {
   PRACTICE_DECK_NAME,
   type PracticeDeckState,
 } from "../practiceStore";
-import type { AiSettings, GrammarExample, GrammarPoint } from "../types";
+import type {
+  AiSettings,
+  GrammarClusterSummary,
+  GrammarExample,
+  GrammarPoint,
+} from "../types";
+import { AddGrammarModal } from "./AddGrammarModal";
+import { FormattedText } from "./FormattedText";
 import { GrammarDetailSheet } from "./GrammarDetailSheet";
-import { loadCustomGrammarPoints } from "./GrammarWorkspace";
+import {
+  CUSTOM_GRAMMAR_STORAGE_KEY,
+  loadCustomGrammarPoints,
+} from "./GrammarWorkspace";
+import { HoverVocabSentence } from "./HoverVocabSentence";
 
 interface PracticeWorkspaceProps {
   deckState: PracticeDeckState;
   aiSettings: AiSettings;
   onRateCard: (grammarId: number, rating: FsrsRating) => void;
+  onAddCard: (grammarId: number) => void;
   onRemoveCard: (grammarId: number) => void;
   onSetDailyLimit: (limit: number) => void;
   onImportDeck: (next: PracticeDeckState) => void;
@@ -74,12 +86,15 @@ export function PracticeWorkspace({
   deckState,
   aiSettings,
   onRateCard,
+  onAddCard,
   onRemoveCard,
   onSetDailyLimit,
   onImportDeck,
   onOpenSettings,
 }: PracticeWorkspaceProps) {
   const [pointsMap, setPointsMap] = useState<Map<number, GrammarPoint>>(new Map());
+  const [clusters, setClusters] = useState<GrammarClusterSummary[]>([]);
+  const [addModalOpen, setAddModalOpen] = useState(false);
   const [loadingDb, setLoadingDb] = useState(true);
 
   // Active review session state
@@ -88,23 +103,19 @@ export function PracticeWorkspace({
   const [promptLoading, setPromptLoading] = useState(false);
   const [promptError, setPromptError] = useState("");
   const [activePrompt, setActivePrompt] = useState<PracticePrompt | null>(null);
-  const [showTitleHint, setShowTitleHint] = useState(false);
+  const [promptAdjustInput, setPromptAdjustInput] = useState("");
+  const [promptAdjusting, setPromptAdjusting] = useState(false);
 
   const [userAnswer, setUserAnswer] = useState("");
   const [evaluating, setEvaluating] = useState(false);
   const [evalError, setEvalError] = useState("");
   const [evaluation, setEvaluation] = useState<PracticeEvaluation | null>(null);
 
-  // Follow-up AI chat & extra generated examples after reveal
+  // Follow-up AI chat after reveal
   const [followupInput, setFollowupInput] = useState("");
   const [followupBusy, setFollowupBusy] = useState(false);
   const [followupError, setFollowupError] = useState("");
   const [followupTurns, setFollowupTurns] = useState<FollowupTurn[]>([]);
-
-  const [exampleCount, setExampleCount] = useState(3);
-  const [genExamplesBusy, setGenExamplesBusy] = useState(false);
-  const [genExamplesError, setGenExamplesError] = useState("");
-  const [extraExamples, setExtraExamples] = useState<GrammarExample[]>([]);
 
   const [inspectPoint, setInspectPoint] = useState<GrammarPoint | null>(null);
   const [backupNotice, setBackupNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(
@@ -121,13 +132,14 @@ export function PracticeWorkspace({
 
   useEffect(() => {
     let cancelled = false;
-    fetchGrammarPoints()
-      .then((pts) => {
+    Promise.all([fetchGrammarPoints(), fetchGrammarSummary()])
+      .then(([pts, sum]) => {
         if (cancelled) return;
         const map = new Map<number, GrammarPoint>();
         for (const p of pts) map.set(p.id, p);
         for (const cp of loadCustomGrammarPoints()) map.set(cp.id, cp);
         setPointsMap(map);
+        setClusters(sum.clusters || []);
       })
       .finally(() => {
         if (!cancelled) setLoadingDb(false);
@@ -140,6 +152,27 @@ export function PracticeWorkspace({
       }
     };
   }, []);
+
+  const handleAddCustomGrammar = (draft: GrammarPoint, alsoAddToPractice: boolean) => {
+    const existingCustom = loadCustomGrammarPoints();
+    const maxId = existingCustom.reduce((m, p) => Math.max(m, p.id), 10000);
+    const saved: GrammarPoint = {
+      ...draft,
+      id: maxId + 1,
+      hsk_level: "Additional",
+      hsk_order: 8,
+    };
+    const nextCustom = [saved, ...existingCustom];
+    try {
+      window.localStorage.setItem(CUSTOM_GRAMMAR_STORAGE_KEY, JSON.stringify(nextCustom));
+    } catch {
+      // ignore
+    }
+    setPointsMap((prev) => new Map(prev).set(saved.id, saved));
+    if (alsoAddToPractice) {
+      onAddCard(saved.id);
+    }
+  };
 
   const deckEntries = useMemo(() => {
     return Object.values(deckState.cards).sort((a, b) => {
@@ -204,12 +237,10 @@ export function PracticeWorkspace({
       setEvaluation(null);
       setEvalError("");
       setUserAnswer("");
-      setShowTitleHint(false);
       setFollowupTurns([]);
       setFollowupInput("");
       setFollowupError("");
-      setExtraExamples([]);
-      setGenExamplesError("");
+      setPromptAdjustInput("");
       try {
         const prev = prevIntentionsRef.current[point.id] || [];
         const prompt = await generatePracticePromptApi(point, aiSettings, prev);
@@ -253,7 +284,32 @@ export function PracticeWorkspace({
     setPromptError("");
     setEvalError("");
     setFollowupTurns([]);
-    setExtraExamples([]);
+  };
+
+  const handleAdjustPrompt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const instr = promptAdjustInput.trim();
+    if (!instr || !currentPoint || promptAdjusting || promptLoading) return;
+    setPromptAdjusting(true);
+    setPromptError("");
+    try {
+      const prev = prevIntentionsRef.current[currentPoint.id] || [];
+      const updated = await generatePracticePromptApi(
+        currentPoint,
+        aiSettings,
+        prev,
+        instr,
+        activePrompt
+      );
+      setActivePrompt(updated);
+      setPromptAdjustInput("");
+    } catch (err) {
+      setPromptError(
+        err instanceof Error ? err.message : "Could not adjust question."
+      );
+    } finally {
+      setPromptAdjusting(false);
+    }
   };
 
   const handleSubmitAnswer = async (e?: React.FormEvent) => {
@@ -309,23 +365,6 @@ export function PracticeWorkspace({
       );
     } finally {
       setFollowupBusy(false);
-    }
-  };
-
-  const handleGenerateExtraExamples = async () => {
-    if (!currentPoint || genExamplesBusy) return;
-    setGenExamplesBusy(true);
-    setGenExamplesError("");
-    try {
-      const n = Math.max(1, Math.min(10, exampleCount || 3));
-      const exs = await generatePracticeExamplesApi(currentPoint, n, aiSettings);
-      setExtraExamples(exs);
-    } catch (err) {
-      setGenExamplesError(
-        err instanceof Error ? err.message : "Could not generate examples."
-      );
-    } finally {
-      setGenExamplesBusy(false);
     }
   };
 
@@ -439,6 +478,15 @@ export function PracticeWorkspace({
             <span>Exit Session</span>
           </button>
           <div className="practice-session-meta">
+            <button
+              type="button"
+              className="practice-tool-btn active pressable"
+              onClick={() => setAddModalOpen(true)}
+              title="Find an existing grammar card or draft a new one to add to your practice stack"
+            >
+              <Plus size={13} strokeWidth={2.5} />
+              <span>Add Grammar to Practice</span>
+            </button>
             <span className="practice-mode-pill">
               <Sparkles size={12} />
               Express Yourself
@@ -462,24 +510,9 @@ export function PracticeWorkspace({
               <div className="practice-prompt-top">
                 <div className="practice-prompt-tags">
                   <span className="hsk-level-pill">{currentPoint.hsk_level}</span>
-                  {activePrompt?.context_tag && (
-                    <span className="practice-context-pill">
-                      {activePrompt.context_tag}
-                    </span>
-                  )}
-                  <span className="practice-fsrs-state">{currentEntry.fsrs.state}</span>
                 </div>
 
                 <div className="practice-prompt-tools">
-                  <button
-                    type="button"
-                    className={`practice-tool-btn pressable${showTitleHint ? " active" : ""}`}
-                    onClick={() => setShowTitleHint((v) => !v)}
-                    title="Show the grammar card title as a reference point"
-                  >
-                    {showTitleHint ? <EyeOff size={13} /> : <Eye size={13} />}
-                    <span>{showTitleHint ? "Hide Title" : "Show Title"}</span>
-                  </button>
                   <button
                     type="button"
                     className="practice-tool-btn pressable"
@@ -494,27 +527,13 @@ export function PracticeWorkspace({
                     className="practice-tool-btn pressable"
                     onClick={() => void loadPromptForPoint(currentPoint)}
                     disabled={promptLoading}
-                    title="Generate a fresh speaking scenario"
+                    title="Generate a fresh speaking task"
                   >
                     <RefreshCw size={13} className={promptLoading ? "spin" : ""} />
-                    <span>New Prompt</span>
+                    <span>Generate New Task</span>
                   </button>
                 </div>
               </div>
-
-              <AnimatePresence>
-                {showTitleHint && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="practice-hint-banner"
-                  >
-                    <span className="practice-hint-pattern">{currentPoint.pattern}</span>
-                    <span className="practice-hint-title">{currentPoint.short_title}</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
 
               {promptLoading ? (
                 <div className="practice-prompt-loading">
@@ -534,13 +553,36 @@ export function PracticeWorkspace({
                 </div>
               ) : activePrompt ? (
                 <>
-                  <p className="practice-kicker">How would you say this in Chinese?</p>
+                  <p className="practice-kicker">
+                    Express these in Mandarin · Hover underlined words for hints
+                  </p>
                   <h2 className="practice-intention">{activePrompt.intention}</h2>
 
-                  {activePrompt.english_cues.length > 0 && (
+                  {activePrompt.sentences && activePrompt.sentences.length > 0 ? (
+                    <div className="practice-sentences-stack">
+                      {activePrompt.sentences.map((sent, idx) => (
+                        <div key={idx} className="practice-sentence-card">
+                          <span className="practice-sentence-num">{idx + 1}</span>
+                          <div className="practice-sentence-body">
+                            <div className="practice-sentence-en">
+                              <HoverVocabSentence
+                                text={sent.en}
+                                hints={sent.vocab_hints || []}
+                              />
+                            </div>
+                            {sent.remark && (
+                              <p className="practice-sentence-remark">
+                                Note: {sent.remark}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : activePrompt.english_cues.length > 0 ? (
                     <div className="practice-cues">
                       <span className="practice-cues-label">
-                        Try expressing one of these (or your own):
+                        Try expressing these in Chinese (or add your own):
                       </span>
                       <ul className="practice-cues-list">
                         {activePrompt.english_cues.map((cue, idx) => (
@@ -548,7 +590,38 @@ export function PracticeWorkspace({
                         ))}
                       </ul>
                     </div>
-                  )}
+                  ) : null}
+
+                  {/* Prompt the posed question itself */}
+                  <form
+                    onSubmit={handleAdjustPrompt}
+                    className="ai-prompt-card"
+                    style={{ marginTop: "0.85rem" }}
+                  >
+                    <div className="ai-prompt-form">
+                      <Wand2 size={14} className="ai-prompt-icon" />
+                      <input
+                        type="text"
+                        className="ai-prompt-input"
+                        value={promptAdjustInput}
+                        onChange={(e) => setPromptAdjustInput(e.target.value)}
+                        placeholder="Prompt this question (e.g. simpler vocab, work context, add a negative sentence)…"
+                        disabled={promptAdjusting}
+                      />
+                      <button
+                        type="submit"
+                        className="ai-prompt-send pressable"
+                        disabled={!promptAdjustInput.trim() || promptAdjusting}
+                        aria-label="Adjust posed question"
+                      >
+                        {promptAdjusting ? (
+                          <Loader2 size={13} className="spin" />
+                        ) : (
+                          <Send size={13} />
+                        )}
+                      </button>
+                    </div>
+                  </form>
                 </>
               ) : null}
             </section>
@@ -563,7 +636,7 @@ export function PracticeWorkspace({
                   ref={textareaRef}
                   id="practice-answer-input"
                   className="practice-textarea"
-                  rows={3}
+                  rows={4}
                   value={userAnswer}
                   onChange={(e) => setUserAnswer(e.target.value)}
                   onKeyDown={(e) => {
@@ -572,7 +645,7 @@ export function PracticeWorkspace({
                       void handleSubmitAnswer();
                     }
                   }}
-                  placeholder="Type your Mandarin sentence here… (⌘/Ctrl + Enter to submit)"
+                  placeholder="Write your Chinese sentence(s) here (e.g. 1. ... 2. ... — and feel free to add your own sentences too). ⌘/Ctrl + Enter to submit"
                   disabled={evaluating}
                 />
                 {evalError && <p className="ai-prompt-status err">{evalError}</p>}
@@ -622,9 +695,43 @@ export function PracticeWorkspace({
                     </span>
                   </div>
 
-                  <p className="practice-eval-feedback">{evaluation.feedback}</p>
+                  <FormattedText
+                    text={evaluation.feedback}
+                    className="practice-eval-feedback"
+                  />
 
-                  {evaluation.corrected_zh && (
+                  {evaluation.corrected_sentences &&
+                  evaluation.corrected_sentences.length > 0 ? (
+                    <div className="practice-corrected-list">
+                      <span className="practice-corrected-label">
+                        Natural Chinese Version
+                      </span>
+                      {evaluation.corrected_sentences.map((item, idx) => (
+                        <div key={idx} className="grammar-example-item">
+                          <div className="grammar-example-top">
+                            <span className="grammar-example-zh">{item.zh}</span>
+                            <button
+                              type="button"
+                              className={`grammar-tts-btn pressable${
+                                playingText === item.zh ? " playing" : ""
+                              }`}
+                              onClick={() => void handleSpeak(item.zh)}
+                              aria-label="Play pronunciation"
+                              title="Play Mandarin pronunciation"
+                            >
+                              <Volume2 size={14} />
+                            </button>
+                          </div>
+                          {item.pinyin && (
+                            <div className="grammar-example-py">{item.pinyin}</div>
+                          )}
+                          {item.en && (
+                            <div className="grammar-example-en">{item.en}</div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : evaluation.corrected_zh ? (
                     <div className="practice-corrected-box">
                       <div className="practice-corrected-top">
                         <span className="practice-corrected-label">
@@ -654,73 +761,7 @@ export function PracticeWorkspace({
                         </div>
                       )}
                     </div>
-                  )}
-
-                  {/* Generate X Extra Example Sentences */}
-                  <div className="practice-extras-bar">
-                    <div className="practice-extras-controls">
-                      <Sparkles size={14} style={{ color: "var(--accent)" }} />
-                      <span>Generate</span>
-                      <input
-                        type="number"
-                        min={1}
-                        max={10}
-                        className="practice-count-input"
-                        value={exampleCount}
-                        onChange={(e) =>
-                          setExampleCount(
-                            Math.max(1, Math.min(10, Number(e.target.value) || 1))
-                          )
-                        }
-                        aria-label="Number of example sentences"
-                      />
-                      <span>more examples</span>
-                    </div>
-                    <button
-                      type="button"
-                      className="practice-tool-btn active pressable"
-                      onClick={() => void handleGenerateExtraExamples()}
-                      disabled={genExamplesBusy}
-                    >
-                      {genExamplesBusy ? (
-                        <>
-                          <Loader2 size={13} className="spin" />
-                          <span>Generating…</span>
-                        </>
-                      ) : (
-                        <span>Generate</span>
-                      )}
-                    </button>
-                  </div>
-                  {genExamplesError && (
-                    <p className="ai-prompt-status err" style={{ marginBottom: "0.75rem" }}>
-                      {genExamplesError}
-                    </p>
-                  )}
-
-                  {extraExamples.length > 0 && (
-                    <div className="grammar-examples-list" style={{ marginBottom: "1rem" }}>
-                      {extraExamples.map((ex, idx) => (
-                        <div key={`${ex.zh}-${idx}`} className="grammar-example-item">
-                          <div className="grammar-example-top">
-                            <span className="grammar-example-zh">{ex.zh}</span>
-                            <button
-                              type="button"
-                              className={`grammar-tts-btn pressable${
-                                playingText === ex.zh ? " playing" : ""
-                              }`}
-                              onClick={() => void handleSpeak(ex.zh)}
-                              aria-label="Play pronunciation"
-                            >
-                              <Volume2 size={14} />
-                            </button>
-                          </div>
-                          <div className="grammar-example-py">{ex.pinyin}</div>
-                          <div className="grammar-example-en">{ex.en}</div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                  ) : null}
 
                   {/* Interactive Follow-up AI Chat */}
                   <div className="practice-followup-section">
@@ -730,7 +771,7 @@ export function PracticeWorkspace({
                           <div key={idx} className="practice-followup-turn">
                             <div className="followup-q">{turn.question}</div>
                             <div className="followup-a">
-                              <p>{turn.answer}</p>
+                              <FormattedText text={turn.answer} />
                               {turn.examples.length > 0 && (
                                 <div className="followup-examples">
                                   {turn.examples.map((ex, j) => (
@@ -832,10 +873,34 @@ export function PracticeWorkspace({
               aiSettings={aiSettings}
               onUpdatePoint={(u) => {
                 setPointsMap((prev) => new Map(prev).set(u.id, u));
-                setInspectPoint(u);
+                if (inspectPoint && u.id === inspectPoint.id) setInspectPoint(u);
               }}
               onToggleStar={() => {}}
+              onOpenRelatedCard={(id) => {
+                const found = pointsMap.get(id);
+                if (found) setInspectPoint(found);
+              }}
               onClose={() => setInspectPoint(null)}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Add Grammar to Practice Modal directly from Practice Session */}
+        <AnimatePresence>
+          {addModalOpen && clusters.length > 0 && (
+            <AddGrammarModal
+              mode="practice"
+              clusters={clusters}
+              customPoints={loadCustomGrammarPoints()}
+              practiceIds={new Set(Object.keys(deckState.cards).map(Number))}
+              aiSettings={aiSettings}
+              onSave={handleAddCustomGrammar}
+              onAddExistingToPractice={onAddCard}
+              onOpenExisting={(id) => {
+                const found = pointsMap.get(id);
+                if (found) setInspectPoint(found);
+              }}
+              onClose={() => setAddModalOpen(false)}
             />
           )}
         </AnimatePresence>
@@ -856,6 +921,15 @@ export function PracticeWorkspace({
         </div>
 
         <div className="practice-backup-actions">
+          <button
+            type="button"
+            className="add-grammar-btn pressable"
+            onClick={() => setAddModalOpen(true)}
+            title="Find an existing grammar card or draft a new one to add to your practice stack"
+          >
+            <Plus size={14} strokeWidth={2.5} />
+            <span>Add Grammar to Practice</span>
+          </button>
           <button
             type="button"
             className="practice-tool-btn pressable"
@@ -1017,6 +1091,46 @@ export function PracticeWorkspace({
           </p>
         </div>
       )}
+
+      <AnimatePresence>
+        {addModalOpen && clusters.length > 0 && (
+          <AddGrammarModal
+            mode="practice"
+            clusters={clusters}
+            customPoints={loadCustomGrammarPoints()}
+            practiceIds={new Set(Object.keys(deckState.cards).map(Number))}
+            aiSettings={aiSettings}
+            onSave={handleAddCustomGrammar}
+            onAddExistingToPractice={onAddCard}
+            onOpenExisting={(id) => {
+              const found = pointsMap.get(id);
+              if (found) setInspectPoint(found);
+            }}
+            onClose={() => setAddModalOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {inspectPoint && (
+          <GrammarDetailSheet
+            point={inspectPoint}
+            starred={false}
+            practiceEntry={deckState.cards[inspectPoint.id] || null}
+            aiSettings={aiSettings}
+            onUpdatePoint={(u) => {
+              setPointsMap((prev) => new Map(prev).set(u.id, u));
+              setInspectPoint(u);
+            }}
+            onToggleStar={() => {}}
+            onTogglePractice={(id) => {
+              if (deckState.cards[id]) onRemoveCard(id);
+              else onAddCard(id);
+            }}
+            onClose={() => setInspectPoint(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

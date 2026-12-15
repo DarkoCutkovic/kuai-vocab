@@ -20,24 +20,32 @@ import {
   type GrammarDuplicateMatch,
 } from "../api";
 import type { AiSettings, GrammarClusterSummary, GrammarPoint } from "../types";
+import { FormattedText } from "./FormattedText";
 
 interface AddGrammarModalProps {
+  mode?: "grammar" | "practice";
   clusters: GrammarClusterSummary[];
   customPoints: GrammarPoint[];
+  practiceIds?: Set<number>;
   aiSettings: AiSettings;
   onSave: (point: GrammarPoint, alsoAddToPractice: boolean) => void;
+  onAddExistingToPractice?: (id: number) => void;
   onOpenExisting: (id: number) => void;
   onClose: () => void;
 }
 
 export function AddGrammarModal({
+  mode = "grammar",
   clusters,
   customPoints,
+  practiceIds,
   aiSettings,
   onSave,
+  onAddExistingToPractice,
   onOpenExisting,
   onClose,
 }: AddGrammarModalProps) {
+  const isPracticeMode = mode === "practice";
   const [prompt, setPrompt] = useState("");
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState("");
@@ -149,9 +157,11 @@ export function AddGrammarModal({
       >
         <div className="grammar-modal-header">
           <div className="grammar-sheet-badges">
-            <span className="hsk-level-pill">Additional</span>
+            <span className="hsk-level-pill">
+              {isPracticeMode ? "Practice Stack" : "Additional"}
+            </span>
             <span style={{ fontWeight: 650, fontSize: "0.95rem" }}>
-              Add Grammar Point
+              {isPracticeMode ? "Add Grammar to Practice" : "Add Grammar Point"}
             </span>
           </div>
           <button
@@ -181,7 +191,9 @@ export function AddGrammarModal({
           ) : !draft ? (
             <form onSubmit={handleGenerate} className="add-grammar-form">
               <label className="practice-answer-label" htmlFor="new-grammar-prompt">
-                What grammar point, structure, or nuance do you want to add?
+                {isPracticeMode
+                  ? "What grammar point or topic do you want to add to your learning stack?"
+                  : "What grammar point, structure, or nuance do you want to add?"}
               </label>
               <textarea
                 id="new-grammar-prompt"
@@ -202,7 +214,9 @@ export function AddGrammarModal({
               {genError && <p className="ai-prompt-status err">{genError}</p>}
               <div className="practice-answer-actions">
                 <span className="practice-shortcut-hint">
-                  AI will draft rules, 3 examples, and propose a category
+                  {isPracticeMode
+                    ? "Checks existing HSK cards first, or drafts a new one if missing"
+                    : "AI will draft rules, 3 examples, and propose a category"}
                 </span>
                 <button
                   type="submit"
@@ -212,12 +226,12 @@ export function AddGrammarModal({
                   {generating ? (
                     <>
                       <Loader2 size={15} className="spin" />
-                      <span>Drafting…</span>
+                      <span>{isPracticeMode ? "Checking…" : "Drafting…"}</span>
                     </>
                   ) : (
                     <>
                       <Sparkles size={14} />
-                      <span>Generate Draft</span>
+                      <span>{isPracticeMode ? "Find or Draft" : "Generate Draft"}</span>
                     </>
                   )}
                 </button>
@@ -227,7 +241,11 @@ export function AddGrammarModal({
             <div className="draft-duplicate-card">
               <div className="draft-duplicate-head">
                 <AlertCircle size={18} />
-                <strong>This grammar point already exists!</strong>
+                <strong>
+                  {isPracticeMode
+                    ? "We already have a grammar card for this!"
+                    : "This grammar point already exists!"}
+                </strong>
               </div>
               <div className="draft-duplicate-match">
                 <span className="hsk-level-pill small">{duplicate.hsk_level}</span>
@@ -236,20 +254,54 @@ export function AddGrammarModal({
               </div>
               <p className="draft-duplicate-reason">
                 {duplicate.reason ||
-                  "This existing card already covers that structure. You can open it and use the AI Adjust bar to add your specific use-case or extra examples."}
+                  "This existing card already covers that structure. You can add it straight to Practice Mode or open it to add your specific use-case."}
               </p>
               <div className="draft-duplicate-actions">
-                <button
-                  type="button"
-                  className="deck-save-btn pressable"
-                  onClick={() => {
-                    onClose();
-                    onOpenExisting(duplicate.id);
-                  }}
-                >
-                  <span>Open Existing Card</span>
-                  <ArrowUpRight size={14} />
-                </button>
+                {isPracticeMode && onAddExistingToPractice ? (
+                  <>
+                    {practiceIds?.has(duplicate.id) ? (
+                      <span className="practice-toggle-btn active">
+                        <Check size={13} strokeWidth={2.5} />
+                        <span>Already in Practice</span>
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="deck-save-btn pressable"
+                        onClick={() => {
+                          onAddExistingToPractice(duplicate.id);
+                          onClose();
+                        }}
+                      >
+                        <Plus size={14} strokeWidth={2.5} />
+                        <span>Add to Practice Stack</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="practice-tool-btn pressable"
+                      onClick={() => {
+                        onClose();
+                        onOpenExisting(duplicate.id);
+                      }}
+                    >
+                      <span>Inspect Card</span>
+                      <ArrowUpRight size={13} />
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="deck-save-btn pressable"
+                    onClick={() => {
+                      onClose();
+                      onOpenExisting(duplicate.id);
+                    }}
+                  >
+                    <span>Open Existing Card</span>
+                    <ArrowUpRight size={14} />
+                  </button>
+                )}
                 <button
                   type="button"
                   className="deck-reset-btn pressable"
@@ -346,7 +398,7 @@ export function AddGrammarModal({
                   <Compass size={15} strokeWidth={2.1} />
                   <h3>When to Use</h3>
                 </div>
-                <p className="grammar-rule-text">{draft.when_to_use}</p>
+                <FormattedText text={draft.when_to_use} className="grammar-rule-text" />
               </section>
 
               <section className="grammar-rule-card">
@@ -354,7 +406,7 @@ export function AddGrammarModal({
                   <BookOpen size={15} strokeWidth={2.1} />
                   <h3>How to Use &amp; Rules</h3>
                 </div>
-                <p className="grammar-rule-text">{draft.how_to_use}</p>
+                <FormattedText text={draft.how_to_use} className="grammar-rule-text" />
               </section>
 
               <section className="grammar-examples-section">
@@ -386,22 +438,35 @@ export function AddGrammarModal({
                   Start Over
                 </button>
                 <div className="draft-footer-right">
-                  <button
-                    type="button"
-                    className="practice-tool-btn active pressable"
-                    onClick={() => handleCommit(true)}
-                  >
-                    <Plus size={14} />
-                    <span>Save &amp; Practice</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="deck-save-btn pressable"
-                    onClick={() => handleCommit(false)}
-                  >
-                    <Check size={14} strokeWidth={2.5} />
-                    <span>Save Card</span>
-                  </button>
+                  {isPracticeMode ? (
+                    <button
+                      type="button"
+                      className="deck-save-btn pressable"
+                      onClick={() => handleCommit(true)}
+                    >
+                      <Plus size={14} strokeWidth={2.5} />
+                      <span>Create &amp; Add to Practice</span>
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="practice-tool-btn active pressable"
+                        onClick={() => handleCommit(true)}
+                      >
+                        <Plus size={14} />
+                        <span>Save &amp; Practice</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="deck-save-btn pressable"
+                        onClick={() => handleCommit(false)}
+                      >
+                        <Check size={14} strokeWidth={2.5} />
+                        <span>Save Card</span>
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             </>

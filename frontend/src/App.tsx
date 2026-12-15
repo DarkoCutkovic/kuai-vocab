@@ -26,12 +26,15 @@ import { SettingsModal } from "./components/SettingsModal";
 import { isFsrsCardDue, type FsrsRating } from "./fsrs";
 import {
   addGrammarToPractice,
+  applyOptimizedFsrsWeights,
   countReviewedToday,
   loadPracticeDeck,
   recordFsrsReview,
   removeGrammarFromPractice,
+  resetFsrsWeights,
   savePracticeDeck,
   setDailyPracticeLimit,
+  setFsrsRetention,
   type PracticeDeckState,
 } from "./practiceStore";
 import type { AiSettings, CardDirection, VocabCard } from "./types";
@@ -277,6 +280,23 @@ export default function App() {
 
   const handleSetDailyLimit = useCallback((limit: number) => {
     setPracticeDeck((prev) => setDailyPracticeLimit(prev, limit));
+  }, []);
+
+  const handleSetRetention = useCallback((retention: number) => {
+    setPracticeDeck((prev) => setFsrsRetention(prev, retention));
+  }, []);
+
+  const handleApplyOptimizedWeights = useCallback(
+    (weights: number[], reviewCount: number) => {
+      setPracticeDeck((prev) =>
+        applyOptimizedFsrsWeights(prev, weights, reviewCount)
+      );
+    },
+    []
+  );
+
+  const handleResetFsrsWeights = useCallback(() => {
+    setPracticeDeck((prev) => resetFsrsWeights(prev));
   }, []);
 
   const handleRatePracticeCard = useCallback(
@@ -857,6 +877,9 @@ export default function App() {
             onAddCard={handleAddPracticeCard}
             onRemoveCard={handleRemovePracticeCard}
             onSetDailyLimit={handleSetDailyLimit}
+            onSetRetention={handleSetRetention}
+            onApplyOptimizedWeights={handleApplyOptimizedWeights}
+            onResetFsrsWeights={handleResetFsrsWeights}
             onImportDeck={setPracticeDeck}
             onOpenSettings={() => setSettingsOpen(true)}
           />

@@ -4182,3 +4182,65 @@ textarea:focus-visible {
   font-weight: 620;
   color: var(--green);
 }
+
+
+/* FSRS Options Panel */
+.practice-deck-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.fsrs-options-panel {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.fsrs-opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.fsrs-opt-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.fsrs-opt-info strong {
+  font-size: 0.85rem;
+  color: var(--ink-primary);
+}
+
+.fsrs-opt-info span {
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.fsrs-slider {
+  width: 150px;
+  accent-color: var(--accent);
+}
+
+.fsrs-opt-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fsrs-opt-status {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--green);
+}

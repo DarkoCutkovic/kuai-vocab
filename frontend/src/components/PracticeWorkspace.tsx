@@ -10,7 +10,9 @@ import {
   Play,
   Plus,
   RefreshCw,
+  RotateCcw,
   Send,
+  SlidersHorizontal,
   Sparkles,
   Upload,
   Volume2,
@@ -31,6 +33,8 @@ import {
 } from "../api";
 import {
   isFsrsCardDue,
+  MIN_OPTIMIZE_REVIEWS,
+  optimizeFsrsWeights,
   previewFsrsRatings,
   type FsrsRating,
 } from "../fsrs";
@@ -63,6 +67,9 @@ interface PracticeWorkspaceProps {
   onAddCard: (grammarId: number) => void;
   onRemoveCard: (grammarId: number) => void;
   onSetDailyLimit: (limit: number) => void;
+  onSetRetention: (retention: number) => void;
+  onApplyOptimizedWeights: (weights: number[], reviewCount: number) => void;
+  onResetFsrsWeights: () => void;
   onImportDeck: (next: PracticeDeckState) => void;
   onOpenSettings: () => void;
 }
@@ -89,12 +96,17 @@ export function PracticeWorkspace({
   onAddCard,
   onRemoveCard,
   onSetDailyLimit,
+  onSetRetention,
+  onApplyOptimizedWeights,
+  onResetFsrsWeights,
   onImportDeck,
   onOpenSettings,
 }: PracticeWorkspaceProps) {
   const [pointsMap, setPointsMap] = useState<Map<number, GrammarPoint>>(new Map());
   const [clusters, setClusters] = useState<GrammarClusterSummary[]>([]);
   const [addModalOpen, setAddModalOpen] = useState(false);
+  const [fsrsOpen, setFsrsOpen] = useState(false);
+  const [optMessage, setOptMessage] = useState<string | null>(null);
   const [loadingDb, setLoadingDb] = useState(true);
 
   // Active review session state
@@ -226,8 +238,8 @@ export function PracticeWorkspace({
 
   const ratingOptions = useMemo(() => {
     if (!currentEntry) return [];
-    return previewFsrsRatings(currentEntry.fsrs, new Date());
-  }, [currentEntry]);
+    return previewFsrsRatings(currentEntry.fsrs, new Date(), deckState.fsrsParams);
+  }, [currentEntry, deckState.fsrsParams]);
 
   const loadPromptForPoint = useCallback(
     async (point: GrammarPoint) => {
@@ -400,6 +412,24 @@ export function PracticeWorkspace({
       await audio.play();
     } catch {
       setPlayingText(null);
+    }
+  };
+
+  const handleOptimizeFsrs = () => {
+    const res = optimizeFsrsWeights(deckState.reviewLog, deckState.fsrsParams.weights);
+    if (res.improved) {
+      onApplyOptimizedWeights(res.weights, deckState.reviewLog.length);
+      setOptMessage(
+        `Optimized on ${res.sampleCount} transitions · log-loss ${res.beforeLoss.toFixed(
+          3
+        )} → ${res.afterLoss.toFixed(3)}`
+      );
+    } else {
+      setOptMessage(
+        `Current parameters already fit your ${res.sampleCount} transitions well (log-loss ${res.beforeLoss.toFixed(
+          3
+        )}).`
+      );
     }
   };
 
@@ -1005,25 +1035,109 @@ export function PracticeWorkspace({
             <h2 className="practice-deck-title">{PRACTICE_DECK_NAME}</h2>
           </div>
 
-          <div className="practice-daily-limit">
-            <label htmlFor="daily-limit-input" className="practice-limit-label">
-              Daily goal
-            </label>
-            <input
-              id="daily-limit-input"
-              type="number"
-              min={1}
-              max={200}
-              className="practice-count-input"
-              value={deckState.dailyLimit}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (Number.isFinite(v) && v >= 1) onSetDailyLimit(v);
-              }}
-            />
-            <span className="practice-limit-unit">/ day</span>
+          <div className="practice-deck-controls">
+            <div className="practice-daily-limit">
+              <label htmlFor="daily-limit-input" className="practice-limit-label">
+                Daily goal
+              </label>
+              <input
+                id="daily-limit-input"
+                type="number"
+                min={1}
+                max={200}
+                className="practice-count-input"
+                value={deckState.dailyLimit}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  if (Number.isFinite(v) && v >= 1) onSetDailyLimit(v);
+                }}
+              />
+              <span className="practice-limit-unit">/ day</span>
+            </div>
+
+            <button
+              type="button"
+              className={`practice-tool-btn pressable${fsrsOpen ? " active" : ""}`}
+              onClick={() => setFsrsOpen((v) => !v)}
+              title="Target retention & FSRS parameter optimization"
+            >
+              <SlidersHorizontal size={13} />
+              <span>FSRS {Math.round(deckState.fsrsParams.requestRetention * 100)}%</span>
+            </button>
           </div>
         </div>
+
+        <AnimatePresence>
+          {fsrsOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="fsrs-options-panel"
+            >
+              <div className="fsrs-opt-row">
+                <div className="fsrs-opt-info">
+                  <strong>
+                    Target Retention:{" "}
+                    {Math.round(deckState.fsrsParams.requestRetention * 100)}%
+                  </strong>
+                  <span>Higher = shorter intervals &amp; stronger recall (default 90%).</span>
+                </div>
+                <input
+                  type="range"
+                  min={80}
+                  max={95}
+                  step={1}
+                  className="fsrs-slider"
+                  value={Math.round(deckState.fsrsParams.requestRetention * 100)}
+                  onChange={(e) => onSetRetention(Number(e.target.value) / 100)}
+                  aria-label="Target retention percentage"
+                />
+              </div>
+
+              <div className="fsrs-opt-row">
+                <div className="fsrs-opt-info">
+                  <strong>
+                    Personal FSRS Weights{" "}
+                    {deckState.fsrsParams.optimizedAt ? "(Optimized)" : "(Anki Default)"}
+                  </strong>
+                  <span>
+                    {deckState.reviewLog.length < MIN_OPTIMIZE_REVIEWS
+                      ? `${deckState.reviewLog.length} / ${MIN_OPTIMIZE_REVIEWS} reviews logged before personal optimization unlocks.`
+                      : `${deckState.reviewLog.length} reviews logged — ready to fit to your forgetting curve.`}
+                  </span>
+                </div>
+                <div className="fsrs-opt-actions">
+                  <button
+                    type="button"
+                    className="practice-tool-btn active pressable"
+                    onClick={handleOptimizeFsrs}
+                    disabled={deckState.reviewLog.length < MIN_OPTIMIZE_REVIEWS}
+                  >
+                    <Sparkles size={13} />
+                    <span>Optimize</span>
+                  </button>
+                  {deckState.fsrsParams.optimizedAt && (
+                    <button
+                      type="button"
+                      className="practice-tool-btn pressable"
+                      onClick={() => {
+                        onResetFsrsWeights();
+                        setOptMessage("Reset to Anki default FSRS-5 weights.");
+                      }}
+                      title="Reset to Anki default weights"
+                    >
+                      <RotateCcw size={13} />
+                      <span>Reset</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {optMessage && <p className="fsrs-opt-status">{optMessage}</p>}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Prominent Primary Practice CTA */}
         {todayDueEntries.length > 0 ? (

@@ -3,6 +3,7 @@ import {
   ChevronRight,
   Download,
   Flame,
+  HelpCircle,
   Layers,
   Loader2,
   Menu,
@@ -19,6 +20,7 @@ import { aiReviewCards, autofillWord, DEFAULT_DECK_NAME, exportApkg } from "./ap
 import { CardInspectorSheet } from "./components/CardInspectorSheet";
 import { CardRow } from "./components/CardRow";
 import { GrammarWorkspace } from "./components/GrammarWorkspace";
+import { HowToUseModal } from "./components/HowToUseModal";
 import { PracticeWorkspace } from "./components/PracticeWorkspace";
 import { SettingsModal } from "./components/SettingsModal";
 import { isFsrsCardDue, type FsrsRating } from "./fsrs";
@@ -183,6 +185,7 @@ export default function App() {
   const [aiSettings, setAiSettings] = useState<AiSettings>(loadSavedAiSettings);
   const [practiceDeck, setPracticeDeck] = useState<PracticeDeckState>(loadPracticeDeck);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [aiReviewing, setAiReviewing] = useState(false);
   const [aiNotice, setAiNotice] = useState<{ kind: "info" | "error"; text: string } | null>(
     null
@@ -573,6 +576,14 @@ export default function App() {
           <button
             type="button"
             className="sidebar-settings-row pressable"
+            onClick={() => setGuideOpen(true)}
+          >
+            <HelpCircle size={15} strokeWidth={2} />
+            <span>How to use the app</span>
+          </button>
+          <button
+            type="button"
+            className="sidebar-settings-row pressable"
             onClick={() => setSettingsOpen(true)}
           >
             <Settings size={15} strokeWidth={2} />
@@ -660,6 +671,17 @@ export default function App() {
                 </button>
               </nav>
               <div className="sidebar-footer">
+                <button
+                  type="button"
+                  className="sidebar-settings-row pressable"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setGuideOpen(true);
+                  }}
+                >
+                  <HelpCircle size={15} strokeWidth={2} />
+                  <span>How to use the app</span>
+                </button>
                 <button
                   type="button"
                   className="sidebar-settings-row pressable"
@@ -1148,6 +1170,19 @@ export default function App() {
       </motion.main>
       )}
       </div>
+
+      {/* Interactive How-to-Use Guide Modal */}
+      <AnimatePresence>
+        {guideOpen && (
+          <HowToUseModal
+            onNavigate={(target) => {
+              if (target === "settings") setSettingsOpen(true);
+              else setActiveTab(target);
+            }}
+            onClose={() => setGuideOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Settings Modal */}
       <AnimatePresence>

@@ -515,7 +515,7 @@ export function PracticeWorkspace({
               title="Find an existing grammar card or draft a new one to add to your practice stack"
             >
               <Plus size={13} strokeWidth={2.5} />
-              <span>Add Grammar to Practice</span>
+              <span>Add New Grammar Idea</span>
             </button>
             <span className="practice-mode-pill">
               <Sparkles size={12} />
@@ -958,7 +958,7 @@ export function PracticeWorkspace({
             title="Find an existing grammar card or draft a new one to add to your practice stack"
           >
             <Plus size={14} strokeWidth={2.5} />
-            <span>Add Grammar to Practice</span>
+            <span>Add New Grammar Idea</span>
           </button>
           <button
             type="button"

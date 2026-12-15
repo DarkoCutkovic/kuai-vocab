@@ -161,7 +161,7 @@ export function AddGrammarModal({
               {isPracticeMode ? "Practice Stack" : "Additional"}
             </span>
             <span style={{ fontWeight: 650, fontSize: "0.95rem" }}>
-              {isPracticeMode ? "Add Grammar to Practice" : "Add Grammar Point"}
+              {isPracticeMode ? "Add New Grammar Idea" : "Add Grammar Point"}
             </span>
           </div>
           <button

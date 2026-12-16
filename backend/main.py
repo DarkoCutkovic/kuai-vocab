@@ -21,6 +21,7 @@ from services import (
     adjust_grammar_point_with_ai,
     adjust_vocab_card_with_ai,
     autofill_card,
+    discover_mindmap_topic,
     ensure_card_media_on_disk,
     evaluate_practice_answer,
     fetch_candidate_images_with_urls,
@@ -29,9 +30,11 @@ from services import (
     generate_practice_examples,
     generate_practice_prompt,
     generate_tts_mp3,
+    organize_mindmap_graph,
     practice_followup_chat,
     review_and_fix_cards,
     short_hash,
+    synthesize_mindmap_node,
 )
 
 app = FastAPI(title="Kuai Vocab — Anki Chinese Deck Builder")
@@ -181,6 +184,39 @@ class GrammarDraftRequest(BaseModel):
     base_url: str = ""
     prompt: str
     custom_points: List[Dict[str, Any]] = []
+
+
+class MindmapDiscoverRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    message: str = ""
+    history: List[Dict[str, str]] = []
+    existing_nodes: List[Dict[str, Any]] = []
+    matched_cards_so_far: List[Dict[str, Any]] = []
+    custom_points: List[Dict[str, Any]] = []
+    force_search: bool = False
+
+
+class MindmapSynthesizeRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    title: str
+    intent: str = ""
+    linked_ids: List[int] = []
+    conversation_notes: str = ""
+    custom_points: List[Dict[str, Any]] = []
+
+
+class MindmapOrganizeRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    nodes: List[Dict[str, Any]] = []
 
 
 @app.get("/api/health")
@@ -474,6 +510,72 @@ async def api_grammar_generate_draft(req: GrammarDraftRequest):
         raise HTTPException(status_code=502, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Could not generate grammar draft: {e}")
+
+
+@app.post("/api/mindmap/discover")
+async def api_mindmap_discover(req: MindmapDiscoverRequest):
+    try:
+        all_points = list(req.custom_points or []) + query_grammar_points()
+        return await discover_mindmap_topic(
+            message=req.message,
+            history=req.history,
+            existing_nodes=req.existing_nodes,
+            all_points=all_points,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+            matched_cards_so_far=req.matched_cards_so_far,
+            force_search=req.force_search,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Mindmap discovery failed: {e}")
+
+
+@app.post("/api/mindmap/synthesize")
+async def api_mindmap_synthesize(req: MindmapSynthesizeRequest):
+    try:
+        all_points = list(req.custom_points or []) + query_grammar_points()
+        by_id = {int(p["id"]): p for p in all_points}
+        linked = [by_id[i] for i in req.linked_ids if i in by_id]
+        return await synthesize_mindmap_node(
+            title=req.title,
+            intent=req.intent,
+            linked_cards=linked,
+            conversation_notes=req.conversation_notes,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Mindmap synthesis failed: {e}")
+
+
+@app.post("/api/mindmap/organize")
+async def api_mindmap_organize(req: MindmapOrganizeRequest):
+    try:
+        return await organize_mindmap_graph(
+            nodes=req.nodes,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Mindmap organize failed: {e}")
 
 
 @app.post("/api/export")

@@ -1,6 +1,7 @@
 import {
   Check,
   ChevronRight,
+  Compass,
   Download,
   Flame,
   HelpCircle,
@@ -21,9 +22,15 @@ import { CardInspectorSheet } from "./components/CardInspectorSheet";
 import { CardRow } from "./components/CardRow";
 import { GrammarWorkspace } from "./components/GrammarWorkspace";
 import { HowToUseModal } from "./components/HowToUseModal";
+import { MyMindmapWorkspace } from "./components/MyMindmapWorkspace";
 import { PracticeWorkspace } from "./components/PracticeWorkspace";
 import { SettingsModal } from "./components/SettingsModal";
 import { isFsrsCardDue, type FsrsRating } from "./fsrs";
+import {
+  loadMyMindmap,
+  saveMyMindmap,
+  type MyMindmapState,
+} from "./mindmapStore";
 import {
   addGrammarToPractice,
   applyOptimizedFsrsWeights,
@@ -39,7 +46,7 @@ import {
 } from "./practiceStore";
 import type { AiSettings, CardDirection, VocabCard } from "./types";
 
-type ActiveTab = "cards" | "grammar" | "practice";
+type ActiveTab = "cards" | "mymap" | "grammar" | "practice";
 
 const CJK_RE = /[\u4e00-\u9fff]/;
 const DECK_STORAGE_KEY = "kuai-vocab:deck-name";
@@ -187,6 +194,8 @@ export default function App() {
 
   const [aiSettings, setAiSettings] = useState<AiSettings>(loadSavedAiSettings);
   const [practiceDeck, setPracticeDeck] = useState<PracticeDeckState>(loadPracticeDeck);
+  const [myMindmap, setMyMindmap] = useState<MyMindmapState>(loadMyMindmap);
+  const [focusPracticeId, setFocusPracticeId] = useState<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [aiReviewing, setAiReviewing] = useState(false);
@@ -260,6 +269,16 @@ export default function App() {
   useEffect(() => {
     savePracticeDeck(practiceDeck);
   }, [practiceDeck]);
+
+  useEffect(() => {
+    saveMyMindmap(myMindmap);
+  }, [myMindmap]);
+
+  const handlePracticeNodeNow = useCallback((nodeId: number) => {
+    setPracticeDeck((prev) => addGrammarToPractice(prev, nodeId));
+    setFocusPracticeId(nodeId);
+    setActiveTab("practice");
+  }, []);
 
   const practiceDueCount = useMemo(() => {
     const now = new Date();
@@ -572,6 +591,15 @@ export default function App() {
 
           <button
             type="button"
+            className={`sidebar-item pressable${activeTab === "mymap" ? " active" : ""}`}
+            onClick={() => setActiveTab("mymap")}
+          >
+            <Compass size={16} strokeWidth={2} />
+            <span>My Mindmap</span>
+          </button>
+
+          <button
+            type="button"
             className={`sidebar-item pressable${activeTab === "grammar" ? " active" : ""}`}
             onClick={() => setActiveTab("grammar")}
           >
@@ -666,6 +694,17 @@ export default function App() {
                 </button>
                 <button
                   type="button"
+                  className={`sidebar-item pressable${activeTab === "mymap" ? " active" : ""}`}
+                  onClick={() => {
+                    setActiveTab("mymap");
+                    setMobileNavOpen(false);
+                  }}
+                >
+                  <Compass size={16} strokeWidth={2} />
+                  <span>My Mindmap</span>
+                </button>
+                <button
+                  type="button"
                   className={`sidebar-item pressable${activeTab === "grammar" ? " active" : ""}`}
                   onClick={() => {
                     setActiveTab("grammar");
@@ -723,7 +762,7 @@ export default function App() {
       <div className="app-content">
       {/* Translucent Floating Header (§12 Materials & depth) */}
       <header className="floating-header">
-        <div className={`header-inner${activeTab === "grammar" ? " wide" : ""}`}>
+        <div className={`header-inner${activeTab === "grammar" || activeTab === "mymap" ? " wide" : ""}`}>
           <div className="header-left">
             <button
               type="button"
@@ -801,6 +840,13 @@ export default function App() {
               )}
             </AnimatePresence>
           </div>
+          ) : activeTab === "mymap" ? (
+            <div className="grammar-header-crumb">
+              <span className="deck-dot" />
+              <span>Personal Knowledge</span>
+              <ChevronRight size={13} style={{ opacity: 0.45 }} />
+              <strong>My Mindmap</strong>
+            </div>
           ) : activeTab === "grammar" ? (
             <div className="grammar-header-crumb">
               <span className="deck-dot" />
@@ -860,7 +906,19 @@ export default function App() {
         </div>
       </header>
 
-      {activeTab === "grammar" ? (
+      {activeTab === "mymap" ? (
+        <main className="workspace-stage wide">
+          <MyMindmapWorkspace
+            mindmap={myMindmap}
+            practiceCards={practiceDeck.cards}
+            aiSettings={aiSettings}
+            onChangeMindmap={setMyMindmap}
+            onTogglePractice={handleTogglePractice}
+            onPracticeNodeNow={handlePracticeNodeNow}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        </main>
+      ) : activeTab === "grammar" ? (
         <main className="workspace-stage wide">
           <GrammarWorkspace
             aiSettings={aiSettings}
@@ -872,6 +930,9 @@ export default function App() {
         <main className="workspace-stage">
           <PracticeWorkspace
             deckState={practiceDeck}
+            myMindmap={myMindmap}
+            focusCardId={focusPracticeId}
+            onClearFocusCard={() => setFocusPracticeId(null)}
             aiSettings={aiSettings}
             onRateCard={handleRatePracticeCard}
             onAddCard={handleAddPracticeCard}

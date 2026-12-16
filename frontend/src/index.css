@@ -4244,3 +4244,430 @@ textarea:focus-visible {
   font-weight: 600;
   color: var(--green);
 }
+
+
+/* ============================================================================
+   My Mindmap (Personal Knowledge Graph + Interactive Discovery)
+   ============================================================================ */
+
+.mymap-empty-canvas {
+  min-height: 460px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--hairline-strong);
+  background: radial-gradient(circle at 50% 42%, var(--accent-soft), transparent 62%),
+    var(--bg-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.5rem;
+}
+
+.mymap-empty-inner {
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+}
+
+.mymap-empty-orb {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mymap-empty-inner h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.mymap-empty-inner p {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.mymap-canvas-shell {
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow-x: auto;
+  padding: 0.5rem;
+}
+
+.mymap-canvas-stage {
+  position: relative;
+  margin: 0 auto;
+  background-image: radial-gradient(var(--hairline-strong) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border-radius: 16px;
+}
+
+.mymap-svg-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mymap-center-hub {
+  position: absolute;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: var(--bg-glass-elevated);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid var(--hairline-strong);
+  box-shadow: var(--shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.75rem;
+  z-index: 4;
+}
+
+.mymap-group-box {
+  position: absolute;
+  border-radius: 18px;
+  background: var(--bg-glass-elevated);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--hairline-strong);
+  border-top: 3px solid var(--cluster-color, var(--accent));
+  box-shadow: var(--shadow-card);
+  z-index: 2;
+}
+
+.mymap-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 0.9rem 0.4rem;
+}
+
+.mymap-group-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+}
+
+.mymap-node-card {
+  position: absolute;
+  width: 248px;
+  height: 104px;
+  text-align: left;
+  padding: 0.7rem 0.85rem;
+  border-radius: 13px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.2rem;
+  transition: opacity 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 95ms ease-out;
+}
+
+.mymap-node-card:hover,
+.mymap-node-card.hovered {
+  border-color: var(--cluster-color, var(--accent));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
+  z-index: 5;
+}
+
+.mymap-node-card.dimmed {
+  opacity: 0.38;
+}
+
+.mymap-node-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.mymap-node-title {
+  font-size: 0.86rem;
+  font-weight: 680;
+  line-height: 1.28;
+  color: var(--ink-primary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mymap-node-pattern {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mymap-node-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.mymap-node-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+}
+
+/* Discovery Modal */
+.discover-modal-window {
+  max-width: 650px;
+}
+
+.discover-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.discover-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.discover-starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.discover-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.discover-loading-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  padding: 0.45rem 0.75rem;
+  border-radius: 12px;
+  background: var(--bg-surface-secondary);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.discover-nomatch-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  background: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  .discover-nomatch-note {
+    color: #fbbf24;
+  }
+}
+
+.discover-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-tertiary);
+  margin-bottom: 0.45rem;
+}
+
+.discover-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.discover-card-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 12px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.discover-card-pick.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.discover-card-check {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  text-align: left;
+}
+
+.discover-checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid var(--hairline-strong);
+  background: var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.discover-checkbox.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-on-accent);
+}
+
+.discover-card-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.discover-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+}
+
+.discover-card-title {
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+}
+
+.discover-card-why {
+  margin: 0.2rem 0 0;
+  font-size: 0.79rem;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+.discover-proposal-box {
+  padding: 0.75rem 0.85rem;
+  border-radius: 13px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.discover-proposal-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.discover-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--hairline);
+  background: var(--bg-glass-elevated);
+  flex-shrink: 0;
+}
+
+.discover-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+/* My Mindmap Node Modal Additions */
+.practice-now-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 30px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink-on-accent);
+  font-size: 0.78rem;
+  font-weight: 620;
+}
+
+.mymap-modal-intent {
+  margin: 0 0 0.55rem;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.mymap-linked-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mymap-linked-card {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-radius: 11px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  font-size: 0.84rem;
+}
+
+.mymap-linked-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-surface);
+}
+
+.mymap-linked-title {
+  color: var(--ink-secondary);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mymap-linked-arrow {
+  color: var(--ink-tertiary);
+  flex-shrink: 0;
+}

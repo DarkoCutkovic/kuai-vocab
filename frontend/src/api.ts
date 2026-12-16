@@ -430,3 +430,125 @@ export async function generateGrammarDraftApi(
   }
   return res.json();
 }
+
+
+export interface MindmapSuggestedCard {
+  id: number;
+  hsk_level: string;
+  pattern: string;
+  short_title: string;
+  why: string;
+}
+
+export interface MindmapDiscoverResponse {
+  action?: "chat" | "search" | "propose";
+  searched?: boolean;
+  reply: string;
+  no_hsk_match: boolean;
+  ready_to_create?: boolean;
+  suggested_topic: {
+    title: string;
+    intent: string;
+  };
+  suggested_cards: MindmapSuggestedCard[];
+}
+
+export interface MindmapSynthesizeResponse {
+  title: string;
+  pattern: string;
+  intent: string;
+  summary: string;
+  how_to_use: string;
+  examples: Array<{ zh: string; pinyin: string; en: string }>;
+  linked_grammar_ids: number[];
+}
+
+export interface MindmapOrganizeResponse {
+  groups: Array<{ id: string; name: string; description: string; color: string }>;
+  node_groups: Record<string, string>;
+  edges: Array<{ from_id: number; to_id: number; label: string }>;
+}
+
+export async function discoverMindmapTopicApi(
+  message: string,
+  history: Array<{ role: string; content: string }>,
+  existingNodes: Array<{ id: number; title: string; intent: string }>,
+  settings: AiSettings,
+  customPoints: GrammarPoint[] = [],
+  matchedCardsSoFar: Array<MindmapSuggestedCard & { selected: boolean }> = [],
+  forceSearch: boolean = false
+): Promise<MindmapDiscoverResponse> {
+  const res = await fetch("/api/mindmap/discover", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      message,
+      history,
+      existing_nodes: existingNodes,
+      matched_cards_so_far: matchedCardsSoFar,
+      custom_points: customPoints,
+      force_search: forceSearch,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Discovery failed (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function synthesizeMindmapNodeApi(
+  title: string,
+  intent: string,
+  linkedIds: number[],
+  conversationNotes: string,
+  settings: AiSettings,
+  customPoints: GrammarPoint[] = []
+): Promise<MindmapSynthesizeResponse> {
+  const res = await fetch("/api/mindmap/synthesize", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      title,
+      intent,
+      linked_ids: linkedIds,
+      conversation_notes: conversationNotes,
+      custom_points: customPoints,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Synthesis failed (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function organizeMindmapGraphApi(
+  nodes: Array<{ id: number; title: string; pattern: string; intent: string }>,
+  settings: AiSettings
+): Promise<MindmapOrganizeResponse> {
+  const res = await fetch("/api/mindmap/organize", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      nodes,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Graph organization failed (${res.status})`);
+  }
+  return res.json();
+}

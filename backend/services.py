@@ -1495,6 +1495,8 @@ def _resolve_ai_endpoint(
 
 def _extract_json_object(raw_text: str) -> Dict[str, Any]:
     text = (raw_text or "").strip()
+    if not text:
+        raise ValueError("AI returned an empty response. Please try again.")
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*", "", text)
         text = re.sub(r"\s*```$", "", text).strip()
@@ -1504,8 +1506,11 @@ def _extract_json_object(raw_text: str) -> Dict[str, Any]:
         start = text.find("{")
         end = text.rfind("}")
         if start != -1 and end > start:
-            return json.loads(text[start : end + 1])
-        raise
+            try:
+                return json.loads(text[start : end + 1])
+            except json.JSONDecodeError:
+                pass
+        raise ValueError("AI returned malformed JSON. Please try sending your message again.")
 
 
 async def review_and_fix_cards(
@@ -2753,4 +2758,507 @@ async def generate_grammar_draft_with_ai(
             if duplicate_match
             else None
         ),
+    }
+
+
+MINDMAP_GROUP_PALETTE = [
+    "#0071e3",
+    "#5856d6",
+    "#0d9488",
+    "#d97706",
+    "#db2777",
+    "#1d7f46",
+    "#0284c7",
+    "#7c3aed",
+]
+
+
+def _build_compact_hsk_catalog(all_points: List[Dict[str, Any]]) -> str:
+    lines = [
+        f"{p['id']}|{p.get('hsk_level', '')}|{p.get('pattern', '')}|{p.get('short_title', '')}"
+        for p in all_points
+    ]
+    return "\n".join(lines)
+
+
+MINDMAP_CHAT_COACH_SYSTEM = """You are a sharp, warm Mandarin Chinese linguist and speaking coach having a natural conversation with a learner who wants to grow their personal Chinese Mindmap.
+
+HOW YOU WORK:
+You do NOT blindly search the database on every message! You talk first and decide when searching actually makes sense:
+
+1. CHOOSE `action: "chat"` (just talk & diagnose — NO database search yet) when:
+   - The learner says they aren't sure what they want to learn yet (help them brainstorm concrete situations or recent moments they hesitated in Chinese!).
+   - The learner gave a vague topic or pasted a complex sentence with multiple possible bottlenecks — analyze the sentence like a linguist, tease apart what they might already know vs. what's actually tricky (e.g. word order vs. vocabulary vs. a particle), and ask 1 crisp question to pinpoint what they actually don't understand!
+   - The learner is still exploring or testing their understanding with you.
+
+2. CHOOSE `action: "search"` (trigger HSK 2025 grammar catalog lookup) ONLY when:
+   - You and the learner have identified a concrete grammar concept, sentence structure, contrast, or communicative goal worth looking up in the HSK 2025 database (OR the learner explicitly asks you to search their cards).
+   - Provide `search_intent`: a crisp summary of the exact linguistic concept & key Chinese patterns to look up (e.g. "conditional sentences: 如果, 要是, 只要…就…, 就算…也…").
+
+3. CHOOSE `action: "propose"` (ready to create/update the Mindmap card using already-matched cards or as a custom concept, without needing a new search) when:
+   - You already searched in an earlier turn and the learner just refined the title/scope, OR you want to propose a clean custom topic now.
+
+FORMATTING:
+- Keep `reply` concise, natural, and scannable (short lines, `- ` bullets, `**bold**` — NEVER a wall of text).
+- Respond ONLY with valid JSON:
+{
+  "action": "chat" | "search" | "propose",
+  "reply": "<your conversational response to the learner>",
+  "search_intent": "<if action is 'search', crisp description + Chinese patterns to match; else empty string>",
+  "suggested_topic": {
+    "title": "<only fill when action is 'propose' or 'search', else empty string>",
+    "intent": "<only fill when action is 'propose' or 'search', else empty string>"
+  }
+}"""
+
+
+MINDMAP_CATALOG_MATCH_SYSTEM_PREFIX = """You are a Mandarin Chinese curriculum expert matching a diagnosed grammar concept against the complete HSK 2025 grammar catalog below (`id|level|pattern|short_title`).
+
+Given the conversation so far, the linguist's `search_intent`, and any `matched_cards_so_far`, select ONLY the genuinely relevant HSK cards (typically 1 to 6; drop cards the learner already knows/ruled out, keep earlier cards that still fit).
+If NO HSK card in the catalog genuinely covers this concept, set `no_hsk_match: true` and `suggested_cards: []`, and clearly explain that in `reply`.
+Also synthesize a crisp, plain-English `suggested_topic` (`title` + `intent`) sitting one level above the individual HSK cards, and write a warm, scannable `reply` introducing the matched cards (or noting no match) and asking if they want to refine further or add it to their Mindmap.
+
+Respond ONLY with valid JSON:
+{
+  "reply": "<concise, scannable plain-English response presenting the matched cards and next step>",
+  "no_hsk_match": false,
+  "suggested_topic": {
+    "title": "<holistic plain-English Mindmap topic title>",
+    "intent": "<1 crisp English sentence describing what this topic unlocks>"
+  },
+  "suggested_cards": [
+    {
+      "id": <exact integer id from the catalog below>,
+      "why": "<short 6-14 word English explanation of what this card adds>"
+    }
+  ]
+}
+
+COMPLETE HSK + CUSTOM GRAMMAR CATALOG (`id|level|pattern|short_title`):
+"""
+
+
+async def _call_chat_json_messages(
+    client: httpx.AsyncClient,
+    endpoint: str,
+    api_key: str,
+    model: str,
+    messages: List[Dict[str, str]],
+    temperature: float = 0.35,
+) -> Dict[str, Any]:
+    body: Dict[str, Any] = {
+        "model": model,
+        "temperature": temperature,
+        "messages": messages,
+        "response_format": {"type": "json_object"},
+    }
+    last_err: Optional[Exception] = None
+    for attempt in range(2):
+        try:
+            resp = await client.post(
+                endpoint,
+                headers={
+                    "Authorization": f"Bearer {api_key}",
+                    "Content-Type": "application/json",
+                },
+                json=body,
+                timeout=60.0,
+            )
+        except httpx.TimeoutException:
+            raise RuntimeError("AI provider timed out. Please try again.")
+        except Exception as e:
+            raise RuntimeError(f"Could not reach AI provider: {e}")
+
+        if resp.status_code == 401:
+            raise ValueError("Invalid API key. Check your key in AI Settings.")
+        if resp.status_code == 402:
+            raise ValueError("Insufficient API balance on your provider account.")
+        if resp.status_code == 429:
+            raise RuntimeError("AI provider rate limit reached. Please wait a moment and retry.")
+        if resp.status_code >= 400:
+            raise RuntimeError(f"AI provider error ({resp.status_code}): {resp.text[:220]}")
+
+        data = resp.json()
+        raw_content = (
+            ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+        )
+        try:
+            return _extract_json_object(raw_content)
+        except Exception as parse_err:
+            last_err = parse_err
+            if attempt == 0:
+                continue
+    raise RuntimeError(f"AI returned an unreadable response ({last_err}). Please retry.")
+
+
+async def discover_mindmap_topic(
+    message: str,
+    history: List[Dict[str, str]],
+    existing_nodes: List[Dict[str, Any]],
+    all_points: List[Dict[str, Any]],
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+    matched_cards_so_far: Optional[List[Dict[str, Any]]] = None,
+    force_search: bool = False,
+) -> Dict[str, Any]:
+    msg = (message or "").strip()
+    if not msg and not force_search:
+        raise ValueError("Please type a message or paste a sentence.")
+
+    key = (api_key or "").strip()
+    if not key:
+        raise ValueError("Please add an API key in AI Settings first.")
+
+    endpoint, chosen_model = _resolve_ai_endpoint(provider, model=model, base_url=base_url)
+    by_id = {int(p["id"]): p for p in all_points}
+
+    def _build_history_messages(sys_prompt: str, final_user_msg: str) -> List[Dict[str, str]]:
+        msgs: List[Dict[str, str]] = [{"role": "system", "content": sys_prompt}]
+        for turn in history[-12:]:
+            role = turn.get("role")
+            content = str(turn.get("content") or "").strip()
+            if not content:
+                continue
+            if role == "user":
+                msgs.append({"role": "user", "content": content})
+            elif role == "assistant":
+                msgs.append(
+                    {
+                        "role": "assistant",
+                        "content": json.dumps({"reply": content}, ensure_ascii=False),
+                    }
+                )
+        msgs.append({"role": "user", "content": final_user_msg})
+        return msgs
+
+    context_notes: List[str] = []
+    if existing_nodes:
+        existing_titles = [
+            f"{n.get('title', '')}" for n in existing_nodes[:25] if n.get("title")
+        ]
+        if existing_titles:
+            context_notes.append("User's existing Mindmap topics: " + "; ".join(existing_titles))
+    if matched_cards_so_far:
+        prev_c = [
+            f"{c.get('id')}:{c.get('hsk_level', '')} {c.get('pattern', '')} ({'selected' if c.get('selected') else 'unselected'})"
+            for c in matched_cards_so_far[:20]
+        ]
+        context_notes.append("Cards matched earlier in this chat: " + "; ".join(prev_c))
+
+    effective_msg = msg or "Search the HSK grammar catalog based on our conversation so far."
+    user_turn = (
+        effective_msg
+        if not context_notes
+        else f"{effective_msg}\n\n[Session context — " + " | ".join(context_notes) + "]"
+    )
+
+    async with httpx.AsyncClient() as client:
+        # Phase 1: Lightweight conversational linguist decides whether to just chat OR search HSK catalog
+        search_intent = effective_msg
+        if not force_search:
+            coach_msgs = _build_history_messages(MINDMAP_CHAT_COACH_SYSTEM, user_turn)
+            coach_res = await _call_chat_json_messages(
+                client, endpoint, key, chosen_model, coach_msgs, temperature=0.45
+            )
+            action = str(coach_res.get("action") or "chat").strip().lower()
+            if action not in ("chat", "search", "propose"):
+                action = "chat"
+
+            if action == "chat":
+                return {
+                    "action": "chat",
+                    "searched": False,
+                    "reply": str(coach_res.get("reply") or "").strip(),
+                    "no_hsk_match": False,
+                    "ready_to_create": False,
+                    "suggested_topic": {"title": "", "intent": ""},
+                    "suggested_cards": [],
+                }
+
+            if action == "propose":
+                t_raw = coach_res.get("suggested_topic") or {}
+                return {
+                    "action": "propose",
+                    "searched": False,
+                    "reply": str(coach_res.get("reply") or "").strip(),
+                    "no_hsk_match": len(matched_cards_so_far or []) == 0,
+                    "ready_to_create": True,
+                    "suggested_topic": {
+                        "title": str(t_raw.get("title") or "").strip(),
+                        "intent": str(t_raw.get("intent") or "").strip(),
+                    },
+                    "suggested_cards": [],
+                }
+
+            # action == "search"
+            search_intent = str(coach_res.get("search_intent") or effective_msg).strip()
+
+        # Phase 2: On-demand search across the full 593-point HSK catalog
+        catalog = _build_compact_hsk_catalog(all_points)
+        search_user_msg = (
+            f"{user_turn}\n\n[Search focus: {search_intent}]"
+            if search_intent and search_intent != effective_msg
+            else user_turn
+        )
+        search_msgs = _build_history_messages(
+            MINDMAP_CATALOG_MATCH_SYSTEM_PREFIX + catalog, search_user_msg
+        )
+        parsed = await _call_chat_json_messages(
+            client, endpoint, key, chosen_model, search_msgs, temperature=0.25
+        )
+
+    hydrated_cards: List[Dict[str, Any]] = []
+    seen_ids: Set[int] = set()
+    for item in parsed.get("suggested_cards") or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            cid = int(item.get("id"))
+        except (ValueError, TypeError):
+            continue
+        if cid in seen_ids or cid not in by_id:
+            continue
+        seen_ids.add(cid)
+        ref = by_id[cid]
+        hydrated_cards.append(
+            {
+                "id": cid,
+                "hsk_level": ref.get("hsk_level", ""),
+                "pattern": ref.get("pattern", ""),
+                "short_title": ref.get("short_title", ""),
+                "why": str(item.get("why") or "").strip(),
+            }
+        )
+
+    topic_raw = parsed.get("suggested_topic") or {}
+    return {
+        "action": "search",
+        "searched": True,
+        "reply": str(parsed.get("reply") or "").strip(),
+        "no_hsk_match": bool(parsed.get("no_hsk_match")) or len(hydrated_cards) == 0,
+        "ready_to_create": True,
+        "suggested_topic": {
+            "title": str(topic_raw.get("title") or effective_msg[:60]).strip(),
+            "intent": str(topic_raw.get("intent") or "").strip(),
+        },
+        "suggested_cards": hydrated_cards,
+    }
+
+
+MINDMAP_SYNTHESIZE_SYSTEM = """You are an expert Mandarin Chinese tutor synthesizing a learner's personal Mindmap topic card.
+This personal topic sits ONE LEVEL ABOVE individual HSK grammar cards — its job is to help the learner quickly grasp HOW to express a real communicative idea by unifying & contrasting all the linked HSK grammar points they selected (or explaining the idea cleanly from scratch if no HSK cards were linked).
+
+FORMATTING RULES (our UI renders these cleanly):
+- `summary` (When & Which to Use): super concise, scannable synthesis! Use `- **Pattern** — clear plain-English nuance` bullets to contrast the linked structures and a `Tip: ...` line when helpful. NEVER write a dense wall of text!
+- `how_to_use`: put core formulas on `Formula: ` lines with backticks (e.g. ``Formula: `如果 / 要是 + Condition，就 + Result` ``) plus short `- ` rules or `Watch out: ...`.
+- `examples`: 3 to 5 diverse, everyday Simplified Chinese sentences spanning the different structures/nuances in this topic.
+
+Respond ONLY with valid JSON:
+{
+  "title": "<clean concise topic title>",
+  "pattern": "<compact Chinese summary of key patterns covered, e.g. '如果 / 要是 / 只要…就…'>",
+  "intent": "<1 crisp English sentence describing what you can express with this topic>",
+  "summary": "<scannable synthesis contrasting all linked cards with bullets & bold>",
+  "how_to_use": "<clean Formula lines and key usage rules>",
+  "examples": [
+    {"zh": "<natural Simplified Chinese sentence>", "en": "<natural English translation>"}
+  ]
+}"""
+
+
+async def synthesize_mindmap_node(
+    title: str,
+    intent: str,
+    linked_cards: List[Dict[str, Any]],
+    conversation_notes: str,
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+) -> Dict[str, Any]:
+    clean_title = (title or "").strip()
+    if not clean_title:
+        raise ValueError("Please provide a title for your Mindmap topic.")
+
+    cedict.load()
+    async with httpx.AsyncClient() as client:
+        parsed = await _call_ai_json(
+            client,
+            provider=provider,
+            api_key=api_key,
+            model=model,
+            base_url=base_url,
+            system_prompt=MINDMAP_SYNTHESIZE_SYSTEM,
+            user_payload={
+                "topic_title": clean_title,
+                "topic_intent": (intent or "").strip(),
+                "conversation_context": (conversation_notes or "").strip()[:1200],
+                "linked_hsk_cards": [
+                    {
+                        "id": c.get("id"),
+                        "hsk_level": c.get("hsk_level", ""),
+                        "pattern": c.get("pattern", ""),
+                        "short_title": c.get("short_title", ""),
+                        "when_to_use": c.get("when_to_use", ""),
+                        "how_to_use": c.get("how_to_use", ""),
+                    }
+                    for c in linked_cards
+                ],
+            },
+        )
+
+    examples_out = []
+    for ex in parsed.get("examples") or []:
+        zh = to_simplified(str(ex.get("zh") or "").strip())
+        en = str(ex.get("en") or "").strip()
+        if not zh:
+            continue
+        py, _ = chinese_sentence_pinyin(zh)
+        examples_out.append({"zh": zh, "pinyin": py, "en": en})
+
+    return {
+        "title": str(parsed.get("title") or clean_title).strip(),
+        "pattern": to_simplified(str(parsed.get("pattern") or "").strip()),
+        "intent": str(parsed.get("intent") or intent or "").strip(),
+        "summary": str(parsed.get("summary") or "").strip(),
+        "how_to_use": str(parsed.get("how_to_use") or "").strip(),
+        "examples": examples_out,
+        "linked_grammar_ids": [int(c["id"]) for c in linked_cards if c.get("id") is not None],
+    }
+
+
+MINDMAP_ORGANIZE_SYSTEM = """You are organizing a Chinese learner's personal grammar Mindmap graph.
+You receive all the learner's personal topic nodes (`id`, `title`, `pattern`, `intent`).
+Your job:
+1. Cluster the topics into 1 to 6 clean, meaningful thematic `groups` (only create as many groups as actually make sense for the current number of nodes; every node must belong to exactly one group).
+2. Identify genuine conceptual `edges` connecting related topics across the Mindmap (e.g., Conditionals ↔ Concession labeled "contrasting outcomes", Polite Refusals ↔ Softening Requests labeled "social tone"). Only add edges that genuinely help the learner see how their Chinese knowledge connects — avoid clutter!
+
+Respond ONLY with valid JSON:
+{
+  "groups": [
+    {"id": "<short-slug>", "name": "<2-4 word theme name>", "description": "<short 5-10 word description>"}
+  ],
+  "node_groups": {
+    "<node_id_as_string>": "<group.id>"
+  },
+  "edges": [
+    {"from_id": <int node id>, "to_id": <int node id>, "label": "<2-4 word relationship label>"}
+  ]
+}"""
+
+
+async def organize_mindmap_graph(
+    nodes: List[Dict[str, Any]],
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+) -> Dict[str, Any]:
+    if not nodes:
+        return {"groups": [], "node_groups": {}, "edges": []}
+
+    if len(nodes) == 1:
+        n = nodes[0]
+        gid = "core-topics"
+        return {
+            "groups": [
+                {
+                    "id": gid,
+                    "name": "My First Topic",
+                    "description": "Your personal Chinese map begins here.",
+                    "color": MINDMAP_GROUP_PALETTE[0],
+                }
+            ],
+            "node_groups": {str(n["id"]): gid},
+            "edges": [],
+        }
+
+    valid_ids = {int(n["id"]) for n in nodes}
+    async with httpx.AsyncClient() as client:
+        parsed = await _call_ai_json(
+            client,
+            provider=provider,
+            api_key=api_key,
+            model=model,
+            base_url=base_url,
+            system_prompt=MINDMAP_ORGANIZE_SYSTEM,
+            user_payload={
+                "nodes": [
+                    {
+                        "id": int(n["id"]),
+                        "title": n.get("title", ""),
+                        "pattern": n.get("pattern", ""),
+                        "intent": n.get("intent", ""),
+                    }
+                    for n in nodes
+                ]
+            },
+        )
+
+    groups_out: List[Dict[str, str]] = []
+    seen_gids: Set[str] = set()
+    for idx, g in enumerate(parsed.get("groups") or []):
+        if not isinstance(g, dict):
+            continue
+        gid = re.sub(r"[^a-z0-9-]+", "-", str(g.get("id") or f"group-{idx+1}").lower()).strip("-") or f"group-{idx+1}"
+        if gid in seen_gids:
+            continue
+        seen_gids.add(gid)
+        groups_out.append(
+            {
+                "id": gid,
+                "name": str(g.get("name") or "Topics").strip(),
+                "description": str(g.get("description") or "").strip(),
+                "color": MINDMAP_GROUP_PALETTE[len(groups_out) % len(MINDMAP_GROUP_PALETTE)],
+            }
+        )
+
+    if not groups_out:
+        groups_out = [
+            {
+                "id": "general",
+                "name": "My Topics",
+                "description": "Personal grammar topics",
+                "color": MINDMAP_GROUP_PALETTE[0],
+            }
+        ]
+        seen_gids.add("general")
+
+    default_gid = groups_out[0]["id"]
+    raw_ng = parsed.get("node_groups") or {}
+    node_groups: Dict[str, str] = {}
+    for nid in valid_ids:
+        assigned = str(raw_ng.get(str(nid)) or "")
+        node_groups[str(nid)] = assigned if assigned in seen_gids else default_gid
+
+    edges_out: List[Dict[str, Any]] = []
+    seen_edges: Set[Tuple[int, int]] = set()
+    for e in parsed.get("edges") or []:
+        if not isinstance(e, dict):
+            continue
+        try:
+            a = int(e.get("from_id"))
+            b = int(e.get("to_id"))
+        except (ValueError, TypeError):
+            continue
+        if a == b or a not in valid_ids or b not in valid_ids:
+            continue
+        key_pair = (min(a, b), max(a, b))
+        if key_pair in seen_edges:
+            continue
+        seen_edges.add(key_pair)
+        edges_out.append(
+            {
+                "from_id": a,
+                "to_id": b,
+                "label": str(e.get("label") or "related").strip(),
+            }
+        )
+
+    return {
+        "groups": groups_out,
+        "node_groups": node_groups,
+        "edges": edges_out,
     }

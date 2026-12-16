@@ -39,6 +39,10 @@ import {
   type FsrsRating,
 } from "../fsrs";
 import {
+  mindmapNodeToGrammarPoint,
+  type MyMindmapState,
+} from "../mindmapStore";
+import {
   countReviewedToday,
   exportPracticeJson,
   parsePracticeBackup,
@@ -62,6 +66,9 @@ import { HoverVocabSentence } from "./HoverVocabSentence";
 
 interface PracticeWorkspaceProps {
   deckState: PracticeDeckState;
+  myMindmap?: MyMindmapState;
+  focusCardId?: number | null;
+  onClearFocusCard?: () => void;
   aiSettings: AiSettings;
   onRateCard: (grammarId: number, rating: FsrsRating) => void;
   onAddCard: (grammarId: number) => void;
@@ -91,6 +98,9 @@ const VERDICT_META: Record<
 
 export function PracticeWorkspace({
   deckState,
+  myMindmap,
+  focusCardId = null,
+  onClearFocusCard,
   aiSettings,
   onRateCard,
   onAddCard,
@@ -150,6 +160,11 @@ export function PracticeWorkspace({
         const map = new Map<number, GrammarPoint>();
         for (const p of pts) map.set(p.id, p);
         for (const cp of loadCustomGrammarPoints()) map.set(cp.id, cp);
+        if (myMindmap) {
+          for (const node of myMindmap.nodes) {
+            map.set(node.id, mindmapNodeToGrammarPoint(node, myMindmap.groups));
+          }
+        }
         setPointsMap(map);
         setClusters(sum.clusters || []);
       })
@@ -185,6 +200,33 @@ export function PracticeWorkspace({
       onAddCard(saved.id);
     }
   };
+
+  // Keep personal Mindmap nodes synced into pointsMap
+  useEffect(() => {
+    if (!myMindmap) return;
+    setPointsMap((prev) => {
+      const next = new Map(prev);
+      for (const node of myMindmap.nodes) {
+        next.set(node.id, mindmapNodeToGrammarPoint(node, myMindmap.groups));
+      }
+      return next;
+    });
+  }, [myMindmap]);
+
+  // If user clicked "Practice" on a specific My Mindmap topic, start session with it immediately
+  useEffect(() => {
+    if (focusCardId === null || loadingDb) return;
+    if (!hasAiKey) {
+      onOpenSettings();
+      onClearFocusCard?.();
+      return;
+    }
+    if (pointsMap.has(focusCardId)) {
+      setSessionReviewed(0);
+      setSessionQueue([focusCardId]);
+      onClearFocusCard?.();
+    }
+  }, [focusCardId, loadingDb, hasAiKey, pointsMap, onOpenSettings, onClearFocusCard]);
 
   const deckEntries = useMemo(() => {
     return Object.values(deckState.cards).sort((a, b) => {

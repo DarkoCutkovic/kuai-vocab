@@ -1,0 +1,185 @@
+/**
+ * Clash-style ragebaiting & corny taunting emotes with synthesized Web Audio API sound effects.
+ * Zero external audio files needed — instant playback on every browser.
+ */
+
+export interface TauntEmote {
+  id: string;
+  emoji: string;
+  label: string;
+  caption: string;
+  accent: string;
+}
+
+export const TAUNT_EMOTES: readonly TauntEmote[] = [
+  {
+    id: "heheheha",
+    emoji: "👑",
+    label: "Heheheha",
+    caption: "HE HE HE HA!",
+    accent: "#f59e0b",
+  },
+  {
+    id: "crying",
+    emoji: "😭",
+    label: "Waaah",
+    caption: "Waaah~ 😭",
+    accent: "#38bdf8",
+  },
+  {
+    id: "clown",
+    emoji: "🤡",
+    label: "Clown",
+    caption: "Honk honk! 🤡",
+    accent: "#ff453a",
+  },
+  {
+    id: "soclose",
+    emoji: "🤏",
+    label: "So Close",
+    caption: "Sooo close… NOT!",
+    accent: "#a855f7",
+  },
+  {
+    id: "bigbrain",
+    emoji: "🧠",
+    label: "200 IQ",
+    caption: "200 IQ play 🧠",
+    accent: "#30d158",
+  },
+  {
+    id: "tooeasy",
+    emoji: "😴",
+    label: "Too Easy",
+    caption: "Yawn… too easy",
+    accent: "#64748b",
+  },
+  {
+    id: "cooked",
+    emoji: "🔥",
+    label: "Cooked",
+    caption: "You're COOKED 🔥",
+    accent: "#fb923c",
+  },
+  {
+    id: "skillissue",
+    emoji: "🍜",
+    label: "菜就多练",
+    caption: "菜就多练 (Skill issue!)",
+    accent: "#ec4899",
+  },
+];
+
+export const TAUNT_EMOTE_MAP: Record<string, TauntEmote> = Object.fromEntries(
+  TAUNT_EMOTES.map((e) => [e.id, e])
+);
+
+let sharedCtx: AudioContext | null = null;
+
+function getAudioCtx(): AudioContext | null {
+  if (typeof window === "undefined") return null;
+  const Ctor =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext })
+      .webkitAudioContext;
+  if (!Ctor) return null;
+  if (!sharedCtx) sharedCtx = new Ctor();
+  if (sharedCtx.state === "suspended") {
+    sharedCtx.resume().catch(() => {});
+  }
+  return sharedCtx;
+}
+
+function tone(
+  ctx: AudioContext,
+  type: OscillatorType,
+  freqStart: number,
+  freqEnd: number,
+  startOffset: number,
+  duration: number,
+  gainPeak = 0.22
+) {
+  const now = ctx.currentTime + startOffset;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freqStart, now);
+  if (freqEnd !== freqStart) {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+  }
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.02, duration * 0.2));
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+export function playEmoteSound(emoteId: string): void {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+
+  switch (emoteId) {
+    case "heheheha":
+      // Iconic bouncy staccato "HE-HE-HE-HAAA!"
+      tone(ctx, "sawtooth", 330, 350, 0.0, 0.09, 0.16);
+      tone(ctx, "sawtooth", 392, 415, 0.11, 0.09, 0.17);
+      tone(ctx, "sawtooth", 440, 470, 0.22, 0.09, 0.18);
+      tone(ctx, "sawtooth", 587, 523, 0.34, 0.24, 0.22);
+      break;
+
+    case "crying":
+      // Classic sad descending wah-wah-waaaah
+      tone(ctx, "triangle", 392, 370, 0.0, 0.22, 0.22);
+      tone(ctx, "triangle", 370, 349, 0.24, 0.22, 0.22);
+      tone(ctx, "triangle", 349, 293, 0.48, 0.45, 0.24);
+      break;
+
+    case "clown":
+      // Double nasal clown horn honk-honk!
+      tone(ctx, "sawtooth", 460, 420, 0.0, 0.14, 0.2);
+      tone(ctx, "square", 690, 630, 0.0, 0.14, 0.1);
+      tone(ctx, "sawtooth", 510, 440, 0.19, 0.22, 0.22);
+      tone(ctx, "square", 765, 660, 0.19, 0.22, 0.1);
+      break;
+
+    case "soclose":
+      // Mocking slide whistle up then crash down
+      tone(ctx, "sine", 420, 1050, 0.0, 0.22, 0.22);
+      tone(ctx, "sine", 1050, 240, 0.24, 0.32, 0.24);
+      break;
+
+    case "bigbrain":
+      // Smug sparkly 200 IQ chime
+      tone(ctx, "sine", 587, 587, 0.0, 0.12, 0.18);
+      tone(ctx, "sine", 784, 784, 0.1, 0.12, 0.18);
+      tone(ctx, "sine", 1175, 1175, 0.2, 0.35, 0.22);
+      break;
+
+    case "tooeasy":
+      // Lazy descending sigh
+      tone(ctx, "sine", 520, 210, 0.0, 0.5, 0.2);
+      break;
+
+    case "cooked":
+      // Dramatic mini airhorn triple-blast
+      tone(ctx, "sawtooth", 440, 445, 0.0, 0.11, 0.18);
+      tone(ctx, "sawtooth", 554, 560, 0.0, 0.11, 0.14);
+      tone(ctx, "sawtooth", 440, 445, 0.14, 0.11, 0.18);
+      tone(ctx, "sawtooth", 554, 560, 0.14, 0.11, 0.14);
+      tone(ctx, "sawtooth", 440, 430, 0.28, 0.32, 0.2);
+      tone(ctx, "sawtooth", 554, 540, 0.28, 0.32, 0.15);
+      break;
+
+    case "skillissue":
+    default:
+      // Cheeky arcade "nanny-nanny-boo-boo" taunt
+      tone(ctx, "square", 523, 523, 0.0, 0.09, 0.12);
+      tone(ctx, "square", 440, 440, 0.11, 0.09, 0.12);
+      tone(ctx, "square", 587, 587, 0.22, 0.09, 0.13);
+      tone(ctx, "square", 523, 523, 0.33, 0.12, 0.13);
+      tone(ctx, "square", 659, 659, 0.48, 0.2, 0.15);
+      break;
+  }
+}

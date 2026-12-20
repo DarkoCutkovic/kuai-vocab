@@ -1,0 +1,1803 @@
+import {
+  Award,
+  BookOpen,
+  Check,
+  Clock,
+  Copy,
+  Crown,
+  Eye,
+  EyeOff,
+  Flag,
+  Link2,
+  Loader2,
+  LogOut,
+  MapPin,
+  Maximize2,
+  Mic,
+  Play,
+  RotateCcw,
+  Target,
+  Trophy,
+  Users,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  advanceGeoRoundApi,
+  createGeoGameApi,
+  getGeoGameStateApi,
+  joinGeoGameApi,
+  restartGeoGameApi,
+  startGeoGameApi,
+  submitGeoGuessApi,
+  type GeoGameCategory,
+  type GeoGameState,
+} from "../api";
+import type { AiSettings } from "../types";
+import chinaMapRaw from "../data/chinaMap.json";
+import { useGameRoomRealtime } from "../useGameRoomRealtime";
+import {
+  GameEmoteStage,
+  GameSocialPanel,
+  GameVoiceBar,
+} from "./GameSocialPanel";
+
+interface ChinaMapFeature {
+  name: string;
+  center: [number, number];
+  polygons: Array<Array<[number, number]>>;
+}
+
+const CHINA_FEATURES = (chinaMapRaw as { features: ChinaMapFeature[] }).features;
+
+// Mercator projection tuned tightly to China's geographic bounding box
+const MAP_W = 860;
+const MAP_H = 660;
+const PAD = 24;
+const LNG_MIN = 72.5;
+const LNG_MAX = 136.0;
+const LAT_MIN = 17.5;
+const LAT_MAX = 54.0;
+
+function mercY(lat: number): number {
+  const rad = (lat * Math.PI) / 180;
+  return Math.log(Math.tan(Math.PI / 4 + rad / 2));
+}
+
+const MERC_MIN = mercY(LAT_MIN);
+const MERC_MAX = mercY(LAT_MAX);
+
+function projectLatLng(lat: number, lng: number): { x: number; y: number } {
+  const x = PAD + ((lng - LNG_MIN) / (LNG_MAX - LNG_MIN)) * (MAP_W - PAD * 2);
+  const yNorm = (MERC_MAX - mercY(lat)) / (MERC_MAX - MERC_MIN);
+  const y = PAD + yNorm * (MAP_H - PAD * 2);
+  return { x, y };
+}
+
+function unprojectXY(x: number, y: number): { lat: number; lng: number } {
+  const lng = LNG_MIN + ((x - PAD) / (MAP_W - PAD * 2)) * (LNG_MAX - LNG_MIN);
+  const yNorm = (y - PAD) / (MAP_H - PAD * 2);
+  const my = MERC_MAX - yNorm * (MERC_MAX - MERC_MIN);
+  const lat = ((2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180) / Math.PI;
+  return {
+    lat: Math.max(LAT_MIN, Math.min(LAT_MAX, Number(lat.toFixed(4)))),
+    lng: Math.max(LNG_MIN, Math.min(LNG_MAX, Number(lng.toFixed(4)))),
+  };
+}
+
+function buildFeaturePath(feature: ChinaMapFeature): string {
+  const segs: string[] = [];
+  for (const ring of feature.polygons) {
+    if (ring.length < 3) continue;
+    const cmds = ring.map(([lng, lat], i) => {
+      const { x, y } = projectLatLng(lat, lng);
+      return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    segs.push(cmds.join("") + "Z");
+  }
+  return segs.join(" ");
+}
+
+const ROUND_PRESETS = [5, 10, 15, 20, 30];
+const TIMER_PRESETS = [
+  { value: 0, label: "Off" },
+  { value: 15, label: "15s" },
+  { value: 30, label: "30s" },
+  { value: 60, label: "60s" },
+  { value: 90, label: "90s" },
+];
+const CATEGORY_OPTIONS: Array<{
+  value: GeoGameCategory;
+  label: string;
+  emoji: string;
+}> = [
+  { value: "provinces", label: "Provinces", emoji: "🗺️" },
+  { value: "cities", label: "Cities", emoji: "📍" },
+  { value: "history", label: "History", emoji: "📜" },
+  { value: "culture", label: "Culture", emoji: "🏮" },
+  { value: "vocab", label: "Vocab (EN → 汉字)", emoji: "✍️" },
+];
+const CATEGORY_LABEL_MAP: Record<GeoGameCategory, string> = {
+  provinces: "Provinces",
+  cities: "Cities",
+  history: "History",
+  culture: "Culture",
+  vocab: "Vocab",
+};
+const CHOICE_LETTERS = ["A", "B", "C", "D"];
+
+const NAME_STORAGE_KEY = "kuai-vocab:geo-player-name";
+
+interface ChinaGeoGameWorkspaceProps {
+  aiSettings: AiSettings;
+  initialRoomCode?: string | null;
+  onClearInitialRoomCode?: () => void;
+}
+
+export function ChinaGeoGameWorkspace({
+  aiSettings,
+  initialRoomCode = null,
+  onClearInitialRoomCode,
+}: ChinaGeoGameWorkspaceProps) {
+  const [playerName, setPlayerName] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(NAME_STORAGE_KEY) || "";
+    } catch {
+      return "";
+    }
+  });
+  const [rounds, setRounds] = useState<number>(10);
+  const [categories, setCategories] = useState<GeoGameCategory[]>([
+    "provinces",
+    "cities",
+    "history",
+    "culture",
+  ]);
+  const [vocabMaxHsk, setVocabMaxHsk] = useState<number>(4);
+  const [timerSeconds, setTimerSeconds] = useState<number>(0);
+  const [customTimerInput, setCustomTimerInput] = useState<string>("");
+  const [joinCode, setJoinCode] = useState<string>(initialRoomCode || "");
+  const [inviteOnlyMode, setInviteOnlyMode] = useState<boolean>(Boolean(initialRoomCode));
+  const [chineseOnly, setChineseOnly] = useState<boolean>(false);
+
+  const [sessionCode, setSessionCode] = useState<string | null>(null);
+  const [playerId, setPlayerId] = useState<string | null>(null);
+  const [gameState, setGameState] = useState<GeoGameState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(false);
+
+  const realtime = useGameRoomRealtime(sessionCode, playerId, soundMuted);
+
+  // Local draft guess (pin for map, choice index for trivia, Hanzi string for vocab)
+  const [draftPin, setDraftPin] = useState<{ lat: number; lng: number } | null>(null);
+  const [draftChoice, setDraftChoice] = useState<number | null>(null);
+  const [draftVocab, setDraftVocab] = useState<string>("");
+  const [submittingGuess, setSubmittingGuess] = useState(false);
+
+  // Smooth local countdown synced to server seconds_remaining
+  const [displaySeconds, setDisplaySeconds] = useState<number | null>(null);
+
+  // Interactive SVG map zoom & pan state
+  const [zoom, setZoom] = useState<number>(1);
+  const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragRef = useRef<{
+    pointerId: number;
+    startClientX: number;
+    startClientY: number;
+    startPanX: number;
+    startPanY: number;
+    moved: boolean;
+  } | null>(null);
+
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const lastRoundRef = useRef<number>(0);
+
+  const provincePaths = useMemo(
+    () =>
+      CHINA_FEATURES.map((f) => ({
+        name: f.name,
+        d: buildFeaturePath(f),
+      })),
+    []
+  );
+
+  // Compute clamped SVG viewBox from zoom & pan
+  const viewBox = useMemo(() => {
+    const w = MAP_W / zoom;
+    const h = MAP_H / zoom;
+    const maxOffsetX = (MAP_W - w) / 2;
+    const maxOffsetY = (MAP_H - h) / 2;
+    const clampedX = Math.max(-maxOffsetX, Math.min(maxOffsetX, pan.x));
+    const clampedY = Math.max(-maxOffsetY, Math.min(maxOffsetY, pan.y));
+    const x = (MAP_W - w) / 2 + clampedX;
+    const y = (MAP_H - h) / 2 + clampedY;
+    return { x, y, w, h };
+  }, [zoom, pan]);
+
+  useEffect(() => {
+    if (initialRoomCode) {
+      setJoinCode(initialRoomCode.toUpperCase());
+      setInviteOnlyMode(true);
+    }
+  }, [initialRoomCode]);
+
+  useEffect(() => {
+    try {
+      if (playerName.trim()) {
+        window.localStorage.setItem(NAME_STORAGE_KEY, playerName.trim());
+      }
+    } catch {
+      // ignore
+    }
+  }, [playerName]);
+
+  // Reset local draft & map zoom whenever a new round starts
+  useEffect(() => {
+    if (!gameState) return;
+    if (gameState.current_round !== lastRoundRef.current || gameState.phase !== "playing") {
+      lastRoundRef.current = gameState.current_round;
+      setDraftPin(null);
+      setDraftChoice(null);
+      setDraftVocab("");
+      if (gameState.phase === "playing") {
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+      }
+    }
+  }, [gameState?.current_round, gameState?.phase]);
+
+  // Sync display countdown with server's seconds_remaining
+  useEffect(() => {
+    if (gameState?.phase === "playing" && gameState.seconds_remaining !== null) {
+      setDisplaySeconds(gameState.seconds_remaining);
+    } else {
+      setDisplaySeconds(null);
+    }
+  }, [gameState?.seconds_remaining, gameState?.phase, gameState?.current_round]);
+
+  useEffect(() => {
+    if (displaySeconds === null || displaySeconds <= 0) return;
+    const t = window.setTimeout(() => {
+      setDisplaySeconds((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => window.clearTimeout(t);
+  }, [displaySeconds]);
+
+  // Live multiplayer sync polling (1.2s interval)
+  useEffect(() => {
+    if (!sessionCode || !playerId) return;
+    let active = true;
+    const poll = async () => {
+      try {
+        const next = await getGeoGameStateApi(sessionCode, playerId);
+        if (active) setGameState(next);
+      } catch {
+        // ignore transient network blips
+      }
+    };
+    const timer = window.setInterval(poll, 1200);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [sessionCode, playerId]);
+
+  const shareUrl = useMemo(() => {
+    if (!sessionCode) return "";
+    const url = new URL(window.location.href);
+    url.searchParams.set("game", sessionCode);
+    return url.toString();
+  }, [sessionCode]);
+
+  const syncUrlRoom = (code: string | null) => {
+    try {
+      const url = new URL(window.location.href);
+      if (code) url.searchParams.set("game", code);
+      else url.searchParams.delete("game");
+      window.history.replaceState({}, "", url.toString());
+    } catch {
+      // ignore
+    }
+  };
+
+  const effectiveTimerSeconds = useMemo(() => {
+    const customNum = Number(customTimerInput);
+    if (customTimerInput.trim() && Number.isFinite(customNum) && customNum > 0) {
+      return Math.max(5, Math.min(300, Math.round(customNum)));
+    }
+    return timerSeconds;
+  }, [customTimerInput, timerSeconds]);
+
+  const toggleCategory = (cat: GeoGameCategory) => {
+    setCategories((prev) => {
+      if (prev.includes(cat)) {
+        // Keep at least 1 category active
+        return prev.length > 1 ? prev.filter((c) => c !== cat) : prev;
+      }
+      return [...prev, cat];
+    });
+  };
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await createGeoGameApi(
+        playerName.trim() || "Host",
+        rounds,
+        categories,
+        effectiveTimerSeconds,
+        vocabMaxHsk,
+        aiSettings
+      );
+      setSessionCode(res.code);
+      setPlayerId(res.player_id);
+      setGameState(res.state);
+      syncUrlRoom(res.code);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create session.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleJoin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanCode = joinCode.trim().toUpperCase();
+    if (!cleanCode || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await joinGeoGameApi(cleanCode, playerName.trim() || "Player");
+      setSessionCode(res.code);
+      setPlayerId(res.player_id);
+      setGameState(res.state);
+      syncUrlRoom(res.code);
+      onClearInitialRoomCode?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not join session.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCopyInvite = async () => {
+    if (!shareUrl) return;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2200);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleStart = async () => {
+    if (!sessionCode || !playerId || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const next = await startGeoGameApi(sessionCode, playerId);
+      setGameState(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not start game.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Zoom controls
+  const adjustZoom = (delta: number) => {
+    setZoom((prev) => {
+      const next = Math.max(1, Math.min(4, Number((prev + delta).toFixed(2))));
+      if (next <= 1) setPan({ x: 0, y: 0 });
+      return next;
+    });
+  };
+
+  const resetZoom = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+
+  // Pointer drag-to-pan (when zoomed) + click-to-drop-pin (with 7px hysteresis)
+  const handleMapPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startPanX: pan.x,
+      startPanY: pan.y,
+      moved: false,
+    };
+  };
+
+  const handleMapPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== e.pointerId) return;
+    const dx = e.clientX - drag.startClientX;
+    const dy = e.clientY - drag.startClientY;
+    if (!drag.moved && Math.hypot(dx, dy) > 7) {
+      drag.moved = true;
+    }
+    if (drag.moved && zoom > 1 && svgRef.current) {
+      const rect = svgRef.current.getBoundingClientRect();
+      const scaleX = viewBox.w / rect.width;
+      const scaleY = viewBox.h / rect.height;
+      const maxOffsetX = (MAP_W - viewBox.w) / 2;
+      const maxOffsetY = (MAP_H - viewBox.h) / 2;
+      setPan({
+        x: Math.max(-maxOffsetX, Math.min(maxOffsetX, drag.startPanX - dx * scaleX)),
+        y: Math.max(-maxOffsetY, Math.min(maxOffsetY, drag.startPanY - dy * scaleY)),
+      });
+    }
+  };
+
+  const handleMapPointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    const drag = dragRef.current;
+    dragRef.current = null;
+    if (drag?.moved) return; // Was a pan drag, not a pin tap
+
+    if (!gameState || gameState.phase !== "playing" || gameState.my_guess) return;
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    const mapX = viewBox.x + ((e.clientX - rect.left) / rect.width) * viewBox.w;
+    const mapY = viewBox.y + ((e.clientY - rect.top) / rect.height) * viewBox.h;
+    setDraftPin(unprojectXY(mapX, mapY));
+  };
+
+  const handleLockMapGuess = useCallback(async () => {
+    if (!sessionCode || !playerId || !draftPin || submittingGuess) return;
+    setSubmittingGuess(true);
+    setError("");
+    try {
+      const next = await submitGeoGuessApi(sessionCode, playerId, {
+        lat: draftPin.lat,
+        lng: draftPin.lng,
+      });
+      setGameState(next);
+      setDraftPin(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not submit guess.");
+    } finally {
+      setSubmittingGuess(false);
+    }
+  }, [sessionCode, playerId, draftPin, submittingGuess]);
+
+  const handleLockTriviaGuess = useCallback(async () => {
+    if (!sessionCode || !playerId || draftChoice === null || submittingGuess) return;
+    setSubmittingGuess(true);
+    setError("");
+    try {
+      const next = await submitGeoGuessApi(sessionCode, playerId, {
+        choiceIndex: draftChoice,
+      });
+      setGameState(next);
+      setDraftChoice(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not submit answer.");
+    } finally {
+      setSubmittingGuess(false);
+    }
+  }, [sessionCode, playerId, draftChoice, submittingGuess]);
+
+  const handleLockVocabGuess = useCallback(
+    async (e?: React.FormEvent) => {
+      if (e) e.preventDefault();
+      if (!sessionCode || !playerId || !draftVocab.trim() || submittingGuess) return;
+      setSubmittingGuess(true);
+      setError("");
+      try {
+        const next = await submitGeoGuessApi(sessionCode, playerId, {
+          textAnswer: draftVocab.trim(),
+        });
+        setGameState(next);
+        setDraftVocab("");
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not submit answer.");
+      } finally {
+        setSubmittingGuess(false);
+      }
+    },
+    [sessionCode, playerId, draftVocab, submittingGuess]
+  );
+
+  const handleAdvance = async () => {
+    if (!sessionCode || !playerId || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const next = await advanceGeoRoundApi(sessionCode, playerId);
+      setGameState(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not advance round.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRestart = async () => {
+    if (!sessionCode || !playerId || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const next = await restartGeoGameApi(sessionCode, playerId);
+      setGameState(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not restart game.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLeave = () => {
+    setSessionCode(null);
+    setPlayerId(null);
+    setGameState(null);
+    setDraftPin(null);
+    setDraftChoice(null);
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+    setError("");
+    syncUrlRoom(null);
+  };
+
+  const isHost = Boolean(gameState && playerId && gameState.host_id === playerId);
+  const myPlayer = gameState?.players.find((p) => p.id === playerId) || null;
+  const activePin =
+    gameState?.my_guess?.lat !== undefined && gameState?.my_guess?.lng !== undefined
+      ? { lat: gameState.my_guess.lat, lng: gameState.my_guess.lng }
+      : draftPin;
+
+  // -------------------------------------------------------------------------
+  // VIEW 1: Landing (Create or Join Session)
+  // -------------------------------------------------------------------------
+  if (!gameState) {
+    // Invited via shareable link -> show ONLY a clean, focused Join card
+    if (inviteOnlyMode && joinCode.trim()) {
+      return (
+        <div className="geo-workspace">
+          <form
+            className="geo-panel-card"
+            style={{ maxWidth: 440, width: "100%", margin: "2rem auto 0" }}
+            onSubmit={handleJoin}
+          >
+            <div className="geo-panel-head">
+              <Link2 size={18} style={{ color: "var(--accent)" }} />
+              <h2>Join Room {joinCode.trim().toUpperCase()}</h2>
+            </div>
+
+            {error && <div className="grammar-error-box">{error}</div>}
+
+            <label className="conv-field-label">
+              <span>Your Name</span>
+              <input
+                type="text"
+                className="field-input-sm"
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value)}
+                placeholder="Enter your name…"
+                maxLength={24}
+                autoFocus
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="practice-hero-btn pressable"
+              disabled={busy}
+            >
+              {busy ? <Loader2 size={16} className="spin" /> : <Users size={16} />}
+              <span>Join Game</span>
+            </button>
+
+            <button
+              type="button"
+              className="deck-reset-btn pressable"
+              style={{ alignSelf: "center" }}
+              onClick={() => {
+                setInviteOnlyMode(false);
+                setJoinCode("");
+                syncUrlRoom(null);
+                onClearInitialRoomCode?.();
+              }}
+            >
+              Or create a new room instead
+            </button>
+          </form>
+        </div>
+      );
+    }
+
+    return (
+      <div className="geo-workspace">
+        <div className="geo-hero">
+          <h1 className="hero-title">China Map Game</h1>
+          <p className="hero-subtitle">
+            Pin Chinese cities and provinces on the map — plus optional Chinese history
+            &amp; culture rounds. Play solo or share a link to compete live.
+          </p>
+        </div>
+
+        {error && <div className="grammar-error-box">{error}</div>}
+
+        <div className="geo-landing-grid">
+          {/* Create Session Card */}
+          <form className="geo-panel-card" onSubmit={handleCreate}>
+            <div className="geo-panel-head">
+              <MapPin size={18} style={{ color: "var(--accent)" }} />
+              <h2>Create a Session</h2>
+            </div>
+
+            <label className="conv-field-label">
+              <span>Your Name</span>
+              <input
+                type="text"
+                className="field-input-sm"
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value)}
+                placeholder="e.g. Darko"
+                maxLength={24}
+              />
+            </label>
+
+            <div className="conv-field-label">
+              <span>Rounds</span>
+              <div className="geo-pill-row">
+                {ROUND_PRESETS.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    className={`geo-choice-pill pressable${rounds === n ? " active" : ""}`}
+                    onClick={() => setRounds(n)}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="conv-field-label">
+              <span>Round Types (toggle any mix)</span>
+              <div className="geo-pill-row">
+                {CATEGORY_OPTIONS.map((c) => {
+                  const active = categories.includes(c.value);
+                  return (
+                    <button
+                      key={c.value}
+                      type="button"
+                      className={`geo-choice-pill geo-cat-pill pressable${
+                        active ? " active" : ""
+                      }`}
+                      onClick={() => toggleCategory(c.value)}
+                      aria-pressed={active}
+                    >
+                      <span>{c.emoji}</span>
+                      <span>{c.label}</span>
+                      {active && <Check size={12} strokeWidth={3} />}
+                    </button>
+                  );
+                })}
+              </div>
+              {categories.includes("vocab") && (
+                <div className="conv-field-label" style={{ marginTop: "0.45rem" }}>
+                  <span>Vocab Difficulty (Up to HSK Level)</span>
+                  <div className="geo-pill-row">
+                    {[1, 2, 3, 4, 5, 6].map((lvl) => (
+                      <button
+                        key={lvl}
+                        type="button"
+                        className={`geo-choice-pill pressable${
+                          vocabMaxHsk === lvl ? " active" : ""
+                        }`}
+                        onClick={() => setVocabMaxHsk(lvl)}
+                      >
+                        HSK 1–{lvl}
+                      </button>
+                    ))}
+                  </div>
+                  {!aiSettings.apiKey.trim() && (
+                    <span className="geo-hint-note">
+                      Tip: Add an AI key in Settings for smart synonym judging (dictionary
+                      fallback is active without one).
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="conv-field-label">
+              <span>Round Timer (optional)</span>
+              <div className="geo-pill-row">
+                {TIMER_PRESETS.map((t) => (
+                  <button
+                    key={t.value}
+                    type="button"
+                    className={`geo-choice-pill pressable${
+                      !customTimerInput && timerSeconds === t.value ? " active" : ""
+                    }`}
+                    onClick={() => {
+                      setTimerSeconds(t.value);
+                      setCustomTimerInput("");
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+                <input
+                  type="number"
+                  min={5}
+                  max={300}
+                  className="geo-timer-custom-input"
+                  value={customTimerInput}
+                  onChange={(e) => setCustomTimerInput(e.target.value)}
+                  placeholder="Custom s"
+                  aria-label="Custom seconds per round"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="practice-hero-btn pressable"
+              disabled={busy}
+              style={{ marginTop: "0.3rem" }}
+            >
+              {busy ? (
+                <Loader2 size={16} className="spin" />
+              ) : (
+                <Play size={16} strokeWidth={2.4} />
+              )}
+              <span>Create Game Room</span>
+            </button>
+          </form>
+
+          {/* Join Session Card */}
+          <form className="geo-panel-card" onSubmit={handleJoin}>
+            <div className="geo-panel-head">
+              <Link2 size={18} style={{ color: "var(--accent)" }} />
+              <h2>Join a Friend</h2>
+            </div>
+
+            <label className="conv-field-label">
+              <span>Your Name</span>
+              <input
+                type="text"
+                className="field-input-sm"
+                value={playerName}
+                onChange={(e) => setPlayerName(e.target.value)}
+                placeholder="e.g. Alex"
+                maxLength={24}
+              />
+            </label>
+
+            <label className="conv-field-label">
+              <span>Room Code</span>
+              <input
+                type="text"
+                className="field-input-sm geo-code-input"
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                placeholder="6-LETTER CODE"
+                maxLength={8}
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="deck-save-btn pressable"
+              disabled={!joinCode.trim() || busy}
+              style={{ height: 44, marginTop: "auto", justifyContent: "center" }}
+            >
+              {busy ? <Loader2 size={15} className="spin" /> : <Users size={15} />}
+              <span>Join Room</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 2: Lobby
+  // -------------------------------------------------------------------------
+  if (gameState.phase === "lobby") {
+    return (
+      <div className="geo-workspace">
+        <div className="geo-lobby-card">
+          <div className="geo-lobby-top">
+            <div>
+              <div className="geo-pill-row">
+                <span className="hsk-level-pill small">
+                  {gameState.total_rounds} rounds
+                </span>
+                {(gameState.categories || []).map((c) => (
+                  <span key={c} className="geo-type-pill">
+                    {CATEGORY_LABEL_MAP[c] || c}
+                  </span>
+                ))}
+                {gameState.timer_seconds > 0 && (
+                  <span className="geo-type-pill">
+                    {gameState.timer_seconds}s / round
+                  </span>
+                )}
+              </div>
+              <h1 className="hero-title" style={{ marginTop: "0.45rem" }}>
+                Room {gameState.code}
+              </h1>
+            </div>
+            <div className="geo-hud-right">
+              <GameVoiceBar
+                voiceEnabled={realtime.voiceEnabled}
+                micMuted={realtime.micMuted}
+                voiceCount={realtime.voicePeers.length}
+                soundMuted={soundMuted}
+                onToggleVoice={() => void realtime.toggleVoiceChat()}
+                onToggleMicMute={realtime.toggleMicMute}
+                onToggleSoundMuted={() => setSoundMuted((v) => !v)}
+              />
+              <button
+                type="button"
+                className="practice-tool-btn pressable"
+                onClick={handleLeave}
+              >
+                <LogOut size={14} />
+                <span>Leave</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="geo-invite-box">
+            <div className="geo-invite-left">
+              <span className="discover-section-label">Shareable Invite Link</span>
+              <code className="geo-invite-url">{shareUrl}</code>
+            </div>
+            <button
+              type="button"
+              className="deck-save-btn pressable"
+              onClick={() => void handleCopyInvite()}
+            >
+              {copiedLink ? <Check size={14} strokeWidth={2.5} /> : <Copy size={14} />}
+              <span>{copiedLink ? "Copied!" : "Copy Link"}</span>
+            </button>
+          </div>
+
+          <div className="geo-roster-section">
+            <span className="discover-section-label">
+              Players ({gameState.players.length})
+            </span>
+            <div className="geo-roster-list">
+              {gameState.players.map((p) => (
+                <div key={p.id} className="geo-player-chip">
+                  <span className="geo-player-dot" style={{ background: p.color }} />
+                  <span className="geo-player-name">{p.name}</span>
+                  {realtime.voicePeers.includes(p.id) && (
+                    <Mic size={12} style={{ color: "var(--green)" }} />
+                  )}
+                  {p.is_host && <Crown size={13} style={{ color: "#f59e0b" }} />}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {error && <div className="grammar-error-box">{error}</div>}
+
+          <div className="geo-lobby-footer">
+            {isHost ? (
+              <button
+                type="button"
+                className="practice-hero-btn pressable"
+                onClick={() => void handleStart()}
+                disabled={busy}
+              >
+                {busy ? <Loader2 size={16} className="spin" /> : <Play size={16} />}
+                <span>
+                  Start Game ({gameState.players.length}{" "}
+                  {gameState.players.length === 1 ? "player" : "players"})
+                </span>
+              </button>
+            ) : (
+              <div className="discover-loading-pill">
+                <Loader2 size={14} className="spin" />
+                <span>Waiting for host to start the game…</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 3: Final Evaluation & Podium
+  // -------------------------------------------------------------------------
+  if (gameState.phase === "finished" && gameState.final_summary) {
+    const { standings, max_possible_score, total_rounds } = gameState.final_summary;
+    const winner = standings[0];
+
+    return (
+      <div className="geo-workspace">
+        <GameEmoteStage emotes={realtime.activeEmotes} myPlayerId={playerId} />
+        <motion.div
+          className="geo-finish-card"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: "spring", bounce: 0, duration: 0.34 }}
+        >
+          <div className="geo-finish-trophy">
+            <Trophy size={30} strokeWidth={1.8} />
+          </div>
+          <h1 className="hero-title">
+            {standings.length > 1 && winner
+              ? `${winner.name} wins!`
+              : "Game Complete"}
+          </h1>
+          <p className="hero-subtitle">
+            {total_rounds} rounds · Max possible {max_possible_score.toLocaleString()} pts
+          </p>
+
+          <div className="geo-standings-list">
+            {standings.map((s, idx) => (
+              <div
+                key={s.id}
+                className={`geo-standing-row${idx === 0 ? " is-first" : ""}${
+                  s.id === playerId ? " is-me" : ""
+                }`}
+              >
+                <div className="geo-standing-rank">
+                  {idx === 0 ? (
+                    <Crown size={16} style={{ color: "#f59e0b" }} />
+                  ) : (
+                    <span>#{idx + 1}</span>
+                  )}
+                </div>
+                <span className="geo-player-dot" style={{ background: s.color }} />
+                <div className="geo-standing-main">
+                  <div className="geo-standing-name">
+                    <strong>{s.name}</strong>
+                    {s.id === playerId && <span className="geo-you-tag">You</span>}
+                  </div>
+                  <div className="geo-standing-meta">
+                    <span>Avg {s.avg_distance_km} km</span>
+                    <span>·</span>
+                    <span>{s.accuracy_pct}% accuracy</span>
+                    {s.trivia_total && s.trivia_total > 0 ? (
+                      <>
+                        <span>·</span>
+                        <span>
+                          Trivia {s.trivia_correct}/{s.trivia_total}
+                        </span>
+                      </>
+                    ) : null}
+                    {s.vocab_total && s.vocab_total > 0 ? (
+                      <>
+                        <span>·</span>
+                        <span>
+                          Vocab {s.vocab_correct}/{s.vocab_total}
+                        </span>
+                      </>
+                    ) : null}
+                    {s.best_round && (
+                      <>
+                        <span>·</span>
+                        <span>
+                          Best: {s.best_round.zh} (
+                          {s.best_round.distance_km === 0
+                            ? "Inside!"
+                            : `${s.best_round.distance_km} km`}
+                          )
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div className="geo-standing-score">
+                  <strong>{s.score.toLocaleString()}</strong>
+                  <span>pts</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="geo-finish-actions">
+            {isHost ? (
+              <button
+                type="button"
+                className="practice-hero-btn pressable"
+                style={{ maxWidth: 260 }}
+                onClick={() => void handleRestart()}
+                disabled={busy}
+              >
+                {busy ? <Loader2 size={16} className="spin" /> : <RotateCcw size={16} />}
+                <span>Play Again</span>
+              </button>
+            ) : (
+              <span className="practice-shortcut-hint">
+                Waiting for host to start a rematch…
+              </span>
+            )}
+            <button
+              type="button"
+              className="practice-tool-btn pressable"
+              onClick={handleLeave}
+            >
+              <LogOut size={14} />
+              <span>Leave Room</span>
+            </button>
+          </div>
+        </motion.div>
+
+        <div style={{ maxWidth: 680, width: "100%", margin: "0 auto" }}>
+          <GameSocialPanel
+            players={gameState.players}
+            myPlayerId={playerId}
+            chatMessages={realtime.chatMessages}
+            voiceError={realtime.voiceError}
+            onSendChat={realtime.sendChat}
+            onSendEmote={realtime.sendEmote}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // VIEW 4: Active Playing & Round Reveal (Map OR Trivia)
+  // -------------------------------------------------------------------------
+  const prompt = gameState.current_prompt;
+  const reveal = gameState.round_results;
+  const isTrivia = prompt?.type === "trivia";
+  const isVocab = prompt?.type === "vocab";
+  const isMapRound = !isTrivia && !isVocab;
+  const targetPt =
+    reveal?.target !== undefined
+      ? projectLatLng(reveal.target.lat, reveal.target.lng)
+      : null;
+  const activePinPt = activePin ? projectLatLng(activePin.lat, activePin.lng) : null;
+  const pinScale = 1 / Math.sqrt(zoom);
+
+  return (
+    <div className="geo-play-shell">
+      <GameEmoteStage emotes={realtime.activeEmotes} myPlayerId={playerId} />
+      {/* Top HUD */}
+      <div className="geo-hud">
+        <div className="geo-hud-left">
+          <span className="hsk-level-pill small">
+            Round {prompt?.round_number || 1} / {gameState.total_rounds}
+          </span>
+          <span className="geo-type-pill">
+            {isTrivia
+              ? prompt?.category || "Trivia"
+              : isVocab
+              ? "Vocab · EN → 汉字"
+              : prompt?.type === "province"
+              ? "Province"
+              : "City"}
+          </span>
+          {isMapRound && prompt && (
+            <div className="geo-target-prompt">
+              <span className="geo-target-zh">{prompt.zh}</span>
+              {!chineseOnly && (
+                <span className="geo-target-sub">
+                  {prompt.pinyin} · {prompt.en}
+                </span>
+              )}
+            </div>
+          )}
+          {(isTrivia || isVocab) && (
+            <span className="geo-target-sub" style={{ fontWeight: 620 }}>
+              {isVocab ? "Hit or Miss · 5,000 pts" : "Single Choice · 5,000 pts"}
+            </span>
+          )}
+        </div>
+
+        <div className="geo-hud-right">
+          {displaySeconds !== null && gameState.phase === "playing" && (
+            <span
+              className={`geo-timer-pill${
+                displaySeconds <= 5
+                  ? " urgent"
+                  : displaySeconds <= 10
+                  ? " warn"
+                  : ""
+              }`}
+            >
+              <Clock size={13} />
+              <span>{displaySeconds}s</span>
+            </span>
+          )}
+          <GameVoiceBar
+            voiceEnabled={realtime.voiceEnabled}
+            micMuted={realtime.micMuted}
+            voiceCount={realtime.voicePeers.length}
+            soundMuted={soundMuted}
+            onToggleVoice={() => void realtime.toggleVoiceChat()}
+            onToggleMicMute={realtime.toggleMicMute}
+            onToggleSoundMuted={() => setSoundMuted((v) => !v)}
+          />
+          {isMapRound && (
+            <button
+              type="button"
+              className="practice-tool-btn pressable"
+              onClick={() => setChineseOnly((v) => !v)}
+              title={chineseOnly ? "Show Pinyin & English" : "Chinese-only challenge"}
+            >
+              {chineseOnly ? <Eye size={13} /> : <EyeOff size={13} />}
+              <span>{chineseOnly ? "Show Hints" : "中文 Only"}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="practice-tool-btn pressable"
+            onClick={() => void handleCopyInvite()}
+            title="Copy room invite link"
+          >
+            {copiedLink ? <Check size={13} /> : <Link2 size={13} />}
+            <span>{copiedLink ? "Copied" : gameState.code}</span>
+          </button>
+          <button
+            type="button"
+            className="icon-btn pressable"
+            onClick={handleLeave}
+            title="Leave game"
+            aria-label="Leave game"
+          >
+            <LogOut size={15} />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Stage (Map OR Trivia) + Side Leaderboard */}
+      <div className="geo-stage-grid">
+        {isVocab && prompt ? (
+          <div className="geo-trivia-card">
+            <div className="geo-trivia-body">
+              <span className="geo-trivia-cat">
+                <BookOpen size={13} />
+                <span>
+                  English → 汉字
+                  {prompt.hsk_level ? ` · HSK ${prompt.hsk_level}` : ""}
+                </span>
+              </span>
+              <h2 className="geo-vocab-prompt-en">{prompt.en}</h2>
+
+              {gameState.phase === "playing" ? (
+                gameState.my_guess ? (
+                  <div className="geo-vocab-locked-box">
+                    <span>Your answer:</span>
+                    <strong>{gameState.my_guess.text_answer}</strong>
+                  </div>
+                ) : (
+                  <form
+                    className="geo-vocab-form"
+                    onSubmit={(e) => void handleLockVocabGuess(e)}
+                  >
+                    <input
+                      type="text"
+                      className="geo-vocab-input"
+                      value={draftVocab}
+                      onChange={(e) => setDraftVocab(e.target.value)}
+                      placeholder="Type Chinese characters (汉字)…"
+                      maxLength={32}
+                      autoFocus
+                      disabled={submittingGuess}
+                    />
+                    <button
+                      type="submit"
+                      className="deck-save-btn pressable"
+                      style={{ height: 46, padding: "0 1.25rem" }}
+                      disabled={!draftVocab.trim() || submittingGuess}
+                    >
+                      {submittingGuess ? (
+                        <>
+                          <Loader2 size={15} className="spin" />
+                          <span>Judging…</span>
+                        </>
+                      ) : (
+                        <>
+                          <Check size={15} strokeWidth={2.5} />
+                          <span>Lock In</span>
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )
+              ) : reveal?.vocab_answer ? (
+                <div className="geo-vocab-reveal">
+                  <div className="geo-vocab-canonical">
+                    <span className="geo-vocab-zh">
+                      {reveal.vocab_answer.canonical_zh}
+                    </span>
+                    <span className="geo-vocab-py">
+                      {reveal.vocab_answer.pinyin}
+                    </span>
+                    {reveal.vocab_answer.accepted_zh.length > 1 && (
+                      <span className="geo-vocab-alts">
+                        Also accepted:{" "}
+                        {reveal.vocab_answer.accepted_zh
+                          .filter((w) => w !== reveal.vocab_answer?.canonical_zh)
+                          .join(" / ")}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="geo-vocab-answers-list">
+                    {reveal.guesses.map((g) => (
+                      <div
+                        key={g.player_id}
+                        className={`geo-vocab-ans-row ${
+                          g.is_correct ? "is-hit" : "is-miss"
+                        }`}
+                      >
+                        <span
+                          className="geo-player-dot"
+                          style={{ background: g.color }}
+                        />
+                        <strong>{g.name}</strong>
+                        <span className="geo-vocab-typed">
+                          {g.text_answer || "—"}
+                        </span>
+                        {g.note && <span className="geo-vocab-note">{g.note}</span>}
+                        <span
+                          className={`geo-hit-pill ${
+                            g.is_correct ? "hit" : "miss"
+                          }`}
+                        >
+                          {g.is_correct ? "HIT +5,000" : "MISS"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="geo-map-bar">
+              {gameState.phase === "playing" ? (
+                gameState.my_guess ? (
+                  <div className="geo-waiting-row">
+                    <div className="discover-loading-pill">
+                      <Loader2 size={14} className="spin" />
+                      <span>
+                        Answer locked! Waiting for other players (
+                        {gameState.players.filter((p) => p.has_guessed).length}/
+                        {gameState.players.length})
+                      </span>
+                    </div>
+                    {isHost && (
+                      <button
+                        type="button"
+                        className="practice-tool-btn pressable"
+                        onClick={() => void handleAdvance()}
+                        disabled={busy}
+                      >
+                        <Flag size={13} />
+                        <span>Reveal Now</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <span className="practice-shortcut-hint">
+                    Synonyms &amp; natural equivalents are judged as Hit or Miss by AI
+                  </span>
+                )
+              ) : (
+                <div className="geo-reveal-bar">
+                  <span className="practice-shortcut-hint">
+                    {reveal?.vocab_answer
+                      ? `${reveal.vocab_answer.en} → ${reveal.vocab_answer.canonical_zh}`
+                      : ""}
+                  </span>
+                  {isHost ? (
+                    <button
+                      type="button"
+                      className="deck-save-btn pressable"
+                      onClick={() => void handleAdvance()}
+                      disabled={busy}
+                    >
+                      {busy ? <Loader2 size={14} className="spin" /> : <Play size={14} />}
+                      <span>
+                        {gameState.current_round >= gameState.total_rounds
+                          ? "See Final Results"
+                          : "Next Round"}
+                      </span>
+                    </button>
+                  ) : (
+                    <span className="practice-shortcut-hint">
+                      Waiting for host to continue…
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        ) : isTrivia && prompt ? (
+          <div className="geo-trivia-card">
+            <div className="geo-trivia-body">
+              <span className="geo-trivia-cat">
+                <BookOpen size={13} />
+                <span>{prompt.category || "China Trivia"}</span>
+              </span>
+              <h2 className="geo-trivia-question">{prompt.question}</h2>
+
+              <div className="geo-trivia-options">
+                {(prompt.options || []).map((opt, idx) => {
+                  const lockedIdx = gameState.my_guess?.choice_index;
+                  const isSelected =
+                    gameState.phase === "playing"
+                      ? lockedIdx !== undefined
+                        ? lockedIdx === idx
+                        : draftChoice === idx
+                      : false;
+                  const isReveal = gameState.phase === "reveal" && reveal;
+                  const isCorrectOpt = isReveal && reveal.correct_index === idx;
+                  const pickers = isReveal
+                    ? reveal.guesses.filter((g) => g.choice_index === idx)
+                    : [];
+                  const myWrongPick =
+                    isReveal &&
+                    !isCorrectOpt &&
+                    pickers.some((g) => g.player_id === playerId);
+
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={`geo-trivia-opt pressable${
+                        isSelected ? " selected" : ""
+                      }${isCorrectOpt ? " correct" : ""}${
+                        myWrongPick ? " wrong" : ""
+                      }`}
+                      disabled={
+                        gameState.phase !== "playing" || lockedIdx !== undefined
+                      }
+                      onClick={() => setDraftChoice(idx)}
+                    >
+                      <span className="geo-opt-letter">{CHOICE_LETTERS[idx]}</span>
+                      <span className="geo-opt-text">{opt}</span>
+                      {isCorrectOpt && (
+                        <Check size={16} strokeWidth={2.6} style={{ color: "var(--green)" }} />
+                      )}
+                      {myWrongPick && (
+                        <X size={16} strokeWidth={2.6} style={{ color: "#ff453a" }} />
+                      )}
+                      {pickers.length > 0 && (
+                        <span className="geo-opt-pickers">
+                          {pickers.map((p) => (
+                            <span
+                              key={p.player_id}
+                              className="geo-player-dot"
+                              style={{ background: p.color }}
+                              title={p.name}
+                            />
+                          ))}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="geo-map-bar">
+              {gameState.phase === "playing" ? (
+                gameState.my_guess ? (
+                  <div className="geo-waiting-row">
+                    <div className="discover-loading-pill">
+                      <Loader2 size={14} className="spin" />
+                      <span>
+                        Answer locked! Waiting for other players (
+                        {gameState.players.filter((p) => p.has_guessed).length}/
+                        {gameState.players.length})
+                      </span>
+                    </div>
+                    {isHost && (
+                      <button
+                        type="button"
+                        className="practice-tool-btn pressable"
+                        onClick={() => void handleAdvance()}
+                        disabled={busy}
+                      >
+                        <Flag size={13} />
+                        <span>Reveal Now</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="geo-action-row">
+                    <span className="practice-shortcut-hint">
+                      Pick one answer above, then lock it in
+                    </span>
+                    <button
+                      type="button"
+                      className="deck-save-btn pressable"
+                      disabled={draftChoice === null || submittingGuess}
+                      onClick={() => void handleLockTriviaGuess()}
+                    >
+                      {submittingGuess ? (
+                        <Loader2 size={14} className="spin" />
+                      ) : (
+                        <Check size={14} strokeWidth={2.5} />
+                      )}
+                      <span>Lock In Answer</span>
+                    </button>
+                  </div>
+                )
+              ) : reveal ? (
+                <div className="geo-reveal-bar">
+                  <div className="geo-reveal-fact">
+                    <strong>Answer: {prompt.options?.[reveal.correct_index ?? 0]}</strong>
+                    {reveal.fact && <p>{reveal.fact}</p>}
+                  </div>
+                  {isHost ? (
+                    <button
+                      type="button"
+                      className="deck-save-btn pressable"
+                      onClick={() => void handleAdvance()}
+                      disabled={busy}
+                    >
+                      {busy ? <Loader2 size={14} className="spin" /> : <Play size={14} />}
+                      <span>
+                        {gameState.current_round >= gameState.total_rounds
+                          ? "See Final Results"
+                          : "Next Round"}
+                      </span>
+                    </button>
+                  ) : (
+                    <span className="practice-shortcut-hint">
+                      Waiting for host to continue…
+                    </span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        ) : (
+          <div className="geo-map-card">
+            <div className="geo-map-viewport">
+              {/* Floating Apple-glass Zoom Controls */}
+              <div className="geo-zoom-controls" aria-label="Map zoom controls">
+                <button
+                  type="button"
+                  className="geo-zoom-btn pressable"
+                  onClick={() => adjustZoom(0.6)}
+                  disabled={zoom >= 4}
+                  title="Zoom in"
+                  aria-label="Zoom in"
+                >
+                  <ZoomIn size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="geo-zoom-btn pressable"
+                  onClick={() => adjustZoom(-0.6)}
+                  disabled={zoom <= 1}
+                  title="Zoom out"
+                  aria-label="Zoom out"
+                >
+                  <ZoomOut size={15} />
+                </button>
+                {zoom > 1 && (
+                  <button
+                    type="button"
+                    className="geo-zoom-btn pressable"
+                    onClick={resetZoom}
+                    title="Reset zoom"
+                    aria-label="Reset zoom"
+                  >
+                    <Maximize2 size={14} />
+                  </button>
+                )}
+              </div>
+
+              <svg
+                ref={svgRef}
+                viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`}
+                className={`geo-map-svg${
+                  gameState.phase === "playing" && !gameState.my_guess
+                    ? " interactive"
+                    : ""
+                }${zoom > 1 ? " zoomed" : ""}`}
+                onPointerDown={handleMapPointerDown}
+                onPointerMove={handleMapPointerMove}
+                onPointerUp={handleMapPointerUp}
+                role="img"
+                aria-label="Interactive map of China"
+              >
+                <rect x={0} y={0} width={MAP_W} height={MAP_H} className="geo-map-bg" />
+
+                {/* 34 Accurate Province Polygons */}
+                <g>
+                  {provincePaths.map((p) => {
+                    const isTargetProv =
+                      Boolean(reveal?.target?.map_name) &&
+                      p.name === reveal?.target?.map_name;
+                    return (
+                      <path
+                        key={p.name}
+                        d={p.d}
+                        className={`geo-province-path${
+                          isTargetProv ? " target-province" : ""
+                        }`}
+                        style={{ strokeWidth: 1.1 * pinScale }}
+                      />
+                    );
+                  })}
+                </g>
+
+                {/* Reveal Phase: Distance lines + all players' pins + true target */}
+                {reveal?.target && targetPt && (
+                  <g>
+                    {reveal.guesses.map((g) => {
+                      if (g.lat === undefined || g.lng === undefined) return null;
+                      const pt = projectLatLng(g.lat, g.lng);
+                      return (
+                        <g key={g.player_id}>
+                          {!g.inside_province && (
+                            <line
+                              x1={pt.x}
+                              y1={pt.y}
+                              x2={targetPt.x}
+                              y2={targetPt.y}
+                              stroke={g.color}
+                              strokeWidth={2.2 * pinScale}
+                              strokeDasharray={`${6 * pinScale} ${5 * pinScale}`}
+                              strokeOpacity={0.85}
+                            />
+                          )}
+                          <circle
+                            cx={pt.x}
+                            cy={pt.y}
+                            r={7 * pinScale}
+                            fill={g.color}
+                            stroke="#ffffff"
+                            strokeWidth={2.2 * pinScale}
+                          />
+                          <text
+                            x={pt.x}
+                            y={pt.y - 12 * pinScale}
+                            textAnchor="middle"
+                            className="geo-pin-label"
+                            style={{ fontSize: `${11 * pinScale}px` }}
+                          >
+                            {g.name}
+                          </text>
+                        </g>
+                      );
+                    })}
+
+                    {/* Target city beacon (for provinces, the whole province glows green!) */}
+                    {reveal.target.type === "city" && (
+                      <>
+                        <circle
+                          cx={targetPt.x}
+                          cy={targetPt.y}
+                          r={18 * pinScale}
+                          fill="rgba(48, 209, 88, 0.22)"
+                        />
+                        <circle
+                          cx={targetPt.x}
+                          cy={targetPt.y}
+                          r={8 * pinScale}
+                          fill="#30d158"
+                          stroke="#ffffff"
+                          strokeWidth={2.5 * pinScale}
+                        />
+                      </>
+                    )}
+                  </g>
+                )}
+
+                {/* Playing Phase: User's draft or locked pin */}
+                {gameState.phase === "playing" && activePinPt && (
+                  <g>
+                    <circle
+                      cx={activePinPt.x}
+                      cy={activePinPt.y}
+                      r={14 * pinScale}
+                      fill="rgba(0, 113, 227, 0.22)"
+                    />
+                    <circle
+                      cx={activePinPt.x}
+                      cy={activePinPt.y}
+                      r={7 * pinScale}
+                      fill={myPlayer?.color || "#0071e3"}
+                      stroke="#ffffff"
+                      strokeWidth={2.5 * pinScale}
+                    />
+                  </g>
+                )}
+              </svg>
+            </div>
+
+            {/* Bottom Map Action Bar */}
+            <div className="geo-map-bar">
+              {gameState.phase === "playing" ? (
+                gameState.my_guess ? (
+                  <div className="geo-waiting-row">
+                    <div className="discover-loading-pill">
+                      <Loader2 size={14} className="spin" />
+                      <span>
+                        Guess locked! Waiting for other players (
+                        {gameState.players.filter((p) => p.has_guessed).length}/
+                        {gameState.players.length})
+                      </span>
+                    </div>
+                    {isHost && (
+                      <button
+                        type="button"
+                        className="practice-tool-btn pressable"
+                        onClick={() => void handleAdvance()}
+                        disabled={busy}
+                      >
+                        <Flag size={13} />
+                        <span>Reveal Now</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="geo-action-row">
+                    <span className="practice-shortcut-hint">
+                      {draftPin
+                        ? "Pin placed — tap anywhere to move it, or lock in your guess"
+                        : zoom > 1
+                        ? "Drag to pan · Tap to drop your pin"
+                        : "Click anywhere on the map to drop your pin"}
+                    </span>
+                    <button
+                      type="button"
+                      className="deck-save-btn pressable"
+                      disabled={!draftPin || submittingGuess}
+                      onClick={() => void handleLockMapGuess()}
+                    >
+                      {submittingGuess ? (
+                        <Loader2 size={14} className="spin" />
+                      ) : (
+                        <Target size={14} />
+                      )}
+                      <span>Lock In Guess</span>
+                    </button>
+                  </div>
+                )
+              ) : reveal?.target ? (
+                <div className="geo-reveal-bar">
+                  <div className="geo-reveal-fact">
+                    <strong>
+                      {reveal.target.zh} ({reveal.target.en})
+                    </strong>
+                    {reveal.target.region &&
+                      reveal.target.region !== reveal.target.en && (
+                        <span className="geo-reveal-region">
+                          {" "}
+                          · {reveal.target.region}
+                        </span>
+                      )}
+                    {reveal.target.fact && <p>{reveal.target.fact}</p>}
+                  </div>
+                  {isHost ? (
+                    <button
+                      type="button"
+                      className="deck-save-btn pressable"
+                      onClick={() => void handleAdvance()}
+                      disabled={busy}
+                    >
+                      {busy ? <Loader2 size={14} className="spin" /> : <Play size={14} />}
+                      <span>
+                        {gameState.current_round >= gameState.total_rounds
+                          ? "See Final Results"
+                          : "Next Round"}
+                      </span>
+                    </button>
+                  ) : (
+                    <span className="practice-shortcut-hint">
+                      Waiting for host to continue…
+                    </span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        )}
+
+        {/* Right Side Scoreboard & Round Breakdown */}
+        <aside className="geo-sidebar-card">
+          <div className="geo-side-section">
+            <div className="discover-section-label">
+              <Award size={13} />
+              <span>Leaderboard</span>
+            </div>
+            <div className="geo-lb-list">
+              {gameState.players.map((p, idx) => (
+                <div
+                  key={p.id}
+                  className={`geo-lb-row${p.id === playerId ? " is-me" : ""}`}
+                >
+                  <span className="geo-lb-rank">{idx + 1}</span>
+                  <span className="geo-player-dot" style={{ background: p.color }} />
+                  <span className="geo-lb-name">{p.name}</span>
+                  {realtime.voicePeers.includes(p.id) && (
+                    <Mic size={12} style={{ color: "var(--green)" }} />
+                  )}
+                  {gameState.phase === "playing" && p.has_guessed && (
+                    <Check size={13} style={{ color: "var(--green)" }} />
+                  )}
+                  <span className="geo-lb-score">{p.score.toLocaleString()}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <AnimatePresence>
+            {reveal && reveal.guesses.length > 0 && (
+              <motion.div
+                className="geo-side-section"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ type: "spring", bounce: 0, duration: 0.25 }}
+              >
+                <div className="discover-section-label">
+                  <Target size={13} />
+                  <span>Round {gameState.current_round} Results</span>
+                </div>
+                <div className="geo-round-results">
+                  {reveal.guesses.map((g) => (
+                    <div key={g.player_id} className="geo-rr-row">
+                      <span
+                        className="geo-player-dot"
+                        style={{ background: g.color }}
+                      />
+                      <span className="geo-rr-name">{g.name}</span>
+                      <span className="geo-rr-dist">
+                        {reveal.type === "trivia"
+                          ? g.is_correct
+                            ? "Correct"
+                            : "Missed"
+                          : reveal.type === "vocab"
+                          ? g.is_correct
+                            ? `Hit (${g.text_answer})`
+                            : `Miss (${g.text_answer || "—"})`
+                          : g.inside_province
+                          ? "Inside!"
+                          : `${g.distance_km} km`}
+                      </span>
+                      <span
+                        className="geo-rr-pts"
+                        style={
+                          g.points === 0 ? { color: "var(--ink-tertiary)" } : undefined
+                        }
+                      >
+                        +{g.points.toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {error && <p className="ai-prompt-status err">{error}</p>}
+
+          <GameSocialPanel
+            players={gameState.players}
+            myPlayerId={playerId}
+            chatMessages={realtime.chatMessages}
+            voiceError={realtime.voiceError}
+            onSendChat={realtime.sendChat}
+            onSendEmote={realtime.sendEmote}
+          />
+        </aside>
+      </div>
+    </div>
+  );
+}

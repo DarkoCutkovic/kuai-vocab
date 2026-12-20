@@ -7,6 +7,7 @@ import {
   HelpCircle,
   Layers,
   Loader2,
+  MapPin,
   Menu,
   MessageCircle,
   Network,
@@ -28,6 +29,7 @@ import {
 } from "./api";
 import { CardInspectorSheet } from "./components/CardInspectorSheet";
 import { CardRow } from "./components/CardRow";
+import { ChinaGeoGameWorkspace } from "./components/ChinaGeoGameWorkspace";
 import { ConversationWorkspace } from "./components/ConversationWorkspace";
 import { GrammarWorkspace } from "./components/GrammarWorkspace";
 import { HowToUseModal } from "./components/HowToUseModal";
@@ -57,7 +59,7 @@ import {
 } from "./practiceStore";
 import type { AiSettings, CardDirection, VocabCard } from "./types";
 
-type ActiveTab = "cards" | "conversation" | "mymap" | "grammar" | "practice";
+type ActiveTab = "cards" | "conversation" | "mymap" | "grammar" | "practice" | "game";
 
 const CJK_RE = /[\u4e00-\u9fff]/;
 const DECK_STORAGE_KEY = "kuai-vocab:deck-name";
@@ -184,7 +186,23 @@ const SAMPLE_WORDS = [
 ];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("cards");
+  const [initialGameCode, setInitialGameCode] = useState<string | null>(() => {
+    try {
+      const code = new URLSearchParams(window.location.search).get("game")?.trim();
+      return code ? code.toUpperCase() : null;
+    } catch {
+      return null;
+    }
+  });
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("game")?.trim()
+        ? "game"
+        : "cards";
+    } catch {
+      return "cards";
+    }
+  });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mode, setMode] = useState<"single" | "batch">("single");
   const [word, setWord] = useState("");
@@ -710,6 +728,15 @@ export default function App() {
               <span className="sidebar-badge">{practiceDueCount}</span>
             )}
           </button>
+
+          <button
+            type="button"
+            className={`sidebar-item pressable${activeTab === "game" ? " active" : ""}`}
+            onClick={() => setActiveTab("game")}
+          >
+            <MapPin size={16} strokeWidth={2} />
+            <span>China Map Game</span>
+          </button>
         </nav>
 
         <div className="sidebar-footer">
@@ -831,6 +858,17 @@ export default function App() {
                     <span className="sidebar-badge">{practiceDueCount}</span>
                   )}
                 </button>
+                <button
+                  type="button"
+                  className={`sidebar-item pressable${activeTab === "game" ? " active" : ""}`}
+                  onClick={() => {
+                    setActiveTab("game");
+                    setMobileNavOpen(false);
+                  }}
+                >
+                  <MapPin size={16} strokeWidth={2} />
+                  <span>China Map Game</span>
+                </button>
               </nav>
               <div className="sidebar-footer">
                 <button
@@ -865,7 +903,7 @@ export default function App() {
       <div className="app-content">
       {/* Translucent Floating Header (§12 Materials & depth) */}
       <header className="floating-header">
-        <div className={`header-inner${activeTab === "grammar" || activeTab === "mymap" ? " wide" : ""}`}>
+        <div className={`header-inner${activeTab === "grammar" || activeTab === "mymap" || activeTab === "game" ? " wide" : ""}`}>
           <div className="header-left">
             <button
               type="button"
@@ -964,6 +1002,13 @@ export default function App() {
               <ChevronRight size={13} style={{ opacity: 0.45 }} />
               <strong>Grammar Reference</strong>
             </div>
+          ) : activeTab === "game" ? (
+            <div className="grammar-header-crumb">
+              <span className="deck-dot" />
+              <span>Multiplayer</span>
+              <ChevronRight size={13} style={{ opacity: 0.45 }} />
+              <strong>China Map Game</strong>
+            </div>
           ) : (
             <div className="grammar-header-crumb">
               <span className="deck-dot" />
@@ -1016,7 +1061,15 @@ export default function App() {
         </div>
       </header>
 
-      {activeTab === "conversation" ? (
+      {activeTab === "game" ? (
+        <main className="workspace-stage wide">
+          <ChinaGeoGameWorkspace
+            aiSettings={aiSettings}
+            initialRoomCode={initialGameCode}
+            onClearInitialRoomCode={() => setInitialGameCode(null)}
+          />
+        </main>
+      ) : activeTab === "conversation" ? (
         <ConversationWorkspace
           mindmap={myMindmap}
           practiceCards={practiceDeck.cards}

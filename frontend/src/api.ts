@@ -652,3 +652,259 @@ export async function conversationCorrectApi(
   }
   return res.json();
 }
+
+
+export type GeoGameCategory =
+  | "provinces"
+  | "cities"
+  | "history"
+  | "culture"
+  | "vocab";
+export type GeoGamePhase = "lobby" | "playing" | "reveal" | "finished";
+
+export interface GeoGamePlayer {
+  id: string;
+  name: string;
+  color: string;
+  is_host: boolean;
+  score: number;
+  has_guessed: boolean;
+}
+
+export interface GeoGamePrompt {
+  round_number: number;
+  total_rounds: number;
+  id: string;
+  type: "city" | "province" | "trivia" | "vocab";
+  // Map / Vocab fields
+  zh?: string;
+  pinyin?: string;
+  en?: string;
+  region?: string;
+  hsk_level?: number;
+  // Trivia fields
+  category?: string;
+  question?: string;
+  options?: string[];
+}
+
+export interface GeoGameRevealGuess {
+  player_id: string;
+  name: string;
+  color: string;
+  lat?: number;
+  lng?: number;
+  distance_km?: number;
+  inside_province?: boolean;
+  choice_index?: number;
+  text_answer?: string;
+  note?: string;
+  is_correct?: boolean;
+  points: number;
+}
+
+export interface GeoGameRoundResults {
+  type: "city" | "province" | "trivia" | "vocab";
+  target?: {
+    lat: number;
+    lng: number;
+    zh: string;
+    pinyin: string;
+    en: string;
+    type: "city" | "province";
+    region: string;
+    fact: string;
+    map_name?: string;
+  };
+  correct_index?: number;
+  fact?: string;
+  vocab_answer?: {
+    canonical_zh: string;
+    pinyin: string;
+    accepted_zh: string[];
+    en: string;
+  };
+  guesses: GeoGameRevealGuess[];
+}
+
+export interface GeoGameFinalStanding {
+  id: string;
+  name: string;
+  color: string;
+  score: number;
+  accuracy_pct: number;
+  avg_distance_km: number;
+  trivia_correct?: number;
+  trivia_total?: number;
+  vocab_correct?: number;
+  vocab_total?: number;
+  best_round: {
+    zh: string;
+    en: string;
+    distance_km: number;
+    points: number;
+  } | null;
+}
+
+export interface GeoGameState {
+  code: string;
+  phase: GeoGamePhase;
+  categories: GeoGameCategory[];
+  vocab_max_hsk?: number;
+  timer_seconds: number;
+  seconds_remaining: number | null;
+  total_rounds: number;
+  current_round: number;
+  host_id: string;
+  players: GeoGamePlayer[];
+  current_prompt: GeoGamePrompt | null;
+  my_guess: {
+    lat?: number;
+    lng?: number;
+    choice_index?: number;
+    text_answer?: string;
+  } | null;
+  round_results: GeoGameRoundResults | null;
+  final_summary: {
+    max_possible_score: number;
+    total_rounds: number;
+    standings: GeoGameFinalStanding[];
+  } | null;
+}
+
+export async function createGeoGameApi(
+  hostName: string,
+  rounds: number,
+  categories: GeoGameCategory[],
+  timerSeconds: number = 0,
+  vocabMaxHsk: number = 4,
+  aiSettings?: AiSettings
+): Promise<{ code: string; player_id: string; state: GeoGameState }> {
+  const res = await fetch("/api/game/sessions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      host_name: hostName,
+      rounds,
+      categories,
+      timer_seconds: timerSeconds,
+      vocab_max_hsk: vocabMaxHsk,
+      provider: aiSettings?.provider || "deepseek",
+      api_key: aiSettings?.apiKey || "",
+      model: aiSettings?.model || "",
+      base_url: aiSettings?.baseUrl || "",
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not create session (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function joinGeoGameApi(
+  code: string,
+  playerName: string
+): Promise<{ code: string; player_id: string; state: GeoGameState }> {
+  const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}/join`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ player_name: playerName }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not join session (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function getGeoGameStateApi(
+  code: string,
+  playerId?: string
+): Promise<GeoGameState> {
+  const q = playerId ? `?player_id=${encodeURIComponent(playerId)}` : "";
+  const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}${q}`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Session unavailable (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function startGeoGameApi(
+  code: string,
+  playerId: string
+): Promise<GeoGameState> {
+  const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}/start`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ player_id: playerId }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not start game (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function submitGeoGuessApi(
+  code: string,
+  playerId: string,
+  payload: {
+    lat?: number;
+    lng?: number;
+    choiceIndex?: number;
+    textAnswer?: string;
+  }
+): Promise<GeoGameState> {
+  const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}/guess`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      player_id: playerId,
+      lat: payload.lat,
+      lng: payload.lng,
+      choice_index: payload.choiceIndex,
+      text_answer: payload.textAnswer,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not submit guess (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function advanceGeoRoundApi(
+  code: string,
+  playerId: string
+): Promise<GeoGameState> {
+  const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}/next`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ player_id: playerId }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not advance round (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function restartGeoGameApi(
+  code: string,
+  playerId: string,
+  rounds?: number,
+  categories?: GeoGameCategory[]
+): Promise<GeoGameState> {
+  const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}/restart`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ player_id: playerId, rounds, categories }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not restart game (${res.status})`);
+  }
+  return res.json();
+}

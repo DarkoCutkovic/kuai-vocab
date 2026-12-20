@@ -5422,3 +5422,1271 @@ textarea:focus-visible {
     background: var(--bg-surface);
   }
 }
+
+/* ==========================================================================
+   China Map Game — Multiplayer Geo-Guessing Workspace (Apple Design)
+   ========================================================================== */
+
+.geo-workspace {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.geo-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.geo-landing-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.1rem;
+}
+
+.geo-panel-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.35rem 1.4rem;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-soft);
+}
+
+.geo-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.geo-panel-head h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+}
+
+.geo-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.geo-choice-pill {
+  height: 32px;
+  padding: 0 0.78rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 580;
+}
+
+.geo-choice-pill:hover {
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.geo-choice-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-on-accent);
+}
+
+.geo-code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Lobby */
+.geo-lobby-card {
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1.6rem;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.geo-lobby-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.geo-invite-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.geo-invite-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.geo-invite-url {
+  font-size: 0.82rem;
+  color: var(--accent);
+  word-break: break-all;
+}
+
+.geo-roster-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.geo-roster-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.geo-player-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.42rem 0.78rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  font-size: 0.85rem;
+  font-weight: 560;
+}
+
+.geo-player-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.geo-lobby-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.25rem;
+}
+
+/* Active Play Shell */
+.geo-play-shell {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 1.15rem 1.4rem 2.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.geo-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.78rem 1.05rem;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-soft);
+}
+
+.geo-hud-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.geo-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.geo-type-pill {
+  font-size: 0.72rem;
+  font-weight: 660;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink-secondary);
+}
+
+.geo-target-prompt {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.geo-target-zh {
+  font-size: 1.55rem;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.geo-target-sub {
+  font-size: 0.94rem;
+  color: var(--ink-secondary);
+  font-weight: 520;
+}
+
+.geo-stage-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.geo-map-card {
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.geo-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  user-select: none;
+}
+
+.geo-map-svg.interactive {
+  cursor: crosshair;
+}
+
+.geo-map-bg {
+  fill: color-mix(in srgb, var(--accent) 4%, var(--bg-canvas));
+}
+
+.geo-province-path {
+  fill: color-mix(in srgb, var(--ink-primary) 7%, var(--bg-surface));
+  stroke: color-mix(in srgb, var(--ink-primary) 24%, transparent);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  transition: fill 120ms ease;
+}
+
+.geo-map-svg.interactive .geo-province-path:hover {
+  fill: color-mix(in srgb, var(--accent) 16%, var(--bg-surface));
+}
+
+.geo-pin-label {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink-primary);
+  paint-order: stroke;
+  stroke: var(--bg-surface);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.geo-map-bar {
+  padding: 0.8rem 1rem;
+  border-top: 1px solid var(--hairline);
+  background: var(--bg-glass-elevated);
+}
+
+.geo-action-row,
+.geo-waiting-row,
+.geo-reveal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.geo-reveal-fact {
+  flex: 1;
+  min-width: 200px;
+  font-size: 0.86rem;
+  color: var(--ink-primary);
+}
+
+.geo-reveal-region {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.geo-reveal-fact p {
+  margin: 0.18rem 0 0;
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+/* Side Leaderboard */
+.geo-sidebar-card {
+  padding: 1rem 1.05rem;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.geo-side-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.geo-lb-list,
+.geo-round-results {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.geo-lb-row,
+.geo-rr-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  font-size: 0.84rem;
+}
+
+.geo-lb-row.is-me {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--hairline));
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-canvas));
+}
+
+.geo-lb-rank {
+  width: 18px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-tertiary);
+}
+
+.geo-lb-name,
+.geo-rr-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 560;
+}
+
+.geo-lb-score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.geo-rr-dist {
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.geo-rr-pts {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Final Podium & Standings */
+.geo-finish-card {
+  max-width: 680px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.75rem;
+  border-radius: 22px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+}
+
+.geo-finish-trophy {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, #f59e0b 16%, transparent);
+  color: #f59e0b;
+}
+
+.geo-standings-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+  text-align: left;
+}
+
+.geo-standing-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.geo-standing-row.is-first {
+  border-color: color-mix(in srgb, #f59e0b 45%, var(--hairline));
+  background: color-mix(in srgb, #f59e0b 8%, var(--bg-canvas));
+}
+
+.geo-standing-rank {
+  width: 26px;
+  display: flex;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--ink-tertiary);
+}
+
+.geo-standing-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.geo-standing-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.94rem;
+}
+
+.geo-you-tag {
+  font-size: 0.68rem;
+  font-weight: 660;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.geo-standing-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.geo-standing-score {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.geo-standing-score strong {
+  font-size: 1.15rem;
+  font-weight: 760;
+}
+
+.geo-standing-score span {
+  font-size: 0.74rem;
+  color: var(--ink-tertiary);
+}
+
+.geo-finish-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 900px) {
+  .geo-landing-grid,
+  .geo-stage-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Timer input, trivia toggle switch, map zoom controls & trivia cards */
+.geo-timer-custom-input {
+  width: 84px;
+  height: 32px;
+  padding: 0 0.55rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.geo-timer-custom-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.geo-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 13px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.geo-toggle-copy {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.geo-toggle-copy strong {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 620;
+  color: var(--ink-primary);
+}
+
+.geo-toggle-copy span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+}
+
+.geo-switch {
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--hairline-strong);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background 160ms ease;
+}
+
+.geo-switch.on {
+  background: var(--accent);
+}
+
+.geo-switch-knob {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transform: translateX(0);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.geo-switch.on .geo-switch-knob {
+  transform: translateX(18px);
+}
+
+/* Live Countdown Pill */
+.geo-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  height: 30px;
+  padding: 0 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.geo-timer-pill.warn {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+}
+
+.geo-timer-pill.urgent {
+  border-color: rgba(255, 69, 58, 0.6);
+  background: rgba(255, 69, 58, 0.16);
+  color: #ff453a;
+}
+
+/* Floating Zoom Controls on Map */
+.geo-map-viewport {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.geo-zoom-controls {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.28rem;
+  border-radius: 12px;
+  background: var(--bg-glass-elevated);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-soft);
+}
+
+.geo-zoom-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-primary);
+  background: transparent;
+}
+
+.geo-zoom-btn:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.geo-zoom-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.geo-map-svg.zoomed {
+  cursor: grab;
+}
+
+.geo-map-svg.zoomed:active {
+  cursor: grabbing;
+}
+
+.geo-province-path.target-province {
+  fill: rgba(48, 209, 88, 0.34) !important;
+  stroke: #30d158 !important;
+  stroke-width: 2 !important;
+}
+
+/* Single-Choice History & Culture Trivia Card */
+.geo-trivia-card {
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.geo-trivia-body {
+  padding: 1.8rem 1.75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.geo-trivia-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  padding: 0.24rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 660;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.geo-trivia-question {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  color: var(--ink-primary);
+}
+
+.geo-trivia-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.geo-trivia-opt {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink-primary);
+  text-align: left;
+  font-size: 0.93rem;
+  font-weight: 540;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.geo-trivia-opt:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg-canvas));
+}
+
+.geo-trivia-opt.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-canvas));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.geo-trivia-opt.correct {
+  border-color: #30d158;
+  background: rgba(48, 209, 88, 0.14);
+}
+
+.geo-trivia-opt.wrong {
+  border-color: #ff453a;
+  background: rgba(255, 69, 58, 0.12);
+}
+
+.geo-opt-letter {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.geo-trivia-opt.selected .geo-opt-letter {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-on-accent);
+}
+
+.geo-opt-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.geo-opt-pickers {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+  .geo-trivia-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Voice Chat Controls, Clash-Style Taunt Emotes & Room Chat
+   ========================================================================== */
+
+.geo-voice-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.practice-tool-btn.voice-live {
+  border-color: rgba(48, 209, 88, 0.55);
+  background: rgba(48, 209, 88, 0.14);
+  color: var(--green);
+}
+
+.icon-btn.mic-muted-btn {
+  color: #ff453a;
+  background: rgba(255, 69, 58, 0.12);
+}
+
+/* Floating Animated Clash-Style Emote Popups */
+.geo-emote-stage {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9500;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  width: min(92vw, 380px);
+}
+
+.geo-emote-popup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-radius: 18px;
+  background: var(--bg-glass-elevated);
+  backdrop-filter: blur(22px) saturate(190%);
+  -webkit-backdrop-filter: blur(22px) saturate(190%);
+  border: 2px solid var(--accent);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+  width: 100%;
+}
+
+.geo-emote-big-emoji {
+  font-size: 2.15rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.geo-emote-popup-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.geo-emote-popup-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.geo-emote-target-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 640;
+}
+
+.geo-emote-caption {
+  font-size: 1rem;
+  font-weight: 740;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+/* Social Dock (Recipient Picker + Taunt Pad + Live Chat) */
+.geo-social-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.geo-workspace .geo-social-card {
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-soft);
+}
+
+.geo-target-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.geo-target-label {
+  font-size: 0.7rem;
+  font-weight: 660;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-tertiary);
+}
+
+.geo-target-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.geo-mini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  height: 25px;
+  padding: 0 0.55rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 560;
+}
+
+.geo-mini-chip.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--ink-on-accent);
+}
+
+.geo-emote-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.32rem;
+}
+
+.geo-emote-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.14rem;
+  padding: 0.42rem 0.2rem;
+  border-radius: 11px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  color: var(--ink-primary);
+}
+
+.geo-emote-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.geo-emote-btn:disabled {
+  opacity: 0.55;
+}
+
+.geo-emote-btn-emoji {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.geo-emote-btn-label {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Room Chat Feed */
+.geo-chat-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  max-height: 175px;
+  overflow-y: auto;
+  padding: 0.5rem 0.55rem;
+  border-radius: 12px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.geo-chat-empty {
+  font-size: 0.78rem;
+  color: var(--ink-tertiary);
+  text-align: center;
+  padding: 0.65rem 0;
+}
+
+.geo-chat-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+}
+
+.geo-chat-msg.is-private {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--hairline));
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-surface));
+}
+
+.geo-chat-msg-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+}
+
+.geo-chat-priv-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 0.66rem;
+  font-weight: 640;
+}
+
+.geo-chat-msg-text {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.38;
+  color: var(--ink-primary);
+  word-break: break-word;
+}
+
+.geo-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.geo-chat-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.geo-chat-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.geo-chat-send {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--ink-on-accent);
+  flex-shrink: 0;
+}
+
+.geo-chat-send:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+/* Multi-select category pills & Vocab (EN -> Hanzi) Round UI */
+.geo-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.geo-hint-note {
+  font-size: 0.74rem;
+  color: var(--ink-tertiary);
+  line-height: 1.4;
+  margin-top: 0.15rem;
+}
+
+.geo-vocab-prompt-en {
+  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 740;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+}
+
+.geo-vocab-form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.geo-vocab-input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 0.95rem;
+  border-radius: 13px;
+  border: 1.5px solid var(--hairline-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 560;
+}
+
+.geo-vocab-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.geo-vocab-locked-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-radius: 13px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+}
+
+.geo-vocab-locked-box strong {
+  font-size: 1.2rem;
+  color: var(--ink-primary);
+}
+
+.geo-vocab-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.geo-vocab-canonical {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.geo-vocab-zh {
+  font-size: 1.65rem;
+  font-weight: 760;
+  color: var(--ink-primary);
+}
+
+.geo-vocab-py {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.geo-vocab-alts {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.geo-vocab-answers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.geo-vocab-ans-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  font-size: 0.86rem;
+}
+
+.geo-vocab-ans-row.is-hit {
+  border-color: rgba(48, 209, 88, 0.45);
+  background: rgba(48, 209, 88, 0.08);
+}
+
+.geo-vocab-ans-row.is-miss {
+  border-color: rgba(255, 69, 58, 0.35);
+  background: rgba(255, 69, 58, 0.06);
+}
+
+.geo-vocab-typed {
+  font-size: 1.02rem;
+  font-weight: 650;
+  color: var(--ink-primary);
+}
+
+.geo-vocab-note {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  flex: 1;
+}
+
+.geo-hit-pill {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 750;
+  padding: 0.18rem 0.52rem;
+  border-radius: var(--radius-pill);
+}
+
+.geo-hit-pill.hit {
+  background: rgba(48, 209, 88, 0.18);
+  color: var(--green);
+}
+
+.geo-hit-pill.miss {
+  background: rgba(255, 69, 58, 0.16);
+  color: #ff453a;
+}

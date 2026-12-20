@@ -6,7 +6,7 @@ import time
 from typing import Any, Dict, List, Optional
 
 import httpx
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -15,6 +15,16 @@ from pydantic import BaseModel
 
 from apkg_exporter import CardDirection, DAILY_DECK_NAME, build_apkg
 from cedict import cedict
+from geo_game import (
+    advance_game_round,
+    create_game_session,
+    get_game_session,
+    join_game_session,
+    restart_game_session,
+    room_hub,
+    start_game_session,
+    submit_game_guess,
+)
 from grammar_db import get_grammar_point, get_grammar_summary, query_grammar_points
 from services import (
     MEDIA_DIR,
@@ -243,6 +253,42 @@ class ConversationCorrectRequest(BaseModel):
     user_zh: str
     user_en: str = ""
     history: List[Dict[str, str]] = []
+
+
+class GameCreateRequest(BaseModel):
+    host_name: str = "Player 1"
+    rounds: int = 10
+    categories: List[str] = ["provinces", "cities", "history", "culture"]
+    timer_seconds: int = 0
+    vocab_max_hsk: int = 4
+    provider: str = "deepseek"
+    api_key: str = ""
+    model: str = ""
+    base_url: str = ""
+
+
+class GameJoinRequest(BaseModel):
+    player_name: str = "Player"
+
+
+class GamePlayerActionRequest(BaseModel):
+    player_id: str
+
+
+class GameGuessRequest(BaseModel):
+    player_id: str
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    choice_index: Optional[int] = None
+    text_answer: Optional[str] = None
+
+
+class GameRestartRequest(BaseModel):
+    player_id: str
+    rounds: Optional[int] = None
+    categories: Optional[List[str]] = None
+    timer_seconds: Optional[int] = None
+    vocab_max_hsk: Optional[int] = None
 
 
 @app.get("/api/health")
@@ -647,6 +693,102 @@ async def api_conversation_correct(req: ConversationCorrectRequest):
         raise HTTPException(status_code=502, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Correction failed: {e}")
+
+
+@app.post("/api/game/sessions")
+def api_game_create(req: GameCreateRequest):
+    try:
+        return create_game_session(
+            host_name=req.host_name,
+            rounds=req.rounds,
+            categories=req.categories,
+            timer_seconds=req.timer_seconds,
+            vocab_max_hsk=req.vocab_max_hsk,
+            ai_config={
+                "provider": req.provider,
+                "api_key": req.api_key,
+                "model": req.model,
+                "base_url": req.base_url,
+            },
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/game/sessions/{code}/join")
+def api_game_join(code: str, req: GameJoinRequest):
+    try:
+        return join_game_session(code=code, player_name=req.player_name)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.get("/api/game/sessions/{code}")
+def api_game_get(code: str, player_id: Optional[str] = None):
+    try:
+        return get_game_session(code=code, viewer_id=player_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@app.post("/api/game/sessions/{code}/start")
+def api_game_start(code: str, req: GamePlayerActionRequest):
+    try:
+        return start_game_session(code=code, player_id=req.player_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/game/sessions/{code}/guess")
+async def api_game_guess(code: str, req: GameGuessRequest):
+    try:
+        return await submit_game_guess(
+            code=code,
+            player_id=req.player_id,
+            lat=req.lat,
+            lng=req.lng,
+            choice_index=req.choice_index,
+            text_answer=req.text_answer,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/game/sessions/{code}/next")
+def api_game_next(code: str, req: GamePlayerActionRequest):
+    try:
+        return advance_game_round(code=code, player_id=req.player_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/game/sessions/{code}/restart")
+def api_game_restart(code: str, req: GameRestartRequest):
+    try:
+        return restart_game_session(
+            code=code,
+            player_id=req.player_id,
+            rounds=req.rounds,
+            categories=req.categories,
+            timer_seconds=req.timer_seconds,
+            vocab_max_hsk=req.vocab_max_hsk,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.websocket("/ws/game/{code}/{player_id}")
+async def ws_game_room(websocket: WebSocket, code: str, player_id: str):
+    await room_hub.connect(code, player_id, websocket)
+    try:
+        while True:
+            data = await websocket.receive_json()
+            if isinstance(data, dict):
+                await room_hub.handle_message(code, player_id, data)
+    except WebSocketDisconnect:
+        await room_hub.disconnect(code, player_id)
+    except Exception:
+        await room_hub.disconnect(code, player_id)
 
 
 @app.post("/api/export")

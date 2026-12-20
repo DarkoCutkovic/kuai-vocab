@@ -1,0 +1,1402 @@
+[
+  {
+    "id": "tc_001",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which two sensations combine in Sichuan cuisine's signature 'mala' (麻辣) flavor profile?",
+    "options": [
+      "Sweet and sour",
+      "Numbing and spicy",
+      "Salty and smoky",
+      "Bitter and umami"
+    ],
+    "correct_index": 1,
+    "fact": "Mala pairs the numbing tingle of Sichuan peppercorns (ma) with the fiery heat of chili peppers (la)."
+  },
+  {
+    "id": "tc_002",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does the Cantonese culinary term 'dim sum' (点心) literally translate to in English?",
+    "options": [
+      "Touch the heart",
+      "Morning tea",
+      "Small basket",
+      "Golden bite"
+    ],
+    "correct_index": 0,
+    "fact": "Dim sum literally means 'touch the heart,' referring to small, delicate dishes meant to accompany tea rather than fill the stomach."
+  },
+  {
+    "id": "tc_003",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "How does soup get inside Shanghai's famous 'xiaolongbao' (小笼包) soup dumplings?",
+    "options": [
+      "Broth is injected with a syringe after steaming",
+      "Dumplings are boiled directly in broth before serving",
+      "Solidified meat aspic is wrapped inside and melts during steaming",
+      "Ice cubes of stock are added just before folding"
+    ],
+    "correct_index": 2,
+    "fact": "Chefs mix minced pork with chilled gelatinized broth (aspic), which melts into hot liquid soup inside the wrapper when steamed."
+  },
+  {
+    "id": "tc_004",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which province is the birthplace of 'Crossing-the-Bridge Noodles' (过桥米线)?",
+    "options": [
+      "Shaanxi",
+      "Fujian",
+      "Shandong",
+      "Yunnan"
+    ],
+    "correct_index": 3,
+    "fact": "Crossing-the-Bridge Noodles originated in Yunnan province and feature a layer of hot oil that keeps the broth steaming as raw ingredients cook at the table."
+  },
+  {
+    "id": "tc_005",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which Song dynasty poet and statesman gave his name to the braised pork belly dish 'Dongpo Pork' (东坡肉)?",
+    "options": [
+      "Su Shi",
+      "Ouyang Xiu",
+      "Xin Qiji",
+      "Lu You"
+    ],
+    "correct_index": 0,
+    "fact": "Dongpo Pork is named after Su Shi (pen name Su Dongpo), who popularized slow-braising pork belly in soy sauce and rice wine while serving in Hangzhou."
+  },
+  {
+    "id": "tc_006",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What kind of sauce is traditionally spread onto thin pancakes when serving Peking Duck (北京烤鸭)?",
+    "options": [
+      "Oyster sauce",
+      "Sweet bean sauce (tianmianjiang)",
+      "Fermented black bean chili oil",
+      "Sesame peanut paste"
+    ],
+    "correct_index": 1,
+    "fact": "Peking Duck is classically served with thin steamed pancakes, julienned scallions and cucumber, and sweet fermented flour-bean sauce (tianmianjiang)."
+  },
+  {
+    "id": "tc_007",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which Chinese city is famous for 'roujiamo' (肉夹馍), a slow-braised meat flatbread often called the 'Chinese hamburger'?",
+    "options": [
+      "Chengdu",
+      "Guangzhou",
+      "Xi'an",
+      "Harbin"
+    ],
+    "correct_index": 2,
+    "fact": "Roujiamo is a beloved street food from Xi'an in Shaanxi province, consisting of spiced braised pork or beef stuffed inside crisp baked flatbread."
+  },
+  {
+    "id": "tc_008",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "The elaborate seafood and meat stew 'Buddha Jumps Over the Wall' (佛跳墙) is a masterpiece of which regional cuisine?",
+    "options": [
+      "Hunan cuisine",
+      "Anhui cuisine",
+      "Shandong cuisine",
+      "Fujian cuisine"
+    ],
+    "correct_index": 3,
+    "fact": "Originating in Fuzhou, Fujian province, this slow-simmered delicacy is said to smell so irresistible that even a vegetarian monk would leap over a wall for a taste."
+  },
+  {
+    "id": "tc_009",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What distinguishes a 'Yuanyang' (鸳鸯) hot pot from a standard single-broth hot pot?",
+    "options": [
+      "It has a divider separating two different broths, typically one spicy and one mild",
+      "It is cooked exclusively over charcoal in an earthen clay jug",
+      "It uses only seafood and pickled cabbage instead of meat",
+      "It is served chilled as a summer specialty"
+    ],
+    "correct_index": 0,
+    "fact": "Named after mandarin ducks that symbolize pairs, a Yuanyang hot pot splits the pot in two so diners can enjoy both fiery mala broth and mild bone or herbal broth."
+  },
+  {
+    "id": "tc_010",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In the classic Chengdu dish 'Mapo Tofu' (麻婆豆腐), what does 'Mapo' literally refer to?",
+    "options": [
+      "A spicy mountain peppercorn",
+      "A pockmarked old woman",
+      "A clay cooking pot",
+      "A Qing dynasty palace chef"
+    ],
+    "correct_index": 1,
+    "fact": "The dish was named after Chen Mapo ('pockmarked Granny Chen'), who ran a small eatery in 19th-century Chengdu famous for this fiery tofu dish."
+  },
+  {
+    "id": "tc_011",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which traditional regional cuisine is known in Chinese as 'Lu Cai' (鲁菜) and strongly influenced imperial court cooking in Beijing?",
+    "options": [
+      "Zhejiang cuisine",
+      "Hunan cuisine",
+      "Shandong cuisine",
+      "Jiangsu cuisine"
+    ],
+    "correct_index": 2,
+    "fact": "Shandong cuisine (Lu Cai) is one of China's oldest culinary traditions and heavily shaped northern Chinese and Ming-Qing imperial palace menus."
+  },
+  {
+    "id": "tc_012",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which festival marks the 15th day of the first lunar month and brings Chinese New Year celebrations to a close?",
+    "options": [
+      "Qingming Festival",
+      "Double Ninth Festival",
+      "Dragon Boat Festival",
+      "Lantern Festival (Yuanxiao Jie)"
+    ],
+    "correct_index": 3,
+    "fact": "The Lantern Festival falls on the first full moon of the lunar year, celebrated with glowing lantern displays, lantern riddles, and sweet glutinous rice balls."
+  },
+  {
+    "id": "tc_013",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Why are glutinous rice dumplings called 'zongzi' (粽子) eaten during the Dragon Boat Festival?",
+    "options": [
+      "To commemorate the poet Qu Yuan, as villagers originally threw rice into the river to keep fish from his body",
+      "To celebrate the harvest of autumn bamboo shoots",
+      "To mark the birthday of the Kitchen God",
+      "To symbolize the reunion of the Cowherd and Weaver Girl"
+    ],
+    "correct_index": 0,
+    "fact": "According to legend, locals tossed bamboo-wrapped rice into the Miluo River after patriotic poet Qu Yuan drowned, hoping to distract fish from his body."
+  },
+  {
+    "id": "tc_014",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which traditional Chinese holiday is also known as Tomb-Sweeping Day and falls in early April?",
+    "options": [
+      "Laba Festival",
+      "Qingming Festival (清明节)",
+      "Qixi Festival",
+      "Ghost Festival"
+    ],
+    "correct_index": 1,
+    "fact": "Qingming Festival occurs around April 4–6 each year, when families visit ancestral graves to clean tombs, burn paper offerings, and enjoy spring outings."
+  },
+  {
+    "id": "tc_015",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "During the Mid-Autumn Festival (中秋节), mooncakes (月饼) are shared beneath the full moon. Which legendary figure is said to live on the moon?",
+    "options": [
+      "Mulan",
+      "Nuwa",
+      "Chang'e (嫦娥)",
+      "Mazu"
+    ],
+    "correct_index": 2,
+    "fact": "In Chinese mythology, Chang'e swallowed an elixir of immortality and floated to the moon, where she resides alongside the Jade Rabbit."
+  },
+  {
+    "id": "tc_016",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In the legend behind the Qixi Festival (七夕节), which birds form a bridge across the Milky Way so the Cowherd and Weaver Girl can meet once a year?",
+    "options": [
+      "Cranes",
+      "Swallows",
+      "Phoenixes",
+      "Magpies"
+    ],
+    "correct_index": 3,
+    "fact": "On the seventh night of the seventh lunar month, flocks of magpies form a celestial bridge so the separated lovers Niulang and Zhinü can reunite."
+  },
+  {
+    "id": "tc_017",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What is the traditional name of the Spring Festival red-envelope money given by elders to children to ward off misfortune?",
+    "options": [
+      "Yasuiqian (压岁钱)",
+      "Laba money",
+      "Chunjuan",
+      "Taotie"
+    ],
+    "correct_index": 0,
+    "fact": "Yasuiqian ('money suppressing the Sui demon') was originally strung red-threaded coins placed under children's pillows to protect them on New Year's Eve."
+  },
+  {
+    "id": "tc_018",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which activities are traditionally associated with the Double Ninth Festival (重阳节) on the ninth day of the ninth lunar month?",
+    "options": [
+      "Floating paper boats and eating mooncakes",
+      "Climbing mountains, drinking chrysanthemum wine, and honoring elders",
+      "Pasting paper cuttings and racing dragon boats",
+      "Eating Laba porridge and sweeping tombs"
+    ],
+    "correct_index": 1,
+    "fact": "Double Ninth Festival (Chongyang) is celebrated by ascending high places, admiring chrysanthemums, wearing dogwood, and showing respect for senior citizens."
+  },
+  {
+    "id": "tc_019",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "On Little New Year (小年), why do families traditionally offer sticky malt sweets to the Kitchen God (灶神)?",
+    "options": [
+      "To cool down the stove before spring cleaning",
+      "To thank him for the autumn wheat harvest",
+      "To sweeten his words—or seal his lips—before he reports to the Jade Emperor",
+      "To invite wealth deities into the courtyard"
+    ],
+    "correct_index": 2,
+    "fact": "Folklore holds that sticky sweets either put the Kitchen God in a generous mood or glue his mouth shut before his annual report to Heaven."
+  },
+  {
+    "id": "tc_020",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which dish is traditionally eaten on the eighth day of the twelfth lunar month for the Laba Festival (腊八节)?",
+    "options": [
+      "Steamed salted duck",
+      "Sweet osmanthus rice cakes",
+      "Braised lion's head meatballs",
+      "Multi-grain congee (Laba porridge)"
+    ],
+    "correct_index": 3,
+    "fact": "Laba congee (腊八粥) combines rice, beans, millet, lotus seeds, and dried fruits to celebrate harvests and warmth in midwinter."
+  },
+  {
+    "id": "tc_021",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In traditional Chinese customs, why is the character 'Fu' (福, meaning good fortune) often hung upside down on doors during Spring Festival?",
+    "options": [
+      "Because 'upside down' (dao) sounds like 'arrive' (dao), signifying fortune has arrived",
+      "Because hanging it upright is reserved only for temples",
+      "To confuse wandering spirits passing the doorway",
+      "To indicate the household is currently traveling"
+    ],
+    "correct_index": 0,
+    "fact": "The pun 'fu dao le' means both 'fortune is upside down' and 'good fortune has arrived,' making the inverted character a joyful New Year wish."
+  },
+  {
+    "id": "tc_022",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does 'hongcha' (红茶)—the Chinese name for what English speakers call black tea—literally translate to?",
+    "options": [
+      "Dark tea",
+      "Red tea",
+      "Roasted tea",
+      "Imperial tea"
+    ],
+    "correct_index": 1,
+    "fact": "Chinese classifies tea by the reddish-amber color of the brewed infusion ('hongcha'), whereas Westerners named it black tea after the oxidized dry leaves."
+  },
+  {
+    "id": "tc_023",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Who authored 'The Classic of Tea' (茶经, Chajing) during the Tang dynasty, the world's first dedicated treatise on tea?",
+    "options": [
+      "Su Dongpo",
+      "Shen Nong",
+      "Lu Yu",
+      "Zhang Zeduan"
+    ],
+    "correct_index": 2,
+    "fact": "Lu Yu (733–804) documented tea cultivation, processing, brewing tools, and water quality in 'The Classic of Tea,' earning him reverence as the Sage of Tea."
+  },
+  {
+    "id": "tc_024",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which famous pan-fired Chinese green tea comes from the hills near West Lake in Hangzhou?",
+    "options": [
+      "Tieguanyin",
+      "Pu-erh",
+      "Da Hong Pao",
+      "Longjing (Dragon Well)"
+    ],
+    "correct_index": 3,
+    "fact": "Longjing (Dragon Well) green tea is prized for its flat, sword-shaped leaves, jade-green color, and chestnut-like aroma."
+  },
+  {
+    "id": "tc_025",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which province is the homeland of Pu-erh (普洱茶), a post-fermented dark tea often compressed into cakes for aging?",
+    "options": [
+      "Yunnan",
+      "Jiangsu",
+      "Hebei",
+      "Liaoning"
+    ],
+    "correct_index": 0,
+    "fact": "Pu-erh tea comes from Yunnan province, where large-leaf tea trees produce microbial-fermented leaves whose flavor deepens over years of storage."
+  },
+  {
+    "id": "tc_026",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Tieguanyin (铁观音, Iron Goddess of Mercy) belongs to which major category of Chinese tea?",
+    "options": [
+      "White tea",
+      "Oolong tea (qingcha)",
+      "Yellow tea",
+      "Green tea"
+    ],
+    "correct_index": 1,
+    "fact": "Originating in Anxi, Fujian province, Tieguanyin is a semi-oxidized oolong tea celebrated for its floral orchid fragrance."
+  },
+  {
+    "id": "tc_027",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What special property makes Yixing Zisha (紫砂) clay teapots prized for Gongfu tea brewing?",
+    "options": [
+      "They are lined with pure silver inside to chill the tea",
+      "They change color from white to blue when boiling water is added",
+      "Their unglazed porous clay absorbs tea oils over time, enhancing future brews",
+      "They are carved from translucent river jade"
+    ],
+    "correct_index": 2,
+    "fact": "Yixing purple-sand clay is porous and unglazed, gradually seasoning with the aroma of a single tea type after repeated use."
+  },
+  {
+    "id": "tc_028",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Silver Needle (白毫银针) is a delicate tea made exclusively from unopened downy leaf buds and belongs to which tea category?",
+    "options": [
+      "Dark tea",
+      "Oolong tea",
+      "Black tea",
+      "White tea"
+    ],
+    "correct_index": 3,
+    "fact": "Silver Needle from Fujian is minimally processed—simply withered and dried—making it one of China's most celebrated white teas."
+  },
+  {
+    "id": "tc_029",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What is the title of the classic text compiling the sayings and dialogues of Confucius and his disciples?",
+    "options": [
+      "The Analects (Lunyu / 论语)",
+      "Dao De Jing",
+      "Zhuangzi",
+      "Book of Han"
+    ],
+    "correct_index": 0,
+    "fact": "Compiled by Confucius's followers during the Warring States period, 'The Analects' forms the cornerstone of Confucian moral and social philosophy."
+  },
+  {
+    "id": "tc_030",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In Confucian thought, what does the central virtue 'ren' (仁) represent?",
+    "options": [
+      "Strict military discipline",
+      "Benevolence and humaneness toward others",
+      "Detachment from all worldly affairs",
+      "Mastery of legal codes"
+    ],
+    "correct_index": 1,
+    "fact": "Ren is the supreme Confucian virtue of empathy, kindness, and humane care, famously echoed in the Golden Rule: do not impose on others what you do not desire."
+  },
+  {
+    "id": "tc_031",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In Daoism, what does the ideal of 'wuwei' (无为) encourage?",
+    "options": [
+      "Refusing to speak for three years",
+      "Rejecting all art and music",
+      "Effortless action in harmony with the natural flow of the Dao",
+      "Conquering neighbors through strict laws"
+    ],
+    "correct_index": 2,
+    "fact": "Wuwei does not mean total inactivity, but acting naturally and spontaneously without forcing outcomes against the grain of reality."
+  },
+  {
+    "id": "tc_032",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which ancient Daoist philosopher famously wrote a parable about waking up unsure whether he was a man who dreamed he was a butterfly, or a butterfly dreaming he was a man?",
+    "options": [
+      "Mencius",
+      "Mozi",
+      "Han Feizi",
+      "Zhuangzi"
+    ],
+    "correct_index": 3,
+    "fact": "Zhuangzi's butterfly dream is one of Chinese philosophy's most famous meditations on perception, transformation, and identity."
+  },
+  {
+    "id": "tc_033",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What are the Five Phases or Elements (五行, Wuxing) in traditional Chinese cosmology?",
+    "options": [
+      "Wood, Fire, Earth, Metal, Water",
+      "Air, Fire, Earth, Water, Ether",
+      "Sun, Moon, Wind, Rain, Thunder",
+      "Stone, Ice, Light, Cloud, Iron"
+    ],
+    "correct_index": 0,
+    "fact": "The Wuxing—Wood, Fire, Earth, Metal, and Water—describe dynamic cycles of generation and restraint across medicine, seasonal change, and philosophy."
+  },
+  {
+    "id": "tc_034",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "How did the Confucian thinker Mencius (孟子) view innate human nature?",
+    "options": [
+      "Human nature is inherently selfish and requires harsh punishment",
+      "Human nature is innately good, holding sprouts of compassion that must be nurtured",
+      "Human nature is determined solely by one's zodiac sign",
+      "Only rulers possess moral potential"
+    ],
+    "correct_index": 1,
+    "fact": "Mencius argued that every person naturally possesses 'four sprouts' of virtue—such as compassion at seeing a child near a well—that flourish through cultivation."
+  },
+  {
+    "id": "tc_035",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which Warring States school of thought, championed by Han Feizi, emphasized strict laws, clear rewards and punishments, and centralized state authority?",
+    "options": [
+      "Mohism",
+      "Daoism",
+      "Legalism (Fajia / 法家)",
+      "Buddhism"
+    ],
+    "correct_index": 2,
+    "fact": "Legalism provided the administrative backbone for the Qin state, enabling Qin Shi Huang to unify China in 221 BCE."
+  },
+  {
+    "id": "tc_036",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In the Yin-Yang (阴阳) concept, what do the contrasting black and white halves with opposite-colored dots signify?",
+    "options": [
+      "A permanent battle between absolute good and absolute evil",
+      "The separation of heaven and earth forever",
+      "The superiority of yang over yin",
+      "Complementary, interdependent forces that each contain the seed of the other"
+    ],
+    "correct_index": 3,
+    "fact": "Yin (dark, receptive, cool) and Yang (bright, active, warm) are relational and cyclical, continuously transforming into one another."
+  },
+  {
+    "id": "tc_037",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which foundational Confucian value is denoted by the character 'xiao' (孝)?",
+    "options": [
+      "Filial piety—respect, care, and devotion toward parents and ancestors",
+      "Courage on the battlefield",
+      "Skill in poetry and calligraphy",
+      "Frugality in merchant trade"
+    ],
+    "correct_index": 0,
+    "fact": "Filial piety (xiao) sits at the heart of Confucian family ethics, emphasizing gratitude, care for aging parents, and honoring ancestors."
+  },
+  {
+    "id": "tc_038",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which four works make up the 'Four Great Classical Novels' (四大名著) of Chinese literature?",
+    "options": [
+      "Analects, Dao De Jing, Zhuangzi, Book of Songs",
+      "Romance of the Three Kingdoms, Water Margin, Journey to the West, Dream of the Red Chamber",
+      "Art of War, Records of the Grand Historian, Strange Tales, Golden Lotus",
+      "Peony Pavilion, Peach Blossom Fan, Western Chamber, Orphan of Zhao"
+    ],
+    "correct_index": 1,
+    "fact": "Written between the Ming and Qing dynasties, these four epics remain pillars of Chinese storytelling across theater, film, and television."
+  },
+  {
+    "id": "tc_039",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In 'Journey to the West' (西游记), who accompanies the monk Tang Sanzang alongside Pigsy (Zhu Bajie) and Sandy (Sha Wujing) to retrieve Buddhist scriptures?",
+    "options": [
+      "Guan Yu",
+      "Zhuge Liang",
+      "Sun Wukong (the Monkey King)",
+      "Nezha"
+    ],
+    "correct_index": 2,
+    "fact": "Rebellious yet fiercely loyal, Sun Wukong uses his 72 transformations and size-changing golden staff to protect the pilgrim monk on his journey to India."
+  },
+  {
+    "id": "tc_040",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which Qing dynasty novel by Cao Xueqin chronicles the decline of the aristocratic Jia clan and the tragic romance of Jia Baoyu and Lin Daiyu?",
+    "options": [
+      "Water Margin",
+      "The Scholars",
+      "Investiture of the Gods",
+      "Dream of the Red Chamber (红楼梦)"
+    ],
+    "correct_index": 3,
+    "fact": "'Dream of the Red Chamber' is widely hailed as the pinnacle of classical Chinese fiction for its psychological depth and portrait of 18th-century society."
+  },
+  {
+    "id": "tc_041",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In Tang dynasty poetry, who are paired together as the 'Poet Immortal' (诗仙) and the 'Poet Sage' (诗圣)?",
+    "options": [
+      "Li Bai and Du Fu",
+      "Wang Wei and Bai Juyi",
+      "Tao Yuanming and Qu Yuan",
+      "Li Qingzhao and Su Shi"
+    ],
+    "correct_index": 0,
+    "fact": "Li Bai earned the title 'Poet Immortal' for his romantic, imaginative verse, while Du Fu became the 'Poet Sage' for his deeply empathetic social realism."
+  },
+  {
+    "id": "tc_042",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What famous opening line begins the 14th-century historical novel 'Romance of the Three Kingdoms' (三国演义)?",
+    "options": [
+      "All happy families are alike",
+      "The empire, long divided, must unite; long united, must divide",
+      "Call me a wanderer of the river",
+      "In the beginning was the Dao"
+    ],
+    "correct_index": 1,
+    "fact": "Luo Guanzhong's opening line frames Chinese history as an endless cycle of fragmentation and reunification."
+  },
+  {
+    "id": "tc_043",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "How many outlaw heroes gather at Mount Liang (Liangshan Marsh) in the classical novel 'Water Margin' (水浒传)?",
+    "options": [
+      "36",
+      "72",
+      "108",
+      "300"
+    ],
+    "correct_index": 2,
+    "fact": "Inspired by Song dynasty rebel Song Jiang, 'Water Margin' unites 108 colorful outlaws—36 Heavenly Spirits and 72 Earthly Fiends—in rebellion against corrupt officials."
+  },
+  {
+    "id": "tc_044",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What is Pu Songling's Qing dynasty masterpiece 'Strange Tales from a Chinese Studio' (聊斋志异) famous for?",
+    "options": [
+      "Instructions on bronze casting",
+      "Tang imperial tax records",
+      "Botanical drawings of medicinal roots",
+      "Short supernatural stories of fox spirits, ghosts, and scholars"
+    ],
+    "correct_index": 3,
+    "fact": "Pu Songling used eerie tales of fox spirits, ghosts, and marvels to satirize corruption and explore human longing."
+  },
+  {
+    "id": "tc_045",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Who is credited with writing the ancient military treatise 'The Art of War' (孙子兵法)?",
+    "options": [
+      "Sun Tzu (Sun Wu)",
+      "Cao Cao",
+      "Sima Qian",
+      "Yue Fei"
+    ],
+    "correct_index": 0,
+    "fact": "Sun Tzu's 13-chapter treatise stresses strategy, intelligence, deception, and winning without fighting whenever possible."
+  },
+  {
+    "id": "tc_046",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What are the 'Four Treasures of the Study' (文房四宝) in traditional Chinese calligraphy and painting?",
+    "options": [
+      "Scroll, bamboo mat, seal, and teacup",
+      "Brush, inkstick, paper, and inkstone",
+      "Quill, parchment, compass, and wax",
+      "Chisel, jade block, silk, and lacquer"
+    ],
+    "correct_index": 1,
+    "fact": "Scholars treasured the writing brush (bi), pine-soot inkstick (mo), Xuan paper (zhi), and carved inkstone (yan) used to grind ink with water."
+  },
+  {
+    "id": "tc_047",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which Eastern Jin calligrapher is revered as the 'Sage of Calligraphy' (书圣) for his 'Preface to the Poems Collected at the Orchid Pavilion'?",
+    "options": [
+      "Yan Zhenqing",
+      "Ouyang Xun",
+      "Wang Xizhi",
+      "Zhao Mengfu"
+    ],
+    "correct_index": 2,
+    "fact": "Wang Xizhi's 'Lantingji Xu,' written in flowing running script during a literary gathering in 353 CE, is the most celebrated work in Chinese calligraphy."
+  },
+  {
+    "id": "tc_048",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which Chinese city in Jiangxi province has been renowned for centuries as the 'Porcelain Capital' for its blue-and-white wares?",
+    "options": [
+      "Suzhou",
+      "Luoyang",
+      "Quanzhou",
+      "Jingdezhen"
+    ],
+    "correct_index": 3,
+    "fact": "Jingdezhen supplied imperial kilns for the Ming and Qing courts, perfecting cobalt blue-and-white porcelain admired worldwide."
+  },
+  {
+    "id": "tc_049",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does the traditional Chinese painting genre 'shanshui' (山水) literally translate to?",
+    "options": [
+      "Mountain and water",
+      "Flower and bird",
+      "Wind and cloud",
+      "Bamboo and pine"
+    ],
+    "correct_index": 0,
+    "fact": "Shanshui ('mountain-water') landscape painting uses ink and brush to express harmony between nature and the artist's inner spirit rather than strict photographic perspective."
+  },
+  {
+    "id": "tc_050",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which of the five traditional Chinese calligraphic scripts is the standard printed-style script taught to beginners today?",
+    "options": [
+      "Seal script (zhuanshu)",
+      "Regular script (kaishu)",
+      "Grass/cursive script (caoshu)",
+      "Oracle bone script (jiaguwen)"
+    ],
+    "correct_index": 1,
+    "fact": "Regular script (kaishu), which matured by the Tang dynasty, features clear, balanced strokes and serves as the foundation for modern print and handwriting."
+  },
+  {
+    "id": "tc_051",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "From which province does traditional Xuan paper (宣纸)—prized for its absorbency and longevity in ink art—originate?",
+    "options": [
+      "Gansu",
+      "Guangxi",
+      "Anhui",
+      "Jilin"
+    ],
+    "correct_index": 2,
+    "fact": "Made from sandalwood bark and rice straw in Jingxian (historically Xuanzhou), Anhui, Xuan paper can preserve ink paintings for centuries without yellowing."
+  },
+  {
+    "id": "tc_052",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In Peking Opera (京剧), which dramatic skill is Sichuan Opera (川剧) especially famous for instead?",
+    "options": [
+      "Shadow puppetry behind silk curtains",
+      "Acrobatic stilt-walking duets",
+      "Throat singing with bronze bells",
+      "Bian Lian (instantaneous face-changing of painted masks)"
+    ],
+    "correct_index": 3,
+    "fact": "Sichuan Opera performers master Bian Lian ('face-changing'), swapping brightly painted silk masks in a split second with a flick of a fan or head."
+  },
+  {
+    "id": "tc_053",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In Peking Opera facial makeup (脸谱), what character traits does a red painted face—like that of General Guan Yu—represent?",
+    "options": [
+      "Loyalty, courage, and uprightness",
+      "Cunning and treachery",
+      "Buffoonery and comic relief",
+      "Ghostly or supernatural deceit"
+    ],
+    "correct_index": 0,
+    "fact": "In Peking Opera color symbolism, red signifies devotion and bravery, whereas white typically marks scheming, treacherous villains like Cao Cao."
+  },
+  {
+    "id": "tc_054",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In Peking Opera, what are the four principal character role categories?",
+    "options": [
+      "King, Monk, Scholar, General",
+      "Sheng, Dan, Jing, Chou",
+      "Yin, Yang, Metal, Wood",
+      "Gong, Shang, Jue, Yu"
+    ],
+    "correct_index": 1,
+    "fact": "Peking Opera divides roles into Sheng (male), Dan (female), Jing (painted-face), and Chou (clown), each with distinct vocal styles and gestures."
+  },
+  {
+    "id": "tc_055",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which lyrical 600-year-old opera tradition from Jiangsu province is recognized by UNESCO as an Intangible Cultural Heritage masterpiece?",
+    "options": [
+      "Cantonese Opera",
+      "Qinqiang Opera",
+      "Kunqu (昆曲)",
+      "Pingju Opera"
+    ],
+    "correct_index": 2,
+    "fact": "Kunqu flourished during the Ming dynasty with classics like 'The Peony Pavilion,' influencing Peking Opera and many later regional theater forms."
+  },
+  {
+    "id": "tc_056",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "On which sacred mountain in Henan province is the historic Shaolin Monastery (少林寺) located?",
+    "options": [
+      "Mount Tai",
+      "Mount Emei",
+      "Mount Huang",
+      "Mount Song (嵩山)"
+    ],
+    "correct_index": 3,
+    "fact": "Founded in the late 5th century on Mount Song, Shaolin Temple became synonymous with Chan (Zen) Buddhism and Chinese martial arts."
+  },
+  {
+    "id": "tc_057",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does the Chinese martial arts proverb 'Southern Fists, Northern Legs' (南拳北腿) describe?",
+    "options": [
+      "Regional differences: southern styles stress rapid handwork and low stances, while northern styles favor high kicks and sweeping range",
+      "A rule prohibiting punches below the belt in northern tournaments",
+      "Two rival dynasties that outlawed swords",
+      "A conditioning exercise performed only in winter"
+    ],
+    "correct_index": 0,
+    "fact": "Southern styles like Wing Chun and Hung Gar developed close-range hand techniques, while northern styles like Changquan emphasize extended kicks and leaps."
+  },
+  {
+    "id": "tc_058",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Why is Taijiquan (太极拳, Tai Chi) classified as an 'internal' (neijia) martial art?",
+    "options": [
+      "It can only be practiced indoors at night",
+      "It emphasizes breath, relaxation, balance, and redirecting an opponent's force rather than brute strength",
+      "It forbids any contact between training partners",
+      "It uses only hidden throwing needles"
+    ],
+    "correct_index": 1,
+    "fact": "Taijiquan applies Daoist principles of yielding and circular momentum so softness can neutralize and overcome rigid force."
+  },
+  {
+    "id": "tc_059",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which close-range southern Chinese martial art was famously taught by Grandmaster Ip Man and formed Bruce Lee's foundational training?",
+    "options": [
+      "Baguazhang",
+      "Sanshou",
+      "Wing Chun (咏春拳)",
+      "Drunken Boxing"
+    ],
+    "correct_index": 2,
+    "fact": "Wing Chun focuses on centerline defense, economy of motion, and sensitivity drills like 'sticky hands' (chi sao)."
+  },
+  {
+    "id": "tc_060",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Among traditional Chinese weapons, which double-edged straight sword is poetically known as the 'Gentleman of Weapons' (百兵之君)?",
+    "options": [
+      "The broadsword (dao)",
+      "The spear (qiang)",
+      "The halberd (ji)",
+      "The straight sword (jian / 剑)"
+    ],
+    "correct_index": 3,
+    "fact": "Favored by scholars and Daoist practitioners for precision and grace, the double-edged jian holds a prestigious place in Chinese martial lore."
+  },
+  {
+    "id": "tc_061",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which mountain range in Hubei province is famous as the spiritual heartland of Daoist internal martial arts?",
+    "options": [
+      "Wudang Mountains (武当山)",
+      "Altai Mountains",
+      "Changbai Mountains",
+      "Wuyi Mountains"
+    ],
+    "correct_index": 0,
+    "fact": "Wudang's Daoist temple complexes are traditionally linked to legendary sage Zhang Sanfeng and internal arts like Taijiquan and Wudang swordsmanship."
+  },
+  {
+    "id": "tc_062",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What is a 'siheyuan' (四合院), traditionally found lining Beijing's historic hutong alleyways?",
+    "options": [
+      "A four-tiered pagoda built on river islands",
+      "A residential courtyard enclosed by buildings on all four sides",
+      "An imperial grain silo with four gates",
+      "A thatched tea pavilion in mountain bamboo groves"
+    ],
+    "correct_index": 1,
+    "fact": "A siheyuan arranges north, south, east, and west wings around a private central courtyard, providing shelter from wind while preserving family hierarchy and privacy."
+  },
+  {
+    "id": "tc_063",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "How does the traditional wooden bracket system called 'dougong' (斗拱) protect ancient Chinese buildings?",
+    "options": [
+      "It seals roof tiles underwater to prevent fires",
+      "It heats stone floors from an underground kiln",
+      "Interlocking wooden brackets support wide eaves and flex to absorb earthquake shocks without nails",
+      "It funnels rainwater into bronze guardian statues"
+    ],
+    "correct_index": 2,
+    "fact": "Dougong brackets transfer heavy roof loads to columns and dissipate seismic energy through friction, helping structures like the Forbidden City survive quakes."
+  },
+  {
+    "id": "tc_064",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Why are most palace rooftops in Beijing's Forbidden City (紫禁城) covered in bright yellow glazed tiles?",
+    "options": [
+      "Yellow clay was the cheapest local material in Hebei",
+      "Yellow tiles kept snow from sticking in winter",
+      "Yellow was chosen to attract migrating birds",
+      "Yellow was reserved as the imperial color symbolizing the emperor and the Earth center"
+    ],
+    "correct_index": 3,
+    "fact": "In Ming and Qing sumptuary codes, imperial yellow roof tiles were strictly reserved for the emperor's palaces and select temples."
+  },
+  {
+    "id": "tc_065",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What are Fujian 'tulou' (福建土楼), built primarily by Hakka and Minnan communities?",
+    "options": [
+      "Large multi-story communal earthen dwellings—often circular—built for clan living and defense",
+      "Floating wooden boat-houses anchored along the Pearl River",
+      "Underground loess cave temples carved along the Silk Road",
+      "Brick bell towers used to announce market hours"
+    ],
+    "correct_index": 0,
+    "fact": "Constructed from rammed earth reinforced with bamboo strips, Fujian tulou house entire extended clans around a shared inner courtyard with only one heavily fortified gate."
+  },
+  {
+    "id": "tc_066",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In classical Suzhou gardens (苏州园林), what does the design technique 'jiejing' (借景, 'borrowing scenery') accomplish?",
+    "options": [
+      "Painting mural landscapes directly onto interior walls",
+      "Framing distant outside elements—such as pagodas or hills—so they appear part of the garden view",
+      "Renting potted bonsai trees only during spring festivals",
+      "Replacing natural rocks with carved marble statues"
+    ],
+    "correct_index": 1,
+    "fact": "By aligning windows, moon gates, and sightlines toward distant hills or pagodas, garden designers make compact urban courtyards feel boundless."
+  },
+  {
+    "id": "tc_067",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does the traditional spatial practice 'fengshui' (风水) literally mean?",
+    "options": [
+      "Heaven and earth",
+      "Stone and timber",
+      "Wind and water",
+      "Sun and shadow"
+    ],
+    "correct_index": 2,
+    "fact": "Fengshui ('wind and water') evaluates landforms, orientation, and flow of qi to situate homes, cities, and tombs in harmony with nature."
+  },
+  {
+    "id": "tc_068",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What is a 'paifang' (牌坊) or 'pailou' (牌楼) in traditional Chinese architecture?",
+    "options": [
+      "A spiral stone staircase inside a drum tower",
+      "A sunken brick courtyard used for rainwater storage",
+      "A rotating wooden bookcase in Buddhist monasteries",
+      "An ornamental freestanding archway erected to honor virtues, scholars, or mark entrances"
+    ],
+    "correct_index": 3,
+    "fact": "Adorned with upturned eaves and carved inscriptions, paifang archways mark historic streets, temples, ancestral halls, and imperial tombs."
+  },
+  {
+    "id": "tc_069",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which animal is the only mythical creature among the 12 animals of the Chinese zodiac (生肖)?",
+    "options": [
+      "Dragon (龙)",
+      "Phoenix (凤)",
+      "Qilin",
+      "White Tiger"
+    ],
+    "correct_index": 0,
+    "fact": "Alongside 11 real animals from Rat to Pig, the Chinese Dragon holds the fifth position in the zodiac as a symbol of power, rain, and good fortune."
+  },
+  {
+    "id": "tc_070",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "According to popular folklore about the Jade Emperor's Great Race, how did the Rat secure first place in the Chinese zodiac?",
+    "options": [
+      "It dug an underground tunnel beneath the river",
+      "It hitched a ride on the Ox's back and leaped ahead just before the finish",
+      "It bribed the Dragon with sweet rice cakes",
+      "It swam across on a lotus leaf during a storm"
+    ],
+    "correct_index": 1,
+    "fact": "The clever Rat rode atop the hardworking Ox across the river and jumped onto the bank at the last moment, placing Rat first and Ox second."
+  },
+  {
+    "id": "tc_071",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What is a person's 'benmingnian' (本命年) in Chinese tradition?",
+    "options": [
+      "The year a person turns 100 years old",
+      "The lunar month of one's wedding",
+      "Every 12th year when one's birth zodiac animal returns",
+      "The first year after moving into a new home"
+    ],
+    "correct_index": 2,
+    "fact": "During one's benmingnian—considered a sensitive year of transition—people traditionally wear red belts, socks, or bracelets for protection and good luck."
+  },
+  {
+    "id": "tc_072",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "When the 12 zodiac animals (Earthly Branches) combine with the 10 Heavenly Stems (including the Five Elements), how long is a complete traditional calendar cycle?",
+    "options": [
+      "24 years",
+      "36 years",
+      "48 years",
+      "60 years"
+    ],
+    "correct_index": 3,
+    "fact": "The sexagenary cycle (干支) pairs 10 Heavenly Stems with 12 Earthly Branches to create 60 unique year combinations before repeating."
+  },
+  {
+    "id": "tc_073",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which animal closes the 12-year Chinese zodiac cycle in the 12th position?",
+    "options": [
+      "Pig (猪)",
+      "Dog (狗)",
+      "Rooster (鸡)",
+      "Sheep/Goat (羊)"
+    ],
+    "correct_index": 0,
+    "fact": "Folklore says the Pig paused to eat and nap during the Great Race, arriving 12th to conclude the zodiac order."
+  },
+  {
+    "id": "tc_074",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does the Chinese idiom 'hua she tian zu' (画蛇添足, 'draw a snake and add feet') warn against?",
+    "options": [
+      "Giving up halfway through a long journey",
+      "Ruining a finished job by adding unnecessary extra work",
+      "Trusting strangers with family secrets",
+      "Boasting before a contest begins"
+    ],
+    "correct_index": 1,
+    "fact": "From an ancient fable where a man finished drawing a snake first but lost the prize by adding feet, this chengyu warns against overdoing things."
+  },
+  {
+    "id": "tc_075",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What philosophical lesson is expressed by the idiom 'Sai weng shi ma' (塞翁失马, 'the old frontiersman loses his horse')?",
+    "options": [
+      "A good horse is worth more than gold",
+      "Never travel north without a guide",
+      "An apparent misfortune may turn out to be a blessing in disguise, and vice versa",
+      "Speed always triumphs over patience"
+    ],
+    "correct_index": 2,
+    "fact": "In the Huainanzi parable, losing a horse leads to gaining fine steeds, while a broken leg spares a son from war—showing how fortune shifts unexpectedly."
+  },
+  {
+    "id": "tc_076",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does the idiom 'Yu Gong yi shan' (愚公移山, 'the Foolish Old Man moves the mountains') celebrate?",
+    "options": [
+      "Clever shortcuts to avoid hard labor",
+      "Respecting mountain spirits before mining",
+      "Building bridges across deep gorges",
+      "Unwavering perseverance against seemingly impossible odds"
+    ],
+    "correct_index": 3,
+    "fact": "Though mocked for trying to dig away two massive peaks blocking his village, Yu Gong vowed his descendants would finish the task—a timeless symbol of grit."
+  },
+  {
+    "id": "tc_077",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What foolish mistake is mocked by the idiom 'ke zhou qiu jian' (刻舟求剑, 'carving a mark on a boat to find a dropped sword')?",
+    "options": [
+      "Failing to adapt one's thinking when circumstances have changed",
+      "Lending weapons to unreliable allies",
+      "Sailing into storms without an anchor",
+      "Obsessing over luxury rather than skill"
+    ],
+    "correct_index": 0,
+    "fact": "A traveler notched the side of his moving boat where his sword fell into the river, forgetting the boat kept moving while the sword stayed behind."
+  },
+  {
+    "id": "tc_078",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does the idiom 'wo hu cang long' (卧虎藏龙, 'Crouching Tiger, Hidden Dragon') refer to?",
+    "options": [
+      "A secret imperial palace chamber",
+      "Extraordinary people or hidden talents concealed in ordinary places",
+      "A zodiac pairing doomed to quarrel",
+      "Two ancient constellations visible in winter"
+    ],
+    "correct_index": 1,
+    "fact": "Made famous globally by Ang Lee's film, the phrase describes unassuming individuals who possess remarkable hidden abilities."
+  },
+  {
+    "id": "tc_079",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Originating from general Xiang Yu's decisive battle tactic, what does 'po fu chen zhou' (破釜沉舟, 'smash the cooking pots and sink the boats') mean?",
+    "options": [
+      "Preparing a feast before peace talks",
+      "Retreating quietly under cover of fog",
+      "Committing completely to victory with no path of retreat",
+      "Starving out an enemy fortress"
+    ],
+    "correct_index": 2,
+    "fact": "By destroying his army's ferry boats and leaving only three days' rations, Xiang Yu inspired his troops to fight desperately and win."
+  },
+  {
+    "id": "tc_080",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does 'ban men nong fu' (班门弄斧, 'wielding an axe in front of Master Lu Ban's door') mean?",
+    "options": [
+      "Challenging a corrupt official in court",
+      "Stealing trade secrets from a guild",
+      "Working late into the night without rest",
+      "Showing off minor skills in front of a supreme master"
+    ],
+    "correct_index": 3,
+    "fact": "Lu Ban is revered as the patron saint of Chinese carpenters, so flaunting carpentry skills at his doorstep humorously describes naive overconfidence."
+  },
+  {
+    "id": "tc_081",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "How did warlord Cao Cao inspire the idiom 'wang mei zhi ke' (望梅止渴, 'gazing at plums to quench thirst')?",
+    "options": [
+      "He told parched soldiers a sour-plum orchard lay just ahead so their mouths watered and they marched on",
+      "He froze plum wine inside hollow bamboo spears",
+      "He traded plum blossoms for fresh spring water",
+      "He painted fruit trees on castle walls to fool besiegers"
+    ],
+    "correct_index": 0,
+    "fact": "Today the idiom refers to consoling oneself or motivating others with illusory hopes—named after Cao Cao's clever psychological trick."
+  },
+  {
+    "id": "tc_082",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In Traditional Chinese Medicine, what are 'meridians' (经络, jingluo)?",
+    "options": [
+      "Stone mortars used to crush dried ginseng",
+      "Pathways through which vital energy (qi) and blood circulate in the body",
+      "The four seasonal harvests of medicinal herbs",
+      "Diagnostic pulse points found solely on the forehead"
+    ],
+    "correct_index": 1,
+    "fact": "Acupuncture and acupressure stimulate specific points located along the body's meridian network to restore balanced flow of qi."
+  },
+  {
+    "id": "tc_083",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In the Chinese term for acupuncture and moxibustion—'zhenjiu' (针灸)—what does 'moxibustion' (jiu) involve?",
+    "options": [
+      "Applying crushed pearl powder to joints",
+      "Soaking the feet in salted rice vinegar",
+      "Burning dried mugwort (Artemisia) on or near acupoints to warm them",
+      "Chilling copper needles in mountain snow"
+    ],
+    "correct_index": 2,
+    "fact": "Moxibustion uses smoldering mugwort sticks or cones to deliver gentle, penetrating warmth along meridians and expel cold stagnation."
+  },
+  {
+    "id": "tc_084",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which Ming dynasty physician and herbalist spent decades compiling the monumental encyclopedia 'Bencao Gangmu' (本草纲目, Compendium of Materia Medica)?",
+    "options": [
+      "Hua Tuo",
+      "Bian Que",
+      "Sun Simiao",
+      "Li Shizhen"
+    ],
+    "correct_index": 3,
+    "fact": "Published in 1596, Li Shizhen's 'Bencao Gangmu' cataloged nearly 1,900 medicinal substances from plants, minerals, and animals."
+  },
+  {
+    "id": "tc_085",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which ancient text is regarded as the foundational theoretical classic of Traditional Chinese Medicine?",
+    "options": [
+      "Huangdi Neijing (Yellow Emperor's Inner Canon / 黄帝内经)",
+      "The Book of Changes (Yijing)",
+      "Dream Pool Essays",
+      "Records of the Grand Historian"
+    ],
+    "correct_index": 0,
+    "fact": "Framed as dialogues between the Yellow Emperor and his minister Qi Bo, the 'Huangdi Neijing' sets forth yin-yang, five-phase, and meridian theory."
+  },
+  {
+    "id": "tc_086",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does the traditional Chinese therapy 'gua sha' (刮痧) involve?",
+    "options": [
+      "Tapping wooden blocks along the spine",
+      "Gently scraping lubricated skin with a smooth-edged tool to improve circulation",
+      "Inhaling steam infused with lotus petals",
+      "Listening to pentatonic chimes while fasting"
+    ],
+    "correct_index": 1,
+    "fact": "Using jade, horn, or ceramic tools, gua sha applies unidirectional strokes to release muscle tension and stimulate local blood flow."
+  },
+  {
+    "id": "tc_087",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "How many strings does a traditional 'erhu' (二胡)—often called the Chinese violin—have?",
+    "options": [
+      "One",
+      "Four",
+      "Two",
+      "Seven"
+    ],
+    "correct_index": 2,
+    "fact": "The erhu features two strings with a horsehair bow permanently threaded between them, producing an expressive tone close to the human voice."
+  },
+  {
+    "id": "tc_088",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What kind of instrument is the traditional Chinese 'pipa' (琵琶)?",
+    "options": [
+      "A bamboo side-blown flute",
+      "A bronze chime bell set",
+      "A reed mouth organ",
+      "A four-stringed pear-shaped plucked lute"
+    ],
+    "correct_index": 3,
+    "fact": "Held upright on the thigh, the pear-shaped pipa has been played in China for over two millennia, famous for both lyrical solos and rapid martial strumming."
+  },
+  {
+    "id": "tc_089",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "In traditional Chinese music theory, how many primary notes make up the classic pentatonic scale (五声音阶: Gong, Shang, Jue, Zhi, Yu)?",
+    "options": [
+      "Five",
+      "Six",
+      "Seven",
+      "Eight"
+    ],
+    "correct_index": 0,
+    "fact": "The five notes—Gong, Shang, Jue, Zhi, and Yu—correspond roughly to do, re, mi, sol, la and give classical Chinese melodies their distinctive sound."
+  },
+  {
+    "id": "tc_090",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What famous story is associated with the classical guqin composition 'High Mountains and Flowing Water' (高山流水)?",
+    "options": [
+      "A general warning his troops of an ambush",
+      "Deep soul-mate friendship between musician Boya and listener Zhong Ziqi",
+      "A fisherman discovering a hidden peach-blossom valley",
+      "An emperor summoning spring rain"
+    ],
+    "correct_index": 1,
+    "fact": "When Zhong Ziqi understood Boya's heart solely through his guqin playing—and later died—Boya smashed his instrument, giving rise to 'zhiyin' (soul-mate friend)."
+  },
+  {
+    "id": "tc_091",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Which loud double-reed woodwind instrument with a flared brass bell is a staple at rural Chinese weddings, funerals, and festive parades?",
+    "options": [
+      "Guqin",
+      "Xun",
+      "Suona (唢呐)",
+      "Bianqing"
+    ],
+    "correct_index": 2,
+    "fact": "Known for its piercing, joyful, or mournful timbre, the suona arrived via Central Asia and became deeply woven into Chinese folk life."
+  },
+  {
+    "id": "tc_092",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Why is giving a clock (送钟, song zhong) traditionally considered a serious faux pas as a gift in China?",
+    "options": [
+      "Clocks are believed to drain household electricity",
+      "Only government officials may own chiming clocks",
+      "Clocks symbolize greed in Confucian texts",
+      "Its pronunciation matches 'attending someone's funeral' (送终)"
+    ],
+    "correct_index": 3,
+    "fact": "Because 'song zhong' (give a clock) is an exact homophone for 'send off at one's end,' clocks are avoided as gifts—especially for elders."
+  },
+  {
+    "id": "tc_093",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Why do people in Chinese etiquette tap two bent fingers lightly on the table when someone pours them tea?",
+    "options": [
+      "To silently say 'thank you,' symbolizing a bow without interrupting conversation",
+      "To signal that the tea is too hot to drink",
+      "To ask the server to refill the kettle",
+      "To ward off bitter flavors from the leaves"
+    ],
+    "correct_index": 0,
+    "fact": "Legend says servants traveling incognito with Emperor Qianlong tapped fingers to mimic kowtowing when he poured their tea, avoiding exposing his royal identity."
+  },
+  {
+    "id": "tc_094",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Why is sticking chopsticks upright into a bowl of rice considered bad manners at a Chinese meal?",
+    "options": [
+      "It dulls the bamboo tips",
+      "It resembles incense sticks offered to the dead",
+      "It signals the diner wants to fight the host",
+      "It cools down the rice too quickly"
+    ],
+    "correct_index": 1,
+    "fact": "Upright chopsticks in rice mimic sticks of incense planted in bowls of ash at ancestral altars and funerals."
+  },
+  {
+    "id": "tc_095",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Why is the number 8 (八, ba) widely regarded as the luckiest number in Chinese culture?",
+    "options": [
+      "It is the number of months in the lunar year",
+      "Confucius had eight favorite disciples",
+      "Its pronunciation resembles 'fa' (发), meaning wealth and prosperity",
+      "It represents the eight gates of the Forbidden City"
+    ],
+    "correct_index": 2,
+    "fact": "Because 'ba' rhymes closely with 'fa' (to prosper), license plates, phone numbers, and wedding dates featuring 8s are highly prized."
+  },
+  {
+    "id": "tc_096",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What does the traditional first-birthday ritual 'Zhuazhou' (抓周) playfully predict?",
+    "options": [
+      "The length of the upcoming winter",
+      "Which zodiac animal will protect the family",
+      "How tall the child will grow",
+      "The infant's future interests or career, based on which object they grasp first"
+    ],
+    "correct_index": 3,
+    "fact": "Parents place symbolic items—such as a brush, book, abacus, or coins—before a one-year-old and delight in seeing which one the baby picks up."
+  },
+  {
+    "id": "tc_097",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What is 'Jiaguwen' (甲骨文, oracle bone script), dating back to the Shang dynasty?",
+    "options": [
+      "The earliest substantial corpus of Chinese writing, carved on turtle plastrons and ox bones for divination",
+      "A secret military cipher carved into bronze spears",
+      "A Tang dynasty cursive font printed on mulberry bark",
+      "An alphabet borrowed from Sogdian merchants"
+    ],
+    "correct_index": 0,
+    "fact": "Excavated at Anyang starting in the late 19th century, Shang oracle bones recorded royal divinations and already used the structural principles of modern Chinese characters."
+  },
+  {
+    "id": "tc_098",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "Roughly 80–90% of Chinese characters belong to which structural category ('xingshengzi' / 形声字)?",
+    "options": [
+      "Pure pictographs resembling stick figures",
+      "Phono-semantic compounds pairing a meaning radical with a sound clue",
+      "Borrowed Sanskrit syllables",
+      "Single-stroke geometric marks"
+    ],
+    "correct_index": 1,
+    "fact": "In phono-semantic characters, one component hints at the general meaning category (such as water or wood) while the other approximates the pronunciation."
+  },
+  {
+    "id": "tc_099",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "How many basic lexical tones—excluding the neutral tone—does Standard Mandarin (Putonghua) have?",
+    "options": [
+      "Two",
+      "Three",
+      "Four",
+      "Nine"
+    ],
+    "correct_index": 2,
+    "fact": "Mandarin uses four main pitch contours (high level, rising, dipping, and falling)—famously distinguishing 'ma' as mother, hemp, horse, or scold."
+  },
+  {
+    "id": "tc_100",
+    "type": "trivia",
+    "category": "Culture",
+    "question": "What is 'Hanyu Pinyin' (汉语拼音), officially adopted in 1958?",
+    "options": [
+      "A classical poetic rhyme dictionary from the Song dynasty",
+      "A traditional brush-stroke numbering system",
+      "A regional dialect spoken in Fujian",
+      "The official Roman-alphabet phonetic system used to transcribe Mandarin pronunciation"
+    ],
+    "correct_index": 3,
+    "fact": "Developed by a committee led by linguist Zhou Youguang, Pinyin uses Latin letters and tone marks to teach Mandarin pronunciation and input Chinese on keyboards."
+  }
+]

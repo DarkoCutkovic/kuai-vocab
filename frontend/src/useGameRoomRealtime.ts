@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { postGeoChatApi, postGeoEmoteApi } from "./api";
 import { playEmoteSound } from "./gameAudio";
 
 export interface RoomChatMessage {
@@ -29,6 +30,7 @@ const RTC_CONFIG: RTCConfiguration = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" },
   ],
 };
 
@@ -59,27 +61,61 @@ export function useGameRoomRealtime(
   soundMutedRef.current = soundMuted;
 
   const voiceEnabledRef = useRef(false);
-  voiceEnabledRef.current = voiceEnabled;
-
   const localStreamRef = useRef<MediaStream | null>(null);
   const pcsRef = useRef<Map<string, RTCPeerConnection>>(new Map());
   const audioElsRef = useRef<Map<string, HTMLAudioElement>>(new Map());
+  const pendingIceRef = useRef<Map<string, RTCIceCandidateInit[]>>(new Map());
+  const seenEmotesRef = useRef<Set<string>>(new Set());
+
+  const appendChatDedup = useCallback((items: RoomChatMessage[]) => {
+    if (!items || items.length === 0) return;
+    setChatMessages((prev) => {
+      const map = new Map<string, RoomChatMessage>();
+      for (const m of prev) map.set(m.id, m);
+      for (const m of items) map.set(m.id, m);
+      return Array.from(map.values())
+        .sort((a, b) => a.ts - b.ts)
+        .slice(-80);
+    });
+  }, []);
+
+  const triggerEmoteDedup = useCallback(
+    (item: RoomEmoteEvent) => {
+      if (!item || !item.id || seenEmotesRef.current.has(item.id)) return;
+      if (playerId && item.from_id === playerId) return;
+      seenEmotesRef.current.add(item.id);
+      if (!soundMutedRef.current) {
+        playEmoteSound(item.emote_id);
+      }
+      setActiveEmotes((prev) => [...prev.slice(-4), item]);
+      window.setTimeout(() => {
+        setActiveEmotes((prev) => prev.filter((e) => e.id !== item.id));
+      }, 3400);
+    },
+    [playerId]
+  );
 
   const closePeer = useCallback((peerId: string) => {
     const pc = pcsRef.current.get(peerId);
     if (pc) {
+      pc.onicecandidate = null;
+      pc.ontrack = null;
+      pc.onconnectionstatechange = null;
       pc.close();
       pcsRef.current.delete(peerId);
     }
+    pendingIceRef.current.delete(peerId);
     const el = audioElsRef.current.get(peerId);
     if (el) {
       el.pause();
       el.srcObject = null;
+      el.remove();
       audioElsRef.current.delete(peerId);
     }
   }, []);
 
   const teardownVoice = useCallback(() => {
+    voiceEnabledRef.current = false;
     for (const pid of Array.from(pcsRef.current.keys())) {
       closePeer(pid);
     }
@@ -97,6 +133,21 @@ export function useGameRoomRealtime(
     const ws = wsRef.current;
     if (ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify(payload));
+      return true;
+    }
+    return false;
+  }, []);
+
+  const flushPendingIce = useCallback(async (peerId: string, pc: RTCPeerConnection) => {
+    const queued = pendingIceRef.current.get(peerId);
+    if (!queued || queued.length === 0) return;
+    pendingIceRef.current.delete(peerId);
+    for (const cand of queued) {
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(cand));
+      } catch {
+        // ignore stale candidate
+      }
     }
   }, []);
 
@@ -125,24 +176,30 @@ export function useGameRoomRealtime(
       };
 
       pc.ontrack = (ev) => {
-        const stream = ev.streams[0];
-        if (!stream) return;
+        const stream = ev.streams[0] || new MediaStream([ev.track]);
         let audio = audioElsRef.current.get(peerId);
         if (!audio) {
-          audio = new Audio();
+          audio = document.createElement("audio");
           audio.autoplay = true;
+          audio.muted = false;
+          audio.setAttribute("playsinline", "true");
+          audio.style.display = "none";
+          document.body.appendChild(audio);
           audioElsRef.current.set(peerId, audio);
         }
         audio.srcObject = stream;
-        audio.play().catch(() => {});
+        audio.play().catch(() => {
+          // Browser may require a click if autoplay was blocked — retry on next user pointerdown
+          const unlock = () => {
+            audio?.play().catch(() => {});
+            window.removeEventListener("pointerdown", unlock);
+          };
+          window.addEventListener("pointerdown", unlock, { once: true });
+        });
       };
 
       pc.onconnectionstatechange = () => {
-        if (
-          pc.connectionState === "failed" ||
-          pc.connectionState === "closed" ||
-          pc.connectionState === "disconnected"
-        ) {
+        if (pc.connectionState === "failed" || pc.connectionState === "closed") {
           closePeer(peerId);
         }
       };
@@ -189,31 +246,26 @@ export function useGameRoomRealtime(
         const mtype = String(msg.type || "");
 
         if (mtype === "chat") {
-          const item = msg as unknown as RoomChatMessage;
-          setChatMessages((prev) => [...prev.slice(-79), item]);
+          appendChatDedup([msg as unknown as RoomChatMessage]);
         } else if (mtype === "emote") {
-          const item = msg as unknown as RoomEmoteEvent;
-          if (!soundMutedRef.current) {
-            playEmoteSound(item.emote_id);
-          }
-          setActiveEmotes((prev) => [...prev.slice(-4), item]);
-          window.setTimeout(() => {
-            setActiveEmotes((prev) => prev.filter((e) => e.id !== item.id));
-          }, 3400);
+          triggerEmoteDedup(msg as unknown as RoomEmoteEvent);
         } else if (mtype === "voice_peers") {
           const peers = Array.isArray(msg.peers) ? (msg.peers as string[]) : [];
           setVoicePeers(peers);
           const leftId = typeof msg.left_id === "string" ? msg.left_id : null;
           if (leftId) closePeer(leftId);
 
-          // If we have voice enabled, initiate offers to peers whose ID > ours (deterministic glare-free mesh)
+          // Initiate WebRTC offers deterministically (lexicographically smaller playerId offers)
           if (voiceEnabledRef.current && localStreamRef.current) {
             for (const otherId of peers) {
               if (otherId === playerId) continue;
               if (playerId < otherId && !pcsRef.current.has(otherId)) {
                 try {
                   const pc = getOrCreatePc(otherId);
-                  const offer = await pc.createOffer();
+                  const offer = await pc.createOffer({
+                    offerToReceiveAudio: true,
+                    offerToReceiveVideo: false,
+                  });
                   await pc.setLocalDescription(offer);
                   sendWs({
                     type: "rtc_offer",
@@ -230,10 +282,18 @@ export function useGameRoomRealtime(
           const fromId = String(msg.from_id || "");
           if (!fromId || !msg.payload) return;
           try {
+            // Reset any stale PC before accepting a fresh offer
+            if (pcsRef.current.has(fromId)) {
+              const existing = pcsRef.current.get(fromId)!;
+              if (existing.signalingState !== "stable") {
+                closePeer(fromId);
+              }
+            }
             const pc = getOrCreatePc(fromId);
             await pc.setRemoteDescription(
               new RTCSessionDescription(msg.payload as RTCSessionDescriptionInit)
             );
+            await flushPendingIce(fromId, pc);
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
             sendWs({
@@ -252,21 +312,27 @@ export function useGameRoomRealtime(
               await pc.setRemoteDescription(
                 new RTCSessionDescription(msg.payload as RTCSessionDescriptionInit)
               );
+              await flushPendingIce(fromId, pc);
             } catch {
               // ignore
             }
           }
         } else if (mtype === "rtc_ice" && voiceEnabledRef.current) {
           const fromId = String(msg.from_id || "");
+          if (!fromId || !msg.payload) return;
+          const cand = msg.payload as RTCIceCandidateInit;
           const pc = pcsRef.current.get(fromId);
-          if (pc && msg.payload) {
+          if (pc && pc.remoteDescription && pc.remoteDescription.type) {
             try {
-              await pc.addIceCandidate(
-                new RTCIceCandidate(msg.payload as RTCIceCandidateInit)
-              );
+              await pc.addIceCandidate(new RTCIceCandidate(cand));
             } catch {
               // ignore
             }
+          } else {
+            // Queue ICE candidate until remoteDescription is set!
+            const arr = pendingIceRef.current.get(fromId) || [];
+            arr.push(cand);
+            pendingIceRef.current.set(fromId, arr);
           }
         }
       };
@@ -290,7 +356,17 @@ export function useGameRoomRealtime(
       setWsConnected(false);
       teardownVoice();
     };
-  }, [code, playerId, closePeer, getOrCreatePc, sendWs, teardownVoice]);
+  }, [
+    code,
+    playerId,
+    appendChatDedup,
+    closePeer,
+    flushPendingIce,
+    getOrCreatePc,
+    sendWs,
+    teardownVoice,
+    triggerEmoteDedup,
+  ]);
 
   const toggleVoiceChat = useCallback(async () => {
     setVoiceError("");
@@ -313,9 +389,14 @@ export function useGameRoomRealtime(
         video: false,
       });
       localStreamRef.current = stream;
+      // Set ref synchronously BEFORE sending voice_join so incoming voice_peers immediately negotiates!
+      voiceEnabledRef.current = true;
       setVoiceEnabled(true);
       setMicMuted(false);
-      sendWs({ type: "voice_join" });
+      const sent = sendWs({ type: "voice_join" });
+      if (!sent) {
+        setVoiceError("Connecting to room voice server…");
+      }
     } catch {
       setVoiceError("Microphone permission denied.");
     }
@@ -333,19 +414,45 @@ export function useGameRoomRealtime(
   }, []);
 
   const sendChat = useCallback(
-    (text: string, targetIds: string[]) => {
+    async (text: string, targetIds: string[]) => {
       const clean = text.trim();
-      if (!clean) return;
-      sendWs({ type: "chat", text: clean, target_ids: targetIds });
+      if (!clean || !code || !playerId) return;
+      try {
+        const created = await postGeoChatApi(code, playerId, clean, targetIds);
+        if (created && created.id) {
+          appendChatDedup([created as RoomChatMessage]);
+        }
+      } catch {
+        sendWs({ type: "chat", text: clean, target_ids: targetIds });
+      }
     },
-    [sendWs]
+    [code, playerId, appendChatDedup, sendWs]
   );
 
   const sendEmote = useCallback(
-    (emoteId: string, targetIds: string[]) => {
-      sendWs({ type: "emote", emote_id: emoteId, target_ids: targetIds });
+    async (emoteId: string, targetIds: string[]) => {
+      if (!code || !playerId) return;
+      try {
+        await postGeoEmoteApi(code, playerId, emoteId, targetIds);
+      } catch {
+        sendWs({ type: "emote", emote_id: emoteId, target_ids: targetIds });
+      }
     },
-    [sendWs]
+    [code, playerId, sendWs]
+  );
+
+  const syncFromPolledState = useCallback(
+    (polledChat?: RoomChatMessage[], polledEmotes?: RoomEmoteEvent[]) => {
+      if (polledChat && polledChat.length > 0) {
+        appendChatDedup(polledChat);
+      }
+      if (polledEmotes && polledEmotes.length > 0) {
+        for (const em of polledEmotes) {
+          triggerEmoteDedup(em);
+        }
+      }
+    },
+    [appendChatDedup, triggerEmoteDedup]
   );
 
   return {
@@ -360,5 +467,6 @@ export function useGameRoomRealtime(
     toggleMicMute,
     sendChat,
     sendEmote,
+    syncFromPolledState,
   };
 }

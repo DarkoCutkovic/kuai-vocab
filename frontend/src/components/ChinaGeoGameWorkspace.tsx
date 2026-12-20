@@ -37,6 +37,8 @@ import {
   type GeoGameState,
 } from "../api";
 import type { AiSettings } from "../types";
+import beijingMapRaw from "../data/beijingMap.json";
+import beijingSubwayRaw from "../data/beijingSubway.json";
 import chinaMapRaw from "../data/chinaMap.json";
 import { useGameRoomRealtime } from "../useGameRoomRealtime";
 import {
@@ -45,60 +47,108 @@ import {
   GameVoiceBar,
 } from "./GameSocialPanel";
 
-interface ChinaMapFeature {
+interface GeoMapFeature {
   name: string;
   center: [number, number];
   polygons: Array<Array<[number, number]>>;
 }
 
-const CHINA_FEATURES = (chinaMapRaw as { features: ChinaMapFeature[] }).features;
+interface BeijingSubwayData {
+  parks: Array<{ name: string; points: Array<[number, number]> }>;
+  water: Array<{ name: string; type: "polygon" | "line"; points: Array<[number, number]> }>;
+  ringRoads: Array<{ name: string; points: Array<[number, number]> }>;
+  lines: Array<{
+    id: string;
+    name: string;
+    zh: string;
+    color: string;
+    fact: string;
+    points: Array<[number, number]>;
+  }>;
+}
 
-// Mercator projection tuned tightly to China's geographic bounding box
+const CHINA_FEATURES = (chinaMapRaw as { features: GeoMapFeature[] }).features;
+const BEIJING_FEATURES = (beijingMapRaw as { features: GeoMapFeature[] }).features;
+const BEIJING_SUBWAY = beijingSubwayRaw as unknown as BeijingSubwayData;
+
 const MAP_W = 860;
 const MAP_H = 660;
 const PAD = 24;
-const LNG_MIN = 72.5;
-const LNG_MAX = 136.0;
-const LAT_MIN = 17.5;
-const LAT_MAX = 54.0;
+
+type MapScope = "china" | "beijing" | "subway";
+
+const MAP_BOUNDS: Record<
+  MapScope,
+  { lngMin: number; lngMax: number; latMin: number; latMax: number }
+> = {
+  china: { lngMin: 72.5, lngMax: 136.0, latMin: 17.5, latMax: 54.0 },
+  beijing: { lngMin: 115.38, lngMax: 117.55, latMin: 39.4, latMax: 41.08 },
+  subway: { lngMin: 116.14, lngMax: 116.74, latMin: 39.5, latMax: 40.14 },
+};
 
 function mercY(lat: number): number {
   const rad = (lat * Math.PI) / 180;
   return Math.log(Math.tan(Math.PI / 4 + rad / 2));
 }
 
-const MERC_MIN = mercY(LAT_MIN);
-const MERC_MAX = mercY(LAT_MAX);
-
-function projectLatLng(lat: number, lng: number): { x: number; y: number } {
-  const x = PAD + ((lng - LNG_MIN) / (LNG_MAX - LNG_MIN)) * (MAP_W - PAD * 2);
-  const yNorm = (MERC_MAX - mercY(lat)) / (MERC_MAX - MERC_MIN);
+function projectLatLng(
+  lat: number,
+  lng: number,
+  scope: MapScope = "china"
+): { x: number; y: number } {
+  const b = MAP_BOUNDS[scope];
+  const mMin = mercY(b.latMin);
+  const mMax = mercY(b.latMax);
+  const x = PAD + ((lng - b.lngMin) / (b.lngMax - b.lngMin)) * (MAP_W - PAD * 2);
+  const yNorm = (mMax - mercY(lat)) / (mMax - mMin);
   const y = PAD + yNorm * (MAP_H - PAD * 2);
   return { x, y };
 }
 
-function unprojectXY(x: number, y: number): { lat: number; lng: number } {
-  const lng = LNG_MIN + ((x - PAD) / (MAP_W - PAD * 2)) * (LNG_MAX - LNG_MIN);
+function unprojectXY(
+  x: number,
+  y: number,
+  scope: MapScope = "china"
+): { lat: number; lng: number } {
+  const b = MAP_BOUNDS[scope];
+  const mMin = mercY(b.latMin);
+  const mMax = mercY(b.latMax);
+  const lng = b.lngMin + ((x - PAD) / (MAP_W - PAD * 2)) * (b.lngMax - b.lngMin);
   const yNorm = (y - PAD) / (MAP_H - PAD * 2);
-  const my = MERC_MAX - yNorm * (MERC_MAX - MERC_MIN);
+  const my = mMax - yNorm * (mMax - mMin);
   const lat = ((2 * Math.atan(Math.exp(my)) - Math.PI / 2) * 180) / Math.PI;
   return {
-    lat: Math.max(LAT_MIN, Math.min(LAT_MAX, Number(lat.toFixed(4)))),
-    lng: Math.max(LNG_MIN, Math.min(LNG_MAX, Number(lng.toFixed(4)))),
+    lat: Math.max(b.latMin, Math.min(b.latMax, Number(lat.toFixed(4)))),
+    lng: Math.max(b.lngMin, Math.min(b.lngMax, Number(lng.toFixed(4)))),
   };
 }
 
-function buildFeaturePath(feature: ChinaMapFeature): string {
+function buildFeaturePath(feature: GeoMapFeature, scope: MapScope): string {
   const segs: string[] = [];
   for (const ring of feature.polygons) {
     if (ring.length < 3) continue;
     const cmds = ring.map(([lng, lat], i) => {
-      const { x, y } = projectLatLng(lat, lng);
+      const { x, y } = projectLatLng(lat, lng, scope);
       return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
     });
     segs.push(cmds.join("") + "Z");
   }
   return segs.join(" ");
+}
+
+function buildPolylinePath(
+  pts: Array<[number, number]>,
+  scope: MapScope,
+  closed = false
+): string {
+  if (pts.length < 2) return "";
+  const d = pts
+    .map(([lng, lat], i) => {
+      const { x, y } = projectLatLng(lat, lng, scope);
+      return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join("");
+  return closed ? d + "Z" : d;
 }
 
 const ROUND_PRESETS = [5, 10, 15, 20, 30];
@@ -116,15 +166,23 @@ const CATEGORY_OPTIONS: Array<{
 }> = [
   { value: "provinces", label: "Provinces", emoji: "🗺️" },
   { value: "cities", label: "Cities", emoji: "📍" },
+  { value: "beijing_map", label: "Beijing Map", emoji: "🏯" },
+  { value: "beijing_subway", label: "Beijing Subway", emoji: "🚇" },
   { value: "history", label: "History", emoji: "📜" },
   { value: "culture", label: "Culture", emoji: "🏮" },
+  { value: "politics", label: "Politics", emoji: "🏛️" },
+  { value: "pop_culture", label: "Pop Culture", emoji: "🎬" },
   { value: "vocab", label: "Vocab (EN → 汉字)", emoji: "✍️" },
 ];
 const CATEGORY_LABEL_MAP: Record<GeoGameCategory, string> = {
   provinces: "Provinces",
   cities: "Cities",
+  beijing_map: "Beijing Map",
+  beijing_subway: "Beijing Subway",
   history: "History",
   culture: "Culture",
+  politics: "Politics",
+  pop_culture: "Pop Culture",
   vocab: "Vocab",
 };
 const CHOICE_LETTERS = ["A", "B", "C", "D"];
@@ -173,10 +231,12 @@ export function ChinaGeoGameWorkspace({
 
   const realtime = useGameRoomRealtime(sessionCode, playerId, soundMuted);
 
-  // Local draft guess (pin for map, choice index for trivia, Hanzi string for vocab)
+  // Local draft guess (pin for map, choice index for trivia, Hanzi string for vocab, lineId for subway)
   const [draftPin, setDraftPin] = useState<{ lat: number; lng: number } | null>(null);
   const [draftChoice, setDraftChoice] = useState<number | null>(null);
   const [draftVocab, setDraftVocab] = useState<string>("");
+  const [draftLineId, setDraftLineId] = useState<string | null>(null);
+  const [hoveredLineId, setHoveredLineId] = useState<string | null>(null);
   const [submittingGuess, setSubmittingGuess] = useState(false);
 
   // Smooth local countdown synced to server seconds_remaining
@@ -197,12 +257,61 @@ export function ChinaGeoGameWorkspace({
   const svgRef = useRef<SVGSVGElement | null>(null);
   const lastRoundRef = useRef<number>(0);
 
-  const provincePaths = useMemo(
+  const chinaPaths = useMemo(
     () =>
       CHINA_FEATURES.map((f) => ({
         name: f.name,
-        d: buildFeaturePath(f),
+        d: buildFeaturePath(f, "china"),
       })),
+    []
+  );
+
+  const beijingPaths = useMemo(
+    () =>
+      BEIJING_FEATURES.map((f) => ({
+        name: f.name,
+        d: buildFeaturePath(f, "beijing"),
+      })),
+    []
+  );
+
+  const beijingDecor = useMemo(
+    () => ({
+      parks: BEIJING_SUBWAY.parks.map((p) => buildPolylinePath(p.points, "beijing", true)),
+      waterPolys: BEIJING_SUBWAY.water
+        .filter((w) => w.type === "polygon")
+        .map((w) => buildPolylinePath(w.points, "beijing", true)),
+      waterLines: BEIJING_SUBWAY.water
+        .filter((w) => w.type === "line")
+        .map((w) => buildPolylinePath(w.points, "beijing", false)),
+      rings: BEIJING_SUBWAY.ringRoads.map((r) =>
+        buildPolylinePath(r.points, "beijing", true)
+      ),
+    }),
+    []
+  );
+
+  const subwayGeom = useMemo(
+    () => ({
+      districts: BEIJING_FEATURES.map((f) => ({
+        name: f.name,
+        d: buildFeaturePath(f, "subway"),
+      })),
+      parks: BEIJING_SUBWAY.parks.map((p) => buildPolylinePath(p.points, "subway", true)),
+      waterPolys: BEIJING_SUBWAY.water
+        .filter((w) => w.type === "polygon")
+        .map((w) => buildPolylinePath(w.points, "subway", true)),
+      waterLines: BEIJING_SUBWAY.water
+        .filter((w) => w.type === "line")
+        .map((w) => buildPolylinePath(w.points, "subway", false)),
+      rings: BEIJING_SUBWAY.ringRoads.map((r) =>
+        buildPolylinePath(r.points, "subway", true)
+      ),
+      lines: BEIJING_SUBWAY.lines.map((ln) => ({
+        ...ln,
+        d: buildPolylinePath(ln.points, "subway", false),
+      })),
+    }),
     []
   );
 
@@ -244,6 +353,8 @@ export function ChinaGeoGameWorkspace({
       setDraftPin(null);
       setDraftChoice(null);
       setDraftVocab("");
+      setDraftLineId(null);
+      setHoveredLineId(null);
       if (gameState.phase === "playing") {
         setZoom(1);
         setPan({ x: 0, y: 0 });
@@ -267,6 +378,12 @@ export function ChinaGeoGameWorkspace({
     }, 1000);
     return () => window.clearTimeout(t);
   }, [displaySeconds]);
+
+  // Sync polled chat messages & incoming emotes (ensures 100% reliability even if WS reconnects)
+  useEffect(() => {
+    if (!gameState) return;
+    realtime.syncFromPolledState(gameState.chat_messages, gameState.recent_emotes);
+  }, [gameState?.chat_messages, gameState?.recent_emotes, realtime.syncFromPolledState]);
 
   // Live multiplayer sync polling (1.2s interval)
   useEffect(() => {
@@ -442,7 +559,10 @@ export function ChinaGeoGameWorkspace({
     }
   };
 
-  const handleMapPointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+  const handleMapPointerUp = (
+    e: React.PointerEvent<SVGSVGElement>,
+    scope: MapScope
+  ) => {
     const drag = dragRef.current;
     dragRef.current = null;
     if (drag?.moved) return; // Was a pan drag, not a pin tap
@@ -453,8 +573,25 @@ export function ChinaGeoGameWorkspace({
     const rect = svg.getBoundingClientRect();
     const mapX = viewBox.x + ((e.clientX - rect.left) / rect.width) * viewBox.w;
     const mapY = viewBox.y + ((e.clientY - rect.top) / rect.height) * viewBox.h;
-    setDraftPin(unprojectXY(mapX, mapY));
+    setDraftPin(unprojectXY(mapX, mapY, scope));
   };
+
+  const handleLockSubwayGuess = useCallback(async () => {
+    if (!sessionCode || !playerId || !draftLineId || submittingGuess) return;
+    setSubmittingGuess(true);
+    setError("");
+    try {
+      const next = await submitGeoGuessApi(sessionCode, playerId, {
+        lineId: draftLineId,
+      });
+      setGameState(next);
+      setDraftLineId(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not submit subway line.");
+    } finally {
+      setSubmittingGuess(false);
+    }
+  }, [sessionCode, playerId, draftLineId, submittingGuess]);
 
   const handleLockMapGuess = useCallback(async () => {
     if (!sessionCode || !playerId || !draftPin || submittingGuess) return;
@@ -1058,12 +1195,19 @@ export function ChinaGeoGameWorkspace({
   const reveal = gameState.round_results;
   const isTrivia = prompt?.type === "trivia";
   const isVocab = prompt?.type === "vocab";
-  const isMapRound = !isTrivia && !isVocab;
+  const isSubway = prompt?.type === "beijing_subway";
+  const isBeijingMap =
+    prompt?.type === "beijing_district" || prompt?.type === "beijing_site";
+  const isMapRound = !isTrivia && !isVocab && !isSubway;
+  const activeScope: MapScope = isBeijingMap ? "beijing" : "china";
+  const activeRegionPaths = isBeijingMap ? beijingPaths : chinaPaths;
   const targetPt =
     reveal?.target !== undefined
-      ? projectLatLng(reveal.target.lat, reveal.target.lng)
+      ? projectLatLng(reveal.target.lat, reveal.target.lng, activeScope)
       : null;
-  const activePinPt = activePin ? projectLatLng(activePin.lat, activePin.lng) : null;
+  const activePinPt = activePin
+    ? projectLatLng(activePin.lat, activePin.lng, activeScope)
+    : null;
   const pinScale = 1 / Math.sqrt(zoom);
 
   return (
@@ -1080,6 +1224,12 @@ export function ChinaGeoGameWorkspace({
               ? prompt?.category || "Trivia"
               : isVocab
               ? "Vocab · EN → 汉字"
+              : isSubway
+              ? "Beijing Subway"
+              : prompt?.type === "beijing_district"
+              ? "Beijing District"
+              : prompt?.type === "beijing_site"
+              ? "Beijing Landmark"
               : prompt?.type === "province"
               ? "Province"
               : "City"}
@@ -1092,6 +1242,12 @@ export function ChinaGeoGameWorkspace({
                   {prompt.pinyin} · {prompt.en}
                 </span>
               )}
+            </div>
+          )}
+          {isSubway && prompt && (
+            <div className="geo-target-prompt">
+              <span className="geo-target-zh">Which is {prompt.name}?</span>
+              <span className="geo-target-sub">{prompt.zh}</span>
             </div>
           )}
           {(isTrivia || isVocab) && (
@@ -1159,7 +1315,260 @@ export function ChinaGeoGameWorkspace({
 
       {/* Main Stage (Map OR Trivia) + Side Leaderboard */}
       <div className="geo-stage-grid">
-        {isVocab && prompt ? (
+        {isSubway && prompt ? (
+          <div className="geo-map-card">
+            <div className="geo-map-viewport">
+              <div className="geo-zoom-controls" aria-label="Map zoom controls">
+                <button
+                  type="button"
+                  className="geo-zoom-btn pressable"
+                  onClick={() => adjustZoom(0.6)}
+                  disabled={zoom >= 4}
+                  title="Zoom in"
+                  aria-label="Zoom in"
+                >
+                  <ZoomIn size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="geo-zoom-btn pressable"
+                  onClick={() => adjustZoom(-0.6)}
+                  disabled={zoom <= 1}
+                  title="Zoom out"
+                  aria-label="Zoom out"
+                >
+                  <ZoomOut size={15} />
+                </button>
+                {zoom > 1 && (
+                  <button
+                    type="button"
+                    className="geo-zoom-btn pressable"
+                    onClick={resetZoom}
+                    title="Reset zoom"
+                    aria-label="Reset zoom"
+                  >
+                    <Maximize2 size={14} />
+                  </button>
+                )}
+              </div>
+
+              <svg
+                ref={svgRef}
+                viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`}
+                className={`geo-map-svg${zoom > 1 ? " zoomed" : ""}`}
+                onPointerDown={handleMapPointerDown}
+                onPointerMove={handleMapPointerMove}
+                onPointerUp={() => {
+                  dragRef.current = null;
+                }}
+                role="img"
+                aria-label="Interactive Beijing Subway Lines Map"
+              >
+                <rect x={0} y={0} width={MAP_W} height={MAP_H} className="geo-bj-bg" />
+                {/* Urban Beijing districts, green parks, blue water, faint ring roads */}
+                <g>
+                  {subwayGeom.districts.map((d) => (
+                    <path
+                      key={d.name}
+                      d={d.d}
+                      className="geo-bj-district-subtle"
+                      style={{ strokeWidth: 1 * pinScale }}
+                    />
+                  ))}
+                  {subwayGeom.parks.map((d, i) => (
+                    <path key={`sp-${i}`} d={d} className="geo-bj-park" />
+                  ))}
+                  {subwayGeom.waterPolys.map((d, i) => (
+                    <path key={`swp-${i}`} d={d} className="geo-bj-water-poly" />
+                  ))}
+                  {subwayGeom.waterLines.map((d, i) => (
+                    <path
+                      key={`swl-${i}`}
+                      d={d}
+                      className="geo-bj-water-line"
+                      style={{ strokeWidth: 3 * pinScale }}
+                    />
+                  ))}
+                  {subwayGeom.rings.map((d, i) => (
+                    <path
+                      key={`sr-${i}`}
+                      d={d}
+                      className="geo-bj-ring-road"
+                      style={{ strokeWidth: 1.2 * pinScale }}
+                    />
+                  ))}
+                </g>
+
+                {/* Pre-drawn 16 Beijing Subway Lines — hover highlights, click selects! */}
+                <g>
+                  {subwayGeom.lines.map((ln) => {
+                    const lockedId = gameState.my_guess?.line_id;
+                    const isPicked =
+                      gameState.phase === "playing"
+                        ? (lockedId || draftLineId) === ln.id
+                        : false;
+                    const isHover =
+                      gameState.phase === "playing" &&
+                      !lockedId &&
+                      hoveredLineId === ln.id;
+                    const isReveal = gameState.phase === "reveal" && reveal?.subway_target;
+                    const isCorrectLine = isReveal && reveal.subway_target!.id === ln.id;
+                    const wrongPickedByMe =
+                      isReveal &&
+                      !isCorrectLine &&
+                      reveal.guesses.some(
+                        (g) => g.player_id === playerId && g.line_id === ln.id
+                      );
+
+                    let strokeColor = "var(--subway-idle)";
+                    let strokeWidth = 3.8 * pinScale;
+                    let opacity = 0.78;
+                    if (isCorrectLine) {
+                      strokeColor = ln.color;
+                      strokeWidth = 7.5 * pinScale;
+                      opacity = 1;
+                    } else if (wrongPickedByMe) {
+                      strokeColor = "#ff453a";
+                      strokeWidth = 6 * pinScale;
+                      opacity = 0.95;
+                    } else if (isPicked) {
+                      strokeColor = "var(--accent)";
+                      strokeWidth = 6.8 * pinScale;
+                      opacity = 1;
+                    } else if (isHover) {
+                      strokeColor = "#38bdf8";
+                      strokeWidth = 6.2 * pinScale;
+                      opacity = 1;
+                    } else if (isReveal) {
+                      opacity = 0.25;
+                    }
+
+                    return (
+                      <g key={ln.id}>
+                        <path
+                          d={ln.d}
+                          fill="none"
+                          stroke={strokeColor}
+                          strokeWidth={strokeWidth}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeOpacity={opacity}
+                          style={{ pointerEvents: "none", transition: "stroke 120ms ease, stroke-width 120ms ease" }}
+                        />
+                        {/* Wide transparent hit area for effortless hover & click */}
+                        <path
+                          d={ln.d}
+                          fill="none"
+                          stroke="transparent"
+                          strokeWidth={16 * pinScale}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          style={{
+                            cursor:
+                              gameState.phase === "playing" && !lockedId
+                                ? "pointer"
+                                : "default",
+                          }}
+                          onMouseEnter={() => setHoveredLineId(ln.id)}
+                          onMouseLeave={() =>
+                            setHoveredLineId((prev) => (prev === ln.id ? null : prev))
+                          }
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (gameState.phase === "playing" && !lockedId) {
+                              setDraftLineId(ln.id);
+                            }
+                          }}
+                        />
+                      </g>
+                    );
+                  })}
+                </g>
+              </svg>
+            </div>
+
+            <div className="geo-map-bar">
+              {gameState.phase === "playing" ? (
+                gameState.my_guess ? (
+                  <div className="geo-waiting-row">
+                    <div className="discover-loading-pill">
+                      <Loader2 size={14} className="spin" />
+                      <span>
+                        Line locked! Waiting for other players (
+                        {gameState.players.filter((p) => p.has_guessed).length}/
+                        {gameState.players.length})
+                      </span>
+                    </div>
+                    {isHost && (
+                      <button
+                        type="button"
+                        className="practice-tool-btn pressable"
+                        onClick={() => void handleAdvance()}
+                        disabled={busy}
+                      >
+                        <Flag size={13} />
+                        <span>Reveal Now</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="geo-action-row">
+                    <span className="practice-shortcut-hint">
+                      {draftLineId
+                        ? "Subway line selected — click another to switch, or lock in"
+                        : "Hover over any subway line to highlight it, then click to select"}
+                    </span>
+                    <button
+                      type="button"
+                      className="deck-save-btn pressable"
+                      disabled={!draftLineId || submittingGuess}
+                      onClick={() => void handleLockSubwayGuess()}
+                    >
+                      {submittingGuess ? (
+                        <Loader2 size={14} className="spin" />
+                      ) : (
+                        <Check size={14} strokeWidth={2.5} />
+                      )}
+                      <span>Lock In Line</span>
+                    </button>
+                  </div>
+                )
+              ) : reveal?.subway_target ? (
+                <div className="geo-reveal-bar">
+                  <div className="geo-reveal-fact">
+                    <strong style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
+                      <span
+                        className="geo-player-dot"
+                        style={{ background: reveal.subway_target.color }}
+                      />
+                      {reveal.subway_target.name} ({reveal.subway_target.zh})
+                    </strong>
+                    {reveal.subway_target.fact && <p>{reveal.subway_target.fact}</p>}
+                  </div>
+                  {isHost ? (
+                    <button
+                      type="button"
+                      className="deck-save-btn pressable"
+                      onClick={() => void handleAdvance()}
+                      disabled={busy}
+                    >
+                      {busy ? <Loader2 size={14} className="spin" /> : <Play size={14} />}
+                      <span>
+                        {gameState.current_round >= gameState.total_rounds
+                          ? "See Final Results"
+                          : "Next Round"}
+                      </span>
+                    </button>
+                  ) : (
+                    <span className="practice-shortcut-hint">
+                      Waiting for host to continue…
+                    </span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        ) : isVocab && prompt ? (
           <div className="geo-trivia-card">
             <div className="geo-trivia-body">
               <span className="geo-trivia-cat">
@@ -1510,26 +1919,60 @@ export function ChinaGeoGameWorkspace({
                 }${zoom > 1 ? " zoomed" : ""}`}
                 onPointerDown={handleMapPointerDown}
                 onPointerMove={handleMapPointerMove}
-                onPointerUp={handleMapPointerUp}
+                onPointerUp={(e) => handleMapPointerUp(e, activeScope)}
                 role="img"
-                aria-label="Interactive map of China"
+                aria-label={isBeijingMap ? "Interactive map of Beijing" : "Interactive map of China"}
               >
-                <rect x={0} y={0} width={MAP_W} height={MAP_H} className="geo-map-bg" />
+                <rect
+                  x={0}
+                  y={0}
+                  width={MAP_W}
+                  height={MAP_H}
+                  className={isBeijingMap ? "geo-bj-bg" : "geo-map-bg"}
+                />
 
-                {/* 34 Accurate Province Polygons */}
+                {/* Beijing Map: Google/Apple-style green parks, blue water, gray ring roads (NO labels!) */}
+                {isBeijingMap && (
+                  <g>
+                    {beijingDecor.parks.map((d, i) => (
+                      <path key={`bp-${i}`} d={d} className="geo-bj-park" />
+                    ))}
+                    {beijingDecor.waterPolys.map((d, i) => (
+                      <path key={`bwp-${i}`} d={d} className="geo-bj-water-poly" />
+                    ))}
+                    {beijingDecor.waterLines.map((d, i) => (
+                      <path
+                        key={`bwl-${i}`}
+                        d={d}
+                        className="geo-bj-water-line"
+                        style={{ strokeWidth: 2.5 * pinScale }}
+                      />
+                    ))}
+                    {beijingDecor.rings.map((d, i) => (
+                      <path
+                        key={`br-${i}`}
+                        d={d}
+                        className="geo-bj-ring-road"
+                        style={{ strokeWidth: 1.2 * pinScale }}
+                      />
+                    ))}
+                  </g>
+                )}
+
+                {/* 34 China Provinces OR 16 Beijing Districts */}
                 <g>
-                  {provincePaths.map((p) => {
-                    const isTargetProv =
+                  {activeRegionPaths.map((p) => {
+                    const isTargetRegion =
                       Boolean(reveal?.target?.map_name) &&
                       p.name === reveal?.target?.map_name;
                     return (
                       <path
                         key={p.name}
                         d={p.d}
-                        className={`geo-province-path${
-                          isTargetProv ? " target-province" : ""
-                        }`}
-                        style={{ strokeWidth: 1.1 * pinScale }}
+                        className={`${
+                          isBeijingMap ? "geo-bj-district" : "geo-province-path"
+                        }${isTargetRegion ? " target-province" : ""}`}
+                        style={{ strokeWidth: 1.15 * pinScale }}
                       />
                     );
                   })}
@@ -1540,7 +1983,7 @@ export function ChinaGeoGameWorkspace({
                   <g>
                     {reveal.guesses.map((g) => {
                       if (g.lat === undefined || g.lng === undefined) return null;
-                      const pt = projectLatLng(g.lat, g.lng);
+                      const pt = projectLatLng(g.lat, g.lng, activeScope);
                       return (
                         <g key={g.player_id}>
                           {!g.inside_province && (
@@ -1576,8 +2019,9 @@ export function ChinaGeoGameWorkspace({
                       );
                     })}
 
-                    {/* Target city beacon (for provinces, the whole province glows green!) */}
-                    {reveal.target.type === "city" && (
+                    {/* Target pin beacon for cities & Beijing landmarks */}
+                    {(reveal.target.type === "city" ||
+                      reveal.target.type === "beijing_site") && (
                       <>
                         <circle
                           cx={targetPt.x}
@@ -1759,7 +2203,7 @@ export function ChinaGeoGameWorkspace({
                       />
                       <span className="geo-rr-name">{g.name}</span>
                       <span className="geo-rr-dist">
-                        {reveal.type === "trivia"
+                        {reveal.type === "trivia" || reveal.type === "beijing_subway"
                           ? g.is_correct
                             ? "Correct"
                             : "Missed"

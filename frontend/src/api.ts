@@ -657,8 +657,12 @@ export async function conversationCorrectApi(
 export type GeoGameCategory =
   | "provinces"
   | "cities"
+  | "beijing_map"
+  | "beijing_subway"
   | "history"
   | "culture"
+  | "politics"
+  | "pop_culture"
   | "vocab";
 export type GeoGamePhase = "lobby" | "playing" | "reveal" | "finished";
 
@@ -675,11 +679,19 @@ export interface GeoGamePrompt {
   round_number: number;
   total_rounds: number;
   id: string;
-  type: "city" | "province" | "trivia" | "vocab";
-  // Map / Vocab fields
+  type:
+    | "city"
+    | "province"
+    | "beijing_district"
+    | "beijing_site"
+    | "beijing_subway"
+    | "trivia"
+    | "vocab";
+  // Map / Vocab / Subway fields
   zh?: string;
   pinyin?: string;
   en?: string;
+  name?: string;
   region?: string;
   hsk_level?: number;
   // Trivia fields
@@ -698,20 +710,28 @@ export interface GeoGameRevealGuess {
   inside_province?: boolean;
   choice_index?: number;
   text_answer?: string;
+  line_id?: string;
   note?: string;
   is_correct?: boolean;
   points: number;
 }
 
 export interface GeoGameRoundResults {
-  type: "city" | "province" | "trivia" | "vocab";
+  type:
+    | "city"
+    | "province"
+    | "beijing_district"
+    | "beijing_site"
+    | "beijing_subway"
+    | "trivia"
+    | "vocab";
   target?: {
     lat: number;
     lng: number;
     zh: string;
     pinyin: string;
     en: string;
-    type: "city" | "province";
+    type: "city" | "province" | "beijing_district" | "beijing_site";
     region: string;
     fact: string;
     map_name?: string;
@@ -723,6 +743,13 @@ export interface GeoGameRoundResults {
     pinyin: string;
     accepted_zh: string[];
     en: string;
+  };
+  subway_target?: {
+    id: string;
+    name: string;
+    zh: string;
+    color: string;
+    fact: string;
   };
   guesses: GeoGameRevealGuess[];
 }
@@ -763,6 +790,7 @@ export interface GeoGameState {
     lng?: number;
     choice_index?: number;
     text_answer?: string;
+    line_id?: string;
   } | null;
   round_results: GeoGameRoundResults | null;
   final_summary: {
@@ -770,6 +798,28 @@ export interface GeoGameState {
     total_rounds: number;
     standings: GeoGameFinalStanding[];
   } | null;
+  chat_messages?: Array<{
+    id: string;
+    from_id: string;
+    from_name: string;
+    from_color: string;
+    text: string;
+    is_private: boolean;
+    target_ids: string[];
+    target_names: string[];
+    ts: number;
+  }>;
+  recent_emotes?: Array<{
+    id: string;
+    emote_id: string;
+    from_id: string;
+    from_name: string;
+    from_color: string;
+    is_private: boolean;
+    target_ids: string[];
+    target_names: string[];
+    ts: number;
+  }>;
 }
 
 export async function createGeoGameApi(
@@ -855,6 +905,7 @@ export async function submitGeoGuessApi(
     lng?: number;
     choiceIndex?: number;
     textAnswer?: string;
+    lineId?: string;
   }
 ): Promise<GeoGameState> {
   const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}/guess`, {
@@ -866,6 +917,7 @@ export async function submitGeoGuessApi(
       lng: payload.lng,
       choice_index: payload.choiceIndex,
       text_answer: payload.textAnswer,
+      line_id: payload.lineId,
     }),
   });
   if (!res.ok) {
@@ -905,6 +957,50 @@ export async function restartGeoGameApi(
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || `Could not restart game (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function postGeoChatApi(
+  code: string,
+  playerId: string,
+  text: string,
+  targetIds: string[] = []
+) {
+  const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      player_id: playerId,
+      text,
+      target_ids: targetIds,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not send message (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function postGeoEmoteApi(
+  code: string,
+  playerId: string,
+  emoteId: string,
+  targetIds: string[] = []
+) {
+  const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}/emote`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      player_id: playerId,
+      emote_id: emoteId,
+      target_ids: targetIds,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not send emote (${res.status})`);
   }
   return res.json();
 }

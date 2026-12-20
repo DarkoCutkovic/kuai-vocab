@@ -1,0 +1,1402 @@
+[
+  {
+    "id": "tp_001",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "How many direct-administered municipalities (直辖市) does China have?",
+    "options": [
+      "6",
+      "3",
+      "4",
+      "5"
+    ],
+    "correct_index": 2,
+    "fact": "China has four direct-administered municipalities: Beijing, Tianjin, Shanghai, and Chongqing."
+  },
+  {
+    "id": "tp_002",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which city became China's fourth and newest direct-administered municipality (直辖市) in 1997?",
+    "options": [
+      "Chongqing",
+      "Tianjin",
+      "Chengdu",
+      "Shenzhen"
+    ],
+    "correct_index": 0,
+    "fact": "Chongqing was separated from Sichuan Province in 1997 to become China's fourth direct-administered municipality."
+  },
+  {
+    "id": "tp_003",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "How many provincial-level autonomous regions (自治区) exist in China?",
+    "options": [
+      "4",
+      "5",
+      "6",
+      "8"
+    ],
+    "correct_index": 1,
+    "fact": "China has five provincial-level autonomous regions: Inner Mongolia, Guangxi, Tibet, Ningxia, and Xinjiang."
+  },
+  {
+    "id": "tp_004",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which autonomous region (自治区) was the first to be established, in 1947?",
+    "options": [
+      "Xinjiang",
+      "Tibet",
+      "Inner Mongolia",
+      "Guangxi"
+    ],
+    "correct_index": 2,
+    "fact": "The Inner Mongolia Autonomous Region was established on May 1, 1947, making it China's oldest autonomous region."
+  },
+  {
+    "id": "tp_005",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which island province was created in 1988 after separating from Guangdong Province?",
+    "options": [
+      "Zhoushan",
+      "Hainan",
+      "Xiamen",
+      "Pingtan"
+    ],
+    "correct_index": 1,
+    "fact": "Hainan was separated from Guangdong in 1988 to become both a separate province and a Special Economic Zone."
+  },
+  {
+    "id": "tp_006",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In China's administrative hierarchy, which level sits immediately below the provincial level (省级)?",
+    "options": [
+      "County level (县级)",
+      "Township level (乡级)",
+      "Village level (村级)",
+      "Prefecture level (地级)"
+    ],
+    "correct_index": 3,
+    "fact": "China's formal administrative tiers descend from provincial level to prefecture level, then county level, and finally township level."
+  },
+  {
+    "id": "tp_007",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the Chinese term for a 'prefecture-level city', the most common municipal tier in China?",
+    "options": [
+      "Jiedao (街道)",
+      "Zhixiashi (直辖市)",
+      "Dijishi (地级市)",
+      "Xianjishi (县级市)"
+    ],
+    "correct_index": 2,
+    "fact": "A dijishi (地级市) is a prefecture-level city that typically governs an urban core as well as surrounding counties and towns."
+  },
+  {
+    "id": "tp_008",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which of the following is one of China's five autonomous regions (自治区)?",
+    "options": [
+      "Qinghai",
+      "Gansu",
+      "Guizhou",
+      "Ningxia"
+    ],
+    "correct_index": 3,
+    "fact": "Ningxia Hui Autonomous Region is one of China's five provincial-level autonomous regions, whereas Qinghai, Guizhou, and Gansu are provinces."
+  },
+  {
+    "id": "tp_009",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which autonomous region (自治区) is China's largest provincial-level division by land area?",
+    "options": [
+      "Tibet",
+      "Inner Mongolia",
+      "Xinjiang",
+      "Qinghai"
+    ],
+    "correct_index": 2,
+    "fact": "The Xinjiang Uyghur Autonomous Region covers roughly one-sixth of China's total land area, making it the largest provincial-level division."
+  },
+  {
+    "id": "tp_010",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the lowest formal tier of state administration in China's constitutional structure?",
+    "options": [
+      "County level (县级)",
+      "Township level (乡级)",
+      "Sub-provincial level (副省级)",
+      "Prefecture level (地级)"
+    ],
+    "correct_index": 1,
+    "fact": "The township level (including towns, townships, and urban subdistricts) is the lowest formal tier of state administration, while villages and urban neighborhoods operate as grassroots self-governing bodies."
+  },
+  {
+    "id": "tp_011",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "How many sub-provincial cities (副省级城市)—major cities with enhanced economic and administrative autonomy—does China have?",
+    "options": [
+      "23",
+      "4",
+      "15",
+      "8"
+    ],
+    "correct_index": 2,
+    "fact": "China designates 15 sub-provincial cities, including Shenzhen, Guangzhou, Chengdu, Wuhan, and Hangzhou, whose mayors hold vice-provincial rank."
+  },
+  {
+    "id": "tp_012",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In Chinese urban administration, what is a 'jiedao' (街道, subdistrict)?",
+    "options": [
+      "A provincial legislative committee",
+      "A township-level administrative division within an urban district",
+      "A rural collective cooperative",
+      "A prefecture-level commercial zone"
+    ],
+    "correct_index": 1,
+    "fact": "A jiedao (subdistrict) serves as the township-level administrative agency under an urban district government in built-up city areas."
+  },
+  {
+    "id": "tp_013",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "According to China's Constitution, what is the highest organ of state power?",
+    "options": [
+      "National People's Congress (全国人民代表大会)",
+      "The CPPCC National Committee",
+      "The Supreme People's Court",
+      "The State Council (国务院)"
+    ],
+    "correct_index": 0,
+    "fact": "The Constitution designates the National People's Congress (NPC) as the highest organ of state power with authority over legislation and top appointments."
+  },
+  {
+    "id": "tp_014",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "How long is the constitutional term of office for deputies to the National People's Congress (NPC)?",
+    "options": [
+      "5 years",
+      "3 years",
+      "4 years",
+      "6 years"
+    ],
+    "correct_index": 0,
+    "fact": "National People's Congress deputies are elected for five-year terms and convene for a plenary session once each year."
+  },
+  {
+    "id": "tp_015",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "How often does the full National People's Congress (NPC) hold its regular plenary session?",
+    "options": [
+      "Every two years",
+      "Every five years",
+      "Twice a year",
+      "Once a year"
+    ],
+    "correct_index": 3,
+    "fact": "The full NPC holds one regular plenary session annually, traditionally opening in Beijing in early March."
+  },
+  {
+    "id": "tp_016",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which body exercises national legislative power when the full National People's Congress is not in session?",
+    "options": [
+      "The Central Military Commission",
+      "The NPC Standing Committee (全国人大常委会)",
+      "The State Council (国务院)",
+      "The CPPCC Standing Committee"
+    ],
+    "correct_index": 1,
+    "fact": "The NPC Standing Committee meets roughly every two months to enact and amend most national laws between annual NPC plenary sessions."
+  },
+  {
+    "id": "tp_017",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In which Beijing landmark do the annual plenary sessions of the National People's Congress take place?",
+    "options": [
+      "Forbidden City (故宫)",
+      "Zhongnanhai (中南海)",
+      "Diaoyutai State Guesthouse",
+      "Great Hall of the People (人民大会堂)"
+    ],
+    "correct_index": 3,
+    "fact": "The Great Hall of the People, located on the western edge of Tiananmen Square, hosts the annual NPC and CPPCC sessions."
+  },
+  {
+    "id": "tp_018",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In what year did the First National People's Congress convene and adopt the PRC's first constitution?",
+    "options": [
+      "1958",
+      "1954",
+      "1949",
+      "1975"
+    ],
+    "correct_index": 1,
+    "fact": "The First National People's Congress met in September 1954 and adopted the PRC's first formal constitution."
+  },
+  {
+    "id": "tp_019",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Roughly how many deputies sit in the National People's Congress (NPC)?",
+    "options": [
+      "About 500",
+      "Over 5,000",
+      "Around 1,200",
+      "Nearly 3,000"
+    ],
+    "correct_index": 3,
+    "fact": "By law the NPC cannot exceed 3,000 deputies, with recent congresses comprising roughly 2,970 to 2,980 representatives."
+  },
+  {
+    "id": "tp_020",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which institution holds the constitutional power to interpret national laws and the Constitution in China?",
+    "options": [
+      "The State Council Legislative Affairs Office",
+      "The Supreme People's Court",
+      "The NPC Standing Committee (全国人大常委会)",
+      "The Ministry of Justice"
+    ],
+    "correct_index": 2,
+    "fact": "Under the PRC Constitution, the NPC Standing Committee is vested with the authority to interpret both the Constitution and national statutes."
+  },
+  {
+    "id": "tp_021",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "At which levels of China's people's congress system are deputies directly elected by citizens?",
+    "options": [
+      "County and township levels",
+      "Provincial and national levels",
+      "Prefecture and county levels",
+      "National level only"
+    ],
+    "correct_index": 0,
+    "fact": "Voters directly elect deputies to township and county-level people's congresses, which in turn indirectly elect deputies to higher tiers up to the NPC."
+  },
+  {
+    "id": "tp_022",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What major annual address does the Premier deliver at the opening of each NPC session?",
+    "options": [
+      "State Budget Audit Statement",
+      "Five-Year Defense White Paper",
+      "Judicial Supervision Address",
+      "Report on the Work of the Government (政府工作报告)"
+    ],
+    "correct_index": 3,
+    "fact": "The Premier presents the Report on the Work of the Government to review the past year's performance and announce economic targets for the coming year."
+  },
+  {
+    "id": "tp_023",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What does the acronym CPPCC stand for in Chinese governance?",
+    "options": [
+      "Central People's Policy Coordination Council",
+      "Chinese People's Political Consultative Conference",
+      "China Public Parliamentary Consultative Committee",
+      "Communist Party Political Coordination Commission"
+    ],
+    "correct_index": 1,
+    "fact": "The Chinese People's Political Consultative Conference (中国人民政治协商会议) is a political advisory body uniting parties, experts, and social sectors."
+  },
+  {
+    "id": "tp_024",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What are the 'Two Sessions' (两会) held in Beijing every spring?",
+    "options": [
+      "The Supreme Court and Procuratorate annual assemblies",
+      "The Party Congress and Central Committee plenum",
+      "The annual plenary sessions of the NPC and the CPPCC",
+      "The spring and autumn State Council meetings"
+    ],
+    "correct_index": 2,
+    "fact": "The 'Two Sessions' refer to the concurrent annual meetings of the National People's Congress and the CPPCC National Committee."
+  },
+  {
+    "id": "tp_025",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the primary institutional function of the CPPCC?",
+    "options": [
+      "Passing binding national legislation",
+      "Political consultation, democratic supervision, and participation in state affairs",
+      "Commanding the armed forces",
+      "Enforcing criminal prosecutions"
+    ],
+    "correct_index": 1,
+    "fact": "The CPPCC does not pass binding laws; instead, it advises the government through consultation, policy proposals, and non-binding oversight."
+  },
+  {
+    "id": "tp_026",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In what year did the first plenary session of the CPPCC convene in Beijing?",
+    "options": [
+      "1945",
+      "1956",
+      "1949",
+      "1954"
+    ],
+    "correct_index": 2,
+    "fact": "The first CPPCC plenary session met in September 1949 to lay the institutional foundations for the People's Republic of China."
+  },
+  {
+    "id": "tp_027",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What document adopted by the CPPCC in September 1949 served as China's provisional constitution until 1954?",
+    "options": [
+      "The Beijing Proclamation",
+      "The Common Program (共同纲领)",
+      "The Yan'an Basic Law",
+      "The 1950 Organic Charter"
+    ],
+    "correct_index": 1,
+    "fact": "The Common Program of the CPPCC functioned as the PRC's interim constitutional framework from 1949 until the 1954 Constitution was enacted."
+  },
+  {
+    "id": "tp_028",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Alongside the Communist Party of China, how many officially recognized democratic parties (民主党派) participate in the CPPCC?",
+    "options": [
+      "5",
+      "12",
+      "8",
+      "3"
+    ],
+    "correct_index": 2,
+    "fact": "Eight legally recognized minor democratic parties operate alongside the CPC within China's system of multiparty cooperation and political consultation."
+  },
+  {
+    "id": "tp_029",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Who served as the first Chairman of the CPPCC National Committee in 1949?",
+    "options": [
+      "Liu Shaoqi",
+      "Zhou Enlai",
+      "Mao Zedong",
+      "Zhu De"
+    ],
+    "correct_index": 2,
+    "fact": "Mao Zedong was elected the first Chairman of the CPPCC National Committee in 1949, before Zhou Enlai succeeded him in 1954."
+  },
+  {
+    "id": "tp_030",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "How are seats in the CPPCC National Committee primarily organized?",
+    "options": [
+      "By participating sectors and constituencies (界别)",
+      "By single-member geographic districts",
+      "By municipal tax revenue tiers",
+      "By lottery among civil servants"
+    ],
+    "correct_index": 0,
+    "fact": "CPPCC members are grouped into 34 participating sectors—such as political parties, academia, science, business, arts, and ethnic minorities—rather than geographic districts alone."
+  },
+  {
+    "id": "tp_031",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the highest executive organ of state administration in China?",
+    "options": [
+      "The National Supervisory Commission",
+      "The Central Secretariat",
+      "The National People's Congress",
+      "The State Council (国务院)"
+    ],
+    "correct_index": 3,
+    "fact": "Also known as the Central People's Government, the State Council oversees national ministries, commissions, and provincial governments."
+  },
+  {
+    "id": "tp_032",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Who serves as the head of the State Council and head of government of China?",
+    "options": [
+      "The Chief Justice",
+      "The NPC Chairman",
+      "The CPPCC Chairman",
+      "The Premier (国务院总理)"
+    ],
+    "correct_index": 3,
+    "fact": "The Premier directs the work of the State Council and is supported by Vice Premiers and State Councilors."
+  },
+  {
+    "id": "tp_033",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Who nominates the Premier of the State Council for approval by the National People's Congress?",
+    "options": [
+      "The Minister of Foreign Affairs",
+      "The President of the Supreme People's Court",
+      "The President of the PRC (国家主席)",
+      "The Chairman of the CPPCC"
+    ],
+    "correct_index": 2,
+    "fact": "Under the Constitution, the President nominates the Premier, who is then voted on and appointed by the National People's Congress."
+  },
+  {
+    "id": "tp_034",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which agency under the State Council serves as China's top macroeconomic planning and policy body?",
+    "options": [
+      "State Administration for Market Regulation",
+      "National Development and Reform Commission (国家发改委, NDRC)",
+      "Ministry of Commerce (商务部)",
+      "China Securities Regulatory Commission"
+    ],
+    "correct_index": 1,
+    "fact": "The NDRC drafts China's Five-Year Plans, approves major infrastructure projects, and coordinates macroeconomic strategy."
+  },
+  {
+    "id": "tp_035",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the name of China's central bank, operating under the State Council?",
+    "options": [
+      "The People's Bank of China (中国人民银行)",
+      "Industrial and Commercial Bank of China",
+      "China Development Bank",
+      "Bank of China (中国银行)"
+    ],
+    "correct_index": 0,
+    "fact": "Established in 1948, the People's Bank of China serves as the nation's central bank responsible for monetary policy and the renminbi."
+  },
+  {
+    "id": "tp_036",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Who served as the first Premier of the People's Republic of China from 1949 until his death in 1976?",
+    "options": [
+      "Chen Yun",
+      "Zhou Enlai",
+      "Deng Xiaoping",
+      "Hua Guofeng"
+    ],
+    "correct_index": 1,
+    "fact": "Zhou Enlai led the State Council (initially the Government Administration Council) continuously for over 26 years from 1949 to 1976."
+  },
+  {
+    "id": "tp_037",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Under China's Constitution, how many consecutive terms may the Premier of the State Council serve?",
+    "options": [
+      "Three five-year terms",
+      "One five-year term",
+      "Unlimited terms",
+      "Two five-year terms"
+    ],
+    "correct_index": 3,
+    "fact": "Article 87 of the PRC Constitution continues to limit the Premier, Vice Premiers, and State Councilors to no more than two consecutive five-year terms."
+  },
+  {
+    "id": "tp_038",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which historic Beijing compound west of the Forbidden City houses the headquarters of the State Council and central leadership?",
+    "options": [
+      "Summer Palace (颐和园)",
+      "Temple of Heaven (天坛)",
+      "Diaoyutai (钓鱼台)",
+      "Zhongnanhai (中南海)"
+    ],
+    "correct_index": 3,
+    "fact": "Zhongnanhai, a former imperial garden complex adjacent to the Forbidden City, serves as the central office compound of the State Council and CPC leadership."
+  },
+  {
+    "id": "tp_039",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which State Council ministry is responsible for conducting China's foreign relations and managing embassies abroad?",
+    "options": [
+      "Ministry of Foreign Affairs (外交部)",
+      "Ministry of State Security (国家安全部)",
+      "Ministry of Commerce (商务部)",
+      "International Liaison Department"
+    ],
+    "correct_index": 0,
+    "fact": "The Ministry of Foreign Affairs handles bilateral diplomacy, multilateral negotiations, consular services, and China's diplomatic missions."
+  },
+  {
+    "id": "tp_040",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which body coordinates day-to-day administration, meetings, and official documents for the State Council?",
+    "options": [
+      "The General Office of the State Council (国务院办公厅)",
+      "The State Bureau for Letters and Visits",
+      "The Ministry of Civil Affairs",
+      "The National Audit Office"
+    ],
+    "correct_index": 0,
+    "fact": "Led by the Secretary-General of the State Council, the General Office manages administrative coordination across central ministries."
+  },
+  {
+    "id": "tp_041",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In what year was the current Constitution of the People's Republic of China adopted?",
+    "options": [
+      "1982",
+      "1954",
+      "1978",
+      "1949"
+    ],
+    "correct_index": 0,
+    "fact": "Adopted in December 1982, the 1982 Constitution restored many institutional rules from 1954 and has been amended five times since."
+  },
+  {
+    "id": "tp_042",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "How many constitutions has the People's Republic of China enacted since 1949?",
+    "options": [
+      "3",
+      "4",
+      "6",
+      "2"
+    ],
+    "correct_index": 1,
+    "fact": "The PRC has enacted four constitutions—in 1954, 1975, 1978, and 1982—with the 1982 text remaining in force."
+  },
+  {
+    "id": "tp_043",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What majority in the National People's Congress is required to amend the PRC Constitution?",
+    "options": [
+      "Unanimous approval",
+      "Three-quarters of provincial delegations",
+      "A simple majority of attending deputies",
+      "Two-thirds of all deputies"
+    ],
+    "correct_index": 3,
+    "fact": "Constitutional amendments must be proposed by the NPC Standing Committee or at least one-fifth of deputies and passed by a two-thirds majority of all NPC deputies."
+  },
+  {
+    "id": "tp_044",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which national anti-corruption state organ was added to China's Constitution in 2018?",
+    "options": [
+      "The Central Discipline Commission",
+      "The Financial Stability Board",
+      "The Ministry of Supervision",
+      "The National Supervisory Commission (国家监察委员会)"
+    ],
+    "correct_index": 3,
+    "fact": "The 2018 constitutional amendment established the National Supervisory Commission as China's highest state supervisory and anti-corruption organ."
+  },
+  {
+    "id": "tp_045",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Under the PRC Constitution, which organ holds the power to decide on questions of war and peace?",
+    "options": [
+      "The CPPCC National Committee",
+      "The Supreme People's Court",
+      "The Ministry of National Defense",
+      "The National People's Congress (全国人大)"
+    ],
+    "correct_index": 3,
+    "fact": "Article 62 of the Constitution grants the National People's Congress the authority to decide on war and peace, with the NPC Standing Committee acting when the NPC is out of session."
+  },
+  {
+    "id": "tp_046",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the highest judicial organ in the People's Republic of China?",
+    "options": [
+      "The Supreme People's Procuratorate",
+      "The Supreme People's Court (最高人民法院)",
+      "The Ministry of Justice",
+      "The Constitutional Review Council"
+    ],
+    "correct_index": 1,
+    "fact": "The Supreme People's Court serves as China's highest court of appeal and supervises the adjudication work of lower and specialized courts."
+  },
+  {
+    "id": "tp_047",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the highest state organ for public prosecution and legal supervision in China?",
+    "options": [
+      "The Supreme People's Procuratorate (最高人民检察院)",
+      "The Supreme People's Court",
+      "The Ministry of Public Security",
+      "The National Supervisory Commission"
+    ],
+    "correct_index": 0,
+    "fact": "China's procuratorates act as both public prosecutors and supervisors of legality in law enforcement and judicial proceedings."
+  },
+  {
+    "id": "tp_048",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In what year did the NPC pass a constitutional amendment removing the two-term limit for the President and Vice President?",
+    "options": [
+      "2004",
+      "2020",
+      "2012",
+      "2018"
+    ],
+    "correct_index": 3,
+    "fact": "In March 2018, the 13th NPC amended the Constitution to remove the two-consecutive-term limit on the PRC Presidency and Vice Presidency."
+  },
+  {
+    "id": "tp_049",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which landmark guarantee was explicitly added to Article 33 of the PRC Constitution in 2004?",
+    "options": [
+      "\"All citizens receive universal basic income\"",
+      "\"Local courts may strike down national laws\"",
+      "\"The State respects and preserves human rights\"",
+      "\"Multiparty national elections shall be held\""
+    ],
+    "correct_index": 2,
+    "fact": "The 2004 constitutional amendments added explicit clauses stating that the State respects and preserves human rights and protects lawful private property."
+  },
+  {
+    "id": "tp_050",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which body directs all armed forces of the People's Republic of China under the Constitution?",
+    "options": [
+      "The NPC Defense Committee",
+      "The Ministry of Public Security",
+      "The State Council Defense Office",
+      "The Central Military Commission (中央军事委员会)"
+    ],
+    "correct_index": 3,
+    "fact": "Under the Constitution, the Central Military Commission directs the nation's armed forces, with its Chairman bearing overall responsibility."
+  },
+  {
+    "id": "tp_051",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What constitutional principle governs mainland China's relationship with Hong Kong and Macau?",
+    "options": [
+      "\"Two Capitals, One Market\"",
+      "\"Federal Democratic Autonomy\"",
+      "\"One Country, Two Systems\" (一国两制)",
+      "\"Special Provincial Integration\""
+    ],
+    "correct_index": 2,
+    "fact": "Under 'One Country, Two Systems', Hong Kong and Macau are part of China while retaining separate legal, economic, and currency systems."
+  },
+  {
+    "id": "tp_052",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which Chinese leader originally formulated the 'One Country, Two Systems' framework in the early 1980s?",
+    "options": [
+      "Mao Zedong",
+      "Jiang Zemin",
+      "Deng Xiaoping",
+      "Hu Yaobang"
+    ],
+    "correct_index": 2,
+    "fact": "Deng Xiaoping proposed 'One Country, Two Systems' in the early 1980s as a peaceful framework for national reunification and the return of Hong Kong and Macau."
+  },
+  {
+    "id": "tp_053",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "On what date did sovereignty over Hong Kong transfer from the United Kingdom to China?",
+    "options": [
+      "July 1, 1997",
+      "October 1, 1997",
+      "December 20, 1999",
+      "January 1, 1998"
+    ],
+    "correct_index": 0,
+    "fact": "Hong Kong became a Special Administrative Region of China on July 1, 1997, following 156 years of British colonial rule."
+  },
+  {
+    "id": "tp_054",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "On what date did Macau return to Chinese sovereignty from Portugal?",
+    "options": [
+      "December 20, 1999",
+      "December 20, 1997",
+      "July 1, 1997",
+      "October 1, 1999"
+    ],
+    "correct_index": 0,
+    "fact": "Macau was transferred from Portuguese administration to China on December 20, 1999, becoming China's second Special Administrative Region."
+  },
+  {
+    "id": "tp_055",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What document serves as the mini-constitution of the Hong Kong Special Administrative Region?",
+    "options": [
+      "The Sino-British Municipal Code",
+      "The Basic Law of Hong Kong (香港基本法)",
+      "The Hong Kong Charter of 1984",
+      "The Pearl River Organic Law"
+    ],
+    "correct_index": 1,
+    "fact": "Enacted by the NPC in 1990 and effective from 1997, the Basic Law serves as Hong Kong's constitutional document."
+  },
+  {
+    "id": "tp_056",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the official title of the head of government of a Chinese Special Administrative Region?",
+    "options": [
+      "Provincial Mayor (省长)",
+      "Governor-General (总督)",
+      "Chief Executive (行政长官)",
+      "Special Commissioner (特派员)"
+    ],
+    "correct_index": 2,
+    "fact": "Both Hong Kong and Macau are led by a Chief Executive (行政长官) who heads the regional government and is appointed by the Central People's Government."
+  },
+  {
+    "id": "tp_057",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which two policy areas remain the direct responsibility of China's central government in Hong Kong and Macau?",
+    "options": [
+      "Public education and policing",
+      "Taxation and currency issuance",
+      "Foreign affairs and defense",
+      "Customs tariffs and immigration"
+    ],
+    "correct_index": 2,
+    "fact": "Under the Basic Laws, Hong Kong and Macau enjoy high autonomy in local affairs, while Beijing retains responsibility for defense and foreign affairs."
+  },
+  {
+    "id": "tp_058",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which 1984 bilateral treaty set the terms for Hong Kong's 1997 return to China?",
+    "options": [
+      "The Sino-British Joint Declaration (中英联合声明)",
+      "The Beijing–London Accord",
+      "The Kowloon Convention",
+      "The Treaty of Nanking Protocol"
+    ],
+    "correct_index": 0,
+    "fact": "Signed in December 1984 by Zhao Ziyang and Margaret Thatcher, the Sino-British Joint Declaration outlined the handover terms and 'One Country, Two Systems' pledges."
+  },
+  {
+    "id": "tp_059",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "For how many years after handover did the Basic Laws pledge that Hong Kong and Macau's existing capitalist systems would remain unchanged?",
+    "options": [
+      "99 years",
+      "50 years",
+      "25 years",
+      "30 years"
+    ],
+    "correct_index": 1,
+    "fact": "The Basic Laws specify that the previous capitalist system and way of life shall remain unchanged for 50 years—until 2047 in Hong Kong and 2049 in Macau."
+  },
+  {
+    "id": "tp_060",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the name of Hong Kong's unicameral legislature?",
+    "options": [
+      "The Executive Council (行政会议)",
+      "The Legislative Council (立法会)",
+      "The Regional Assembly (区议会)",
+      "The Municipal Senate (市议会)"
+    ],
+    "correct_index": 1,
+    "fact": "Hong Kong's Legislative Council (LegCo) enacts regional laws, approves budgets, and debates public policy."
+  },
+  {
+    "id": "tp_061",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which landmark December 1978 meeting launched China's Reform and Opening-Up (改革开放) era?",
+    "options": [
+      "Seventh National People's Congress",
+      "First Plenary Session of the 12th CPC Congress",
+      "Third Plenary Session of the 11th CPC Central Committee",
+      "1979 Hangzhou Economic Summit"
+    ],
+    "correct_index": 2,
+    "fact": "The 11th Central Committee's Third Plenum in December 1978 shifted China's national priority from political campaigns to economic modernization and reform."
+  },
+  {
+    "id": "tp_062",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which four cities were designated as China's first Special Economic Zones (经济特区) in 1980?",
+    "options": [
+      "Zhuhai, Fuzhou, Wenzhou, and Beihai",
+      "Shanghai, Tianjin, Guangzhou, and Qingdao",
+      "Shenzhen, Hainan, Dalian, and Ningbo",
+      "Shenzhen, Zhuhai, Shantou, and Xiamen"
+    ],
+    "correct_index": 3,
+    "fact": "In 1980, China established its first four SEZs in Shenzhen, Zhuhai, Shantou (all in Guangdong), and Xiamen (in Fujian) to pilot market-oriented policies."
+  },
+  {
+    "id": "tp_063",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which city transformed from a small border town in Bao'an County into a global technology hub after becoming an SEZ in 1980?",
+    "options": [
+      "Shenzhen (深圳)",
+      "Suzhou (苏州)",
+      "Foshan (佛山)",
+      "Dongguan (东莞)"
+    ],
+    "correct_index": 0,
+    "fact": "Bordering Hong Kong, Shenzhen became China's flagship Special Economic Zone and grew rapidly into a major financial and technology metropolis."
+  },
+  {
+    "id": "tp_064",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which of China's original 1980 Special Economic Zones is located in Fujian Province directly across from Taiwan?",
+    "options": [
+      "Zhuhai (珠海)",
+      "Shantou (汕头)",
+      "Xiamen (厦门)",
+      "Wenzhou (温州)"
+    ],
+    "correct_index": 2,
+    "fact": "Xiamen was selected in 1980 partly for its coastal port and close historical and commercial ties across the Taiwan Strait."
+  },
+  {
+    "id": "tp_065",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which province became China's fifth and largest Special Economic Zone in 1988?",
+    "options": [
+      "Guangxi (广西)",
+      "Liaoning (辽宁)",
+      "Zhejiang (浙江)",
+      "Hainan (海南)"
+    ],
+    "correct_index": 3,
+    "fact": "Upon becoming an independent province in 1988, the entire island of Hainan was designated as China's largest Special Economic Zone."
+  },
+  {
+    "id": "tp_066",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which eastern district of Shanghai was designated in 1990 as a state-level new area to drive financial opening?",
+    "options": [
+      "Pudong New Area (浦东新区)",
+      "Minhang Park (闵行区)",
+      "Jing'an District (静安区)",
+      "Hongqiao Zone (虹桥区)"
+    ],
+    "correct_index": 0,
+    "fact": "Launched in 1990, the development of Pudong transformed farmland across the Huangpu River into Shanghai's Lujiazui financial district."
+  },
+  {
+    "id": "tp_067",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What famous 1992 tour by Deng Xiaoping revived and accelerated China's market-oriented reforms?",
+    "options": [
+      "The Long March Inspection",
+      "The Western Development Drive",
+      "The Coastal Summit",
+      "The Southern Tour (南巡)"
+    ],
+    "correct_index": 3,
+    "fact": "During his early 1992 Southern Tour to Wuchang, Shenzhen, Zhuhai, and Shanghai, Deng Xiaoping urged bolder economic reform and opening-up."
+  },
+  {
+    "id": "tp_068",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which late-1970s rural reform replaced collective farming with family-contracted agricultural production?",
+    "options": [
+      "Household Responsibility System (家庭联产承包责任制)",
+      "People's Commune Federation",
+      "Township Enterprise Charter",
+      "Unified Grain Quota System"
+    ],
+    "correct_index": 0,
+    "fact": "The Household Responsibility System allowed rural families to contract land from collectives and keep surplus output above state quotas, boosting agricultural productivity."
+  },
+  {
+    "id": "tp_069",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which village in Anhui Province is celebrated as the birthplace of the Household Responsibility System in 1978?",
+    "options": [
+      "Nanjie Village (南街村)",
+      "Huaxi Village (华西村)",
+      "Dazhai Village (大寨村)",
+      "Xiaogang Village (小岗村)"
+    ],
+    "correct_index": 3,
+    "fact": "In late 1978, eighteen farmers in Xiaogang Village signed a secret agreement dividing collective farmland into family plots, sparking nationwide rural reform."
+  },
+  {
+    "id": "tp_070",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which state-level new area in Hebei Province was announced in 2017 to absorb non-capital functions from Beijing?",
+    "options": [
+      "Tianfu New Area (天府新区)",
+      "Binhai New Area (滨海新区)",
+      "Nansha New Area (南沙新区)",
+      "Xiong'an New Area (雄安新区)"
+    ],
+    "correct_index": 3,
+    "fact": "Located roughly 100 kilometers southwest of Beijing, Xiong'an New Area was established in 2017 to relieve congestion in the capital and coordinate regional growth."
+  },
+  {
+    "id": "tp_071",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What regional economic initiative links Hong Kong, Macau, and nine cities in Guangdong Province?",
+    "options": [
+      "Beibu Gulf Free Trade Corridor",
+      "Bohai Rim Economic Circle",
+      "Yangtze River Delta Zone",
+      "Guangdong–Hong Kong–Macau Greater Bay Area (粤港澳大湾区)"
+    ],
+    "correct_index": 3,
+    "fact": "Unveiled in its outline plan in 2019, the Greater Bay Area aims to integrate Hong Kong, Macau, Guangzhou, Shenzhen, and seven neighboring cities into an innovation hub."
+  },
+  {
+    "id": "tp_072",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Following the success of the first four SEZs, how many coastal port cities—including Shanghai, Tianjin, and Dalian—were opened to foreign investment in 1984?",
+    "options": [
+      "14",
+      "8",
+      "30",
+      "4"
+    ],
+    "correct_index": 0,
+    "fact": "In 1984, China designated 14 Coastal Open Cities along its eastern seaboard to extend preferential investment and trade policies beyond the initial SEZs."
+  },
+  {
+    "id": "tp_073",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What are China's overarching multi-year blueprints for social, industrial, and economic development called?",
+    "options": [
+      "Annual Fiscal Compacts",
+      "Five-Year Plans (五年规划)",
+      "Ten-Year Charters",
+      "Triennial White Papers"
+    ],
+    "correct_index": 1,
+    "fact": "Inspired initially by Soviet planning and adapted to a market-oriented economy, Five-Year Plans set China's medium-term policy and growth priorities."
+  },
+  {
+    "id": "tp_074",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In what year did China's First Five-Year Plan take effect?",
+    "options": [
+      "1953",
+      "1958",
+      "1949",
+      "1966"
+    ],
+    "correct_index": 0,
+    "fact": "China's First Five-Year Plan ran from 1953 to 1957 and focused heavily on industrialization and infrastructure development."
+  },
+  {
+    "id": "tp_075",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Starting with the 11th Five-Year Plan (2006–2010), what wording change reflected a shift from rigid command quotas to strategic guidance?",
+    "options": [
+      "Replacing 'guojia' (国家) with 'shichang' (市场)",
+      "Changing 'wunian' (五年) to 'shinian' (十年)",
+      "Changing 'jihua' (计划, plan) to 'guihua' (规划, guideline/blueprint)",
+      "Dropping all quantitative targets"
+    ],
+    "correct_index": 2,
+    "fact": "Renaming Five-Year 'jihua' (directive plans) to 'guihua' (strategic blueprints) signaled that the state now guides a market economy rather than issuing command quotas."
+  },
+  {
+    "id": "tp_076",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which Five-Year Plan covers the period from 2021 through 2025?",
+    "options": [
+      "The 14th Five-Year Plan (十四五规划)",
+      "The 12th Five-Year Plan",
+      "The 13th Five-Year Plan",
+      "The 15th Five-Year Plan"
+    ],
+    "correct_index": 0,
+    "fact": "Approved by the NPC in March 2021, the 14th Five-Year Plan spans 2021–2025 alongside long-range objectives through 2035."
+  },
+  {
+    "id": "tp_077",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which state organ formally votes to approve each Five-Year Plan?",
+    "options": [
+      "The Supreme People's Court",
+      "The National People's Congress (NPC)",
+      "The Ministry of Finance",
+      "The People's Bank of China"
+    ],
+    "correct_index": 1,
+    "fact": "Drafted by the NDRC and State Council based on CPC Central Committee proposals, each Five-Year Plan is formally enacted by a vote of the full NPC."
+  },
+  {
+    "id": "tp_078",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the standard English translation of 'Xiaokang Society' (小康社会), a central benchmark in modern Chinese planning?",
+    "options": [
+      "A zero-tariff trade union",
+      "A moderately prosperous society",
+      "A post-industrial welfare state",
+      "An egalitarian agrarian commune"
+    ],
+    "correct_index": 1,
+    "fact": "Adopted as a modern development goal by Deng Xiaoping, building a 'moderately prosperous society' (小康社会) emphasizes broad improvements in living standards."
+  },
+  {
+    "id": "tp_079",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What economic strategy introduced in 2020 emphasizes domestic demand as the mainstay while connecting domestic and international markets?",
+    "options": [
+      "Balanced Budget Federalism",
+      "Supply-Side Privatization",
+      "Dual Circulation (双循环)",
+      "Import-Only Substitution"
+    ],
+    "correct_index": 2,
+    "fact": "The 'Dual Circulation' framework focuses on strengthening China's internal domestic market while keeping external trade and investment channels open."
+  },
+  {
+    "id": "tp_080",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which State Council agency supervises and manages China's central state-owned enterprises (SOEs)?",
+    "options": [
+      "The General Administration of Customs",
+      "The Ministry of Human Resources",
+      "SASAC (State-owned Assets Supervision and Administration Commission, 国资委)",
+      "The National Audit Office"
+    ],
+    "correct_index": 2,
+    "fact": "Created in 2003, SASAC acts as the state's shareholder representative overseeing non-financial centrally administered state-owned enterprises."
+  },
+  {
+    "id": "tp_081",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which 1971 UN General Assembly resolution recognized the PRC as the only legitimate representative of China to the United Nations?",
+    "options": [
+      "Resolution 2758",
+      "Resolution 3379",
+      "Resolution 242",
+      "Resolution 1949"
+    ],
+    "correct_index": 0,
+    "fact": "Adopted on October 25, 1971, UN General Assembly Resolution 2758 seated the PRC at the United Nations, including a permanent seat on the Security Council."
+  },
+  {
+    "id": "tp_082",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "As one of the five permanent members (P5) of the UN Security Council, what key procedural power does China hold?",
+    "options": [
+      "Automatic chairmanship of the International Court of Justice",
+      "Veto power over substantive Security Council resolutions",
+      "Exclusive authority to set the UN budget",
+      "Appointment of all UN General Assembly delegates"
+    ],
+    "correct_index": 1,
+    "fact": "Any of the five permanent Security Council members—China, France, Russia, the UK, and the US—can block a substantive resolution by casting a negative vote."
+  },
+  {
+    "id": "tp_083",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "With which country did China first jointly articulate the Five Principles of Peaceful Coexistence (和平共处五项原则) in 1954?",
+    "options": [
+      "Soviet Union",
+      "India",
+      "Indonesia",
+      "United Kingdom"
+    ],
+    "correct_index": 1,
+    "fact": "The Five Principles of Peaceful Coexistence first appeared in the preamble to the 1954 Sino-Indian Agreement on trade and intercourse in Tibet."
+  },
+  {
+    "id": "tp_084",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which 1972 joint document signed during President Richard Nixon's visit initiated the normalization of US–China ties?",
+    "options": [
+      "The Shanghai Communiqué (上海公报)",
+      "The Beijing Normalization Treaty",
+      "The Geneva Peace Accord",
+      "The Hangzhou Memorandum"
+    ],
+    "correct_index": 0,
+    "fact": "Issued on February 28, 1972, the Shanghai Communiqué acknowledged both countries' positions on key disputes while committing both sides to normalize relations."
+  },
+  {
+    "id": "tp_085",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In what year did the People's Republic of China and the United States establish formal diplomatic relations?",
+    "options": [
+      "1972",
+      "1971",
+      "1979",
+      "1984"
+    ],
+    "correct_index": 2,
+    "fact": "Following negotiations under Jimmy Carter and Deng Xiaoping, the US and the PRC established full diplomatic relations on January 1, 1979."
+  },
+  {
+    "id": "tp_086",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What informal 1971 sports exchange helped thaw relations between the United States and China?",
+    "options": [
+      "Ping-Pong Diplomacy (乒乓外交)",
+      "Badminton Diplomacy",
+      "Gymnastics Exchange",
+      "Chess Summit"
+    ],
+    "correct_index": 0,
+    "fact": "In April 1971, the US table tennis team visited Beijing at China's invitation, paving the way for Henry Kissinger's secret trip and Nixon's 1972 visit."
+  },
+  {
+    "id": "tp_087",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In what year did China officially become a member of the World Trade Organization (WTO)?",
+    "options": [
+      "2008",
+      "1999",
+      "1995",
+      "2001"
+    ],
+    "correct_index": 3,
+    "fact": "China formally joined the World Trade Organization on December 11, 2001, after fifteen years of negotiations."
+  },
+  {
+    "id": "tp_088",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In what year was the Belt and Road Initiative (一带一路) first proposed by President Xi Jinping?",
+    "options": [
+      "2013",
+      "2016",
+      "2010",
+      "2008"
+    ],
+    "correct_index": 0,
+    "fact": "Xi Jinping unveiled the Silk Road Economic Belt in Kazakhstan and the 21st Century Maritime Silk Road in Indonesia during autumn 2013."
+  },
+  {
+    "id": "tp_089",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which multilateral development bank headquartered in Beijing was initiated by China and began operations in 2016?",
+    "options": [
+      "China Exim Bank",
+      "New Development Bank (NDB)",
+      "Asian Development Bank (ADB)",
+      "Asian Infrastructure Investment Bank (AIIB, 亚洲基础设施投资银行)"
+    ],
+    "correct_index": 3,
+    "fact": "The AIIB, headquartered in Beijing with over 100 approved members, finances infrastructure and connectivity projects primarily across Asia."
+  },
+  {
+    "id": "tp_090",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which regional security and cooperation organization founded in 2001 includes China, Russia, and several Central Asian states?",
+    "options": [
+      "Asia-Pacific Economic Cooperation (APEC)",
+      "Shanghai Cooperation Organisation (SCO, 上海合作组织)",
+      "ASEAN Plus Three",
+      "RCEP"
+    ],
+    "correct_index": 1,
+    "fact": "Growing out of the 'Shanghai Five' mechanism, the SCO was established in Shanghai in 2001 to address regional security, trade, and counterterrorism."
+  },
+  {
+    "id": "tp_091",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In PRC diplomacy, what does the 'One-China Principle' (一个中国原则) assert?",
+    "options": [
+      "All provincial budgets are merged into one central fund",
+      "China permits only one port of international entry",
+      "There is only one sovereign state under the name China, with the PRC as its sole legitimate government",
+      "Mandarin is the sole legal language across all territories"
+    ],
+    "correct_index": 2,
+    "fact": "Beijing makes recognition of the One-China Principle a foundational prerequisite for establishing formal diplomatic relations with the PRC."
+  },
+  {
+    "id": "tp_092",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which 1955 conference in Indonesia marked Premier Zhou Enlai's major diplomatic debut among newly independent Asian and African nations?",
+    "options": [
+      "The Manila Accord",
+      "The Bandung Conference (万隆会议)",
+      "The Geneva Summit",
+      "The Colombo Forum"
+    ],
+    "correct_index": 1,
+    "fact": "At the 1955 Bandung Conference, Zhou Enlai championed the 'seeking common ground while reserving differences' approach to build ties with non-aligned nations."
+  },
+  {
+    "id": "tp_093",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "On what date was the founding of the People's Republic of China proclaimed in Beijing?",
+    "options": [
+      "July 1, 1949",
+      "May 4, 1949",
+      "January 1, 1950",
+      "October 1, 1949"
+    ],
+    "correct_index": 3,
+    "fact": "On October 1, 1949, Mao Zedong proclaimed the establishment of the Central People's Government of the PRC from Tiananmen Rostrum, celebrated since as National Day."
+  },
+  {
+    "id": "tp_094",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "How often does the Communist Party of China (CPC) hold its National Congress (全国代表大会)?",
+    "options": [
+      "Every 10 years",
+      "Every 4 years",
+      "Every 5 years",
+      "Every year"
+    ],
+    "correct_index": 2,
+    "fact": "The CPC National Congress convenes every five years to review party priorities and elect a new Central Committee."
+  },
+  {
+    "id": "tp_095",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the highest decision-making leadership body within the Communist Party of China?",
+    "options": [
+      "The State Council General Office",
+      "The Politburo Standing Committee (中央政治局常务委员会)",
+      "The NPC Presidium",
+      "The Central Advisory Commission"
+    ],
+    "correct_index": 1,
+    "fact": "The Politburo Standing Committee, typically consisting of five to nine top leaders headed by the General Secretary, sits at the apex of CPC decision-making."
+  },
+  {
+    "id": "tp_096",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What were China's 'Two Centenary Goals' (两个一百年) tied to 2021 and 2049?",
+    "options": [
+      "Eliminating all tariffs by 2021 and unifying currencies by 2049",
+      "Building a moderately prosperous society by 2021 and a modern socialist country by 2049",
+      "Doubling the population by 2021 and colonizing Mars by 2049",
+      "Replacing all provinces by 2021 and amending the anthem by 2049"
+    ],
+    "correct_index": 1,
+    "fact": "The Two Centenary Goals align with the 100th anniversaries of the CPC's founding (1921–2021) and the PRC's founding (1949–2049)."
+  },
+  {
+    "id": "tp_097",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "Which influential May 1978 article sparked the ideological debate supporting Deng Xiaoping's pragmatic reforms?",
+    "options": [
+      "\"Practice Is the Sole Criterion for Testing Truth\"",
+      "\"The Four Cardinal Principles\"",
+      "\"Seek Wealth Through Coastal Trade\"",
+      "\"Serve the People in Modern Industry\""
+    ],
+    "correct_index": 0,
+    "fact": "Published in Guangming Daily in May 1978, 'Practice Is the Sole Criterion for Testing Truth' challenged rigid dogma and laid intellectual groundwork for Reform and Opening-Up."
+  },
+  {
+    "id": "tp_098",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "In China's administrative system, what does the phrase 'one institution with two names' (一个机构两块牌子) describe?",
+    "options": [
+      "A court that hears both civil and maritime disputes",
+      "A city governed alternately by two provinces",
+      "A single body holding both a Communist Party title and a State Council or government title",
+      "A joint venture between two state banks"
+    ],
+    "correct_index": 2,
+    "fact": "Many agencies carry both a Party designation and a government designation—such as the Taiwan Affairs Office—to unify Party coordination and state administration."
+  },
+  {
+    "id": "tp_099",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is China's household registration system, which links citizens' residency status and access to local public services to a registered locality?",
+    "options": [
+      "The Hukou system (户口制度)",
+      "The Danwei system (单位制度)",
+      "The Guanxi registry (关系制)",
+      "The Baojia system (保甲制)"
+    ],
+    "correct_index": 0,
+    "fact": "Introduced nationally in the 1950s as agricultural and non-agricultural registrations, the hukou system has been gradually reformed to ease urban residency access."
+  },
+  {
+    "id": "tp_100",
+    "type": "trivia",
+    "category": "Politics",
+    "question": "What is the official national anthem of the People's Republic of China, written into the Constitution in 2004?",
+    "options": [
+      "\"Jasmine Flower\" (茉莉花)",
+      "\"Ode to the Motherland\" (歌唱祖国)",
+      "\"The East Is Red\" (东方红)",
+      "\"March of the Volunteers\" (义勇军进行曲)"
+    ],
+    "correct_index": 3,
+    "fact": "Composed by Nie Er with lyrics by Tian Han in 1935, 'March of the Volunteers' served provisionally from 1949 and was formally written into the PRC Constitution in 2004."
+  }
+]

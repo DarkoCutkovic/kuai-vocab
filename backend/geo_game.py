@@ -314,9 +314,114 @@ def _load_game_vocab() -> List[Dict[str, Any]]:
     return VOCAB_QUESTIONS
 
 
+def _load_trivia_bank(filename: str, fallback: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    path = os.path.abspath(os.path.join(os.path.dirname(__file__), "data", filename))
+    if os.path.isfile(path):
+        try:
+            with open(path, "r", encoding="utf-8") as fp:
+                loaded = json.load(fp)
+            if isinstance(loaded, list) and len(loaded) >= 10:
+                return loaded
+        except Exception:
+            pass
+    return fallback
+
+
+# 16 Beijing Districts (scored by inside-district = 5000 pts, else distance to closest district border)
+BEIJING_DISTRICTS: List[Dict[str, Any]] = [
+    {"id": "bj_dc", "type": "beijing_district", "zh": "东城区", "pinyin": "Dōngchéng Qū", "en": "Dongcheng District", "lat": 39.9289, "lng": 116.4163, "fact": "Historic eastern heart of old Beijing, home to the Forbidden City, Wangfujing, and Lama Temple."},
+    {"id": "bj_xc", "type": "beijing_district", "zh": "西城区", "pinyin": "Xīchéng Qū", "en": "Xicheng District", "lat": 39.9123, "lng": 116.3659, "fact": "Western old city core featuring Beihai Park, Shichahai, Xidan, and Financial Street."},
+    {"id": "bj_cy", "type": "beijing_district", "zh": "朝阳区", "pinyin": "Cháoyáng Qū", "en": "Chaoyang District", "lat": 39.9215, "lng": 116.4864, "fact": "Beijing's cosmopolitan business & nightlife hub with Guomao CBD, Sanlitun, 798, and Bird's Nest."},
+    {"id": "bj_hd", "type": "beijing_district", "zh": "海淀区", "pinyin": "Hǎidiàn Qū", "en": "Haidian District", "lat": 39.9599, "lng": 116.2981, "fact": "China's university & tech capital — home to Peking University, Tsinghua, Zhongguancun, and Summer Palace."},
+    {"id": "bj_ft", "type": "beijing_district", "zh": "丰台区", "pinyin": "Fēngtái Qū", "en": "Fengtai District", "lat": 39.8585, "lng": 116.2863, "fact": "Southwestern urban district home to Beijing South & Fengtai railway stations and Lugou Bridge."},
+    {"id": "bj_sjs", "type": "beijing_district", "zh": "石景山区", "pinyin": "Shíjǐngshān Qū", "en": "Shijingshan District", "lat": 39.9056, "lng": 116.2229, "fact": "Western urban district famed for Shougang Park's Olympic Big Air ramp and Badachu temples."},
+    {"id": "bj_tz", "type": "beijing_district", "zh": "通州区", "pinyin": "Tōngzhōu Qū", "en": "Tongzhou District", "lat": 39.9099, "lng": 116.6564, "fact": "Beijing's eastern sub-center at the northern terminus of the Grand Canal, home to Universal Resort."},
+    {"id": "bj_sy", "type": "beijing_district", "zh": "顺义区", "pinyin": "Shùnyì Qū", "en": "Shunyi District", "lat": 40.1301, "lng": 116.6542, "fact": "Northeastern suburban district surrounding Beijing Capital International Airport."},
+    {"id": "bj_cp", "type": "beijing_district", "zh": "昌平区", "pinyin": "Chāngpíng Qū", "en": "Changping District", "lat": 40.2207, "lng": 116.2312, "fact": "Northern district famous for the Ming Tombs, Juyongguan Pass, and sprawling northern suburbs."},
+    {"id": "bj_dx", "type": "beijing_district", "zh": "大兴区", "pinyin": "Dàxīng Qū", "en": "Daxing District", "lat": 39.7269, "lng": 116.3414, "fact": "Southern district home to the starfish-shaped Beijing Daxing International Airport."},
+    {"id": "bj_mtg", "type": "beijing_district", "zh": "门头沟区", "pinyin": "Méntóugōu Qū", "en": "Mentougou District", "lat": 39.9404, "lng": 116.1014, "fact": "Mountainous western district known for ancient Tanzhe and Jietai Buddhist temples."},
+    {"id": "bj_fs", "type": "beijing_district", "zh": "房山区", "pinyin": "Fángshān Qū", "en": "Fangshan District", "lat": 39.7477, "lng": 116.1426, "fact": "Southwestern district famous for the Zhoukoudian Peking Man UNESCO site and Shidu gorges."},
+    {"id": "bj_hr", "type": "beijing_district", "zh": "怀柔区", "pinyin": "Huáiróu Qū", "en": "Huairou District", "lat": 40.3160, "lng": 116.6319, "fact": "Scenic northern mountain district home to the Mutianyu Great Wall and Yanqi Lake."},
+    {"id": "bj_pg", "type": "beijing_district", "zh": "平谷区", "pinyin": "Pínggǔ Qū", "en": "Pinggu District", "lat": 40.1406, "lng": 117.1213, "fact": "Easternmost district celebrated for giant peaches, Jinhai Lake, and Shilin Gorge."},
+    {"id": "bj_my", "type": "beijing_district", "zh": "密云区", "pinyin": "Mìyún Qū", "en": "Miyun District", "lat": 40.3768, "lng": 116.8430, "fact": "Northeastern district containing Miyun Reservoir, Gubei Water Town, and Simatai Great Wall."},
+    {"id": "bj_yq", "type": "beijing_district", "zh": "延庆区", "pinyin": "Yánqìng Qū", "en": "Yanqing District", "lat": 40.4567, "lng": 115.9749, "fact": "Northwestern mountain district home to Badaling Great Wall and 2022 Winter Olympic alpine venues."},
+]
+
+# 30 Iconic Beijing Landmarks (scored by Beijing-scale Haversine distance)
+BEIJING_LANDMARKS: List[Dict[str, Any]] = [
+    {"id": "bl_gg", "type": "beijing_site", "zh": "故宫", "pinyin": "Gùgōng", "en": "Forbidden City", "lat": 39.9163, "lng": 116.3972, "fact": "Imperial palace complex at the exact center of Beijing, built in 1420."},
+    {"id": "bl_tam", "type": "beijing_site", "zh": "天安门广场", "pinyin": "Tiān'ānmén Guǎngchǎng", "en": "Tiananmen Square", "lat": 39.9055, "lng": 116.3976, "fact": "Vast ceremonial plaza directly south of the Forbidden City."},
+    {"id": "bl_tt", "type": "beijing_site", "zh": "天坛", "pinyin": "Tiāntán", "en": "Temple of Heaven", "lat": 39.8822, "lng": 116.4066, "fact": "Iconic circular Hall of Prayer for Good Harvests in southern Dongcheng."},
+    {"id": "bl_yhy", "type": "beijing_site", "zh": "颐和园", "pinyin": "Yíhéyuán", "en": "Summer Palace", "lat": 39.9999, "lng": 116.2755, "fact": "Vast Qing imperial garden built around Kunming Lake in northwestern Haidian."},
+    {"id": "bl_ymy", "type": "beijing_site", "zh": "圆明园", "pinyin": "Yuánmíngyuán", "en": "Old Summer Palace", "lat": 40.0081, "lng": 116.2983, "fact": "Historic imperial gardens directly north of Peking and Tsinghua universities."},
+    {"id": "bl_nc", "type": "beijing_site", "zh": "鸟巢", "pinyin": "Niǎocháo", "en": "Bird's Nest Stadium", "lat": 39.9929, "lng": 116.3965, "fact": "Beijing National Stadium on the northern Central Axis built for the 2008 Olympics."},
+    {"id": "bl_slt", "type": "beijing_site", "zh": "三里屯", "pinyin": "Sānlǐtún", "en": "Sanlitun", "lat": 39.9337, "lng": 116.4545, "fact": "Lively Chaoyang nightlife, embassy, and shopping district between 2nd and 3rd Ring."},
+    {"id": "bl_wfj", "type": "beijing_site", "zh": "王府井", "pinyin": "Wángfǔjǐng", "en": "Wangfujing", "lat": 39.9140, "lng": 116.4109, "fact": "Beijing's most famous pedestrian shopping street just east of the Forbidden City."},
+    {"id": "bl_nlgx", "type": "beijing_site", "zh": "南锣鼓巷", "pinyin": "Nánluógǔxiàng", "en": "Nanluoguxiang", "lat": 39.9373, "lng": 116.4032, "fact": "800-year-old hutong alleyway in Dongcheng packed with cafes and boutiques."},
+    {"id": "bl_hh", "type": "beijing_site", "zh": "后海", "pinyin": "Hòuhǎi", "en": "Houhai Lake", "lat": 39.9403, "lng": 116.3863, "fact": "Scenic Shichahai lake lined with willow trees, hutongs, and live-music bars."},
+    {"id": "bl_yhg", "type": "beijing_site", "zh": "雍和宫", "pinyin": "Yōnghégōng", "en": "Lama Temple", "lat": 39.9472, "lng": 116.4173, "fact": "Beijing's largest Tibetan Buddhist monastery near the northeast 2nd Ring Road."},
+    {"id": "bl_798", "type": "beijing_site", "zh": "798艺术区", "pinyin": "798 Yìshùqū", "en": "798 Art District", "lat": 39.9841, "lng": 116.4952, "fact": "Bauhaus-style former electronics factory complex transformed into contemporary galleries."},
+    {"id": "bl_bd", "type": "beijing_site", "zh": "北京大学", "pinyin": "Běijīng Dàxué", "en": "Peking University", "lat": 39.9929, "lng": 116.3059, "fact": "China's premier humanities & sciences university with iconic Weiming Lake in Haidian."},
+    {"id": "bl_qh", "type": "beijing_site", "zh": "清华大学", "pinyin": "Qīnghuá Dàxué", "en": "Tsinghua University", "lat": 40.0005, "lng": 116.3267, "fact": "Top engineering & research university situated right next to Peking University."},
+    {"id": "bl_zgc", "type": "beijing_site", "zh": "中关村", "pinyin": "Zhōngguāncūn", "en": "Zhongguancun", "lat": 39.9760, "lng": 116.3164, "fact": "China's original Silicon Valley tech hub in the heart of Haidian District."},
+    {"id": "bl_cctv", "type": "beijing_site", "zh": "央视大楼", "pinyin": "Yāngshì Dàlóu", "en": "CCTV Headquarters", "lat": 39.9145, "lng": 116.4638, "fact": "Rem Koolhaas's gravity-defying skyscraper nicknamed 'Big Pants' (大裤衩) in Guomao CBD."},
+    {"id": "bl_gm", "type": "beijing_site", "zh": "国贸 CBD", "pinyin": "Guómào", "en": "Guomao CBD", "lat": 39.9087, "lng": 116.4614, "fact": "Beijing's main financial skyline at the intersection of Chang'an Ave and East 3rd Ring."},
+    {"id": "bl_bjn", "type": "beijing_site", "zh": "北京南站", "pinyin": "Běijīng Nánzhàn", "en": "Beijing South Railway Station", "lat": 39.8651, "lng": 116.3789, "fact": "High-speed rail hub for the Beijing-Shanghai and Beijing-Tianjin bullet trains."},
+    {"id": "bl_pek", "type": "beijing_site", "zh": "首都国际机场", "pinyin": "Shǒudū Guójì Jīchǎng", "en": "Beijing Capital Airport (PEK)", "lat": 40.0799, "lng": 116.6031, "fact": "Major international airport northeast of central Beijing in Shunyi."},
+    {"id": "bl_pkx", "type": "beijing_site", "zh": "大兴国际机场", "pinyin": "Dàxīng Guójì Jīchǎng", "en": "Beijing Daxing Airport (PKX)", "lat": 39.5098, "lng": 116.4105, "fact": "Zaha Hadid's futuristic starfish mega-airport at Beijing's southern edge."},
+    {"id": "bl_ubr", "type": "beijing_site", "zh": "北京环球度假区", "pinyin": "Huánqiú Dùjiàqū", "en": "Universal Beijing Resort", "lat": 39.8528, "lng": 116.6820, "fact": "Massive Universal Studios theme park in Tongzhou, reached by Line 1 & Line 7."},
+    {"id": "bl_xs", "type": "beijing_site", "zh": "香山", "pinyin": "Xiāngshān", "en": "Fragrant Hills", "lat": 39.9912, "lng": 116.1887, "fact": "Beloved Western Hills park famous for fiery red autumn smoke-tree foliage."},
+    {"id": "bl_bdl", "type": "beijing_site", "zh": "八达岭长城", "pinyin": "Bādálǐng Chángchéng", "en": "Badaling Great Wall", "lat": 40.3598, "lng": 116.0169, "fact": "Most visited section of the Ming Great Wall in northwestern Yanqing District."},
+    {"id": "bl_mty", "type": "beijing_site", "zh": "慕田峪长城", "pinyin": "Mùtiányù Chángchéng", "en": "Mutianyu Great Wall", "lat": 40.4319, "lng": 116.5604, "fact": "Scenic wooded section of the Great Wall in Huairou famous for its toboggan ride."},
+    {"id": "bl_m13", "type": "beijing_site", "zh": "明十三陵", "pinyin": "Míng Shísānlíng", "en": "Ming Tombs", "lat": 40.2542, "lng": 116.2241, "fact": "Imperial burial valley of 13 Ming Dynasty emperors in Changping."},
+    {"id": "bl_bh", "type": "beijing_site", "zh": "北海公园", "pinyin": "Běihǎi Gōngyuán", "en": "Beihai Park", "lat": 39.9255, "lng": 116.3895, "fact": "1,000-year-old imperial lake park crowned by the White Dagoba just northwest of the Forbidden City."},
+    {"id": "bl_js", "type": "beijing_site", "zh": "景山公园", "pinyin": "Jǐngshān Gōngyuán", "en": "Jingshan Park", "lat": 39.9256, "lng": 116.3968, "fact": "Man-made hill directly north of the Forbidden City offering Beijing's best panoramic sunset view."},
+    {"id": "bl_wdk", "type": "beijing_site", "zh": "五道口", "pinyin": "Wǔdàokǒu", "en": "Wudaokou", "lat": 39.9927, "lng": 116.3379, "fact": "Famous student nightlife and coffee hub nicknamed 'Center of the Universe' near Tsinghua."},
+    {"id": "bl_pjy", "type": "beijing_site", "zh": "潘家园", "pinyin": "Pānjiāyuán", "en": "Panjiayuan Antique Market", "lat": 39.8780, "lng": 116.4608, "fact": "Beijing's legendary weekend flea & antique market in southeast Chaoyang."},
+    {"id": "bl_bjx", "type": "beijing_site", "zh": "北京西站", "pinyin": "Běijīng Xīzhàn", "en": "Beijing West Railway Station", "lat": 39.8949, "lng": 116.3220, "fact": "Massive train station serving western and central China, on Line 7 & Line 9."},
+]
+
+# 16 Beijing Subway Lines (loaded from frontend/src/data/beijingSubway.json for single source of truth)
+def _load_beijing_subway_lines() -> List[Dict[str, Any]]:
+    path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "frontend", "src", "data", "beijingSubway.json")
+    )
+    if os.path.isfile(path):
+        try:
+            with open(path, "r", encoding="utf-8") as fp:
+                raw = json.load(fp)
+            lines = raw.get("lines") or []
+            return [
+                {
+                    "id": ln["id"],
+                    "type": "beijing_subway",
+                    "name": ln["name"],
+                    "zh": ln["zh"],
+                    "color": ln["color"],
+                    "fact": ln.get("fact", ""),
+                }
+                for ln in lines
+            ]
+        except Exception:
+            pass
+    return []
+
+
+BEIJING_SUBWAY_LINES: List[Dict[str, Any]] = _load_beijing_subway_lines()
+
 GAME_VOCAB_POOL: List[Dict[str, Any]] = _load_game_vocab()
 
-VALID_CATEGORIES = ("provinces", "cities", "history", "culture", "vocab")
+VALID_CATEGORIES = (
+    "provinces",
+    "cities",
+    "beijing_map",
+    "beijing_subway",
+    "history",
+    "culture",
+    "politics",
+    "pop_culture",
+    "vocab",
+)
 
 VOCAB_EVAL_SYSTEM = """You are a fair, accurate Mandarin Chinese vocabulary judge for a fast-paced party game.
 The player was shown an English word/phrase and typed a Chinese (Hanzi) answer.
@@ -335,27 +440,44 @@ Respond ONLY with valid JSON:
 
 _PROVINCE_POLYGONS: Dict[str, List[List[List[float]]]] = {}
 _PROVINCE_MAP_NAME: Dict[str, str] = {}
+_BEIJING_DISTRICT_POLYGONS: Dict[str, List[List[List[float]]]] = {}
+_BEIJING_DISTRICT_MAP_NAME: Dict[str, str] = {}
 
 
 def _load_province_polygons() -> None:
-    if _PROVINCE_POLYGONS:
-        return
-    map_path = os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "..", "frontend", "src", "data", "chinaMap.json")
-    )
-    if not os.path.isfile(map_path):
-        return
-    with open(map_path, "r", encoding="utf-8") as fp:
-        raw = json.load(fp)
-    features = raw.get("features") or []
-    for prov in PROVINCES:
-        zh = prov["zh"]
-        for feat in features:
-            fname = str(feat.get("name") or "")
-            if fname.startswith(zh):
-                _PROVINCE_POLYGONS[prov["id"]] = feat.get("polygons") or []
-                _PROVINCE_MAP_NAME[prov["id"]] = fname
-                break
+    if not _PROVINCE_POLYGONS:
+        map_path = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "frontend", "src", "data", "chinaMap.json")
+        )
+        if os.path.isfile(map_path):
+            with open(map_path, "r", encoding="utf-8") as fp:
+                raw = json.load(fp)
+            features = raw.get("features") or []
+            for prov in PROVINCES:
+                zh = prov["zh"]
+                for feat in features:
+                    fname = str(feat.get("name") or "")
+                    if fname.startswith(zh):
+                        _PROVINCE_POLYGONS[prov["id"]] = feat.get("polygons") or []
+                        _PROVINCE_MAP_NAME[prov["id"]] = fname
+                        break
+
+    if not _BEIJING_DISTRICT_POLYGONS:
+        bj_path = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "frontend", "src", "data", "beijingMap.json")
+        )
+        if os.path.isfile(bj_path):
+            with open(bj_path, "r", encoding="utf-8") as fp:
+                raw = json.load(fp)
+            features = raw.get("features") or []
+            for dist in BEIJING_DISTRICTS:
+                zh = dist["zh"]
+                for feat in features:
+                    fname = str(feat.get("name") or "")
+                    if fname == zh or fname.startswith(zh[:2]):
+                        _BEIJING_DISTRICT_POLYGONS[dist["id"]] = feat.get("polygons") or []
+                        _BEIJING_DISTRICT_MAP_NAME[dist["id"]] = fname
+                        break
 
 
 _load_province_polygons()
@@ -408,14 +530,24 @@ def _point_to_segment_km(
 
 
 def province_border_distance_km(
-    lat: float, lng: float, province_id: str, fallback_lat: float, fallback_lng: float
+    lat: float,
+    lng: float,
+    region_id: str,
+    fallback_lat: float,
+    fallback_lng: float,
+    is_beijing: bool = False,
 ) -> Tuple[float, bool]:
-    """Return (distance_km_to_border, is_inside_province)."""
+    """Return (distance_km_to_border, is_inside_region) for either a China province or Beijing district."""
     _load_province_polygons()
-    polys = _PROVINCE_POLYGONS.get(province_id)
+    polys = (
+        _BEIJING_DISTRICT_POLYGONS.get(region_id)
+        if is_beijing
+        else _PROVINCE_POLYGONS.get(region_id)
+    )
     if not polys:
         d = haversine_km(lat, lng, fallback_lat, fallback_lng)
-        return (0.0, True) if d <= 60.0 else (d, False)
+        thresh = 3.0 if is_beijing else 60.0
+        return (0.0, True) if d <= thresh else (d, False)
 
     for ring in polys:
         if _point_in_ring(lng, lat, ring):
@@ -434,8 +566,16 @@ def province_border_distance_km(
 
 
 def compute_map_score(distance_km: float, loc_type: str, inside_province: bool = False) -> int:
-    """GeoGuessr-style smooth exponential score (0..5000 pts)."""
-    if loc_type == "province":
+    """GeoGuessr-style smooth exponential score (0..5000 pts) tuned to China or Beijing scale."""
+    if loc_type == "beijing_district":
+        if inside_province or distance_km <= 0.4:
+            return 5000
+        raw = 5000.0 * math.exp(-distance_km / 18.0)
+    elif loc_type == "beijing_site":
+        if distance_km <= 1.2:
+            return 5000
+        raw = 5000.0 * math.exp(-(distance_km - 1.2) / 11.0)
+    elif loc_type == "province":
         if inside_province or distance_km <= 5.0:
             return 5000
         raw = 5000.0 * math.exp(-distance_km / 450.0)
@@ -497,14 +637,32 @@ def _pick_rounds(
         c = list(CITIES)
         random.shuffle(c)
         pools["cities"] = c
+    if "beijing_map" in cats:
+        bj = list(BEIJING_DISTRICTS) + list(BEIJING_LANDMARKS)
+        random.shuffle(bj)
+        pools["beijing_map"] = bj
+    if "beijing_subway" in cats:
+        sub = list(BEIJING_SUBWAY_LINES)
+        random.shuffle(sub)
+        pools["beijing_subway"] = sub
     if "history" in cats:
-        h = list(HISTORY_QUESTIONS)
+        h = list(_load_trivia_bank("trivia_history.json", HISTORY_QUESTIONS))
         random.shuffle(h)
         pools["history"] = h
     if "culture" in cats:
-        cu = list(CULTURE_QUESTIONS)
+        cu = list(_load_trivia_bank("trivia_culture.json", CULTURE_QUESTIONS))
         random.shuffle(cu)
         pools["culture"] = cu
+    if "politics" in cats:
+        pol = list(_load_trivia_bank("trivia_politics.json", []))
+        if pol:
+            random.shuffle(pol)
+            pools["politics"] = pol
+    if "pop_culture" in cats:
+        pop = list(_load_trivia_bank("trivia_pop_culture.json", []))
+        if pop:
+            random.shuffle(pop)
+            pools["pop_culture"] = pop
     if "vocab" in cats:
         v = [q for q in GAME_VOCAB_POOL if int(q.get("hsk_level", 4)) <= max_hsk]
         random.shuffle(v)
@@ -723,6 +881,43 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                     },
                     "guesses": player_guesses,
                 }
+        elif item["type"] == "beijing_subway":
+            current_prompt = {
+                "round_number": round_idx + 1,
+                "total_rounds": total_rounds,
+                "id": item["id"],
+                "type": "beijing_subway",
+                "name": item["name"],
+                "zh": item["zh"],
+            }
+            if phase == "reveal":
+                guesses_map = sess["guesses"].get(round_idx, {})
+                player_guesses = []
+                for p in sess["players"]:
+                    g = guesses_map.get(p["id"])
+                    if g:
+                        player_guesses.append(
+                            {
+                                "player_id": p["id"],
+                                "name": p["name"],
+                                "color": p["color"],
+                                "line_id": g.get("line_id", ""),
+                                "is_correct": bool(g.get("is_correct")),
+                                "points": g["points"],
+                            }
+                        )
+                player_guesses.sort(key=lambda x: (-x["points"], x["name"].lower()))
+                round_results = {
+                    "type": "beijing_subway",
+                    "subway_target": {
+                        "id": item["id"],
+                        "name": item["name"],
+                        "zh": item["zh"],
+                        "color": item["color"],
+                        "fact": item.get("fact", ""),
+                    },
+                    "guesses": player_guesses,
+                }
         else:
             current_prompt = {
                 "round_number": round_idx + 1,
@@ -753,6 +948,11 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                             }
                         )
                 player_guesses.sort(key=lambda x: (-x["points"], x["distance_km"]))
+                map_name = (
+                    _BEIJING_DISTRICT_MAP_NAME.get(item["id"], "")
+                    if item["type"] == "beijing_district"
+                    else _PROVINCE_MAP_NAME.get(item["id"], "")
+                )
                 round_results = {
                     "type": item["type"],
                     "target": {
@@ -764,7 +964,7 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                         "type": item["type"],
                         "region": item.get("region") or item.get("province") or "",
                         "fact": item.get("fact", ""),
-                        "map_name": _PROVINCE_MAP_NAME.get(item["id"], ""),
+                        "map_name": map_name,
                     },
                     "guesses": player_guesses,
                 }
@@ -777,6 +977,8 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                 my_guess = {"choice_index": g["choice_index"]}
             elif "text_answer" in g:
                 my_guess = {"text_answer": g["text_answer"]}
+            elif "line_id" in g:
+                my_guess = {"line_id": g["line_id"]}
             else:
                 my_guess = {"lat": g["lat"], "lng": g["lng"]}
 
@@ -836,6 +1038,27 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
             "standings": player_stats,
         }
 
+    # Filter room chat & recent emotes for this viewer
+    visible_chat = []
+    for m in (sess.get("chat_log") or [])[-80:]:
+        if not m.get("is_private") or viewer_id == m.get("from_id") or (
+            viewer_id and viewer_id in (m.get("target_ids") or [])
+        ):
+            visible_chat.append(m)
+
+    now_ms = int(time.time() * 1000)
+    visible_emotes = []
+    for em in (sess.get("emote_log") or [])[-20:]:
+        # Only recent emotes (last 8s) and NEVER to the sender's own screen
+        if now_ms - em.get("ts", 0) > 8000:
+            continue
+        if viewer_id and viewer_id == em.get("from_id"):
+            continue
+        if not em.get("is_private") or (
+            viewer_id and viewer_id in (em.get("target_ids") or [])
+        ):
+            visible_emotes.append(em)
+
     return {
         "code": sess["code"],
         "phase": phase,
@@ -851,6 +1074,8 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
         "my_guess": my_guess,
         "round_results": round_results,
         "final_summary": final_summary,
+        "chat_messages": visible_chat,
+        "recent_emotes": visible_emotes,
     }
 
 
@@ -895,6 +1120,8 @@ def create_game_session(
             }
         ],
         "guesses": {},
+        "chat_log": [],
+        "emote_log": [],
         "created_at": now,
         "updated_at": now,
     }
@@ -967,6 +1194,7 @@ async def submit_game_guess(
     lng: Optional[float] = None,
     choice_index: Optional[int] = None,
     text_answer: Optional[str] = None,
+    line_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     room_code = (code or "").strip().upper()
     sess = _SESSIONS.get(room_code)
@@ -1012,19 +1240,36 @@ async def submit_game_guess(
                 "points": pts,
             }
             player["score"] += pts
+        elif item["type"] == "beijing_subway":
+            picked_line = (line_id or "").strip()
+            if not picked_line:
+                raise ValueError("Please click a subway line on the map.")
+            is_correct = picked_line == item["id"]
+            pts = 5000 if is_correct else 0
+            round_guesses[player_id] = {
+                "line_id": picked_line,
+                "is_correct": is_correct,
+                "points": pts,
+            }
+            player["score"] += pts
         else:
             if lat is None or lng is None:
                 raise ValueError("Please drop a pin on the map.")
-            if item["type"] == "province":
+            if item["type"] in ("province", "beijing_district"):
                 dist_raw, inside = province_border_distance_km(
-                    float(lat), float(lng), item["id"], item["lat"], item["lng"]
+                    float(lat),
+                    float(lng),
+                    item["id"],
+                    item["lat"],
+                    item["lng"],
+                    is_beijing=(item["type"] == "beijing_district"),
                 )
                 dist = round(dist_raw, 1)
-                pts = compute_map_score(dist, "province", inside_province=inside)
+                pts = compute_map_score(dist, item["type"], inside_province=inside)
             else:
                 inside = False
                 dist = round(haversine_km(float(lat), float(lng), item["lat"], item["lng"]), 1)
-                pts = compute_map_score(dist, "city", inside_province=False)
+                pts = compute_map_score(dist, item["type"], inside_province=False)
             round_guesses[player_id] = {
                 "lat": round(float(lat), 4),
                 "lng": round(float(lng), 4),
@@ -1194,60 +1439,10 @@ class GameRoomHub:
         )
 
         if mtype == "chat":
-            text = str(data.get("text") or "").strip()[:280]
-            if not text:
-                return
-            is_private = len(clean_targets) > 0
-            target_names = [
-                p["name"] for p in sess["players"] if p["id"] in set(clean_targets)
-            ]
-            event = {
-                "type": "chat",
-                "id": uuid.uuid4().hex[:10],
-                "from_id": player_id,
-                "from_name": sender["name"],
-                "from_color": sender["color"],
-                "text": text,
-                "is_private": is_private,
-                "target_ids": clean_targets,
-                "target_names": target_names,
-                "ts": int(time.time() * 1000),
-            }
-            recipients = (
-                list(set(clean_targets + [player_id])) if is_private else None
-            )
-            await self.broadcast(room, event, target_ids=recipients)
+            await self.post_chat(room, player_id, str(data.get("text") or ""), clean_targets)
 
         elif mtype == "emote":
-            emote_id = str(data.get("emote_id") or "").strip()[:32]
-            if not emote_id:
-                return
-            is_private = len(clean_targets) > 0
-            target_names = [
-                p["name"] for p in sess["players"] if p["id"] in set(clean_targets)
-            ]
-            event = {
-                "type": "emote",
-                "id": uuid.uuid4().hex[:10],
-                "emote_id": emote_id,
-                "from_id": player_id,
-                "from_name": sender["name"],
-                "from_color": sender["color"],
-                "is_private": is_private,
-                "target_ids": clean_targets,
-                "target_names": target_names,
-                "ts": int(time.time() * 1000),
-            }
-            # Deliver emotes ONLY to other players (never back to the sender's own screen)
-            if is_private:
-                recipients = [pid for pid in clean_targets if pid != player_id]
-            else:
-                recipients = [
-                    pid
-                    for pid in self.connections.get(room, {}).keys()
-                    if pid != player_id
-                ]
-            await self.broadcast(room, event, target_ids=recipients)
+            await self.post_emote(room, player_id, str(data.get("emote_id") or ""), clean_targets)
 
         elif mtype == "voice_join":
             vm = self.voice_members.setdefault(room, set())
@@ -1290,6 +1485,94 @@ class GameRoomHub:
                         "payload": data.get("payload"),
                     },
                 )
+
+    async def post_chat(
+        self, code: str, player_id: str, text: str, target_ids: Optional[List[str]] = None
+    ) -> Dict[str, Any]:
+        room = code.strip().upper()
+        sess = _SESSIONS.get(room)
+        if not sess:
+            raise ValueError("Game session not found.")
+        sender = next((p for p in sess["players"] if p["id"] == player_id), None)
+        if not sender:
+            raise ValueError("Player not in session.")
+        clean_text = (text or "").strip()[:280]
+        if not clean_text:
+            raise ValueError("Empty message.")
+        clean_targets = [str(t) for t in (target_ids or []) if t]
+        is_private = len(clean_targets) > 0
+        target_names = [
+            p["name"] for p in sess["players"] if p["id"] in set(clean_targets)
+        ]
+        event = {
+            "type": "chat",
+            "id": uuid.uuid4().hex[:10],
+            "from_id": player_id,
+            "from_name": sender["name"],
+            "from_color": sender["color"],
+            "text": clean_text,
+            "is_private": is_private,
+            "target_ids": clean_targets,
+            "target_names": target_names,
+            "ts": int(time.time() * 1000),
+        }
+        chat_log = sess.setdefault("chat_log", [])
+        chat_log.append(event)
+        if len(chat_log) > 100:
+            del chat_log[:-100]
+        sess["updated_at"] = time.time()
+
+        recipients = list(set(clean_targets + [player_id])) if is_private else None
+        await self.broadcast(room, event, target_ids=recipients)
+        return event
+
+    async def post_emote(
+        self, code: str, player_id: str, emote_id: str, target_ids: Optional[List[str]] = None
+    ) -> Dict[str, Any]:
+        room = code.strip().upper()
+        sess = _SESSIONS.get(room)
+        if not sess:
+            raise ValueError("Game session not found.")
+        sender = next((p for p in sess["players"] if p["id"] == player_id), None)
+        if not sender:
+            raise ValueError("Player not in session.")
+        clean_emote = (emote_id or "").strip()[:32]
+        if not clean_emote:
+            raise ValueError("Empty emote.")
+        clean_targets = [str(t) for t in (target_ids or []) if t]
+        is_private = len(clean_targets) > 0
+        target_names = [
+            p["name"] for p in sess["players"] if p["id"] in set(clean_targets)
+        ]
+        event = {
+            "type": "emote",
+            "id": uuid.uuid4().hex[:10],
+            "emote_id": clean_emote,
+            "from_id": player_id,
+            "from_name": sender["name"],
+            "from_color": sender["color"],
+            "is_private": is_private,
+            "target_ids": clean_targets,
+            "target_names": target_names,
+            "ts": int(time.time() * 1000),
+        }
+        emote_log = sess.setdefault("emote_log", [])
+        emote_log.append(event)
+        if len(emote_log) > 40:
+            del emote_log[:-40]
+        sess["updated_at"] = time.time()
+
+        # Deliver emotes ONLY to other players (never to the sender's own screen)
+        if is_private:
+            recipients = [pid for pid in clean_targets if pid != player_id]
+        else:
+            recipients = [
+                pid
+                for pid in self.connections.get(room, {}).keys()
+                if pid != player_id
+            ]
+        await self.broadcast(room, event, target_ids=recipients)
+        return event
 
 
 room_hub = GameRoomHub()

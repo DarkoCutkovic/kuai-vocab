@@ -6690,3 +6690,68 @@ textarea:focus-visible {
   background: rgba(255, 69, 58, 0.16);
   color: #ff453a;
 }
+
+/* Beijing District Map (Green Parks, Blue Water, Gray Urban/Rings — no labels) & Subway */
+:root {
+  --subway-idle: #6b7280;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --subway-idle: #8e98a8;
+  }
+}
+
+.geo-bj-bg {
+  fill: color-mix(in srgb, var(--ink-primary) 5%, var(--bg-canvas));
+}
+
+.geo-bj-district {
+  fill: color-mix(in srgb, var(--ink-primary) 4%, transparent);
+  stroke: color-mix(in srgb, var(--ink-primary) 34%, transparent);
+  stroke-linejoin: round;
+  transition: fill 120ms ease;
+}
+
+.geo-map-svg.interactive .geo-bj-district:hover {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.geo-bj-district.target-province {
+  fill: rgba(48, 209, 88, 0.34) !important;
+  stroke: #30d158 !important;
+  stroke-width: 2 !important;
+}
+
+.geo-bj-district-subtle {
+  fill: color-mix(in srgb, var(--ink-primary) 3%, transparent);
+  stroke: color-mix(in srgb, var(--ink-primary) 16%, transparent);
+  stroke-linejoin: round;
+}
+
+.geo-bj-park {
+  fill: rgba(52, 199, 89, 0.22);
+  stroke: none;
+  pointer-events: none;
+}
+
+.geo-bj-water-poly {
+  fill: rgba(56, 189, 248, 0.34);
+  stroke: none;
+  pointer-events: none;
+}
+
+.geo-bj-water-line {
+  fill: none;
+  stroke: rgba(56, 189, 248, 0.42);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.geo-bj-ring-road {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink-primary) 22%, transparent);
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}

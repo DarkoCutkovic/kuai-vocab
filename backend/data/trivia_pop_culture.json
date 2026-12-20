@@ -1,0 +1,1402 @@
+[
+  {
+    "id": "tpc_001",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which lyricist is famous for collaborating with Jay Chou (周杰伦) on poetic 'China Wind' hits like 'Blue and White Porcelain' (青花瓷)?",
+    "options": [
+      "Lo Ta-yu (罗大佑)",
+      "Vincent Fang (方文山)",
+      "Jonathan Lee (李宗盛)",
+      "Albert Leung (林夕)"
+    ],
+    "correct_index": 1,
+    "fact": "Vincent Fang has penned the lyrics for many of Jay Chou's signature songs, blending classical Chinese imagery with modern pop."
+  },
+  {
+    "id": "tpc_002",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What was the title of Jay Chou's 2007 directorial debut film, in which he also starred as a conservatory music student?",
+    "options": [
+      "The Rooftop (天台爱情)",
+      "Secret (不能说的秘密)",
+      "Curse of the Golden Flower (满城尽带黄金甲)",
+      "Initial D (头文字D)"
+    ],
+    "correct_index": 1,
+    "fact": "Released in 2007, Secret (不能说的秘密) marked Jay Chou's first time directing a feature film and featured his famous piano battle scene."
+  },
+  {
+    "id": "tpc_003",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 1977 Teresa Teng (邓丽君) ballad is widely considered one of the most iconic Mandarin love songs of all time?",
+    "options": [
+      "Nothing to My Name (一无所有)",
+      "Ten Years (十年)",
+      "Boundless Oceans, Vast Skies (海阔天空)",
+      "The Moon Represents My Heart (月亮代表我的心)"
+    ],
+    "correct_index": 3,
+    "fact": "Teresa Teng's gentle 1977 rendition of 'The Moon Represents My Heart' became a timeless anthem across the Chinese-speaking world."
+  },
+  {
+    "id": "tpc_004",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Pop icon Faye Wong (王菲) starred in and sang the Cantonese theme 'Dream Person' for which acclaimed Wong Kar-wai film?",
+    "options": [
+      "Chungking Express (重庆森林)",
+      "Happy Together (春光乍泄)",
+      "Fallen Angels (堕落天使)",
+      "In the Mood for Love (花样年华)"
+    ],
+    "correct_index": 0,
+    "fact": "Faye Wong played the quirky snack-bar worker in 1994's Chungking Express and recorded a Cantonese cover of The Cranberries' 'Dreams' for its soundtrack."
+  },
+  {
+    "id": "tpc_005",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Faye Wong (王菲) famously performed the English theme song 'Eyes on Me' for which classic 1999 video game?",
+    "options": [
+      "Metal Gear Solid",
+      "Chrono Cross",
+      "Final Fantasy VIII",
+      "Kingdom Hearts"
+    ],
+    "correct_index": 2,
+    "fact": "Selected by composer Nobuo Uematsu, Faye Wong sang 'Eyes on Me' for Final Fantasy VIII, making it one of the most famous vocal themes in gaming history."
+  },
+  {
+    "id": "tpc_006",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Eason Chan's (陈奕迅) 2021 megahit 'Lonely Warrior' (孤勇者) served as the Chinese promotional theme for which animated series?",
+    "options": [
+      "Demon Slayer",
+      "Cyberpunk: Edgerunners",
+      "Arcane (League of Legends)",
+      "Ne Zha"
+    ],
+    "correct_index": 2,
+    "fact": "Originally released as the Chinese theme for Riot Games' Arcane, 'Lonely Warrior' became a cultural phenomenon especially beloved by Chinese elementary students."
+  },
+  {
+    "id": "tpc_007",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which four Hong Kong stars were collectively crowned the 'Four Heavenly Kings' (四大天王) of 1990s Cantopop?",
+    "options": [
+      "Jacky Cheung, Andy Lau, Aaron Kwok, and Leon Lai",
+      "Leslie Cheung, Alan Tam, Chow Yun-fat, and Tony Leung",
+      "Eason Chan, Nicholas Tse, Jordan Chan, and Hacken Lee",
+      "Stephen Chow, Jackie Chan, Sammo Hung, and Yuen Biao"
+    ],
+    "correct_index": 0,
+    "fact": "Jacky Cheung, Andy Lau, Aaron Kwok, and Leon Lai dominated 1990s Hong Kong music and cinema as the Four Heavenly Kings."
+  },
+  {
+    "id": "tpc_008",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Mandopop singer-songwriter is nicknamed the 'Walking CD' (行走的CD) for his crystal-clear live vocals and 2004 hit 'Jiangnan' (江南)?",
+    "options": [
+      "Leehom Wang (王力宏)",
+      "David Tao (陶喆)",
+      "JJ Lin (林俊杰)",
+      "Show Lo (罗志祥)"
+    ],
+    "correct_index": 2,
+    "fact": "Singaporean Mandopop star JJ Lin earned the nickname 'Walking CD' because his live performances sound nearly identical to studio recordings."
+  },
+  {
+    "id": "tpc_009",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 1986 song by Cui Jian (崔健) is widely hailed as the birth of Chinese rock music (中国摇滚)?",
+    "options": [
+      "Nothing to My Name (一无所有)",
+      "Chengdu (成都)",
+      "Under a Vast Sky (海阔天空)",
+      "Pearl of the Orient (东方之珠)"
+    ],
+    "correct_index": 0,
+    "fact": "Cui Jian's 1986 performance of 'Nothing to My Name' in Beijing introduced rock and roll to mainland China's popular culture."
+  },
+  {
+    "id": "tpc_010",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which late frontman of Hong Kong rock band Beyond wrote their 1993 anthem 'Boundless Oceans, Vast Skies' (海阔天空)?",
+    "options": [
+      "Roman Tam (罗文)",
+      "Danny Chan (陈百强)",
+      "Paul Wong (黄贯中)",
+      "Wong Ka Kui (黄家驹)"
+    ],
+    "correct_index": 3,
+    "fact": "Beyond's charismatic founder Wong Ka Kui wrote 'Boundless Oceans, Vast Skies' shortly before his tragic passing in 1993, cementing it as a Cantopop rock classic."
+  },
+  {
+    "id": "tpc_011",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What does Hong Kong singer-songwriter G.E.M.'s (邓紫棋) English stage name stand for?",
+    "options": [
+      "Graceful Eastern Melody",
+      "Great Energy Master",
+      "Get Everybody Moving",
+      "Golden Era Music"
+    ],
+    "correct_index": 2,
+    "fact": "G.E.M., born Gloria Tang Sze-wing, chose the acronym 'Get Everybody Moving' when she debuted as a teenager in Hong Kong."
+  },
+  {
+    "id": "tpc_012",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese musical duo went viral globally in 2014 with the upbeat dance hit 'Little Apple' (小苹果)?",
+    "options": [
+      "Chopstick Brothers (筷子兄弟)",
+      "Yu Quan (羽泉)",
+      "Sodagreen (苏打绿)",
+      "Phoenix Legend (凤凰传奇)"
+    ],
+    "correct_index": 0,
+    "fact": "Formed by Xiao Yang and Wang Taili, Chopstick Brothers turned 'Little Apple' into an inescapable square-dancing and internet meme sensation."
+  },
+  {
+    "id": "tpc_013",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese folk-pop duo is famous for square-dancing (广场舞) classics like 'The Most Dazzling Folk Style' (最炫民族风)?",
+    "options": [
+      "F.I.R. (飞儿乐团)",
+      "Mayday (五月天)",
+      "Phoenix Legend (凤凰传奇)",
+      "TFBOYS"
+    ],
+    "correct_index": 2,
+    "fact": "Phoenix Legend blends Mandopop, rap, and Inner Mongolian folk elements into high-energy hits hugely popular in public square dancing."
+  },
+  {
+    "id": "tpc_014",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which three young stars debuted together in 2013 as the wildly popular Chinese idol trio TFBOYS?",
+    "options": [
+      "Kris Wu, Luhan, and Tao",
+      "Xiao Zhan, Wang Yibo, and Gong Jun",
+      "Karry Wang, Roy Wang, and Jackson Yee",
+      "Cai Xukun, Fan Chengcheng, and Justin Huang"
+    ],
+    "correct_index": 2,
+    "fact": "Karry Wang (王俊凯), Roy Wang (王源), and Jackson Yee (易烊千玺) rose from teenage idols in TFBOYS to major solo stars in music and film."
+  },
+  {
+    "id": "tpc_015",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Taiwanese pop star, known as the 'Dancing Diva,' released hits like 'Magic' (看我72变) and 'Play' (Play我呸)?",
+    "options": [
+      "Stefanie Sun (孙燕姿)",
+      "A-Mei (张惠妹)",
+      "Jolin Tsai (蔡依林)",
+      "Cyndi Wang (王心凌)"
+    ],
+    "correct_index": 2,
+    "fact": "Jolin Tsai reinvented herself through intense choreography and bold visuals, becoming one of Mandopop's foremost dance-pop icons."
+  },
+  {
+    "id": "tpc_016",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Before pursuing a music career in K-pop and with 88rising, Hong Kong-born star Jackson Wang (王嘉尔) was a youth champion in which sport?",
+    "options": [
+      "Table tennis",
+      "Fencing",
+      "Badminton",
+      "Figure skating"
+    ],
+    "correct_index": 1,
+    "fact": "Jackson Wang competed as a saber fencer on Hong Kong's national youth team and won gold at the 2011 Asian Junior and Cadet Championships."
+  },
+  {
+    "id": "tpc_017",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which beloved Hong Kong singer and actor was affectionately called 'Gor Gor' (哥哥, 'older brother') and starred in Farewell My Concubine?",
+    "options": [
+      "Alan Tam (谭咏麟)",
+      "Leslie Cheung (张国荣)",
+      "Tony Leung (梁朝伟)",
+      "Andy Lau (刘德华)"
+    ],
+    "correct_index": 1,
+    "fact": "Leslie Cheung was universally adored as 'Gor Gor' across East Asia for both his Cantopop hits and legendary film performances."
+  },
+  {
+    "id": "tpc_018",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Taiwanese singer-songwriter is dubbed the 'Godfather of Taiwanese Pop' for classic songs like 'Childhood' (童年) and 'Tomorrow Will Be Better'?",
+    "options": [
+      "Wakin Chau (周华健)",
+      "Richie Jen (任贤齐)",
+      "Jeff Chang (张信哲)",
+      "Lo Ta-yu (罗大佑)"
+    ],
+    "correct_index": 3,
+    "fact": "Lo Ta-yu transformed Chinese-language pop in the 1980s with socially observant, poetic songwriting that influenced generations of musicians."
+  },
+  {
+    "id": "tpc_019",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What Mandopop style blends Western R&B or hip-hop beats with pentatonic scales and traditional Chinese instruments?",
+    "options": [
+      "Wuxia (武侠)",
+      "Xianxia (仙侠)",
+      "Guoman (国漫)",
+      "Zhongguofeng (中国风 / China Wind)"
+    ],
+    "correct_index": 3,
+    "fact": "Pioneered in the 2000s by artists like Jay Chou and Leehom Wang, Zhongguofeng weaves guzheng, erhu, and classical lyrics into modern pop."
+  },
+  {
+    "id": "tpc_020",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chengdu-based hip-hop group gained international fame on the label 88rising with tracks like 'Made in China'?",
+    "options": [
+      "Nine Percent",
+      "Higher Brothers",
+      "GAI & VaVa",
+      "R1SE"
+    ],
+    "correct_index": 1,
+    "fact": "Mixing Sichuan dialect rap with trap beats, Higher Brothers helped introduce mainland Chinese hip-hop to global audiences."
+  },
+  {
+    "id": "tpc_021",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which acclaimed Chinese director helmed Hero (英雄), Raise the Red Lantern, and the 2008 Beijing Olympics opening ceremony?",
+    "options": [
+      "Chen Kaige (陈凯歌)",
+      "Zhang Yimou (张艺谋)",
+      "Feng Xiaogang (冯小刚)",
+      "Jia Zhangke (贾樟柯)"
+    ],
+    "correct_index": 1,
+    "fact": "Zhang Yimou is renowned for his striking use of color in cinema and for directing both the 2008 Summer and 2022 Winter Olympics ceremonies in Beijing."
+  },
+  {
+    "id": "tpc_022",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Hong Kong auteur is famous for his signature dark sunglasses and dreamy romantic films like In the Mood for Love (花样年华)?",
+    "options": [
+      "Wong Kar-wai (王家卫)",
+      "John Woo (吴宇森)",
+      "Tsui Hark (徐克)",
+      "Johnnie To (杜琪峰)"
+    ],
+    "correct_index": 0,
+    "fact": "Wong Kar-wai's lush visual style, step-printed slow motion, and themes of missed love made In the Mood for Love a global cinema landmark."
+  },
+  {
+    "id": "tpc_023",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 1993 film by Chen Kaige became the first Chinese-language movie to win the Palme d'Or at the Cannes Film Festival?",
+    "options": [
+      "In the Mood for Love (花样年华)",
+      "Farewell My Concubine (霸王别姬)",
+      "Red Sorghum (红高粱)",
+      "To Live (活着)"
+    ],
+    "correct_index": 1,
+    "fact": "Starring Leslie Cheung, Zhang Fengyi, and Gong Li, Farewell My Concubine shared the 1993 Palme d'Or and remains a masterpiece of Chinese cinema."
+  },
+  {
+    "id": "tpc_024",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Ang Lee (李安) martial arts epic won the Academy Award for Best Foreign Language Film in 2001?",
+    "options": [
+      "Lust, Caution (色，戒)",
+      "Hero (英雄)",
+      "House of Flying Daggers (十面埋伏)",
+      "Crouching Tiger, Hidden Dragon (卧虎藏龙)"
+    ],
+    "correct_index": 3,
+    "fact": "Crouching Tiger, Hidden Dragon won four Oscars in 2001 and brought wuxia wire-fu cinema to mainstream Western audiences."
+  },
+  {
+    "id": "tpc_025",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What Cantonese term describes Stephen Chow's (周星驰) signature nonsensical, absurdist comedy style in films like Kung Fu Hustle?",
+    "options": [
+      "Gongfu (功夫)",
+      "Jianghu (江湖)",
+      "Yam cha (饮茶)",
+      "Mo lei tau (无厘头)"
+    ],
+    "correct_index": 3,
+    "fact": "Mo lei tau, meaning 'makes no sense,' became synonymous with Stephen Chow's rapid-fire puns, slapstick, and parody."
+  },
+  {
+    "id": "tpc_026",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "In 2016, which Hong Kong action icon received an Honorary Academy Award after decades of performing his own death-defying stunts?",
+    "options": [
+      "Jet Li (李连杰)",
+      "Jackie Chan (成龙)",
+      "Sammo Hung (洪金宝)",
+      "Donnie Yen (甄子丹)"
+    ],
+    "correct_index": 1,
+    "fact": "Jackie Chan accepted an Honorary Oscar in 2016, joking that after breaking so many bones he finally held a golden statuette."
+  },
+  {
+    "id": "tpc_027",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What hybrid martial arts philosophy and combat system did Bruce Lee (李小龙) create in the late 1960s?",
+    "options": [
+      "Tai Chi Chuan (太极拳)",
+      "Wing Chun (咏春)",
+      "Bagua Zhang (八卦掌)",
+      "Jeet Kune Do (截拳道)"
+    ],
+    "correct_index": 3,
+    "fact": "Translated as 'The Way of the Intercepting Fist,' Jeet Kune Do emphasized adaptability and discarding rigid traditional forms."
+  },
+  {
+    "id": "tpc_028",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 1991 Tsui Hark film starred Jet Li (李连杰) as folk hero Wong Fei-hung (黄飞鸿) and revitalized Hong Kong kung fu cinema?",
+    "options": [
+      "Drunken Master II (醉拳II)",
+      "Once Upon a Time in China (黄飞鸿)",
+      "Fist of Legend (精武英雄)",
+      "Iron Monkey (少年黄飞鸿之铁马骝)"
+    ],
+    "correct_index": 1,
+    "fact": "Jet Li's graceful wushu performance as Wong Fei-hung turned Once Upon a Time in China into a beloved multi-film franchise."
+  },
+  {
+    "id": "tpc_029",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which real-life Wing Chun grandmaster—also famous for teaching Bruce Lee—did Donnie Yen (甄子丹) portray in four hit films starting in 2008?",
+    "options": [
+      "Huo Yuanjia (霍元甲)",
+      "Wong Fei-hung (黄飞鸿)",
+      "Chen Zhen (陈真)",
+      "Ip Man (叶问)"
+    ],
+    "correct_index": 3,
+    "fact": "Donnie Yen's calm, restrained portrayal of Ip Man revived worldwide interest in Wing Chun kung fu."
+  },
+  {
+    "id": "tpc_030",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Hong Kong actor starred in John Woo's 'heroic bloodshed' classics A Better Tomorrow (英雄本色) and Hard Boiled (辣手神探)?",
+    "options": [
+      "Andy Lau (刘德华)",
+      "Chow Yun-fat (周润发)",
+      "Tony Leung Chiu-wai (梁朝伟)",
+      "Simon Yam (任达华)"
+    ],
+    "correct_index": 1,
+    "fact": "Chow Yun-fat's trench-coat, dual-pistol cool in John Woo's films defined Hong Kong action cinema of the late 1980s and early 1990s."
+  },
+  {
+    "id": "tpc_031",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which star of Crouching Tiger, Hidden Dragon became the first Asian woman to win the Academy Award for Best Actress in 2023?",
+    "options": [
+      "Michelle Yeoh (杨紫琼)",
+      "Maggie Cheung (张曼玉)",
+      "Zhang Ziyi (章子怡)",
+      "Gong Li (巩俐)"
+    ],
+    "correct_index": 0,
+    "fact": "Michelle Yeoh made Oscar history in 2023 for her lead performance in Everything Everywhere All at Once."
+  },
+  {
+    "id": "tpc_032",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2019 Chinese sci-fi blockbuster about moving Earth out of the solar system was adapted from a novella by Liu Cixin (刘慈欣)?",
+    "options": [
+      "Moon Man (独行月球)",
+      "The Wandering Earth (流浪地球)",
+      "Crazy Alien (疯狂的外星人)",
+      "Shanghai Fortress (上海堡垒)"
+    ],
+    "correct_index": 1,
+    "fact": "Directed by Frant Gwo, The Wandering Earth became a milestone for big-budget Chinese science fiction cinema."
+  },
+  {
+    "id": "tpc_033",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What Chinese term refers specifically to Chinese-produced animation, which surged in popularity during the late 2010s?",
+    "options": [
+      "Manhua (漫画)",
+      "Jingju (京剧)",
+      "Donghua (动画)",
+      "Xiangsheng (相声)"
+    ],
+    "correct_index": 2,
+    "fact": "Donghua—short for donghua pian—is the Chinese word for animation, distinguishing Chinese works from Japanese anime."
+  },
+  {
+    "id": "tpc_034",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Who wrote and directed the 2019 animated smash hit Ne Zha (哪吒之魔童降世), famous for the line 'I am the master of my own fate' (我命由我不由天)?",
+    "options": [
+      "Makoto Shinkai",
+      "Tian Xiaopeng (田晓鹏)",
+      "Jiaozi (饺子 / Yang Yu)",
+      "Hayao Miyazaki"
+    ],
+    "correct_index": 2,
+    "fact": "Former pharmacy student Jiaozi (Yang Yu) spent years crafting Ne Zha, which shattered Chinese animated box-office records in 2019."
+  },
+  {
+    "id": "tpc_035",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2015 animated film helped spark China's modern donghua boom by reimagining Sun Wukong escaping centuries of imprisonment?",
+    "options": [
+      "New Gods: Nezha Reborn (新神榜：哪吒重生)",
+      "Jiang Ziya (姜子牙)",
+      "Monkey King: Hero Is Back (西游记之大圣归来)",
+      "Big Fish & Begonia (大鱼海棠)"
+    ],
+    "correct_index": 2,
+    "fact": "Word-of-mouth enthusiasm pushed Monkey King: Hero Is Back to become a surprise hit, proving domestic 3D animation could thrive at the box office."
+  },
+  {
+    "id": "tpc_036",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2023 animated historical epic by Light Chaser Animation celebrates Tang dynasty poets Li Bai (李白) and Gao Shi (高适)?",
+    "options": [
+      "Green Snake (白蛇2：青蛇劫起)",
+      "Chang An (长安三万里)",
+      "White Snake (白蛇：缘起)",
+      "Deep Sea (深海)"
+    ],
+    "correct_index": 1,
+    "fact": "Chang An wove dozens of classic Tang poems into a sweeping story of friendship, inspiring audiences to recite poetry in theaters."
+  },
+  {
+    "id": "tpc_037",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2016 Chinese animated film drew inspiration from Daoist philosopher Zhuangzi's tale of a giant fish transforming into a bird?",
+    "options": [
+      "The Legend of Hei (罗小黑战记)",
+      "I Am What I Am (雄狮少年)",
+      "Ne Zha (哪吒之魔童降世)",
+      "Big Fish & Begonia (大鱼海棠)"
+    ],
+    "correct_index": 3,
+    "fact": "Taking twelve years to complete, Big Fish & Begonia showcased hand-drawn aesthetics and Fujian tulou architecture."
+  },
+  {
+    "id": "tpc_038",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2021 time-travel comedy-drama directed by and starring Jia Ling (贾玲) was a heartfelt tribute to her late mother?",
+    "options": [
+      "Dying to Survive (我不是药神)",
+      "Detective Chinatown 3 (唐人街探案3)",
+      "Hi, Mom (你好，李焕英)",
+      "Lost in the Stars (消失的她)"
+    ],
+    "correct_index": 2,
+    "fact": "Adapted from Jia Ling's own sketch comedy, Hi, Mom became one of China's highest-grossing films through its emotional family story."
+  },
+  {
+    "id": "tpc_039",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2018 Zhang Yimou martial arts film was shot almost entirely in grayscale tones to evoke traditional Chinese ink-wash painting (水墨画)?",
+    "options": [
+      "Full River Red (满江红)",
+      "Cliff Walkers (悬崖之上)",
+      "Curse of the Golden Flower (满城尽带黄金甲)",
+      "Shadow (影)"
+    ],
+    "correct_index": 3,
+    "fact": "Instead of black-and-white filters, Shadow used monochrome costumes, rain, and sets to create a living ink-wash aesthetic in color."
+  },
+  {
+    "id": "tpc_040",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2019 youth drama starring Zhou Dongyu and Jackson Yee earned an Oscar nomination for Best International Feature Film?",
+    "options": [
+      "Better Days (少年的你)",
+      "Us and Them (后来的我们)",
+      "Lighting Up the Stars (人生大事)",
+      "Soul Mate (七月与安生)"
+    ],
+    "correct_index": 0,
+    "fact": "Directed by Derek Tsang, Better Days tackled school bullying in China and earned Hong Kong's nomination at the 93rd Academy Awards."
+  },
+  {
+    "id": "tpc_041",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which hit Chinese animated franchise follows two bear brothers protecting their forest from bumbling logger Vick (光头强)?",
+    "options": [
+      "Black Cat Detective (黑猫警长)",
+      "Boonie Bears (熊出没)",
+      "Calabash Brothers (葫芦兄弟)",
+      "Pleasant Goat and Big Big Wolf (喜羊羊与灰太狼)"
+    ],
+    "correct_index": 1,
+    "fact": "Boonie Bears has become an annual Lunar New Year cinema staple for Chinese families alongside its popular TV series."
+  },
+  {
+    "id": "tpc_042",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2019 animated film serves as an origin-story prequel to the classic Chinese folktale Legend of the White Snake?",
+    "options": [
+      "White Snake (白蛇：缘起)",
+      "Fog Hill of Five Elements (雾山五行)",
+      "New Gods: Yang Jian (新神榜：杨戬)",
+      "Scissor Seven (刺客伍六七)"
+    ],
+    "correct_index": 0,
+    "fact": "Co-produced by Light Chaser Animation and Warner Bros., White Snake reimagined the romance between Bai Suzhen and Xu Xuan's past life."
+  },
+  {
+    "id": "tpc_043",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2011 Qing dynasty palace drama starring Sun Li (孙俪) remains endlessly rewatched and quoted across Chinese social media?",
+    "options": [
+      "Scarlet Heart (步步惊心)",
+      "Empresses in the Palace (甄嬛传)",
+      "Ruyi's Royal Love in the Palace (如懿传)",
+      "Legend of Mi Yue (芈月传)"
+    ],
+    "correct_index": 1,
+    "fact": "Empresses in the Palace set the gold standard for Chinese palace-intrigue dramas and is still mined daily for memes and reaction GIFs."
+  },
+  {
+    "id": "tpc_044",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which acclaimed 2015 historical political drama starred Hu Ge (胡歌) as brilliant, chronically ill strategist Mei Changsu?",
+    "options": [
+      "Joy of Life (庆余年)",
+      "Nirvana in Fire (琅琊榜)",
+      "Ming Dynasty 1566 (大明王朝1566)",
+      "The Longest Day in Chang'an (长安十二时辰)"
+    ],
+    "correct_index": 1,
+    "fact": "Nirvana in Fire won widespread praise for its tight plot, cinematography, and restrained performances."
+  },
+  {
+    "id": "tpc_045",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2019 xianxia hit starring Xiao Zhan and Wang Yibo was adapted from the web novel Mo Dao Zu Shi (魔道祖师)?",
+    "options": [
+      "The Untamed (陈情令)",
+      "Word of Honor (山河令)",
+      "Eternal Love (三生三世十里桃花)",
+      "Ashes of Love (香蜜沉沉烬如霜)"
+    ],
+    "correct_index": 0,
+    "fact": "The Untamed became a massive global C-drama sensation, catapulting Xiao Zhan and Wang Yibo to superstardom."
+  },
+  {
+    "id": "tpc_046",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2018 Qing harem drama won acclaim for its muted 'Morandi' color palette and resourceful heroine Wei Yingluo?",
+    "options": [
+      "The Legend of Zhen Huan (甄嬛传)",
+      "Love Like the Galaxy (星汉灿烂)",
+      "Story of Yanxi Palace (延禧攻略)",
+      "Princess Weiyoung (锦绣未央)"
+    ],
+    "correct_index": 2,
+    "fact": "Story of Yanxi Palace broke streaming records worldwide in 2018 with its fast-paced revenge plot and restrained historical styling."
+  },
+  {
+    "id": "tpc_047",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2001 Taiwanese idol drama launched the boy band F4 and kicked off a pan-Asian wave of romantic idol dramas?",
+    "options": [
+      "It Started with a Kiss (恶作剧之吻)",
+      "Hana Kimi (花样少年少女)",
+      "Meteor Garden (流星花园)",
+      "Fated to Love You (命中注定我爱你)"
+    ],
+    "correct_index": 2,
+    "fact": "Adapted from the Japanese manga Boys Over Flowers, Meteor Garden turned Jerry Yan, Vic Chou, Vanness Wu, and Ken Chu into overnight idols."
+  },
+  {
+    "id": "tpc_048",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 1998 Qing dynasty comedy-drama made Zhao Wei (赵薇) a household name across Asia as the spirited 'Little Swallow' (小燕子)?",
+    "options": [
+      "The Heaven Sword and Dragon Saber (倚天屠龙记)",
+      "Palace (宫锁心玉)",
+      "My Fair Princess (还珠格格)",
+      "Romance in the Rain (情深深雨濛濛)"
+    ],
+    "correct_index": 2,
+    "fact": "Written by novelist Chiung Yao, My Fair Princess drew colossal TV ratings across mainland China, Taiwan, and Southeast Asia."
+  },
+  {
+    "id": "tpc_049",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which classic 1986 CCTV television adaptation is famously the most re-aired TV series in Chinese broadcasting history?",
+    "options": [
+      "Journey to the West (西游记)",
+      "Romance of the Three Kingdoms (三国演义)",
+      "Water Margin (水浒传)",
+      "Dream of the Red Chamber (红楼梦)"
+    ],
+    "correct_index": 0,
+    "fact": "Filmed over several years on a modest budget, the 1986 Journey to the West still airs regularly during school holidays across China."
+  },
+  {
+    "id": "tpc_050",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2023 Chinese crime drama triggered surging sales of Sun Tzu's The Art of War (孙子兵法) after its antagonist studied the book?",
+    "options": [
+      "Reset (开端)",
+      "The Knockout (狂飙)",
+      "The Bad Kids (隐秘的角落)",
+      "The Long Season (漫长的季节)"
+    ],
+    "correct_index": 1,
+    "fact": "Zhang Songwen's portrayal of fishmonger-turned-crime-boss Gao Qiqiang made The Knockout 2023's biggest television phenomenon."
+  },
+  {
+    "id": "tpc_051",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which hit reality competition show invites established female celebrities over age 30 to train and debut in a new idol group?",
+    "options": [
+      "Youth With You (青春有你)",
+      "Produce 101 China (创造101)",
+      "Singer (歌手)",
+      "Sisters Who Make Waves (乘风破浪的姐姐)"
+    ],
+    "correct_index": 3,
+    "fact": "Sisters Who Make Waves flipped the youth-obsessed idol survival format by spotlighting veteran actresses and singers."
+  },
+  {
+    "id": "tpc_052",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which long-running Jiangsu TV show hosted by Meng Fei is China's most recognizable televised dating game show?",
+    "options": [
+      "Day Day Up (天天向上)",
+      "If You Are the One (非诚勿扰)",
+      "Happy Camp (快乐大本营)",
+      "The Voice of China (中国好声音)"
+    ],
+    "correct_index": 1,
+    "fact": "Debuting in 2010, If You Are the One became famous for its 24 podiums, blunt banter, and cultural debates about modern relationships."
+  },
+  {
+    "id": "tpc_053",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which popular Chinese celebrity variety show is an official adaptation of South Korea's hit program Running Man?",
+    "options": [
+      "Keep Running (奔跑吧)",
+      "Where Are We Going, Dad? (爸爸去哪儿)",
+      "Who's the Murderer (明星大侦探)",
+      "Go Fighting! (极限挑战)"
+    ],
+    "correct_index": 0,
+    "fact": "Originally titled Hurry Up, Brother (奔跑吧兄弟), Keep Running became famous for its high-energy name-tag ripping challenges."
+  },
+  {
+    "id": "tpc_054",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "In 2023, Tencent Video released a 30-episode live-action C-drama faithfully adapting which Hugo Award-winning sci-fi novel?",
+    "options": [
+      "The Dark Forest (黑暗森林)",
+      "Folding Beijing (北京折叠)",
+      "The Three-Body Problem (三体)",
+      "Ball Lightning (球状闪电)"
+    ],
+    "correct_index": 2,
+    "fact": "Starring Zhang Luyi and Yu Hewei, Tencent's Three-Body earned praise from sci-fi fans for closely following Liu Cixin's original novel."
+  },
+  {
+    "id": "tpc_055",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese studio developed the 2024 global hit action RPG Black Myth: Wukong (黑神话：悟空)?",
+    "options": [
+      "Game Science (游戏科学)",
+      "Tencent TiMi Studio",
+      "Kuro Games (库洛游戏)",
+      "miHoYo (米哈游)"
+    ],
+    "correct_index": 0,
+    "fact": "Founded by former Tencent developers, Game Science spent years crafting Black Myth: Wukong around the mythology of Journey to the West."
+  },
+  {
+    "id": "tpc_056",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "In Genshin Impact (原神), which Geo-themed nation draws direct inspiration from Chinese landmarks such as Zhangjiajie and traditional architecture?",
+    "options": [
+      "Fontaine (枫丹)",
+      "Liyue (璃月)",
+      "Inazuma (稻妻)",
+      "Mondstadt (蒙德)"
+    ],
+    "correct_index": 1,
+    "fact": "Liyue showcases Chinese landscapes, cuisine, and opera, including the famously dramatic performance of 'The Divine Damsel of Devastation.'"
+  },
+  {
+    "id": "tpc_057",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Shanghai-based developer created both the open-world hit Genshin Impact and the sci-fi RPG Honkai: Star Rail?",
+    "options": [
+      "Lilith Games (莉莉丝)",
+      "Hypergryph (鹰角网络)",
+      "miHoYo (HoYoverse)",
+      "NetEase Games (网易游戏)"
+    ],
+    "correct_index": 2,
+    "fact": "Started by three Shanghai Jiao Tong University students in 2011, miHoYo became one of the world's largest independent game studios."
+  },
+  {
+    "id": "tpc_058",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Tencent mobile MOBA is a cultural titan in China and one of the highest-grossing video games in history?",
+    "options": [
+      "Mobile Legends: Bang Bang",
+      "Onmyoji (阴阳师)",
+      "Honor of Kings (王者荣耀)",
+      "Peacekeeper Elite (和平精英)"
+    ],
+    "correct_index": 2,
+    "fact": "Developed by TiMi Studio Group, Honor of Kings features heroes inspired by Chinese history and mythology and is played by tens of millions daily."
+  },
+  {
+    "id": "tpc_059",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese-developed martial arts battle royale game by 24 Entertainment emphasizes grappling hooks and melee parrying?",
+    "options": [
+      "Naraka: Bladepoint (永劫无间)",
+      "Wuthering Waves (鸣潮)",
+      "Arknights (明日方舟)",
+      "Where Winds Meet (燕云十六声)"
+    ],
+    "correct_index": 0,
+    "fact": "Released by NetEase's 24 Entertainment in 2021, Naraka: Bladepoint brought Eastern wuxia movement to the battle royale genre."
+  },
+  {
+    "id": "tpc_060",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chongqing indie studio developed the acclaimed sci-fi factory-building game Dyson Sphere Program (戴森球计划)?",
+    "options": [
+      "Pathea Games (帕斯亚科技)",
+      "Team Soda",
+      "Youthcat Studio (柚子猫游戏)",
+      "Zodiac Interactive"
+    ],
+    "correct_index": 2,
+    "fact": "Created by a small five-person team in Chongqing, Dyson Sphere Program sold millions of copies worldwide after launching in Early Access."
+  },
+  {
+    "id": "tpc_061",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which classic 1995 RPG series by Softstar helped define Chinese xianxia gaming and inspired hit TV dramas?",
+    "options": [
+      "Sword and Fairy / Chinese Paladin (仙剑奇侠传)",
+      "Justice Online (逆水寒)",
+      "Gujian (古剑奇谭)",
+      "Xuan-Yuan Sword (轩辕剑)"
+    ],
+    "correct_index": 0,
+    "fact": "The original Sword and Fairy (1995) told an unforgettable tragic romance and remains a nostalgic cornerstone for Chinese gamers."
+  },
+  {
+    "id": "tpc_062",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese esports team won mainland China's (LPL) first-ever League of Legends World Championship in 2018?",
+    "options": [
+      "Invictus Gaming (IG)",
+      "Bilibili Gaming (BLG)",
+      "Royal Never Give Up (RNG)",
+      "FunPlus Phoenix (FPX)"
+    ],
+    "correct_index": 0,
+    "fact": "Invictus Gaming swept Fnatic 3-0 in the 2018 Worlds finals in Incheon, triggering huge celebrations across Chinese university campuses."
+  },
+  {
+    "id": "tpc_063",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese esports organization won the 2021 League of Legends World Championship in Reykjavík, sparking viral nationwide celebrations?",
+    "options": [
+      "EDward Gaming (EDG)",
+      "JD Gaming (JDG)",
+      "Weibo Gaming (WBG)",
+      "Top Esports (TES)"
+    ],
+    "correct_index": 0,
+    "fact": "EDG's five-game victory over defending champions DWG KIA in November 2021 became one of the most talked-about moments on Chinese social media."
+  },
+  {
+    "id": "tpc_064",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which legendary Chinese League of Legends player, born Jian Zihao, is revered globally as one of the greatest ADC players in esports history?",
+    "options": [
+      "TheShy",
+      "Clearlove",
+      "Uzi",
+      "Faker"
+    ],
+    "correct_index": 2,
+    "fact": "Famous for his hyper-aggressive Vayne and Kai'Sa mechanics, Uzi led Royal Never Give Up to major titles including the 2018 MSI trophy."
+  },
+  {
+    "id": "tpc_065",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which NetEase party game featuring cute round bean-like characters became a massive social sensation among Chinese youth and families?",
+    "options": [
+      "Identity V (第五人格)",
+      "Brawl Stars (荒野乱斗)",
+      "Genshin Impact (原神)",
+      "Eggy Party (蛋仔派对)"
+    ],
+    "correct_index": 3,
+    "fact": "Eggy Party exploded in popularity thanks to user-generated obstacle maps and lighthearted multiplayer mini-games."
+  },
+  {
+    "id": "tpc_066",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which 2024 3D sci-fi otome game by Papergames (叠纸游戏) topped mobile charts by blending romance with real-time action combat?",
+    "options": [
+      "Love and Deepspace (恋与深空)",
+      "Mr Love: Queen's Choice (恋与制作人)",
+      "Light and Night (光与夜之恋)",
+      "Tears of Themis (未定事件簿)"
+    ],
+    "correct_index": 0,
+    "fact": "Building on Papergames' earlier hit Mr Love: Queen's Choice, Love and Deepspace brought high-production 3D visuals to the otome genre."
+  },
+  {
+    "id": "tpc_067",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Who is the Tencent executive widely known as the 'Father of WeChat' (微信之父) for leading the creation of China's super-app?",
+    "options": [
+      "Robin Li (Li Yanhong / 李彦宏)",
+      "Pony Ma (Ma Huateng / 马化腾)",
+      "Zhang Yiming (张一鸣)",
+      "Allen Zhang (Zhang Xiaolong / 张小龙)"
+    ],
+    "correct_index": 3,
+    "fact": "Before creating WeChat in 2011, Allen Zhang had already built China's popular Foxmail email client and led QQ Mail."
+  },
+  {
+    "id": "tpc_068",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What WeChat feature allows users to run lightweight apps—from ordering bubble tea to hailing taxis—without installing separate apps?",
+    "options": [
+      "Channels (视频号)",
+      "Mini Programs (小程序)",
+      "Moments (朋友圈)",
+      "Official Accounts (公众号)"
+    ],
+    "correct_index": 1,
+    "fact": "Launched in 2017, WeChat Mini Programs turned WeChat into an all-in-one operating system for everyday life in China."
+  },
+  {
+    "id": "tpc_069",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What is the name of ByteDance's original Chinese domestic short-video app, the sister platform to TikTok?",
+    "options": [
+      "Xigua Video (西瓜视频)",
+      "Bilibili (B站)",
+      "Kuaishou (快手)",
+      "Douyin (抖音)"
+    ],
+    "correct_index": 3,
+    "fact": "Launched in 2016, Douyin operates separately from international TikTok with its own servers, trends, and booming livestream e-commerce."
+  },
+  {
+    "id": "tpc_070",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese video-sharing site is iconic for 'danmu' (弹幕, bullet comments)—viewer messages that fly live across the screen?",
+    "options": [
+      "Bilibili (B站)",
+      "iQIYI (爱奇艺)",
+      "Youku (优酷)",
+      "Mango TV (芒果TV)"
+    ],
+    "correct_index": 0,
+    "fact": "Originally an anime and gaming community, Bilibili's real-time scrolling danmu comments create a shared theater-like viewing experience."
+  },
+  {
+    "id": "tpc_071",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese lifestyle and social commerce platform's name literally translates to 'Little Red Book'?",
+    "options": [
+      "Xiaohongshu (小红书)",
+      "Zhihu (知乎)",
+      "Weibo (微博)",
+      "Douban (豆瓣)"
+    ],
+    "correct_index": 0,
+    "fact": "Xiaohongshu blends visual discovery, travel guides, and product reviews, becoming China's go-to lifestyle search engine."
+  },
+  {
+    "id": "tpc_072",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which November 11 shopping holiday was transformed by Alibaba's Taobao and Tmall into the world's largest online sales event?",
+    "options": [
+      "618 Shopping Festival",
+      "Qixi Festival (七夕)",
+      "Double Twelve (双十二)",
+      "Singles' Day (双十一)"
+    ],
+    "correct_index": 3,
+    "fact": "Originally a lighthearted campus holiday celebrating singlehood on 11/11, Singles' Day became an e-commerce juggernaut starting in 2009."
+  },
+  {
+    "id": "tpc_073",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese microblogging platform functions as China's primary public square for breaking news, celebrity gossip, and trending topics (热搜)?",
+    "options": [
+      "QQ Space (QQ空间)",
+      "Tieba (百度贴吧)",
+      "Sina Weibo (新浪微博)",
+      "Momo (陌陌)"
+    ],
+    "correct_index": 2,
+    "fact": "Launched in 2009, Sina Weibo's 'Hot Search' list tracks the biggest pop culture and news conversations across China in real time."
+  },
+  {
+    "id": "tpc_074",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese community platform is the premier destination for rating and reviewing films, books, and music on a 10-point scale?",
+    "options": [
+      "Pinduoduo (拼多多)",
+      "Dianping (大众点评)",
+      "Meituan (美团)",
+      "Douban (豆瓣)"
+    ],
+    "correct_index": 3,
+    "fact": "A high Douban score is widely respected by Chinese audiences as an indicator of genuine artistic quality in movies and TV dramas."
+  },
+  {
+    "id": "tpc_075",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese question-and-answer platform, launched in 2011, is frequently compared to Quora?",
+    "options": [
+      "Xiaoheihe (小黑盒)",
+      "Toutiao (今日头条)",
+      "Zhihu (知乎)",
+      "Baidu Baike (百度百科)"
+    ],
+    "correct_index": 2,
+    "fact": "Zhihu became famous for long-form expert answers and its playful opening cliché 'Xie yao' (谢邀, 'Thanks for the invite')."
+  },
+  {
+    "id": "tpc_076",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What does the widely used Chinese internet buzzword 'neijuan' (内卷, 'involution') describe?",
+    "options": [
+      "Using artificial intelligence to automate homework",
+      "Moving to the countryside to live off-grid",
+      "Buying luxury goods to impress coworkers",
+      "Exhausting hyper-competition where everyone works harder for the same limited rewards"
+    ],
+    "correct_index": 3,
+    "fact": "Borrowed from anthropology, neijuan captures the burnout of escalating competition in Chinese schools and workplaces."
+  },
+  {
+    "id": "tpc_077",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What does the Chinese youth counterculture phrase 'tangping' (躺平, 'lying flat') mean?",
+    "options": [
+      "Starting a tech company from your bedroom",
+      "Rejecting relentless hustle culture in favor of doing just enough to live simply",
+      "Practicing traditional morning tai chi",
+      "Sleeping for 12 hours every Sunday"
+    ],
+    "correct_index": 1,
+    "fact": "Emerging in 2021 as a pushback against neijuan, tangping reflects young people stepping back from intense career and consumer pressures."
+  },
+  {
+    "id": "tpc_078",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What does the popular Chinese internet slang acronym 'yyds' stand for?",
+    "options": [
+      "You yidian suan (有一点酸, 'A Little Jealous')",
+      "Yongyuan de shuai (永远的帅, 'Forever Handsome')",
+      "Yongyuan de shen (永远的神, 'Eternal God' / GOAT)",
+      "Yi yan ding sheng (一言定胜, 'One Word Wins')"
+    ],
+    "correct_index": 2,
+    "fact": "Derived from the pinyin initials of yongyuan de shen, yyds is used just like 'GOAT' to praise idols, athletes, or even delicious snacks."
+  },
+  {
+    "id": "tpc_079",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Why do Chinese gamers and livestream viewers frequently type '666' in chat?",
+    "options": [
+      "It stands for three consecutive lucky draws",
+      "It references a famous 1996 arcade game",
+      "It is the emergency phone number in China",
+      "Six (liù) sounds like 溜 (liū), meaning 'smooth,' 'skilled,' or 'awesome'"
+    ],
+    "correct_index": 3,
+    "fact": "Pronounced liù-liù-liù, the number mimics the slang word 溜 (liū) to applaud an impressive play or clever move."
+  },
+  {
+    "id": "tpc_080",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Why is May 20 (5/20) celebrated as an unofficial Valentine's Day in China?",
+    "options": [
+      "Because WeChat was founded on May 20",
+      "Because roses bloom earliest on May 20",
+      "Because May 20 is the lunar anniversary of Cowherd and Weaver Girl",
+      "Because '520' (wǔ èr líng) sounds like 'wo ai ni' (我爱你, 'I love you')"
+    ],
+    "correct_index": 3,
+    "fact": "Couples exchange gifts and special 520-RMB WeChat red packets on May 20 because the numbers sound like 'I love you' in Mandarin."
+  },
+  {
+    "id": "tpc_081",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What does the Chinese office slang term 'moyu' (摸鱼, literally 'touching fish') mean?",
+    "options": [
+      "Searching desperately for a lost USB drive",
+      "Recruiting a talented rival from another company",
+      "Slacking off or sneaking personal breaks while at work",
+      "Going to a seafood hotpot dinner after overtime"
+    ],
+    "correct_index": 2,
+    "fact": "Inspired by the idiom 'muddy waters make it easy to catch fish' (浑水摸鱼), moyu playfully describes coasting during office hours."
+  },
+  {
+    "id": "tpc_082",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What does the Chinese internet slang phrase 'chi gua' (吃瓜, 'eating melon') describe?",
+    "options": [
+      "Celebrating the first day of summer harvest",
+      "Watching online drama or celebrity gossip unfold from the sidelines",
+      "Paying extra for VIP concert tickets",
+      "Losing a ranked video game match badly"
+    ],
+    "correct_index": 1,
+    "fact": "Spectators who watch scandals unfold without getting involved call themselves 'melon-eating crowds' (吃瓜群众)."
+  },
+  {
+    "id": "tpc_083",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which NBA team selected Chinese basketball icon Yao Ming (姚明) with the #1 overall pick in the 2002 NBA Draft?",
+    "options": [
+      "Chicago Bulls",
+      "Houston Rockets",
+      "Golden State Warriors",
+      "Los Angeles Lakers"
+    ],
+    "correct_index": 1,
+    "fact": "Yao Ming became an eight-time NBA All-Star with the Houston Rockets and later served as president of the Chinese Basketball Association."
+  },
+  {
+    "id": "tpc_084",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese tennis pioneer became the first Asian player to win a Grand Slam singles title by capturing the 2011 French Open?",
+    "options": [
+      "Zheng Jie (郑洁)",
+      "Wang Qiang (王蔷)",
+      "Peng Shuai (彭帅)",
+      "Li Na (李娜)"
+    ],
+    "correct_index": 3,
+    "fact": "Li Na won both the 2011 French Open and 2014 Australian Open, inspiring a massive boom in tennis across China."
+  },
+  {
+    "id": "tpc_085",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "At the 2024 Paris Olympics, who became the first Chinese—and Asian—tennis player to win Olympic gold in singles?",
+    "options": [
+      "Yuan Yue (袁悦)",
+      "Zhang Shuai (张帅)",
+      "Wang Xinyu (王欣瑜)",
+      "Zheng Qinwen (郑钦文)"
+    ],
+    "correct_index": 3,
+    "fact": "Zheng Qinwen defeated Donna Vekić in straight sets at Roland-Garros to claim China's historic first Olympic singles tennis gold."
+  },
+  {
+    "id": "tpc_086",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Freestyle skier Eileen Gu (谷爱凌) won two gold medals and one silver medal representing China at which Olympic Games?",
+    "options": [
+      "2022 Beijing Winter Olympics",
+      "2018 PyeongChang Winter Olympics",
+      "2014 Sochi Winter Olympics",
+      "2020 Tokyo Summer Olympics"
+    ],
+    "correct_index": 0,
+    "fact": "At age 18, Eileen Gu won gold in big air and halfpipe plus silver in slopestyle at the 2022 Beijing Winter Games."
+  },
+  {
+    "id": "tpc_087",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Sprinter Su Bingtian (苏炳添), nicknamed the 'Asian Flying Man,' ran an Asian-record 9.83 seconds in the 100m semifinals at which Olympics?",
+    "options": [
+      "2016 Rio Olympics",
+      "2024 Paris Olympics",
+      "2020 Tokyo Olympics",
+      "2012 London Olympics"
+    ],
+    "correct_index": 2,
+    "fact": "Su Bingtian became the first Chinese sprinter in history to qualify for the men's Olympic 100-meter final in Tokyo."
+  },
+  {
+    "id": "tpc_088",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "At the 2004 Athens Olympics, Liu Xiang (刘翔) became China's first male track and field Olympic gold medalist in which event?",
+    "options": [
+      "200-meter sprint",
+      "400-meter hurdles",
+      "Long jump",
+      "110-meter hurdles"
+    ],
+    "correct_index": 3,
+    "fact": "Liu Xiang tied the then-world record of 12.91 seconds in Athens, becoming one of China's most celebrated sports heroes."
+  },
+  {
+    "id": "tpc_089",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Table tennis legend Ma Long (马龙), the first male player to earn a Double Career Grand Slam, has won how many Olympic gold medals in total?",
+    "options": [
+      "Six (6)",
+      "Three (3)",
+      "Eight (8)",
+      "Four (4)"
+    ],
+    "correct_index": 0,
+    "fact": "With China's team victory at Paris 2024, Ma Long reached six career Olympic gold medals—the most of any Chinese Olympian."
+  },
+  {
+    "id": "tpc_090",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What famous nickname was given to two-time Olympic badminton men's singles champion Lin Dan (林丹)?",
+    "options": [
+      "Flash Dan (闪电丹)",
+      "Iron Lin (铁林)",
+      "Super Dan (超级丹)",
+      "Dragon King (龙王)"
+    ],
+    "correct_index": 2,
+    "fact": "Known for his explosive smashes and back-to-back Olympic singles golds in 2008 and 2012, Lin Dan earned the moniker 'Super Dan.'"
+  },
+  {
+    "id": "tpc_091",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Teenage diving sensation Quan Hongchan (全红婵) went viral for her 'water splash disappearance technique' (水花消失术) in which Olympic event?",
+    "options": [
+      "Women's 1-meter springboard",
+      "Mixed 3-meter synchronized",
+      "Women's 3-meter springboard",
+      "Women's 10-meter platform"
+    ],
+    "correct_index": 3,
+    "fact": "At just 14 years old in Tokyo 2020—and again at Paris 2024—Quan Hongchan earned multiple perfect 10s for virtually splashless entries."
+  },
+  {
+    "id": "tpc_092",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese swimmer shattered his own world record (46.40 seconds) to win the men's 100-meter freestyle gold at the 2024 Paris Olympics?",
+    "options": [
+      "Pan Zhanle (潘展乐)",
+      "Sun Yang (孙杨)",
+      "Wang Shun (汪顺)",
+      "Xu Jiayu (徐嘉余)"
+    ],
+    "correct_index": 0,
+    "fact": "Pan Zhanle swam a blistering 46.40 seconds in Paris to win gold by more than a full second over the field."
+  },
+  {
+    "id": "tpc_093",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which budget Chinese ice cream and tea chain is famous for its crowned snowman mascot 'Snow King' (雪王) and catchy jingle?",
+    "options": [
+      "Mixue Ice City (蜜雪冰城)",
+      "Gong Cha (贡茶)",
+      "Nayuki (奈雪的茶)",
+      "Coco Fresh Tea & Juice"
+    ],
+    "correct_index": 0,
+    "fact": "With tens of thousands of stores, Mixue Ice City's 'You love me, I love you, Mixue Ice City is sweet' jingle went hugely viral online."
+  },
+  {
+    "id": "tpc_094",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which modern Chinese tea chain helped spark the nationwide craze for drinks topped with salted cheese foam (芝士奶盖茶)?",
+    "options": [
+      "Chagee (霸王茶姬)",
+      "Heytea (喜茶)",
+      "Auntea Jenny (沪上阿姨)",
+      "1点点 (Alittle Tea)"
+    ],
+    "correct_index": 1,
+    "fact": "Founded in Guangdong in 2012 (originally as Royaltea), Heytea turned fresh-fruit and cheese-foam tea into a trendy lifestyle status symbol."
+  },
+  {
+    "id": "tpc_095",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which fast-growing Chinese tea-latte chain uses a logo inspired by traditional Peking Opera (Huadan) headdress aesthetics?",
+    "options": [
+      "Sexy Tea (茶颜悦色)",
+      "Chagee (霸王茶姬)",
+      "Heytea (喜茶)",
+      "Mixue Ice City (蜜雪冰城)"
+    ],
+    "correct_index": 1,
+    "fact": "Originating in Yunnan, Chagee pairs classic Chinese cultural branding with milk teas like its signature Jasmine Green Milk Tea (伯牙绝弦)."
+  },
+  {
+    "id": "tpc_096",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Beijing-based designer toy company popularized collectible 'blind boxes' (盲盒) globally through characters like Molly and Labubu?",
+    "options": [
+      "52TOYS",
+      "Pop Mart (泡泡玛特)",
+      "Top Toy",
+      "Miniso (名创优品)"
+    ],
+    "correct_index": 1,
+    "fact": "Pop Mart turned blind-box mystery figurines into an international pop-culture craze among young adult collectors."
+  },
+  {
+    "id": "tpc_097",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "Which Chinese coffee chain surpassed Starbucks in domestic store count and scored a viral hit with its Coconut Latte (生椰拿铁)?",
+    "options": [
+      "Cotti Coffee (库迪咖啡)",
+      "Seesaw Coffee",
+      "Manner Coffee",
+      "Luckin Coffee (瑞幸咖啡)"
+    ],
+    "correct_index": 3,
+    "fact": "Using app-first ordering and creative flavors like Coconut Latte and Moutai-infused latte, Luckin became China's largest coffee chain."
+  },
+  {
+    "id": "tpc_098",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What does the contemporary Chinese fashion and consumer trend 'Guochao' (国潮, 'China-chic') refer to?",
+    "options": [
+      "Blending modern streetwear and product design with traditional Chinese cultural motifs",
+      "Wearing strict Han dynasty robes exclusively at school",
+      "Importing vintage European luxury clothing into China",
+      "Replacing all English brand names with numbers"
+    ],
+    "correct_index": 0,
+    "fact": "Driven by Gen Z pride, Guochao has seen domestic sportswear, cosmetics, and sneaker brands celebrate Chinese heritage in modern styles."
+  },
+  {
+    "id": "tpc_099",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What is 'Jubensha' (剧本杀), a wildly popular weekend social pastime among young people in Chinese cities?",
+    "options": [
+      "An immersive live-action murder mystery and role-playing parlor game",
+      "A late-night smartphone rhythm game tournament",
+      "A competitive spicy hotpot eating challenge",
+      "A traditional calligraphy speed-writing contest"
+    ],
+    "correct_index": 0,
+    "fact": "In Jubensha venues, groups of friends dress up in character and spend hours solving scripted mysteries led by a game master."
+  },
+  {
+    "id": "tpc_100",
+    "type": "trivia",
+    "category": "Pop Culture",
+    "question": "What does the youth travel trend 'special forces-style travel' (特种兵式旅游) describe?",
+    "options": [
+      "Traveling across China only by bicycle",
+      "Hiring retired military guides for extreme desert hikes",
+      "Staying exclusively at five-star resort spas for a month",
+      "Whirlwind, ultra-budget weekend trips packing maximum sightseeing into minimal sleep"
+    ],
+    "correct_index": 3,
+    "fact": "Popularized by university students after 2023, special forces travel often involves overnight trains and hitting a dozen landmarks in 48 hours."
+  }
+]

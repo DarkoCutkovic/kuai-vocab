@@ -281,6 +281,7 @@ class GameGuessRequest(BaseModel):
     lng: Optional[float] = None
     choice_index: Optional[int] = None
     text_answer: Optional[str] = None
+    line_id: Optional[str] = None
 
 
 class GameRestartRequest(BaseModel):
@@ -289,6 +290,18 @@ class GameRestartRequest(BaseModel):
     categories: Optional[List[str]] = None
     timer_seconds: Optional[int] = None
     vocab_max_hsk: Optional[int] = None
+
+
+class GameChatRequest(BaseModel):
+    player_id: str
+    text: str
+    target_ids: List[str] = []
+
+
+class GameEmoteRequest(BaseModel):
+    player_id: str
+    emote_id: str
+    target_ids: List[str] = []
 
 
 @app.get("/api/health")
@@ -749,6 +762,7 @@ async def api_game_guess(code: str, req: GameGuessRequest):
             lng=req.lng,
             choice_index=req.choice_index,
             text_answer=req.text_answer,
+            line_id=req.line_id,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -772,6 +786,32 @@ def api_game_restart(code: str, req: GameRestartRequest):
             categories=req.categories,
             timer_seconds=req.timer_seconds,
             vocab_max_hsk=req.vocab_max_hsk,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/game/sessions/{code}/chat")
+async def api_game_chat(code: str, req: GameChatRequest):
+    try:
+        return await room_hub.post_chat(
+            code=code,
+            player_id=req.player_id,
+            text=req.text,
+            target_ids=req.target_ids,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/game/sessions/{code}/emote")
+async def api_game_emote(code: str, req: GameEmoteRequest):
+    try:
+        return await room_hub.post_emote(
+            code=code,
+            player_id=req.player_id,
+            emote_id=req.emote_id,
+            target_ids=req.target_ids,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

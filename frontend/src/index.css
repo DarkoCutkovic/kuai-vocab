@@ -4671,3 +4671,754 @@ textarea:focus-visible {
   color: var(--ink-tertiary);
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   Conversation Mode — Bilingual Split View + Hover Glosses (Apple Design)
+   ========================================================================== */
+
+.conv-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 58px);
+  max-height: calc(100vh - 58px);
+  max-width: 1020px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+}
+
+.conv-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem 0.9rem;
+  background: color-mix(in srgb, var(--bg-canvas) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.conv-topbar-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.conv-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--ink-primary);
+}
+
+.conv-subtitle {
+  font-size: 0.8rem;
+  color: var(--ink-tertiary);
+  letter-spacing: 0.005em;
+}
+
+.conv-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.conv-active-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.conv-new-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 34px;
+  padding: 0 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.82rem;
+  font-weight: 580;
+  flex-shrink: 0;
+}
+
+.conv-new-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.conv-new-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.conv-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.conv-empty-center {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 580px;
+  padding: 2rem 1rem;
+}
+
+.conv-empty-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  margin-bottom: 0.9rem;
+}
+
+.conv-empty-center h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.3rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+
+.conv-empty-desc {
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.conv-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.conv-turn {
+  display: flex;
+  flex-direction: column;
+}
+
+.conv-rows-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.conv-rows-stack {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* Split Chinese | English row — clean Apple-style surface hierarchy */
+.conv-split-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: stretch;
+  border-radius: 14px;
+  border: 1px solid var(--hairline);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.conv-split-row.row-user {
+  background: color-mix(in srgb, var(--accent) 11%, var(--bg-surface));
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--hairline));
+}
+
+.conv-split-row.row-ai {
+  background: var(--bg-surface);
+  border-color: var(--hairline);
+}
+
+.conv-col {
+  padding: 0.72rem 1rem;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.conv-col-zh {
+  font-size: 1.04rem;
+  line-height: 1.65;
+  color: var(--ink-primary);
+  font-weight: 460;
+}
+
+.conv-col-en {
+  font-size: 0.93rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  display: flex;
+  align-items: center;
+}
+
+.conv-split-row.row-user .conv-col-en {
+  color: var(--ink-primary);
+}
+
+.conv-divider {
+  background: var(--hairline-strong);
+  opacity: 0.55;
+  margin: 0.45rem 0;
+}
+
+.conv-pending-shimmer {
+  font-size: 0.84rem;
+  color: var(--ink-tertiary);
+  font-style: italic;
+}
+
+/* Right-side Correction Wand tool */
+.conv-row-tools {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.42rem;
+  flex-shrink: 0;
+}
+
+.conv-wand-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--hairline);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+}
+
+.conv-wand-btn:hover:not(:disabled),
+.conv-wand-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.conv-wand-btn.conv-history-btn {
+  color: var(--ink-secondary);
+  background: var(--bg-surface);
+  border-color: var(--hairline-strong);
+}
+
+.conv-wand-btn.conv-history-btn:hover,
+.conv-wand-btn.conv-history-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Subtle, compact color-coded dots on corrections (can show Grammar + Style together) */
+.conv-tag-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.conv-history-tag-prefix {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+}
+
+.conv-tag-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.72rem;
+  font-weight: 560;
+  color: var(--ink-secondary);
+}
+
+.conv-sev-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.conv-sev-dot.sev-grammar {
+  background: #ff453a;
+}
+
+.conv-sev-dot.sev-naturalness {
+  background: #f59e0b;
+}
+
+.conv-sev-dot.sev-natural {
+  background: #30d158;
+}
+
+.conv-history-orig {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.conv-history-label {
+  font-size: 0.7rem;
+  font-weight: 660;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-tertiary);
+}
+
+.conv-history-text {
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--ink-tertiary) 60%, transparent);
+}
+
+/* Real Mindmap Card Preview inside Conversation */
+.conv-built-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.conv-card-real-preview {
+  padding: 0.95rem 1.05rem;
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.conv-card-real-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.conv-card-real-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.conv-card-real-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+}
+
+.conv-card-real-intent {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.conv-card-real-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink-primary);
+}
+
+.conv-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.74rem;
+  font-weight: 640;
+  color: var(--ink-secondary);
+}
+
+.conv-built-textarea {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.conv-built-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.conv-built-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.conv-built-ex-item {
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.conv-built-ex-zh {
+  font-size: 0.94rem;
+  font-weight: 560;
+  color: var(--ink-primary);
+}
+
+.conv-built-ex-py {
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+.conv-built-ex-en {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+}
+
+.sample-chip.active-chip {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Inline Correction Sheet */
+.conv-correction-card {
+  margin-top: 0.45rem;
+  margin-right: 2.4rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--hairline));
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.conv-correction-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.conv-correction-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 660;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.conv-correction-explain {
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.conv-correction-preview {
+  padding: 0.7rem 0.85rem;
+  border-radius: 11px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.conv-correction-line {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.conv-correction-zh {
+  font-size: 1rem;
+  font-weight: 550;
+  color: var(--ink-primary);
+}
+
+.conv-correction-en {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.conv-correction-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.2rem;
+}
+
+/* Inline Mindmap Card Proposal inside chat */
+.conv-proposal-card {
+  margin-top: 0.65rem;
+  padding: 1rem 1.1rem;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--hairline));
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.conv-proposal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.conv-proposal-note {
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.conv-proposal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.conv-proposal-added {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--green);
+  font-weight: 560;
+}
+
+/* Hoverable Chinese Word Glosses */
+.zh-hover-line {
+  display: inline;
+}
+
+.zh-gloss-word {
+  position: relative;
+  display: inline;
+  border-radius: 4px;
+  padding: 0 1px;
+  cursor: pointer;
+  transition: background 110ms ease, color 110ms ease;
+}
+
+.zh-gloss-word:hover,
+.zh-gloss-word:focus-visible,
+.zh-gloss-word.pinned {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  outline: none;
+}
+
+/* Portal-mounted floating Chinese gloss tooltip — never clipped by scroll/headers */
+.zh-gloss-portal {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-width: 112px;
+  max-width: 240px;
+  width: max-content;
+  padding: 0.46rem 0.66rem;
+  border-radius: 11px;
+  background: var(--bg-glass-elevated);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  text-align: left;
+  white-space: normal;
+}
+
+.zh-gloss-portal.place-top {
+  transform: translate(-50%, -100%);
+}
+
+.zh-gloss-portal.place-bottom {
+  transform: translate(-50%, 0);
+}
+
+.zh-gloss-py {
+  font-size: 0.78rem;
+  font-weight: 660;
+  color: var(--accent);
+  line-height: 1.25;
+}
+
+.zh-gloss-en {
+  font-size: 0.76rem;
+  color: var(--ink-primary);
+  line-height: 1.3;
+  font-weight: 450;
+}
+
+/* Floating Translucent Composer Bar */
+.conv-composer-wrap {
+  position: sticky;
+  bottom: 0;
+  z-index: 12;
+  padding: 0.75rem 1.5rem 1.15rem;
+  background: linear-gradient(
+    to top,
+    var(--bg-canvas) 68%,
+    color-mix(in srgb, var(--bg-canvas) 0%, transparent)
+  );
+}
+
+.conv-composer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.5rem 0.42rem 0.55rem;
+  border-radius: 18px;
+  background: var(--bg-glass-elevated);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-soft);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.conv-composer:focus-within {
+  border-color: var(--accent);
+}
+
+.conv-composer.flashcard-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.conv-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 32px;
+  padding: 0 0.72rem;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.conv-mode-pill:hover {
+  color: var(--ink-primary);
+  border-color: var(--hairline-strong);
+}
+
+.conv-mode-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink-on-accent);
+}
+
+.conv-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink-primary);
+  font: inherit;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  padding: 0.35rem 0.25rem;
+  resize: none;
+  max-height: 120px;
+}
+
+.conv-input:focus {
+  outline: none;
+}
+
+.conv-input::placeholder {
+  color: var(--ink-tertiary);
+}
+
+.conv-send-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--ink-on-accent);
+  flex-shrink: 0;
+}
+
+.conv-send-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+@media (max-width: 680px) {
+  .conv-topbar,
+  .conv-scroll,
+  .conv-composer-wrap {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+  .conv-split-row {
+    grid-template-columns: 1fr;
+  }
+  .conv-divider {
+    height: 1px;
+    margin: 0 0.9rem;
+  }
+  .conv-mode-pill span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .conv-topbar,
+  .conv-composer,
+  .zh-gloss-portal {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--bg-surface);
+  }
+}

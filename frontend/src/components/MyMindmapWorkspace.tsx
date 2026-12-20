@@ -3,9 +3,8 @@ import {
   Link2,
   List,
   Loader2,
+  MessageCircle,
   Network,
-  Plus,
-  RefreshCw,
   Sparkles,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -13,11 +12,9 @@ import { useEffect, useMemo, useState } from "react";
 import {
   fetchGrammarPoints,
   organizeMindmapGraphApi,
-  type MindmapSynthesizeResponse,
 } from "../api";
 import { formatPracticeBadge } from "../fsrs";
 import {
-  nextMindmapNodeId,
   type MyMindmapGroup,
   type MyMindmapNode,
   type MyMindmapState,
@@ -26,7 +23,6 @@ import type { PracticeCardEntry } from "../practiceStore";
 import type { AiSettings, GrammarPoint } from "../types";
 import { GrammarDetailSheet } from "./GrammarDetailSheet";
 import { loadCustomGrammarPoints } from "./GrammarWorkspace";
-import { MindmapDiscoverModal } from "./MindmapDiscoverModal";
 import { MyMindmapNodeModal } from "./MyMindmapNodeModal";
 
 interface MyMindmapWorkspaceProps {
@@ -36,7 +32,7 @@ interface MyMindmapWorkspaceProps {
   onChangeMindmap: (next: MyMindmapState) => void;
   onTogglePractice: (id: number) => void;
   onPracticeNodeNow: (id: number) => void;
-  onOpenSettings: () => void;
+  onOpenConversation: () => void;
 }
 
 export function MyMindmapWorkspace({
@@ -46,10 +42,9 @@ export function MyMindmapWorkspace({
   onChangeMindmap,
   onTogglePractice,
   onPracticeNodeNow,
-  onOpenSettings,
+  onOpenConversation,
 }: MyMindmapWorkspaceProps) {
   const [viewMode, setViewMode] = useState<"graph" | "list">("graph");
-  const [discoverOpen, setDiscoverOpen] = useState(false);
   const [organizing, setOrganizing] = useState(false);
   const [orgError, setOrgError] = useState("");
   const [selectedNodeId, setSelectedNodeId] = useState<number | null>(null);
@@ -127,53 +122,6 @@ export function MyMindmapWorkspace({
     } finally {
       setOrganizing(false);
     }
-  };
-
-  const handleCreateNode = async (
-    synth: MindmapSynthesizeResponse,
-    alsoAddToPractice: boolean
-  ) => {
-    const now = new Date().toISOString();
-    const newId = nextMindmapNodeId(mindmap);
-    const newNode: MyMindmapNode = {
-      id: newId,
-      title: synth.title,
-      pattern: synth.pattern,
-      intent: synth.intent,
-      summary: synth.summary,
-      how_to_use: synth.how_to_use,
-      examples: synth.examples,
-      linked_grammar_ids: synth.linked_grammar_ids,
-      group_id: mindmap.groups[0]?.id || "core-topics",
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    const nextNodes = [...mindmap.nodes, newNode];
-    const fallbackGroups =
-      mindmap.groups.length > 0
-        ? mindmap.groups
-        : [
-            {
-              id: "core-topics",
-              name: "My Topics",
-              description: "Your personal Chinese map.",
-              color: "#0071e3",
-            },
-          ];
-
-    onChangeMindmap({
-      ...mindmap,
-      nodes: nextNodes,
-      groups: fallbackGroups,
-    });
-
-    if (alsoAddToPractice) {
-      onTogglePractice(newId);
-    }
-
-    // Automatically re-organize groups & connections across the user's Mindmap!
-    await runOrganize(nextNodes);
   };
 
   const handleUpdateNode = (updated: MyMindmapNode) => {
@@ -337,24 +285,11 @@ export function MyMindmapWorkspace({
           <button
             type="button"
             className="add-grammar-btn pressable"
-            onClick={() => setDiscoverOpen(true)}
+            onClick={onOpenConversation}
           >
-            <Plus size={15} strokeWidth={2.5} />
-            <span>What do you want to learn?</span>
+            <MessageCircle size={15} strokeWidth={2.2} />
+            <span>Open Conversation Mode</span>
           </button>
-
-          {mindmap.nodes.length >= 2 && hasAiKey && (
-            <button
-              type="button"
-              className="practice-tool-btn pressable"
-              onClick={() => void runOrganize(mindmap.nodes)}
-              disabled={organizing}
-              title="Re-cluster groups and discover semantic links across your Mindmap"
-            >
-              <RefreshCw size={13} className={organizing ? "spin" : ""} />
-              <span>{organizing ? "Organizing…" : "Re-organize"}</span>
-            </button>
-          )}
 
           {mindmap.nodes.length > 0 && (
             <div className="mode-segmented grammar-view-toggle" role="tablist">
@@ -408,18 +343,18 @@ export function MyMindmapWorkspace({
             </span>
             <h2>Your personal Chinese map starts empty</h2>
             <p>
-              Tell us what kind of sentences you want to express (like conditionals,
-              softening refusals, or expressing regrets). AI searches all 593 HSK cards,
-              links what fits, synthesizes a crisp summary, and connects your growing graph.
+              Chat naturally in Conversation Mode — when something trips you up or you
+              want to lock in a structure, toggle <strong>Flashcard Mode</strong> to
+              match HSK cards and add a topic directly to your Mindmap.
             </p>
             <button
               type="button"
               className="practice-hero-btn pressable"
               style={{ maxWidth: 320 }}
-              onClick={() => setDiscoverOpen(true)}
+              onClick={onOpenConversation}
             >
-              <Plus size={18} strokeWidth={2.5} />
-              <span>What do you want to learn?</span>
+              <MessageCircle size={18} strokeWidth={2.2} />
+              <span>Start in Conversation Mode</span>
             </button>
           </div>
         </div>
@@ -651,24 +586,6 @@ export function MyMindmapWorkspace({
           })}
         </div>
       )}
-
-      {/* Interactive Discovery Modal */}
-      <AnimatePresence>
-        {discoverOpen && (
-          <MindmapDiscoverModal
-            existingNodes={mindmap.nodes}
-            customPoints={loadCustomGrammarPoints()}
-            aiSettings={aiSettings}
-            onInspectHskCard={(id) => {
-              const found = hskMap.get(id);
-              if (found) setInspectHskCard(found);
-            }}
-            onCreateNode={handleCreateNode}
-            onOpenSettings={onOpenSettings}
-            onClose={() => setDiscoverOpen(false)}
-          />
-        )}
-      </AnimatePresence>
 
       {/* Personal Topic Detail Modal */}
       <AnimatePresence>

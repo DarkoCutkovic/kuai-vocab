@@ -21,6 +21,8 @@ from services import (
     adjust_grammar_point_with_ai,
     adjust_vocab_card_with_ai,
     autofill_card,
+    conversation_correct,
+    conversation_turn,
     discover_mindmap_topic,
     ensure_card_media_on_disk,
     evaluate_practice_answer,
@@ -217,6 +219,30 @@ class MindmapOrganizeRequest(BaseModel):
     model: str = ""
     base_url: str = ""
     nodes: List[Dict[str, Any]] = []
+
+
+class ConversationTurnRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    message: str
+    history: List[Dict[str, str]] = []
+    flashcard_mode: bool = False
+    existing_nodes: List[Dict[str, Any]] = []
+    custom_points: List[Dict[str, Any]] = []
+    partner_personality: str = ""
+    custom_system_prompt: str = ""
+
+
+class ConversationCorrectRequest(BaseModel):
+    provider: str = "deepseek"
+    api_key: str
+    model: str = ""
+    base_url: str = ""
+    user_zh: str
+    user_en: str = ""
+    history: List[Dict[str, str]] = []
 
 
 @app.get("/api/health")
@@ -576,6 +602,51 @@ async def api_mindmap_organize(req: MindmapOrganizeRequest):
         raise HTTPException(status_code=502, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Mindmap organize failed: {e}")
+
+
+@app.post("/api/conversation/turn")
+async def api_conversation_turn(req: ConversationTurnRequest):
+    try:
+        all_points = list(req.custom_points or []) + query_grammar_points()
+        return await conversation_turn(
+            message=req.message,
+            history=req.history,
+            flashcard_mode=req.flashcard_mode,
+            existing_nodes=req.existing_nodes,
+            all_points=all_points,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+            partner_personality=req.partner_personality,
+            custom_system_prompt=req.custom_system_prompt,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Conversation failed: {e}")
+
+
+@app.post("/api/conversation/correct")
+async def api_conversation_correct(req: ConversationCorrectRequest):
+    try:
+        return await conversation_correct(
+            user_zh=req.user_zh,
+            user_en=req.user_en,
+            history=req.history,
+            provider=req.provider,
+            api_key=req.api_key,
+            model=req.model,
+            base_url=req.base_url,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except RuntimeError as e:
+        raise HTTPException(status_code=502, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Correction failed: {e}")
 
 
 @app.post("/api/export")

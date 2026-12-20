@@ -552,3 +552,103 @@ export async function organizeMindmapGraphApi(
   }
   return res.json();
 }
+
+
+export interface ChineseGlossToken {
+  text: string;
+  is_zh: boolean;
+  pinyin: string;
+  meaning: string;
+}
+
+export interface BilingualPart {
+  zh: string;
+  en: string;
+  tokens: ChineseGlossToken[];
+}
+
+export interface ConversationCardProposal {
+  reply: string;
+  no_hsk_match: boolean;
+  suggested_topic: {
+    title: string;
+    intent: string;
+  };
+  suggested_cards: MindmapSuggestedCard[];
+}
+
+export interface ConversationTurnResponse {
+  user_has_zh: boolean;
+  user_parts: BilingualPart[];
+  reply_parts: BilingualPart[];
+  card_proposal: ConversationCardProposal | null;
+}
+
+export type CorrectionTag = "grammar" | "naturalness";
+
+export interface ConversationCorrectResponse {
+  is_natural: boolean;
+  tags: CorrectionTag[];
+  explanation: string;
+  corrected_parts: BilingualPart[];
+}
+
+export async function conversationTurnApi(
+  message: string,
+  history: Array<{ role: "user" | "assistant"; zh: string; en: string }>,
+  flashcardMode: boolean,
+  existingNodes: Array<{ id: number; title: string; intent: string }>,
+  settings: AiSettings,
+  customPoints: GrammarPoint[] = [],
+  partnerPersonality: string = "",
+  customSystemPrompt: string = ""
+): Promise<ConversationTurnResponse> {
+  const res = await fetch("/api/conversation/turn", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      message,
+      history,
+      flashcard_mode: flashcardMode,
+      existing_nodes: existingNodes,
+      custom_points: customPoints,
+      partner_personality: partnerPersonality,
+      custom_system_prompt: customSystemPrompt,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Conversation failed (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function conversationCorrectApi(
+  userZh: string,
+  userEn: string,
+  history: Array<{ role: "user" | "assistant"; zh: string; en: string }>,
+  settings: AiSettings
+): Promise<ConversationCorrectResponse> {
+  const res = await fetch("/api/conversation/correct", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      user_zh: userZh,
+      user_en: userEn,
+      history,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Correction failed (${res.status})`);
+  }
+  return res.json();
+}

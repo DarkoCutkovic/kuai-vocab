@@ -8,7 +8,6 @@ import {
   Loader2,
   MessageCircle,
   Play,
-  Plus,
   RefreshCw,
   RotateCcw,
   Send,
@@ -550,15 +549,6 @@ export function PracticeWorkspace({
             <span>Exit Session</span>
           </button>
           <div className="practice-session-meta">
-            <button
-              type="button"
-              className="practice-tool-btn active pressable"
-              onClick={() => setAddModalOpen(true)}
-              title="Find an existing grammar card or draft a new one to add to your practice stack"
-            >
-              <Plus size={13} strokeWidth={2.5} />
-              <span>Add New Grammar Idea</span>
-            </button>
             <span className="practice-mode-pill">
               <Sparkles size={12} />
               Express Yourself
@@ -993,15 +983,6 @@ export function PracticeWorkspace({
         </div>
 
         <div className="practice-backup-actions">
-          <button
-            type="button"
-            className="add-grammar-btn pressable"
-            onClick={() => setAddModalOpen(true)}
-            title="Find an existing grammar card or draft a new one to add to your practice stack"
-          >
-            <Plus size={14} strokeWidth={2.5} />
-            <span>Add New Grammar Idea</span>
-          </button>
           <button
             type="button"
             className="practice-tool-btn pressable"

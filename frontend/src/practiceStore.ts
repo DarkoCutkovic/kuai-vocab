@@ -62,7 +62,10 @@ function normalizeFsrsParams(raw: unknown): StoredFsrsParams {
   const r = Number(obj.requestRetention);
   const validR =
     Number.isFinite(r) && r >= 0.75 && r <= 0.97 ? Number(r.toFixed(2)) : DEFAULT_REQUEST_RETENTION;
+  const optimizedAt = typeof obj.optimizedAt === "string" ? obj.optimizedAt : null;
+  // If user has never run custom optimization, always use the latest grammar-tuned defaults
   const validW =
+    optimizedAt &&
     Array.isArray(obj.weights) &&
     obj.weights.length === 19 &&
     obj.weights.every((x) => typeof x === "number" && Number.isFinite(x))
@@ -71,7 +74,7 @@ function normalizeFsrsParams(raw: unknown): StoredFsrsParams {
   return {
     requestRetention: validR,
     weights: validW,
-    optimizedAt: typeof obj.optimizedAt === "string" ? obj.optimizedAt : null,
+    optimizedAt,
     optimizedReviewCount:
       typeof obj.optimizedReviewCount === "number" && Number.isFinite(obj.optimizedReviewCount)
         ? obj.optimizedReviewCount

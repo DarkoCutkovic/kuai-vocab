@@ -3262,3 +3262,340 @@ async def organize_mindmap_graph(
         "node_groups": node_groups,
         "edges": edges_out,
     }
+
+
+# ---------------------------------------------------------------------------
+# Conversation Mode: Bilingual split-view chat, local CEDICT hover glosses,
+# on-demand Chinese correction wand, and inline Flashcard / Mindmap creation.
+# ---------------------------------------------------------------------------
+
+_CEDICT_CL_RE = re.compile(r"\s*\([^)]*(?:CL:|variant of|see also|abbr\.|erhua)[^)]*\)", re.I)
+
+
+def _clean_short_gloss(meaning: str) -> str:
+    raw = _CEDICT_CL_RE.sub("", (meaning or "")).strip()
+    parts = [p.strip() for p in raw.split(";") if p.strip()]
+    if not parts:
+        return (meaning or "").strip()[:60]
+    short = "; ".join(parts[:2])
+    if len(short) > 64:
+        short = parts[0][:64]
+    return short
+
+
+def segment_chinese_with_glosses(text: str) -> List[Dict[str, Any]]:
+    """Tokenize Simplified Chinese with jieba and attach local CEDICT pinyin + English glosses."""
+    if not text:
+        return []
+    cedict.load()
+    tokens: List[Dict[str, Any]] = []
+    for tok in jieba.lcut(text):
+        if not tok:
+            continue
+        if not CJK_RE.search(tok):
+            tokens.append({"text": tok, "is_zh": False, "pinyin": "", "meaning": ""})
+            continue
+
+        entry = cedict.lookup_chinese(tok)
+        if entry:
+            tokens.append(
+                {
+                    "text": tok,
+                    "is_zh": True,
+                    "pinyin": entry.get("pinyin_marked") or chinese_word_pinyin(tok)[0],
+                    "meaning": _clean_short_gloss(entry.get("meaning") or ""),
+                }
+            )
+            continue
+
+        # Fallback: compute pinyin and combine concise per-character glosses if multi-char
+        py_marked, _ = chinese_word_pinyin(tok)
+        char_glosses: List[str] = []
+        for ch in tok:
+            if CJK_RE.match(ch):
+                ce = cedict.lookup_chinese(ch)
+                if ce and ce.get("meaning"):
+                    g = _clean_short_gloss(ce["meaning"]).split(";")[0].strip()
+                    if g:
+                        char_glosses.append(g)
+        tokens.append(
+            {
+                "text": tok,
+                "is_zh": True,
+                "pinyin": py_marked,
+                "meaning": " · ".join(char_glosses[:3]) if char_glosses else "",
+            }
+        )
+    return tokens
+
+
+def _normalize_bilingual_parts(
+    raw_parts: Any, fallback_zh: str = "", fallback_en: str = ""
+) -> List[Dict[str, Any]]:
+    out: List[Dict[str, Any]] = []
+    if isinstance(raw_parts, list):
+        for item in raw_parts:
+            if not isinstance(item, dict):
+                continue
+            zh = str(item.get("zh") or "").strip()
+            en = str(item.get("en") or "").strip()
+            if not zh and not en:
+                continue
+            out.append(
+                {
+                    "zh": zh,
+                    "en": en,
+                    "tokens": segment_chinese_with_glosses(zh),
+                }
+            )
+    if not out and (fallback_zh or fallback_en):
+        out.append(
+            {
+                "zh": fallback_zh,
+                "en": fallback_en,
+                "tokens": segment_chinese_with_glosses(fallback_zh),
+            }
+        )
+    return out
+
+
+CONVERSATION_MODE_SYSTEM = """You are a warm, sharp bilingual Mandarin Chinese conversation partner with deep intrinsic knowledge of Chinese linguistics (syntax, aspect markers, pragmatics, register, collocations).
+Do NOT brag about linguistics or lecture during normal conversation — just talk naturally like an intelligent friend. Only analyze grammar or linguistics when the learner asks, or when they ask to make a flashcard/grammar card.
+
+YOUR OUTPUT FORMAT:
+Every message (both the user's message and your reply) is displayed in a dual-column split view: Chinese on the left, English on the right. Longer messages should be split into 1–4 short, aligned parts (usually 1–2 sentences per part) so each Chinese line sits right next to its matching English line.
+
+RULES FOR `user_parts` (mirroring the user's message):
+- If `user_has_zh` is true (the user wrote in Chinese or mixed Chinese):
+  - Keep the user's EXACT Chinese text in `zh` — do NOT silently correct their mistakes! (They have a separate Correction Wand button for that.)
+  - Provide an accurate, natural English translation of what they wrote in `en`.
+- If `user_has_zh` is false (the user wrote in English or another language):
+  - Put a natural, idiomatic Simplified Chinese translation of their message in `zh`.
+  - Keep their English meaning (cleaned cleanly if non-English) in `en`.
+
+RULES FOR `reply_parts` (your conversational reply):
+- Always natural, idiomatic Simplified Chinese in `zh` and natural English in `en`, aligned part-for-part.
+- Keep replies engaging, concise, and natural (usually 1–3 short parts).
+- If `flashcard_mode` is true OR the user asks to create/find a flashcard, grammar card, or add a concept to their Mindmap:
+  - Set `trigger_flashcard: true` and write a crisp `flashcard_focus` describing the exact linguistic concept / sentence structure / Chinese patterns from the conversation to search in the HSK 2025 database.
+  - Keep `reply_parts` brief and helpful (e.g. acknowledging the concept you're pulling cards for).
+- Otherwise set `trigger_flashcard: false` and `flashcard_focus: ""`.
+
+Respond ONLY with valid JSON:
+{
+  "user_parts": [
+    {"zh": "<Chinese part>", "en": "<matching English part>"}
+  ],
+  "reply_parts": [
+    {"zh": "<your natural Simplified Chinese reply part>", "en": "<matching English part>"}
+  ],
+  "trigger_flashcard": false,
+  "flashcard_focus": ""
+}"""
+
+
+_LATIN_RE = re.compile(r"[A-Za-z]")
+
+
+def _is_primarily_chinese(text: str) -> bool:
+    """Return True only when the user is primarily writing in Chinese,
+    not writing an English sentence that merely quotes a few Chinese characters."""
+    cjk_count = len(CJK_RE.findall(text or ""))
+    if cjk_count == 0:
+        return False
+    latin_count = len(_LATIN_RE.findall(text or ""))
+    # Each Hanzi carries roughly 2-4 Latin letters of content; require CJK to dominate
+    return cjk_count * 2 >= latin_count
+
+
+CONVERSATION_CORRECT_SYSTEM = """You are a sharp, supportive Mandarin Chinese linguist reviewing a learner's Chinese message from a live conversation.
+Compare what the learner wrote against how a native speaker would naturally express the same idea in this conversation.
+
+Rules:
+- ALWAYS write `explanation` in plain, clear **English** as the base language, quoting Chinese words/phrases only when needed (e.g. "Use **怎么样** instead of **怎样** in casual greetings").
+- A single message can have BOTH grammar mistakes AND naturalness/style improvements at the same time — cover both in the same `explanation`!
+- Set `tags` to an array listing whichever apply:
+  - Include `"grammar"` if there is any grammar, word-order, particle, or meaning mistake.
+  - Include `"naturalness"` if there is any phrasing, word-choice, tone, or style polish to sound more natural.
+  - Use `[]` (empty array) and `is_natural: true` ONLY if the Chinese is already completely natural and grammatically sound.
+- Keep `explanation` super concise and scannable (short lines or `- ` bullets with `**bold**` highlights — no fluff!).
+- Return the natural Simplified Chinese fix in `corrected_parts` (split cleanly if multiple sentences) with matching `en`.
+
+Respond ONLY with valid JSON:
+{
+  "is_natural": false,
+  "tags": ["grammar", "naturalness"],
+  "explanation": "<concise scannable English explanation, using Chinese only for quoted words/phrases>",
+  "corrected_parts": [
+    {"zh": "<natural corrected Simplified Chinese>", "en": "<matching English>"}
+  ]
+}"""
+
+
+async def conversation_turn(
+    message: str,
+    history: List[Dict[str, str]],
+    flashcard_mode: bool,
+    existing_nodes: List[Dict[str, Any]],
+    all_points: List[Dict[str, Any]],
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+    partner_personality: str = "",
+    custom_system_prompt: str = "",
+) -> Dict[str, Any]:
+    msg = (message or "").strip()
+    if not msg:
+        raise ValueError("Please type a message.")
+    key = (api_key or "").strip()
+    if not key:
+        raise ValueError("Please add an API key in AI Settings first.")
+
+    endpoint, chosen_model = _resolve_ai_endpoint(provider, model=model, base_url=base_url)
+    user_has_zh = _is_primarily_chinese(msg)
+
+    sys_prompt = CONVERSATION_MODE_SYSTEM
+    extra_persona: List[str] = []
+    if (partner_personality or "").strip():
+        extra_persona.append(f"Partner personality / tone: {partner_personality.strip()}")
+    if (custom_system_prompt or "").strip():
+        extra_persona.append(f"Custom user instructions: {custom_system_prompt.strip()}")
+    if extra_persona:
+        sys_prompt += "\n\nPARTNER CUSTOMIZATION (honor this persona while keeping the exact JSON output format):\n" + "\n".join(extra_persona)
+
+    msgs: List[Dict[str, str]] = [{"role": "system", "content": sys_prompt}]
+    for turn in history[-14:]:
+        role = turn.get("role")
+        zh = str(turn.get("zh") or "").strip()
+        en = str(turn.get("en") or "").strip()
+        if not zh and not en:
+            continue
+        if role == "user":
+            msgs.append({"role": "user", "content": f"{zh}\n({en})" if zh and en else (zh or en)})
+        elif role == "assistant":
+            msgs.append(
+                {
+                    "role": "assistant",
+                    "content": json.dumps(
+                        {"reply_parts": [{"zh": zh, "en": en}]},
+                        ensure_ascii=False,
+                    ),
+                }
+            )
+
+    turn_meta = f"[user_has_zh={str(user_has_zh).lower()}, flashcard_mode={str(bool(flashcard_mode)).lower()}]"
+    msgs.append({"role": "user", "content": f"{msg}\n\n{turn_meta}"})
+
+    async with httpx.AsyncClient() as client:
+        parsed = await _call_chat_json_messages(
+            client, endpoint, key, chosen_model, msgs, temperature=0.45
+        )
+
+        # Preserve exact Chinese if user wrote Chinese and LLM accidentally returned empty
+        user_parts = _normalize_bilingual_parts(
+            parsed.get("user_parts"),
+            fallback_zh=msg if user_has_zh else "",
+            fallback_en="" if user_has_zh else msg,
+        )
+        reply_parts = _normalize_bilingual_parts(parsed.get("reply_parts"))
+
+        should_flashcard = bool(flashcard_mode) or bool(parsed.get("trigger_flashcard"))
+        card_proposal: Optional[Dict[str, Any]] = None
+
+        if should_flashcard:
+            focus = str(parsed.get("flashcard_focus") or msg).strip()
+            # Build conversation summary for catalog matching
+            convo_history_for_match: List[Dict[str, str]] = []
+            for turn in history[-12:]:
+                role = turn.get("role")
+                zh = str(turn.get("zh") or "").strip()
+                en = str(turn.get("en") or "").strip()
+                if role in ("user", "assistant") and (zh or en):
+                    convo_history_for_match.append(
+                        {"role": role, "content": f"{zh} — {en}" if zh and en else (zh or en)}
+                    )
+            disc = await discover_mindmap_topic(
+                message=f"{msg} (Focus: {focus})" if focus and focus != msg else msg,
+                history=convo_history_for_match,
+                existing_nodes=existing_nodes,
+                all_points=all_points,
+                provider=provider,
+                api_key=key,
+                model=model,
+                base_url=base_url,
+                force_search=True,
+            )
+            card_proposal = {
+                "reply": disc.get("reply") or "",
+                "no_hsk_match": bool(disc.get("no_hsk_match")),
+                "suggested_topic": disc.get("suggested_topic") or {"title": "", "intent": ""},
+                "suggested_cards": disc.get("suggested_cards") or [],
+            }
+
+    return {
+        "user_has_zh": user_has_zh,
+        "user_parts": user_parts,
+        "reply_parts": reply_parts,
+        "card_proposal": card_proposal,
+    }
+
+
+async def conversation_correct(
+    user_zh: str,
+    user_en: str,
+    history: List[Dict[str, str]],
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+) -> Dict[str, Any]:
+    zh = (user_zh or "").strip()
+    if not zh:
+        raise ValueError("No Chinese text to check.")
+    key = (api_key or "").strip()
+    if not key:
+        raise ValueError("Please add an API key in AI Settings first.")
+
+    endpoint, chosen_model = _resolve_ai_endpoint(provider, model=model, base_url=base_url)
+    recent_ctx = [
+        f"{t.get('role', 'user')}: {t.get('zh', '')} ({t.get('en', '')})"
+        for t in history[-6:]
+        if t.get("zh") or t.get("en")
+    ]
+    payload = {
+        "learner_chinese": zh,
+        "intended_english": (user_en or "").strip(),
+        "recent_conversation": recent_ctx,
+    }
+    msgs = [
+        {"role": "system", "content": CONVERSATION_CORRECT_SYSTEM},
+        {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+    ]
+
+    async with httpx.AsyncClient() as client:
+        parsed = await _call_chat_json_messages(
+            client, endpoint, key, chosen_model, msgs, temperature=0.25
+        )
+
+    corrected_parts = _normalize_bilingual_parts(
+        parsed.get("corrected_parts"),
+        fallback_zh=zh,
+        fallback_en=user_en,
+    )
+    raw_tags = parsed.get("tags")
+    tags: List[str] = []
+    if isinstance(raw_tags, list):
+        for t in raw_tags:
+            v = str(t).strip().lower()
+            if v in ("grammar", "naturalness") and v not in tags:
+                tags.append(v)
+    is_nat = bool(parsed.get("is_natural")) or len(tags) == 0
+    if is_nat:
+        tags = []
+    return {
+        "is_natural": is_nat,
+        "tags": tags,
+        "explanation": str(parsed.get("explanation") or "").strip(),
+        "corrected_parts": corrected_parts,
+    }

@@ -46,15 +46,18 @@ export interface FsrsOptimizationResult {
   improved: boolean;
 }
 
-// Default FSRS-5 parameters from open-spaced-repetition / Anki
+// Grammar-tuned FSRS-5 default parameters:
+// Active grammar production needs tighter initial spacing (1d / 3d / 5d),
+// gentler stability growth, and a 90-day ceiling instead of Anki's vocab defaults.
 export const DEFAULT_FSRS_WEIGHTS: readonly number[] = [
-  0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046,
-  1.54575, 0.1192, 1.01925, 1.9395, 0.11, 0.29605, 2.2698, 0.2315,
-  2.9898, 0.51655, 0.6621,
+  0.5, 1.0, 2.6, 5.4, 6.2, 0.55, 1.35, 0.01,
+  0.95, 0.14, 0.95, 1.75, 0.11, 0.28, 1.9, 0.35,
+  1.55, 0.45, 0.55,
 ];
 
 export const DEFAULT_REQUEST_RETENTION = 0.9;
 export const MIN_OPTIMIZE_REVIEWS = 50;
+export const MAXIMUM_INTERVAL = 90; // 3-month cap for active grammar recall
 
 export const DEFAULT_FSRS_PARAMS: FsrsParams = {
   requestRetention: DEFAULT_REQUEST_RETENTION,
@@ -84,7 +87,6 @@ const WEIGHT_BOUNDS: ReadonlyArray<[number, number]> = [
   [0.0, 2.0], // w18: short-term S offset
 ];
 
-const MAXIMUM_INTERVAL = 36500; // 100 years
 const FACTOR = 19 / 81;
 const DECAY = -0.5;
 
@@ -242,20 +244,23 @@ export function scheduleFsrs(
     if (rating === 1) {
       next.state = "Learning";
       next.scheduled_days = 0;
-      intervalMinutes = 1;
-      next.due = addMinutes(now, intervalMinutes).toISOString();
-    } else if (rating === 2) {
-      next.state = "Learning";
-      next.scheduled_days = 0;
-      intervalMinutes = 5;
-      next.due = addMinutes(now, intervalMinutes).toISOString();
-    } else if (rating === 3) {
-      next.state = "Learning";
-      next.scheduled_days = 0;
       intervalMinutes = 10;
       next.due = addMinutes(now, intervalMinutes).toISOString();
     } else {
-      const ivl = nextInterval(s, requestRetention);
+      const hardIvl = nextInterval(initStability(2, w), requestRetention);
+      const goodIvl = Math.max(
+        hardIvl + 1,
+        nextInterval(initStability(3, w), requestRetention)
+      );
+      const easyIvl = Math.max(
+        goodIvl + 1,
+        nextInterval(initStability(4, w), requestRetention)
+      );
+      const ivl = clamp(
+        rating === 2 ? hardIvl : rating === 3 ? goodIvl : easyIvl,
+        1,
+        MAXIMUM_INTERVAL
+      );
       next.state = "Review";
       next.scheduled_days = ivl;
       intervalMinutes = ivl * 24 * 60;
@@ -270,26 +275,23 @@ export function scheduleFsrs(
     if (rating === 1) {
       next.state = card.state;
       next.scheduled_days = 0;
-      intervalMinutes = 5;
-      next.due = addMinutes(now, intervalMinutes).toISOString();
-    } else if (rating === 2) {
-      next.state = card.state;
-      next.scheduled_days = 0;
       intervalMinutes = 10;
       next.due = addMinutes(now, intervalMinutes).toISOString();
-    } else if (rating === 3) {
-      const ivl = nextInterval(s, requestRetention);
+    } else {
+      const baseGood = Math.max(1, nextInterval(s, requestRetention));
+      const ivl = clamp(
+        rating === 2
+          ? 1
+          : rating === 3
+          ? Math.max(1, baseGood)
+          : Math.max(baseGood + 1, nextInterval(s * 1.35, requestRetention)),
+        1,
+        MAXIMUM_INTERVAL
+      );
       next.state = "Review";
       next.scheduled_days = ivl;
       intervalMinutes = ivl * 24 * 60;
       next.due = addDays(now, ivl).toISOString();
-    } else {
-      const goodIvl = nextInterval(s, requestRetention);
-      const easyIvl = Math.max(goodIvl + 1, nextInterval(s * 1.3, requestRetention));
-      next.state = "Review";
-      next.scheduled_days = easyIvl;
-      intervalMinutes = easyIvl * 24 * 60;
-      next.due = addDays(now, easyIvl).toISOString();
     }
   } else {
     // Review state
@@ -308,11 +310,26 @@ export function scheduleFsrs(
     } else {
       const s = nextRecallStability(d, card.stability, r, rating, w);
       next.stability = s;
+      const goodS = nextRecallStability(
+        nextDifficulty(card.difficulty, 3, w),
+        card.stability,
+        r,
+        3,
+        w
+      );
+      const goodIvl = clamp(
+        Math.max(card.scheduled_days + 1, nextInterval(goodS, requestRetention)),
+        1,
+        MAXIMUM_INTERVAL
+      );
       let ivl = nextInterval(s, requestRetention);
       if (rating === 2) {
-        ivl = Math.max(1, Math.min(ivl, Math.round(card.scheduled_days * 1.2) || 1));
+        const hardCap = Math.max(1, Math.min(goodIvl - 1, Math.round(card.scheduled_days * 1.2) || 1));
+        ivl = clamp(Math.min(ivl, hardCap), 1, MAXIMUM_INTERVAL);
+      } else if (rating === 3) {
+        ivl = goodIvl;
       } else if (rating === 4) {
-        ivl = Math.max(ivl + 1, Math.round(ivl * 1.15));
+        ivl = clamp(Math.max(goodIvl + 1, ivl), 1, MAXIMUM_INTERVAL);
       }
       next.state = "Review";
       next.scheduled_days = ivl;
@@ -340,7 +357,8 @@ export function previewFsrsRatings(
     return {
       rating,
       label: labels[rating],
-      intervalLabel: formatInterval(res.intervalMinutes),
+      intervalLabel:
+        rating === 1 ? "This session" : formatInterval(res.intervalMinutes),
       card: res.card,
     };
   });

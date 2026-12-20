@@ -8,6 +8,7 @@ import {
   Layers,
   Loader2,
   Menu,
+  MessageCircle,
   Network,
   Pencil,
   Plus,
@@ -17,9 +18,17 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { aiReviewCards, autofillWord, DEFAULT_DECK_NAME, exportApkg } from "./api";
+import {
+  aiReviewCards,
+  autofillWord,
+  DEFAULT_DECK_NAME,
+  exportApkg,
+  organizeMindmapGraphApi,
+  type MindmapSynthesizeResponse,
+} from "./api";
 import { CardInspectorSheet } from "./components/CardInspectorSheet";
 import { CardRow } from "./components/CardRow";
+import { ConversationWorkspace } from "./components/ConversationWorkspace";
 import { GrammarWorkspace } from "./components/GrammarWorkspace";
 import { HowToUseModal } from "./components/HowToUseModal";
 import { MyMindmapWorkspace } from "./components/MyMindmapWorkspace";
@@ -28,7 +37,9 @@ import { SettingsModal } from "./components/SettingsModal";
 import { isFsrsCardDue, type FsrsRating } from "./fsrs";
 import {
   loadMyMindmap,
+  nextMindmapNodeId,
   saveMyMindmap,
+  type MyMindmapNode,
   type MyMindmapState,
 } from "./mindmapStore";
 import {
@@ -46,7 +57,7 @@ import {
 } from "./practiceStore";
 import type { AiSettings, CardDirection, VocabCard } from "./types";
 
-type ActiveTab = "cards" | "mymap" | "grammar" | "practice";
+type ActiveTab = "cards" | "conversation" | "mymap" | "grammar" | "practice";
 
 const CJK_RE = /[\u4e00-\u9fff]/;
 const DECK_STORAGE_KEY = "kuai-vocab:deck-name";
@@ -279,6 +290,78 @@ export default function App() {
     setFocusPracticeId(nodeId);
     setActiveTab("practice");
   }, []);
+
+  const handleCreateMindmapNode = useCallback(
+    async (synth: MindmapSynthesizeResponse, alsoAddToPractice: boolean) => {
+      const now = new Date().toISOString();
+      let createdId = 20001;
+      let nextNodesSnapshot: MyMindmapNode[] = [];
+      setMyMindmap((prev) => {
+        createdId = nextMindmapNodeId(prev);
+        const newNode: MyMindmapNode = {
+          id: createdId,
+          title: synth.title,
+          pattern: synth.pattern,
+          intent: synth.intent,
+          summary: synth.summary,
+          how_to_use: synth.how_to_use,
+          examples: synth.examples,
+          linked_grammar_ids: synth.linked_grammar_ids,
+          group_id: prev.groups[0]?.id || "core-topics",
+          createdAt: now,
+          updatedAt: now,
+        };
+        nextNodesSnapshot = [...prev.nodes, newNode];
+        const fallbackGroups =
+          prev.groups.length > 0
+            ? prev.groups
+            : [
+                {
+                  id: "core-topics",
+                  name: "My Topics",
+                  description: "Your personal Chinese map.",
+                  color: "#0071e3",
+                },
+              ];
+        return {
+          ...prev,
+          nodes: nextNodesSnapshot,
+          groups: fallbackGroups,
+        };
+      });
+
+      if (alsoAddToPractice) {
+        setPracticeDeck((prev) => addGrammarToPractice(prev, createdId));
+      }
+
+      if (aiSettings.apiKey.trim() && nextNodesSnapshot.length >= 1) {
+        try {
+          const res = await organizeMindmapGraphApi(
+            nextNodesSnapshot.map((n) => ({
+              id: n.id,
+              title: n.title,
+              pattern: n.pattern,
+              intent: n.intent,
+            })),
+            aiSettings
+          );
+          setMyMindmap((prev) => ({
+            ...prev,
+            nodes: prev.nodes.map((n) => ({
+              ...n,
+              group_id:
+                res.node_groups[String(n.id)] || res.groups[0]?.id || n.group_id,
+            })),
+            groups: res.groups,
+            edges: res.edges,
+          }));
+        } catch {
+          // keep fallback grouping if organizer call fails
+        }
+      }
+    },
+    [aiSettings]
+  );
 
   const practiceDueCount = useMemo(() => {
     const now = new Date();
@@ -591,6 +674,15 @@ export default function App() {
 
           <button
             type="button"
+            className={`sidebar-item pressable${activeTab === "conversation" ? " active" : ""}`}
+            onClick={() => setActiveTab("conversation")}
+          >
+            <MessageCircle size={16} strokeWidth={2} />
+            <span>Conversation Mode</span>
+          </button>
+
+          <button
+            type="button"
             className={`sidebar-item pressable${activeTab === "mymap" ? " active" : ""}`}
             onClick={() => setActiveTab("mymap")}
           >
@@ -691,6 +783,17 @@ export default function App() {
                   {cards.length > 0 && (
                     <span className="sidebar-badge">{cards.length}</span>
                   )}
+                </button>
+                <button
+                  type="button"
+                  className={`sidebar-item pressable${activeTab === "conversation" ? " active" : ""}`}
+                  onClick={() => {
+                    setActiveTab("conversation");
+                    setMobileNavOpen(false);
+                  }}
+                >
+                  <MessageCircle size={16} strokeWidth={2} />
+                  <span>Conversation Mode</span>
                 </button>
                 <button
                   type="button"
@@ -840,6 +943,13 @@ export default function App() {
               )}
             </AnimatePresence>
           </div>
+          ) : activeTab === "conversation" ? (
+            <div className="grammar-header-crumb">
+              <span className="deck-dot" />
+              <span>Bilingual Chat</span>
+              <ChevronRight size={13} style={{ opacity: 0.45 }} />
+              <strong>Conversation Mode</strong>
+            </div>
           ) : activeTab === "mymap" ? (
             <div className="grammar-header-crumb">
               <span className="deck-dot" />
@@ -906,7 +1016,16 @@ export default function App() {
         </div>
       </header>
 
-      {activeTab === "mymap" ? (
+      {activeTab === "conversation" ? (
+        <ConversationWorkspace
+          mindmap={myMindmap}
+          practiceCards={practiceDeck.cards}
+          aiSettings={aiSettings}
+          onCreateMindmapNode={handleCreateMindmapNode}
+          onTogglePractice={handleTogglePractice}
+          onOpenSettings={() => setSettingsOpen(true)}
+        />
+      ) : activeTab === "mymap" ? (
         <main className="workspace-stage wide">
           <MyMindmapWorkspace
             mindmap={myMindmap}
@@ -915,7 +1034,7 @@ export default function App() {
             onChangeMindmap={setMyMindmap}
             onTogglePractice={handleTogglePractice}
             onPracticeNodeNow={handlePracticeNodeNow}
-            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenConversation={() => setActiveTab("conversation")}
           />
         </main>
       ) : activeTab === "grammar" ? (

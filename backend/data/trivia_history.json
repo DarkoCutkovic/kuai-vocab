@@ -4,7 +4,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which dynasty is the earliest Chinese dynasty with extensive contemporary written records, notably inscribed on oracle bones (甲骨文)?",
-    "options": ["Shang Dynasty", "Xia Dynasty", "Zhou Dynasty", "Qin Dynasty"],
+    "options": [
+      "Shang Dynasty",
+      "Xia Dynasty",
+      "Zhou Dynasty",
+      "Qin Dynasty"
+    ],
     "correct_index": 0,
     "fact": "The Shang Dynasty (c. 1600–1046 BCE) left thousands of divination inscriptions on ox scapulae and turtle plastrons discovered at Anyang."
   },
@@ -13,7 +18,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which political concept did the Zhou Dynasty introduce to justify overthrowing the Shang Dynasty?",
-    "options": ["Legalism", "Mandate of Heaven (天命)", "Five Elements", "Tributary System"],
+    "options": [
+      "Legalism",
+      "Mandate of Heaven",
+      "Five Elements",
+      "Tributary System"
+    ],
     "correct_index": 1,
     "fact": "The Mandate of Heaven held that heaven bestowed the right to rule based on virtue and could withdraw it from corrupt rulers."
   },
@@ -22,7 +32,12 @@
     "type": "trivia",
     "category": "History",
     "question": "At which decisive 1046 BCE battle did King Wu of Zhou defeat King Zhou of Shang?",
-    "options": ["Battle of Julu", "Battle of Guandu", "Battle of Muye (牧野之战)", "Battle of Gaixia"],
+    "options": [
+      "Battle of Julu",
+      "Battle of Guandu",
+      "Battle of Muye",
+      "Battle of Gaixia"
+    ],
     "correct_index": 2,
     "fact": "The Battle of Muye ended Shang rule when many Shang troops defected to King Wu of Zhou."
   },
@@ -31,7 +46,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which major irrigation project in Sichuan, built around 256 BCE under Qin governor Li Bing, still functions today?",
-    "options": ["Turpan Karez", "Zhengguo Canal", "Lingqu Canal", "Dujiangyan (都江堰)"],
+    "options": [
+      "Turpan Karez",
+      "Zhengguo Canal",
+      "Lingqu Canal",
+      "Dujiangyan"
+    ],
     "correct_index": 3,
     "fact": "Dujiangyan diverts Min River floodwaters without blocking the river with a dam, turning the Chengdu Plain into fertile farmland."
   },
@@ -40,7 +60,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which bloody 260 BCE victory gave the state of Qin decisive dominance over the state of Zhao during the Warring States period?",
-    "options": ["Battle of Changping (长平之战)", "Battle of Red Cliffs", "Battle of Fei River", "Battle of Baideng"],
+    "options": [
+      "Battle of Changping",
+      "Battle of Red Cliffs",
+      "Battle of Fei River",
+      "Battle of Baideng"
+    ],
     "correct_index": 0,
     "fact": "At Changping, Qin general Bai Qi encircled and defeated the Zhao army, reportedly executing hundreds of thousands of captured soldiers."
   },
@@ -49,7 +74,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who became the first emperor of a unified China in 221 BCE, taking the title Qin Shi Huang (秦始皇)?",
-    "options": ["Liu Bang", "Ying Zheng", "Xiang Yu", "Shang Yang"],
+    "options": [
+      "Liu Bang",
+      "Ying Zheng",
+      "Xiang Yu",
+      "Shang Yang"
+    ],
     "correct_index": 1,
     "fact": "Ying Zheng, king of Qin, conquered the last six rival states and adopted the new title Huangdi, meaning First Emperor."
   },
@@ -58,7 +88,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which philosophical school guided the strict laws, standardized administration, and harsh punishments of the Qin Dynasty?",
-    "options": ["Mohism", "Daoism", "Legalism (法家)", "Confucianism"],
+    "options": [
+      "Mohism",
+      "Daoism",
+      "Legalism",
+      "Confucianism"
+    ],
     "correct_index": 2,
     "fact": "Legalist thinkers such as Shang Yang and Han Feizi emphasized centralized state power, uniform laws, and rewards and punishments."
   },
@@ -67,7 +102,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who was the Qin Dynasty chief minister credited with standardizing Chinese script into Small Seal Script (小篆)?",
-    "options": ["Zhao Gao", "Meng Tian", "Lu Buwei", "Li Si (李斯)"],
+    "options": [
+      "Zhao Gao",
+      "Meng Tian",
+      "Lu Buwei",
+      "Li Si"
+    ],
     "correct_index": 3,
     "fact": "Li Si oversaw the standardization of writing, currency, weights, and measures across the newly unified Qin empire."
   },
@@ -76,7 +116,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who led the first major peasant uprising against the Qin Dynasty in 209 BCE, famously asking 'Are kings and nobles born to their rank?'",
-    "options": ["Chen Sheng and Wu Guang", "Zhang Jue and Zhang Bao", "Huang Chao and Zhu Wen", "Li Zicheng and Zhang Xianzhong"],
+    "options": [
+      "Chen Sheng and Wu Guang",
+      "Zhang Jue and Zhang Bao",
+      "Huang Chao and Zhu Wen",
+      "Li Zicheng and Zhang Xianzhong"
+    ],
     "correct_index": 0,
     "fact": "Delayed by heavy rain and facing execution under harsh Qin law, Chen Sheng and Wu Guang sparked the Dazexiang Uprising."
   },
@@ -85,7 +130,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who defeated rival warlord Xiang Yu in 202 BCE to establish the Han Dynasty?",
-    "options": ["Han Xin", "Liu Bang (刘邦)", "Cao Cao", "Sima Yan"],
+    "options": [
+      "Han Xin",
+      "Liu Bang",
+      "Cao Cao",
+      "Sima Yan"
+    ],
     "correct_index": 1,
     "fact": "Liu Bang, known posthumously as Emperor Gaozu of Han, unified China after the Chu–Han Contention."
   },
@@ -94,7 +144,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Han Dynasty envoy traveled westward in the 2nd century BCE and opened early diplomatic and trade links along the Silk Road?",
-    "options": ["Ban Chao", "Gan Ying", "Zhang Qian (张骞)", "Zheng He"],
+    "options": [
+      "Ban Chao",
+      "Gan Ying",
+      "Zhang Qian",
+      "Zheng He"
+    ],
     "correct_index": 2,
     "fact": "Sent by Emperor Wu of Han to seek an alliance with the Yuezhi, Zhang Qian returned with vital intelligence on Central Asia."
   },
@@ -103,7 +158,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which monumental work of Chinese historiography was written by Sima Qian (司马迁) during the Western Han Dynasty?",
-    "options": ["Book of Han (汉书)", "Zizhi Tongjian (资治通鉴)", "Spring and Autumn Annals (春秋)", "Records of the Grand Historian (史记)"],
+    "options": [
+      "Book of Han (汉书)",
+      "Zizhi Tongjian (资治通鉴)",
+      "Spring and Autumn Annals (春秋)",
+      "Records of the Grand Historian (史记)"
+    ],
     "correct_index": 3,
     "fact": "Sima Qian's Shiji chronicled Chinese history from the legendary Yellow Emperor down to the reign of Emperor Wu of Han."
   },
@@ -112,7 +172,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Han Dynasty emperor elevated Confucianism as state orthodoxy and established the Imperial Academy (太学)?",
-    "options": ["Emperor Wu of Han (汉武帝)", "Emperor Wen of Han", "Emperor Guangwu of Han", "Emperor Xian of Han"],
+    "options": [
+      "Emperor Wu of Han",
+      "Emperor Wen of Han",
+      "Emperor Guangwu of Han",
+      "Emperor Xian of Han"
+    ],
     "correct_index": 0,
     "fact": "Emperor Wu (r. 141–87 BCE) adopted scholar Dong Zhongshu's proposals to make Confucian classics central to official education."
   },
@@ -121,7 +186,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who briefly interrupted Han rule by founding the short-lived Xin Dynasty (新朝) from 9 to 23 CE?",
-    "options": ["Dong Zhuo", "Wang Mang (王莽)", "Yuan Shao", "Liu Xiu"],
+    "options": [
+      "Dong Zhuo",
+      "Wang Mang",
+      "Yuan Shao",
+      "Liu Xiu"
+    ],
     "correct_index": 1,
     "fact": "Wang Mang, a former regent, usurped the Western Han throne and attempted sweeping land and currency reforms before being overthrown."
   },
@@ -130,7 +200,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Eastern Han official is traditionally credited with improving and standardizing papermaking around 105 CE?",
-    "options": ["Bi Sheng", "Shen Kuo", "Cai Lun (蔡伦)", "Zhang Heng"],
+    "options": [
+      "Bi Sheng",
+      "Shen Kuo",
+      "Cai Lun",
+      "Zhang Heng"
+    ],
     "correct_index": 2,
     "fact": "Cai Lun refined papermaking using mulberry bark, hemp waste, old rags, and fishnets, making paper practical for widespread writing."
   },
@@ -139,7 +214,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What scientific instrument did Eastern Han polymath Zhang Heng (张衡) invent in 132 CE?",
-    "options": ["Magnetic compass", "Water-powered astronomical clock", "Movable-type press", "Seismoscope (地动仪)"],
+    "options": [
+      "Magnetic compass",
+      "Water-powered astronomical clock",
+      "Movable-type press",
+      "Seismoscope"
+    ],
     "correct_index": 3,
     "fact": "Zhang Heng's bronze vessel used an internal pendulum mechanism to drop a ball indicating the direction of distant earthquakes."
   },
@@ -148,7 +228,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What color turbans gave their name to the massive Daoist-inspired peasant rebellion that weakened the Eastern Han in 184 CE?",
-    "options": ["Yellow (黄巾起义)", "Red", "White", "Black"],
+    "options": [
+      "Yellow",
+      "Red",
+      "White",
+      "Black"
+    ],
     "correct_index": 0,
     "fact": "Led by Zhang Jue and his brothers, the Yellow Turban Rebellion forced the Han court to rely on regional warlords who later carved up the empire."
   },
@@ -157,7 +242,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 208 CE naval battle on the Yangtze River thwarted Cao Cao's southern campaign and set the stage for the Three Kingdoms?",
-    "options": ["Battle of Guandu", "Battle of Red Cliffs (赤壁之战)", "Battle of Yiling", "Battle of Hefei"],
+    "options": [
+      "Battle of Guandu",
+      "Battle of Red Cliffs",
+      "Battle of Yiling",
+      "Battle of Hefei"
+    ],
     "correct_index": 1,
     "fact": "Allied forces under Sun Quan and Liu Bei used fire ships to destroy Cao Cao's fleet at Red Cliffs."
   },
@@ -166,7 +256,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which three states competed for supremacy during China's Three Kingdoms period (220–280 CE)?",
-    "options": ["Qi, Chu, and Yan", "Qin, Han, and Tang", "Wei, Shu, and Wu (魏蜀吴)", "Liao, Jin, and Xia"],
+    "options": [
+      "Qi, Chu, and Yan",
+      "Qin, Han, and Tang",
+      "Wei, Shu, and Wu",
+      "Liao, Jin, and Xia"
+    ],
     "correct_index": 2,
     "fact": "Cao Wei in the north, Shu Han in the southwest, and Eastern Wu in the southeast formed the Three Kingdoms."
   },
@@ -175,7 +270,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which renowned strategist served Liu Bei and Shu Han as chancellor and became an emblem of wisdom in Chinese culture?",
-    "options": ["Sima Yi", "Zhou Yu", "Lu Xun", "Zhuge Liang (诸葛亮)"],
+    "options": [
+      "Sima Yi",
+      "Zhou Yu",
+      "Lu Xun",
+      "Zhuge Liang"
+    ],
     "correct_index": 3,
     "fact": "Zhuge Liang administered Shu Han effectively and led multiple northern expeditions against Cao Wei before dying at Wuzhang Plains."
   },
@@ -184,7 +284,12 @@
     "type": "trivia",
     "category": "History",
     "question": "In the 383 CE Battle of Fei River (淝水之战), which southern dynasty defeated a vastly larger Former Qin invasion force?",
-    "options": ["Eastern Jin (东晋)", "Liu Song", "Southern Qi", "Eastern Wu"],
+    "options": [
+      "Eastern Jin",
+      "Liu Song",
+      "Southern Qi",
+      "Eastern Wu"
+    ],
     "correct_index": 0,
     "fact": "Eastern Jin commanders Xie An and Xie Xuan routed Fu Jian's Former Qin army, preserving southern Chinese independence."
   },
@@ -193,7 +298,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Buddhist monk traveled overland from Chang'an to India in 399 CE and returned by sea with Sanskrit scriptures?",
-    "options": ["Xuanzang", "Faxian (法显)", "Yijing", "Kumarajiva"],
+    "options": [
+      "Xuanzang",
+      "Faxian",
+      "Yijing",
+      "Kumarajiva"
+    ],
     "correct_index": 1,
     "fact": "Faxian documented his 15-year pilgrimage through Central Asia, India, and Sri Lanka in 'A Record of Buddhistic Kingdoms'."
   },
@@ -202,7 +312,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 5th-century Northern Wei ruler moved the capital to Luoyang and mandated Sinicization policies among the Xianbei elite?",
-    "options": ["Emperor Wu of Liang", "Emperor Wen of Sui", "Emperor Xiaowen (北魏孝文帝)", "Emperor Taizu of Song"],
+    "options": [
+      "Emperor Wu of Liang",
+      "Emperor Wen of Sui",
+      "Emperor Xiaowen",
+      "Emperor Taizu of Song"
+    ],
     "correct_index": 2,
     "fact": "Emperor Xiaowen adopted Chinese surnames, court dress, and language at Luoyang to integrate Xianbei and Han elites."
   },
@@ -211,7 +326,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which short-lived dynasty reunified China in 589 CE after centuries of division during the Northern and Southern Dynasties?",
-    "options": ["Tang Dynasty", "Jin Dynasty", "Song Dynasty", "Sui Dynasty (隋朝)"],
+    "options": [
+      "Tang Dynasty",
+      "Jin Dynasty",
+      "Song Dynasty",
+      "Sui Dynasty"
+    ],
     "correct_index": 3,
     "fact": "Emperor Wen of Sui (Yang Jian) unified northern and southern China, laid the basis for the imperial examination system, and began major canal works."
   },
@@ -220,7 +340,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which massive infrastructure network connected the Yellow River and Yangtze River basins under Emperor Yang of Sui?",
-    "options": ["Grand Canal (京杭大运河)", "Silk Road Post System", "Dujiangyan Levee", "Karez Aqueduct"],
+    "options": [
+      "Grand Canal",
+      "Silk Road Post System",
+      "Dujiangyan Levee",
+      "Karez Aqueduct"
+    ],
     "correct_index": 0,
     "fact": "The Sui Grand Canal linked northern capitals with the rich agricultural south, transforming Chinese logistics and trade for over a millennium."
   },
@@ -229,7 +354,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What was the cosmopolitan western capital of the Tang Dynasty, then one of the largest cities in the world?",
-    "options": ["Kaifeng", "Chang'an (长安)", "Nanjing", "Hangzhou"],
+    "options": [
+      "Kaifeng",
+      "Chang'an",
+      "Nanjing",
+      "Hangzhou"
+    ],
     "correct_index": 1,
     "fact": "Chang'an (modern Xi'an) served as the eastern terminus of the Silk Road and housed merchants, monks, and diplomats from across Eurasia."
   },
@@ -238,7 +368,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Tang Dynasty emperor's reign (626–649) is celebrated as the 'Reign of Zhenguan' (贞观之治) for good governance?",
-    "options": ["Emperor Gaozu of Tang", "Emperor Xuanzong of Tang", "Emperor Taizong of Tang (唐太宗)", "Emperor Xianzong of Tang"],
+    "options": [
+      "Emperor Gaozu of Tang",
+      "Emperor Xuanzong of Tang",
+      "Emperor Taizong of Tang",
+      "Emperor Xianzong of Tang"
+    ],
     "correct_index": 2,
     "fact": "Li Shimin, Emperor Taizong, heeded candid advisors like Wei Zheng and expanded Tang influence across Central Asia."
   },
@@ -247,7 +382,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who is the only woman in Chinese history to rule in her own right as Emperor (Huangdi), founding the Zhou Dynasty (690–705)?",
-    "options": ["Empress Dowager Cixi", "Empress Lü", "Princess Taiping", "Wu Zetian (武则天)"],
+    "options": [
+      "Empress Dowager Cixi",
+      "Empress Lü",
+      "Princess Taiping",
+      "Wu Zetian"
+    ],
     "correct_index": 3,
     "fact": "Wu Zetian rose from Tang consort to empress dowager and reigned for 15 years as sovereign Emperor, promoting meritocratic exams."
   },
@@ -256,7 +396,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 7th-century Tang monk spent 17 years traveling to India and translated hundreds of Buddhist texts at Chang'an?",
-    "options": ["Xuanzang (玄奘)", "Jianzhen", "Bodhidharma", "Huineng"],
+    "options": [
+      "Xuanzang",
+      "Jianzhen",
+      "Bodhidharma",
+      "Huineng"
+    ],
     "correct_index": 0,
     "fact": "Xuanzang's journey to Nalanda and back inspired the Ming novel 'Journey to the West' and produced the 'Great Tang Records on the Western Regions'."
   },
@@ -265,7 +410,12 @@
     "type": "trivia",
     "category": "History",
     "question": "In the 751 CE Battle of Talas (怛罗斯之战), Tang forces clashed with which rising empire in Central Asia?",
-    "options": ["Byzantine Empire", "Abbasid Caliphate", "Gupta Empire", "Mongol Empire"],
+    "options": [
+      "Byzantine Empire",
+      "Abbasid Caliphate",
+      "Gupta Empire",
+      "Mongol Empire"
+    ],
     "correct_index": 1,
     "fact": "Tang general Gao Xianzhi was defeated at the Talas River by Abbasid forces and their Tibetan and Karluk allies."
   },
@@ -274,7 +424,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which devastating 755–763 uprising severely weakened the Tang Dynasty and forced Emperor Xuanzong to flee Chang'an?",
-    "options": ["Huang Chao Rebellion", "Taiping Rebellion", "An Lushan Rebellion (安史之乱)", "Red Turban Rebellion"],
+    "options": [
+      "Huang Chao Rebellion",
+      "Taiping Rebellion",
+      "An Lushan Rebellion",
+      "Red Turban Rebellion"
+    ],
     "correct_index": 2,
     "fact": "Led by frontier general An Lushan and later Shi Siming, the eight-year civil war fractured central Tang authority."
   },
@@ -283,7 +438,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which desert oasis town in Gansu is famous for the Mogao Caves (莫高窟), a major Silk Road treasury of Buddhist art and manuscripts?",
-    "options": ["Turpan", "Kashgar", "Lanzhou", "Dunhuang (敦煌)"],
+    "options": [
+      "Turpan",
+      "Kashgar",
+      "Lanzhou",
+      "Dunhuang"
+    ],
     "correct_index": 3,
     "fact": "Dunhuang's Mogao Caves preserved centuries of murals, sculptures, and the sealed 'Library Cave' texts discovered around 1900."
   },
@@ -292,7 +452,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What period of fragmentation (907–960 CE) separated the fall of the Tang Dynasty from the founding of the Song Dynasty?",
-    "options": ["Five Dynasties and Ten Kingdoms (五代十国)", "Sixteen Kingdoms", "Spring and Autumn Period", "Warring States Period"],
+    "options": [
+      "Five Dynasties and Ten Kingdoms",
+      "Sixteen Kingdoms",
+      "Spring and Autumn Period",
+      "Warring States Period"
+    ],
     "correct_index": 0,
     "fact": "Five short-lived dynasties succeeded one another in northern China while ten regional kingdoms emerged mostly in the south."
   },
@@ -301,7 +466,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who founded the Song Dynasty in 960 CE after his troops draped an imperial yellow robe over him at Chenqiao?",
-    "options": ["Zhao Gou", "Zhao Kuangyin (赵匡胤)", "Zhu Wen", "Li Yu"],
+    "options": [
+      "Zhao Gou",
+      "Zhao Kuangyin",
+      "Zhu Wen",
+      "Li Yu"
+    ],
     "correct_index": 1,
     "fact": "Zhao Kuangyin became Emperor Taizu of Song and famously persuaded his generals to retire peacefully over wine."
   },
@@ -310,7 +480,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 1004 CE treaty secured over a century of peace between the Northern Song and the Khitan Liao Dynasty in exchange for annual silver and silk?",
-    "options": ["Treaty of Shaoxing", "Treaty of Nerchinsk", "Chanyuan Treaty (澶渊之盟)", "Treaty of Nanjing"],
+    "options": [
+      "Treaty of Shaoxing",
+      "Treaty of Nerchinsk",
+      "Chanyuan Treaty",
+      "Treaty of Nanjing"
+    ],
     "correct_index": 2,
     "fact": "Under the Chanyuan Treaty, Song paid annual tributes to Liao, which proved cheaper than prolonged warfare."
   },
@@ -319,7 +494,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Northern Song artisan invented ceramic movable-type printing (活字印刷术) in the 1040s?",
-    "options": ["Shen Kuo", "Su Song", "Guo Shoujing", "Bi Sheng (毕昇)"],
+    "options": [
+      "Shen Kuo",
+      "Su Song",
+      "Guo Shoujing",
+      "Bi Sheng"
+    ],
     "correct_index": 3,
     "fact": "Bi Sheng carved individual characters into clay blocks and baked them, as documented in Shen Kuo's 'Dream Pool Essays'."
   },
@@ -328,7 +508,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What world-first financial innovation emerged in Sichuan during the Northern Song Dynasty under the name Jiaozi (交子)?",
-    "options": ["Paper currency", "Joint-stock shipping bonds", "Gold-backed silver ingots", "Postal money stamps"],
+    "options": [
+      "Paper currency",
+      "Joint-stock shipping bonds",
+      "Gold-backed silver ingots",
+      "Postal money stamps"
+    ],
     "correct_index": 0,
     "fact": "Initially issued by merchants as deposit receipts for heavy iron coins, Jiaozi became the world's first government-issued paper money."
   },
@@ -337,7 +522,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 11th-century Song chancellor launched the controversial 'New Policies' (熙宁变法) to reform taxation, credit, and military recruitment?",
-    "options": ["Sima Guang", "Wang Anshi (王安石)", "Ouyang Xiu", "Fan Zhongyan"],
+    "options": [
+      "Sima Guang",
+      "Wang Anshi",
+      "Ouyang Xiu",
+      "Fan Zhongyan"
+    ],
     "correct_index": 1,
     "fact": "Wang Anshi's reforms aimed to strengthen state finances and curb big landlords, sparking fierce factional opposition led by Sima Guang."
   },
@@ -346,7 +536,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 1127 disaster forced the Song court to flee south to Hangzhou after Jurchen Jin forces captured Kaifeng and two emperors?",
-    "options": ["An Lushan Crisis", "Tumu Crisis", "Jingkang Incident (靖康之变)", "Xuanwu Gate Incident"],
+    "options": [
+      "An Lushan Crisis",
+      "Tumu Crisis",
+      "Jingkang Incident",
+      "Xuanwu Gate Incident"
+    ],
     "correct_index": 2,
     "fact": "During the Jingkang Incident, Jin armies abducted Emperors Huizong and Qinzong, marking the end of the Northern Song."
   },
@@ -355,7 +550,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Southern Song general became a symbol of loyalty for fighting the Jurchen Jin before being executed by the court in 1142?",
-    "options": ["Han Shizhong", "Wen Tianxiang", "Qi Jiguang", "Yue Fei (岳飞)"],
+    "options": [
+      "Han Shizhong",
+      "Wen Tianxiang",
+      "Qi Jiguang",
+      "Yue Fei"
+    ],
     "correct_index": 3,
     "fact": "Yue Fei won major victories against Jin forces before Chancellor Qin Hui recalled and executed him to conclude the Peace of Shaoxing."
   },
@@ -364,7 +564,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which massive 11th-century chronological history of China was compiled by Song statesman and historian Sima Guang?",
-    "options": ["Zizhi Tongjian (资治通鉴)", "Wenxian Tongkao", "Yongle Encyclopedia", "Twenty-Four Histories"],
+    "options": [
+      "Zizhi Tongjian",
+      "Wenxian Tongkao",
+      "Yongle Encyclopedia",
+      "Twenty-Four Histories"
+    ],
     "correct_index": 0,
     "fact": "Finished in 1084, 'Comprehensive Mirror in Aid of Governance' covers Chinese history from 403 BCE to 959 CE."
   },
@@ -373,7 +578,12 @@
     "type": "trivia",
     "category": "History",
     "question": "At which 1279 naval battle did Mongol Yuan forces destroy the last remnant of the Southern Song Dynasty?",
-    "options": ["Battle of Xiangyang", "Battle of Yamen (崖门海战)", "Battle of Poyang Lake", "Battle of Caishi"],
+    "options": [
+      "Battle of Xiangyang",
+      "Battle of Yamen",
+      "Battle of Poyang Lake",
+      "Battle of Caishi"
+    ],
     "correct_index": 1,
     "fact": "At Yamen off the Guangdong coast, Song minister Lu Xiufu jumped into the sea carrying the young Song emperor to avoid capture."
   },
@@ -382,7 +592,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who founded the Yuan Dynasty (元朝) and established its capital at Dadu (modern Beijing)?",
-    "options": ["Genghis Khan", "Ogedei Khan", "Kublai Khan (忽必烈)", "Möngke Khan"],
+    "options": [
+      "Genghis Khan",
+      "Ogedei Khan",
+      "Kublai Khan",
+      "Möngke Khan"
+    ],
     "correct_index": 2,
     "fact": "Kublai Khan, grandson of Genghis Khan, proclaimed the Yuan Dynasty in 1271 and completed the conquest of the Southern Song in 1279."
   },
@@ -391,7 +606,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Venetian traveler claimed to have served Kublai Khan for 17 years and described Yuan China to medieval Europe?",
-    "options": ["Ibn Battuta", "Matteo Ricci", "Giovanni da Pian del Carpine", "Marco Polo"],
+    "options": [
+      "Ibn Battuta",
+      "Matteo Ricci",
+      "Giovanni da Pian del Carpine",
+      "Marco Polo"
+    ],
     "correct_index": 3,
     "fact": "Marco Polo's accounts of Dadu, paper money, coal, and Hangzhou ('Quinsai') fascinated Europeans for centuries."
   },
@@ -400,7 +620,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 14th-century rebellion helped topple the Yuan Dynasty and paved the way for Zhu Yuanzhang to found the Ming Dynasty?",
-    "options": ["Red Turban Rebellion (红巾军起义)", "Yellow Turban Rebellion", "White Lotus Rebellion", "Boxer Rebellion"],
+    "options": [
+      "Red Turban Rebellion",
+      "Yellow Turban Rebellion",
+      "White Lotus Rebellion",
+      "Boxer Rebellion"
+    ],
     "correct_index": 0,
     "fact": "Sparked by famine, Yellow River floods, and harsh corvée labor, the Red Turban rebels fractured Mongol control across China."
   },
@@ -409,7 +634,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What humble background did Ming Dynasty founder Zhu Yuanzhang (朱元璋) rise from before becoming the Hongwu Emperor?",
-    "options": ["Imperial scholar-official", "Impoverished peasant and Buddhist novice", "Maritime silk merchant", "Hereditary cavalry commander"],
+    "options": [
+      "Imperial scholar-official",
+      "Impoverished peasant and Buddhist novice",
+      "Maritime silk merchant",
+      "Hereditary cavalry commander"
+    ],
     "correct_index": 1,
     "fact": "Orphaned by famine and plague, Zhu Yuanzhang begged as a novice monk before joining the Red Turbans and unifying China in 1368."
   },
@@ -418,7 +648,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Ming emperor moved the capital from Nanjing to Beijing and ordered the construction of the Forbidden City (紫禁城)?",
-    "options": ["Hongwu Emperor", "Wanli Emperor", "Yongle Emperor (永乐帝)", "Chongzhen Emperor"],
+    "options": [
+      "Hongwu Emperor",
+      "Wanli Emperor",
+      "Yongle Emperor",
+      "Chongzhen Emperor"
+    ],
     "correct_index": 2,
     "fact": "Zhu Di, the Yongle Emperor, usurped the throne from his nephew, rebuilt Beijing, and compiled the massive Yongle Encyclopedia."
   },
@@ -427,7 +662,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Between 1405 and 1433, which Ming admiral led seven vast 'Treasure Fleet' voyages across the Indian Ocean as far as East Africa?",
-    "options": ["Qi Jiguang", "Zheng Chenggong", "Shi Lang", "Zheng He (郑和)"],
+    "options": [
+      "Qi Jiguang",
+      "Zheng Chenggong",
+      "Shi Lang",
+      "Zheng He"
+    ],
     "correct_index": 3,
     "fact": "Zheng He commanded hundreds of ships and tens of thousands of sailors to project Ming prestige and conduct tributary diplomacy."
   },
@@ -436,7 +676,12 @@
     "type": "trivia",
     "category": "History",
     "question": "In the 1449 Tumu Crisis (土木堡之变), Oirat Mongol forces defeated a Ming army and captured which reigning emperor?",
-    "options": ["Emperor Yingzong (明英宗)", "Hongxi Emperor", "Jiajing Emperor", "Tianqi Emperor"],
+    "options": [
+      "Emperor Yingzong",
+      "Hongxi Emperor",
+      "Jiajing Emperor",
+      "Tianqi Emperor"
+    ],
     "correct_index": 0,
     "fact": "Led poorly by eunuch Wang Zhen, the Ming campaign collapsed at Tumu Fortress, prompting Beijing to enthrone Yingzong's brother while defending the capital."
   },
@@ -445,7 +690,12 @@
     "type": "trivia",
     "category": "History",
     "question": "During which dynasty was most of the surviving brick-and-stone Great Wall (长城) near Beijing built?",
-    "options": ["Qin Dynasty", "Ming Dynasty", "Han Dynasty", "Tang Dynasty"],
+    "options": [
+      "Qin Dynasty",
+      "Ming Dynasty",
+      "Han Dynasty",
+      "Tang Dynasty"
+    ],
     "correct_index": 1,
     "fact": "While earlier states built rammed-earth walls, the Ming Dynasty constructed the stone-faced fortifications visible at Badaling and Mutianyu."
   },
@@ -454,7 +704,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 16th-century Ming general became famous for defeating Wokou (coastal pirate) raiders using innovative small-unit tactics?",
-    "options": ["Yuan Chonghuan", "Zuo Zongtang", "Qi Jiguang (戚继光)", "Li Hongzhang"],
+    "options": [
+      "Yuan Chonghuan",
+      "Zuo Zongtang",
+      "Qi Jiguang",
+      "Li Hongzhang"
+    ],
     "correct_index": 2,
     "fact": "Qi Jiguang trained disciplined local militias and created the Mandarin Duck formation to counter agile pirate blades."
   },
@@ -463,7 +718,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 16th-century Italian Jesuit arrived in Ming China, learned classical Chinese, and collaborated with Xu Guangqi on translating Euclid?",
-    "options": ["Giuseppe Castiglione", "Johann Adam Schall von Bell", "Ferdinand Verbiest", "Matteo Ricci (利玛窦)"],
+    "options": [
+      "Giuseppe Castiglione",
+      "Johann Adam Schall von Bell",
+      "Ferdinand Verbiest",
+      "Matteo Ricci"
+    ],
     "correct_index": 3,
     "fact": "Matteo Ricci gained imperial permission to reside in Beijing in 1601 and introduced European cartography, astronomy, and geometry to Ming scholars."
   },
@@ -472,7 +732,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Ming agricultural reform consolidated most land taxes and labor obligations into a single annual silver payment?",
-    "options": ["Single Whip Law (一条鞭法)", "Equal-Field System (均田制)", "Two-Tax System (两税法)", "Green Sprouts Act"],
+    "options": [
+      "Single Whip Law",
+      "Equal-Field System",
+      "Two-Tax System",
+      "Green Sprouts Act"
+    ],
     "correct_index": 0,
     "fact": "Promoted by Grand Secretary Zhang Juzheng, the Single Whip Law accelerated China's shift to a silver-based economy."
   },
@@ -481,7 +746,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which rebel leader captured Beijing in April 1644, prompting the last Ming emperor Chongzhen to hang himself on Jingshan Hill?",
-    "options": ["Zhang Xianzhong", "Li Zicheng (李自成)", "Wu Sangui", "Hong Xiuquan"],
+    "options": [
+      "Zhang Xianzhong",
+      "Li Zicheng",
+      "Wu Sangui",
+      "Hong Xiuquan"
+    ],
     "correct_index": 1,
     "fact": "Li Zicheng proclaimed the Shun Dynasty in Beijing, only to be driven out weeks later when Wu Sangui allied with the Manchus."
   },
@@ -490,7 +760,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Ming border general opened Shanhai Pass (山海关) to Manchu Qing forces in 1644 after Li Zicheng took Beijing?",
-    "options": ["Shi Kefa", "Yuan Chonghuan", "Wu Sangui (吴三桂)", "Zheng Chenggong"],
+    "options": [
+      "Shi Kefa",
+      "Yuan Chonghuan",
+      "Wu Sangui",
+      "Zheng Chenggong"
+    ],
     "correct_index": 2,
     "fact": "Wu Sangui's decision allowed Dorgon's Banner armies to defeat Li Zicheng and enter Beijing, founding Qing rule over China proper."
   },
@@ -499,7 +774,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Ming loyalist commander expelled the Dutch East India Company from Taiwan in 1662?",
-    "options": ["Shi Lang", "Qi Jiguang", "Lin Zexu", "Zheng Chenggong / Koxinga (郑成功)"],
+    "options": [
+      "Shi Lang",
+      "Qi Jiguang",
+      "Lin Zexu",
+      "Zheng Chenggong / Koxinga"
+    ],
     "correct_index": 3,
     "fact": "Zheng Chenggong captured Fort Zeelandia after a nine-month siege and established the Kingdom of Tungning on Taiwan."
   },
@@ -508,7 +788,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which chieftain unified the Jurchen tribes in the early 17th century and organized the Eight Banners (八旗)?",
-    "options": ["Nurhaci (努尔哈赤)", "Hong Taiji", "Dorgon", "Kangxi"],
+    "options": [
+      "Nurhaci",
+      "Hong Taiji",
+      "Dorgon",
+      "Kangxi"
+    ],
     "correct_index": 0,
     "fact": "Nurhaci founded the Later Jin state in 1616 and built the civil-military Eight Banner system that powered the Qing conquest."
   },
@@ -517,7 +802,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 1689 treaty between the Qing Empire and the Tsardom of Russia established China's northern border along the Amur region?",
-    "options": ["Treaty of Aigun", "Treaty of Nerchinsk (尼布楚条约)", "Treaty of Kyakhta", "Treaty of Ili"],
+    "options": [
+      "Treaty of Aigun",
+      "Treaty of Nerchinsk",
+      "Treaty of Kyakhta",
+      "Treaty of Ili"
+    ],
     "correct_index": 1,
     "fact": "Negotiated on equal terms under the Kangxi Emperor, the Treaty of Nerchinsk was China's first formal treaty with a European power."
   },
@@ -526,7 +816,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Qing emperor holds the record as the longest-reigning monarch in Chinese history, ruling for 61 years (1661–1722)?",
-    "options": ["Yongzheng Emperor", "Qianlong Emperor", "Kangxi Emperor (康熙帝)", "Guangxu Emperor"],
+    "options": [
+      "Yongzheng Emperor",
+      "Qianlong Emperor",
+      "Kangxi Emperor",
+      "Guangxu Emperor"
+    ],
     "correct_index": 2,
     "fact": "The Kangxi Emperor suppressed the Revolt of the Three Feudatories, brought Taiwan under Qing rule, and stabilized the empire."
   },
@@ -535,7 +830,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What monumental 18th-century book collection was compiled under the Qianlong Emperor while also censoring anti-Manchu works?",
-    "options": ["Yongle Encyclopedia", "Gujin Tushu Jicheng", "Taiping Yulan", "Siku Quanshu (四库全书)"],
+    "options": [
+      "Yongle Encyclopedia",
+      "Gujin Tushu Jicheng",
+      "Taiping Yulan",
+      "Siku Quanshu"
+    ],
     "correct_index": 3,
     "fact": "The 'Complete Library of the Four Treasuries' gathered over 3,400 works in 36,000 volumes alongside a sweeping literary inquisition."
   },
@@ -544,7 +844,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which British diplomat led a 1793 embassy to the Qianlong Emperor requesting expanded trade and a permanent envoy in Beijing?",
-    "options": ["George Macartney", "Lord Elgin", "Charles Elliot", "Robert Hart"],
+    "options": [
+      "George Macartney",
+      "Lord Elgin",
+      "Charles Elliot",
+      "Robert Hart"
+    ],
     "correct_index": 0,
     "fact": "Lord Macartney famously declined to perform the full kowtow, and Qianlong rejected Britain's trade demands as unnecessary."
   },
@@ -553,7 +858,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Qing official publicly destroyed more than 1,000 tons of confiscated British opium at Humen in 1839?",
-    "options": ["Zeng Guofan", "Lin Zexu (林则徐)", "Li Hongzhang", "Prince Gong"],
+    "options": [
+      "Zeng Guofan",
+      "Lin Zexu",
+      "Li Hongzhang",
+      "Prince Gong"
+    ],
     "correct_index": 1,
     "fact": "Lin Zexu dissolved the seized opium in saltwater trenches with lime, triggering the chain of events leading to the First Opium War."
   },
@@ -562,7 +872,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 1842 agreement ended the First Opium War, ceded Hong Kong Island to Britain, and opened five treaty ports?",
-    "options": ["Treaty of Tianjin", "Convention of Peking", "Treaty of Nanjing (南京条约)", "Treaty of Shimonoseki"],
+    "options": [
+      "Treaty of Tianjin",
+      "Convention of Peking",
+      "Treaty of Nanjing",
+      "Treaty of Shimonoseki"
+    ],
     "correct_index": 2,
     "fact": "Signed aboard HMS Cornwallis, the Treaty of Nanjing ended the Canton System and began China's 'unequal treaties' era."
   },
@@ -571,7 +886,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who proclaimed himself the 'Heavenly King' and led the Taiping Rebellion (1850–1864), one of history's bloodiest civil wars?",
-    "options": ["Zuo Zongtang", "Zhang Zuolin", "Kang Youwei", "Hong Xiuquan (洪秀全)"],
+    "options": [
+      "Zuo Zongtang",
+      "Zhang Zuolin",
+      "Kang Youwei",
+      "Hong Xiuquan"
+    ],
     "correct_index": 3,
     "fact": "After failing the civil service exams and reading Christian tracts, Hong Xiuquan founded the Taiping Heavenly Kingdom with its capital at Nanjing."
   },
@@ -580,7 +900,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Qing statesman raised the Hunan Army (湘军) that played the decisive role in crushing the Taiping Rebellion?",
-    "options": ["Zeng Guofan (曾国藩)", "Lin Zexu", "Tan Sitong", "Yuan Shikai"],
+    "options": [
+      "Zeng Guofan",
+      "Lin Zexu",
+      "Tan Sitong",
+      "Yuan Shikai"
+    ],
     "correct_index": 0,
     "fact": "Zeng Guofan recruited and funded disciplined regional forces loyal to Confucian officers, recapturing Nanjing in 1864."
   },
@@ -589,7 +914,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Beijing imperial garden palace was looted and burned by Anglo-French troops in 1860 during the Second Opium War?",
-    "options": ["Summer Palace (Yiheyuan)", "Old Summer Palace (圆明园)", "Temple of Heaven", "Prince Gong's Mansion"],
+    "options": [
+      "Summer Palace (Yiheyuan)",
+      "Old Summer Palace",
+      "Temple of Heaven",
+      "Prince Gong's Mansion"
+    ],
     "correct_index": 1,
     "fact": "Lord Elgin ordered the destruction of the Yuanmingyuan in retaliation for the arrest and torture of European envoys and prisoners."
   },
@@ -598,7 +928,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What late-Qing reform program (1861–1895) sought to adopt Western ships, arsenals, and industry while preserving Confucian institutions?",
-    "options": ["Hundred Days' Reform", "New Culture Movement", "Self-Strengthening Movement (洋务运动)", "Five-Year Plan"],
+    "options": [
+      "Hundred Days' Reform",
+      "New Culture Movement",
+      "Self-Strengthening Movement",
+      "Five-Year Plan"
+    ],
     "correct_index": 2,
     "fact": "Led by figures like Zeng Guofan, Li Hongzhang, and Zhang Zhidong, the Self-Strengthening Movement built modern shipyards, mines, and telegraphs."
   },
@@ -607,7 +942,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 1895 treaty ended the First Sino-Japanese War, forcing the Qing to recognize Korean independence and cede Taiwan?",
-    "options": ["Boxer Protocol", "Treaty of Portsmouth", "Treaty of Aigun", "Treaty of Shimonoseki (马关条约)"],
+    "options": [
+      "Boxer Protocol",
+      "Treaty of Portsmouth",
+      "Treaty of Aigun",
+      "Treaty of Shimonoseki"
+    ],
     "correct_index": 3,
     "fact": "Negotiated by Li Hongzhang and Ito Hirobumi, the Treaty of Shimonoseki also imposed a huge silver indemnity on China."
   },
@@ -616,7 +956,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who halted the 1898 Hundred Days' Reform (戊戌变法) by staging a palace coup and placing the Guangxu Emperor under house arrest?",
-    "options": ["Empress Dowager Cixi (慈禧太后)", "Yuan Shikai", "Prince Chun", "Ronglu"],
+    "options": [
+      "Empress Dowager Cixi",
+      "Yuan Shikai",
+      "Prince Chun",
+      "Ronglu"
+    ],
     "correct_index": 0,
     "fact": "Empress Dowager Cixi annulled nearly all reform edicts and ordered the execution of six prominent reformers known as the Six Gentlemen."
   },
@@ -625,7 +970,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 1899–1901 anti-foreign, anti-Christian uprising in northern China led to an Eight-Nation Alliance intervention in Beijing?",
-    "options": ["Nian Rebellion", "Boxer Rebellion (义和团运动)", "Dungan Revolt", "Taiping Rebellion"],
+    "options": [
+      "Nian Rebellion",
+      "Boxer Rebellion",
+      "Dungan Revolt",
+      "Taiping Rebellion"
+    ],
     "correct_index": 1,
     "fact": "Known as the 'Righteous and Harmonious Fists', the Boxers besieged Beijing's foreign legations until an international expeditionary force relieved them."
   },
@@ -634,7 +984,12 @@
     "type": "trivia",
     "category": "History",
     "question": "In what year did the Qing government formally abolish China's 1,300-year-old imperial civil service examination system (科举制度)?",
-    "options": ["1895", "1900", "1905", "1911"],
+    "options": [
+      "1895",
+      "1900",
+      "1905",
+      "1911"
+    ],
     "correct_index": 2,
     "fact": "As part of the Late Qing New Policies, the court ended the traditional examinations in 1905 to promote modern schools."
   },
@@ -643,7 +998,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who was the child emperor whose abdication in February 1912 ended over two millennia of imperial rule in China?",
-    "options": ["Guangxu", "Tongzhi", "Xianfeng", "Puyi (溥仪)"],
+    "options": [
+      "Guangxu",
+      "Tongzhi",
+      "Xianfeng",
+      "Puyi"
+    ],
     "correct_index": 3,
     "fact": "Emperor Xuantong (Puyi), enthroned at age two in 1908, formally abdicated following the 1911 Xinhai Revolution."
   },
@@ -652,7 +1012,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which October 10, 1911 mutiny of New Army soldiers sparked the Xinhai Revolution across China?",
-    "options": ["Wuchang Uprising (武昌起义)", "Nanchang Uprising", "Autumn Harvest Uprising", "Canton Uprising"],
+    "options": [
+      "Wuchang Uprising",
+      "Nanchang Uprising",
+      "Autumn Harvest Uprising",
+      "Canton Uprising"
+    ],
     "correct_index": 0,
     "fact": "After a bomb accidentally exploded in a revolutionary hideout in Hankou, local troops seized Wuchang, triggering provinces to declare independence."
   },
@@ -661,7 +1026,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What political philosophy did Sun Yat-sen (孙中山) formulate around Nationalism, Democracy, and People's Livelihood?",
-    "options": ["Five-Power Constitutionalism", "Three Principles of the People (三民主义)", "New Democracy", "Great Harmony"],
+    "options": [
+      "Five-Power Constitutionalism",
+      "Three Principles of the People",
+      "New Democracy",
+      "Great Harmony"
+    ],
     "correct_index": 1,
     "fact": "Sun Yat-sen's Sanmin Zhuyi served as the guiding ideology of the Tongmenghui and later the Kuomintang."
   },
@@ -670,7 +1040,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Beiyang Army strongman succeeded Sun Yat-sen as Provisional President in 1912 and briefly declared himself emperor in 1915?",
-    "options": ["Duan Qirui", "Zhang Zuolin", "Yuan Shikai (袁世凯)", "Feng Yuxiang"],
+    "options": [
+      "Duan Qirui",
+      "Zhang Zuolin",
+      "Yuan Shikai",
+      "Feng Yuxiang"
+    ],
     "correct_index": 2,
     "fact": "Yuan Shikai's 1915–1916 attempt to restore the monarchy collapsed under widespread opposition, leaving China divided among regional warlords."
   },
@@ -679,7 +1054,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What triggered the Beijing student protests of the May Fourth Movement (五四运动) in 1919?",
-    "options": ["The Japanese invasion of Manchuria", "Yuan Shikai's imperial restoration", "The death of Sun Yat-sen", "Transfer of German rights in Shandong to Japan at Versailles"],
+    "options": [
+      "The Japanese invasion of Manchuria",
+      "Yuan Shikai's imperial restoration",
+      "The death of Sun Yat-sen",
+      "Transfer of German rights in Shandong to Japan at Versailles"
+    ],
     "correct_index": 3,
     "fact": "Outraged that the Treaty of Versailles awarded former German concessions in Shandong to Japan, Chinese students and workers mobilized nationwide."
   },
@@ -688,7 +1068,12 @@
     "type": "trivia",
     "category": "History",
     "question": "In which city did the First National Congress of the Chinese Communist Party convene in July 1921 before moving to a boat on South Lake?",
-    "options": ["Shanghai", "Beijing", "Guangzhou", "Wuhan"],
+    "options": [
+      "Shanghai",
+      "Beijing",
+      "Guangzhou",
+      "Wuhan"
+    ],
     "correct_index": 0,
     "fact": "Twelve Chinese delegates and Comintern representatives met secretly in Shanghai's French Concession before relocating to Jiaxing's South Lake."
   },
@@ -697,7 +1082,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who commanded the National Revolutionary Army during the 1926–1928 Northern Expedition (北伐) to reunify China from warlord rule?",
-    "options": ["Wang Jingwei", "Chiang Kai-shek (蒋介石)", "Yan Xishan", "Zhang Xueliang"],
+    "options": [
+      "Wang Jingwei",
+      "Chiang Kai-shek",
+      "Yan Xishan",
+      "Zhang Xueliang"
+    ],
     "correct_index": 1,
     "fact": "Chiang Kai-shek led the Northern Expedition from Guangzhou, establishing the Nationalist capital in Nanjing."
   },
@@ -706,7 +1096,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which staged 1931 explosion near Shenyang served as Japan's pretext to occupy Manchuria?",
-    "options": ["Marco Polo Bridge Incident", "Jinan Incident", "Mukden Incident (九一八事变)", "Xi'an Incident"],
+    "options": [
+      "Marco Polo Bridge Incident",
+      "Jinan Incident",
+      "Mukden Incident",
+      "Xi'an Incident"
+    ],
     "correct_index": 2,
     "fact": "Officers of Japan's Kwantung Army detonated a small charge on the South Manchuria Railway and blamed Chinese forces to justify invading Northeast China."
   },
@@ -715,7 +1110,12 @@
     "type": "trivia",
     "category": "History",
     "question": "In which 1934–1935 strategic retreat did Red Army forces march thousands of kilometers from Jiangxi to northern Shaanxi?",
-    "options": ["Northern Expedition", "Great Leap Forward", "Huaihai Campaign", "Long March (长征)"],
+    "options": [
+      "Northern Expedition",
+      "Great Leap Forward",
+      "Huaihai Campaign",
+      "Long March"
+    ],
     "correct_index": 3,
     "fact": "Escaping Nationalist encirclement in Jiangxi, Communist forces endured extreme terrain and battles before reaching Yan'an's Shaanxi base."
   },
@@ -724,7 +1124,12 @@
     "type": "trivia",
     "category": "History",
     "question": "At which January 1935 conference during the Long March did Mao Zedong rise to de facto military leadership of the CCP?",
-    "options": ["Zunyi Conference (遵义会议)", "Lushan Conference", "Gutian Congress", "Yan'an Forum"],
+    "options": [
+      "Zunyi Conference",
+      "Lushan Conference",
+      "Gutian Congress",
+      "Yan'an Forum"
+    ],
     "correct_index": 0,
     "fact": "At Zunyi in Guizhou, party leaders criticized earlier positional warfare failures and elevated Mao to the top military decision-making group."
   },
@@ -733,7 +1138,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who kidnapped Chiang Kai-shek in the 1936 Xi'an Incident (西安事变) to force a united front against Japan?",
-    "options": ["Peng Dehuai and Lin Biao", "Zhang Xueliang and Yang Hucheng", "Zhou Enlai and Zhu De", "Li Zongren and Bai Chongxi"],
+    "options": [
+      "Peng Dehuai and Lin Biao",
+      "Zhang Xueliang and Yang Hucheng",
+      "Zhou Enlai and Zhu De",
+      "Li Zongren and Bai Chongxi"
+    ],
     "correct_index": 1,
     "fact": "Northeastern commander Zhang Xueliang and Yang Hucheng detained Chiang until he agreed to halt the civil war and resist Japanese aggression."
   },
@@ -742,7 +1152,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which July 7, 1937 clash southwest of Beijing marked the outbreak of full-scale war between China and Japan?",
-    "options": ["Mukden Incident", "Shanghai Incident", "Marco Polo Bridge Incident (七七事变)", "Tientsin Incident"],
+    "options": [
+      "Mukden Incident",
+      "Shanghai Incident",
+      "Marco Polo Bridge Incident",
+      "Tientsin Incident"
+    ],
     "correct_index": 2,
     "fact": "Fighting at Lugouqiao (Marco Polo Bridge) quickly escalated into the Second Sino-Japanese War, lasting until 1945."
   },
@@ -751,7 +1166,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What provisional wartime capital did the Nationalist government relocate to in 1937–1938 after Nanjing fell?",
-    "options": ["Chengdu", "Kunming", "Xi'an", "Chongqing (重庆)"],
+    "options": [
+      "Chengdu",
+      "Kunming",
+      "Xi'an",
+      "Chongqing"
+    ],
     "correct_index": 3,
     "fact": "Protected by Sichuan's mountains and gorges, Chongqing served as China's wartime capital despite years of heavy Japanese air raids."
   },
@@ -760,7 +1180,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which three major 1948–1949 campaigns decided the Chinese Civil War in favor of the People's Liberation Army?",
-    "options": ["Liaoshen, Huaihai, and Pingjin", "Wuchang, Nanchang, and Guangzhou", "Shanghai, Taiyuan, and Chengdu", "Yenan, Zunyi, and Jinan"],
+    "options": [
+      "Liaoshen, Huaihai, and Pingjin",
+      "Wuchang, Nanchang, and Guangzhou",
+      "Shanghai, Taiyuan, and Chengdu",
+      "Yenan, Zunyi, and Jinan"
+    ],
     "correct_index": 0,
     "fact": "Victory in the Liaoshen, Huaihai, and Pingjin campaigns shattered Nationalist main-force armies north of the Yangtze."
   },
@@ -769,7 +1194,12 @@
     "type": "trivia",
     "category": "History",
     "question": "On what date did Mao Zedong proclaim the founding of the People's Republic of China from Tiananmen Rostrum?",
-    "options": ["May 4, 1949", "October 1, 1949", "July 1, 1949", "December 10, 1949"],
+    "options": [
+      "May 4, 1949",
+      "October 1, 1949",
+      "July 1, 1949",
+      "December 10, 1949"
+    ],
     "correct_index": 1,
     "fact": "October 1, 1949 is celebrated annually as China's National Day."
   },
@@ -778,7 +1208,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Who served as the first Premier of the People's Republic of China from 1949 until his death in 1976?",
-    "options": ["Liu Shaoqi", "Deng Xiaoping", "Zhou Enlai (周恩来)", "Chen Yi"],
+    "options": [
+      "Liu Shaoqi",
+      "Deng Xiaoping",
+      "Zhou Enlai",
+      "Chen Yi"
+    ],
     "correct_index": 2,
     "fact": "Zhou Enlai directed China's cabinet and foreign policy for nearly 27 years, playing a central role in the 1955 Bandung Conference and 1972 US rapprochement."
   },
@@ -787,7 +1222,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 1958–1962 mass mobilization campaign sought rapid industrialization and agricultural collectivization, resulting in severe famine?",
-    "options": ["Hundred Flowers Campaign", "Cultural Revolution", "Reform and Opening-up", "Great Leap Forward (大跃进)"],
+    "options": [
+      "Hundred Flowers Campaign",
+      "Cultural Revolution",
+      "Reform and Opening-up",
+      "Great Leap Forward"
+    ],
     "correct_index": 3,
     "fact": "Backyard steel furnaces, unrealistic grain quotas, and disruption of farming during the Great Leap Forward triggered the Great Chinese Famine."
   },
@@ -796,7 +1236,12 @@
     "type": "trivia",
     "category": "History",
     "question": "In what year did China successfully detonate its first atomic bomb (Project 596) at Lop Nur?",
-    "options": ["1964", "1957", "1970", "1976"],
+    "options": [
+      "1964",
+      "1957",
+      "1970",
+      "1976"
+    ],
     "correct_index": 0,
     "fact": "On October 16, 1964, China became the fifth country to test a nuclear weapon."
   },
@@ -805,7 +1250,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 1966–1976 political upheaval launched by Mao Zedong mobilized Red Guards to attack perceived 'revisionist' elites and traditions?",
-    "options": ["Anti-Rightist Campaign", "Cultural Revolution (文化大革命)", "Socialist Education Movement", "Third Front Construction"],
+    "options": [
+      "Anti-Rightist Campaign",
+      "Cultural Revolution",
+      "Socialist Education Movement",
+      "Third Front Construction"
+    ],
     "correct_index": 1,
     "fact": "The Cultural Revolution disrupted schools, purged senior officials, damaged heritage sites, and only ended after Mao's death in 1976."
   },
@@ -814,7 +1264,12 @@
     "type": "trivia",
     "category": "History",
     "question": "What was the name of China's first artificial satellite, launched into orbit in April 1970?",
-    "options": ["Shenzhou 1", "Chang'e 1", "Dong Fang Hong 1 (东方红一号)", "Tiangong 1"],
+    "options": [
+      "Shenzhou 1",
+      "Chang'e 1",
+      "Dong Fang Hong 1",
+      "Tiangong 1"
+    ],
     "correct_index": 2,
     "fact": "Dong Fang Hong 1 broadcast the melody of 'The East Is Red' from space, making China the fifth nation to launch a satellite independently."
   },
@@ -823,7 +1278,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which sport famously served as an informal diplomatic icebreaker between China and the United States in April 1971?",
-    "options": ["Badminton", "Volleyball", "Gymnastics", "Table tennis (Ping-Pong Diplomacy)"],
+    "options": [
+      "Badminton",
+      "Volleyball",
+      "Gymnastics",
+      "Table tennis (Ping-Pong Diplomacy)"
+    ],
     "correct_index": 3,
     "fact": "Invited after the World Championships in Nagoya, the U.S. table tennis team visited Beijing, paving the way for Henry Kissinger's secret trip."
   },
@@ -832,7 +1292,12 @@
     "type": "trivia",
     "category": "History",
     "question": "In October 1971, UN General Assembly Resolution 2758 restored the People's Republic of China's seat at the United Nations, replacing which government?",
-    "options": ["Republic of China (Taipei)", "Manchukuo", "Hong Kong Colonial Government", "Tibetan Kashag"],
+    "options": [
+      "Republic of China (Taipei)",
+      "Manchukuo",
+      "Hong Kong Colonial Government",
+      "Tibetan Kashag"
+    ],
     "correct_index": 0,
     "fact": "Resolution 2758 recognized the PRC as China's sole legitimate representative at the UN, including its permanent Security Council seat."
   },
@@ -841,7 +1306,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 1972 document, signed during President Richard Nixon's visit to China, set out the framework for normalizing US–China relations?",
-    "options": ["Beijing Accord", "Shanghai Communiqué (上海公报)", "Tianjin Memorandum", "Geneva Protocol"],
+    "options": [
+      "Beijing Accord",
+      "Shanghai Communiqué",
+      "Tianjin Memorandum",
+      "Geneva Protocol"
+    ],
     "correct_index": 1,
     "fact": "In the Shanghai Communiqué, both sides acknowledged the view that there is one China and pledged to reduce tensions in Asia."
   },
@@ -850,7 +1320,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which 1978 party meeting officially pivoted China away from class struggle toward economic modernization and Reform and Opening-up?",
-    "options": ["Ninth Party Congress", "Twelfth Party Congress", "Third Plenum of the 11th Central Committee", "Lushan Plenum"],
+    "options": [
+      "Ninth Party Congress",
+      "Twelfth Party Congress",
+      "Third Plenum of the 11th Central Committee",
+      "Lushan Plenum"
+    ],
     "correct_index": 2,
     "fact": "Under Deng Xiaoping's ascendancy in December 1978, the Third Plenum launched China's market-oriented reforms and opening to foreign investment."
   },
@@ -859,7 +1334,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which coastal town in Guangdong became China's flagship Special Economic Zone (经济特区) in 1980, transforming from a fishing-and-farming county into a metropolis?",
-    "options": ["Qingdao", "Dalian", "Wenzhou", "Shenzhen (深圳)"],
+    "options": [
+      "Qingdao",
+      "Dalian",
+      "Wenzhou",
+      "Shenzhen"
+    ],
     "correct_index": 3,
     "fact": "Adjacent to Hong Kong, Shenzhen was designated alongside Zhuhai, Shantou, and Xiamen to pioneer export manufacturing and foreign capital."
   },
@@ -868,7 +1348,12 @@
     "type": "trivia",
     "category": "History",
     "question": "On what date did British sovereignty over Hong Kong end, transferring Hong Kong back to China as a Special Administrative Region?",
-    "options": ["July 1, 1997", "December 20, 1999", "October 1, 1997", "January 1, 1998"],
+    "options": [
+      "July 1, 1997",
+      "December 20, 1999",
+      "October 1, 1997",
+      "January 1, 1998"
+    ],
     "correct_index": 0,
     "fact": "Hong Kong returned to Chinese sovereignty on July 1, 1997 under the 'One Country, Two Systems' framework."
   },
@@ -877,7 +1362,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which European power returned Macau to Chinese administration on December 20, 1999?",
-    "options": ["Spain", "Portugal", "France", "Netherlands"],
+    "options": [
+      "Spain",
+      "Portugal",
+      "France",
+      "Netherlands"
+    ],
     "correct_index": 1,
     "fact": "Portugal had administered Macau since the mid-16th century, making the 1999 handover the end of the last European colony in East Asia."
   },
@@ -886,7 +1376,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Han Dynasty historian's sister, Ban Zhao (班昭), completed the 'Book of Han' (汉书) and became China's first known female historian?",
-    "options": ["Sima Qian", "Chen Shou", "Ban Gu (班固)", "Fan Ye"],
+    "options": [
+      "Sima Qian",
+      "Chen Shou",
+      "Ban Gu",
+      "Fan Ye"
+    ],
     "correct_index": 2,
     "fact": "After her brother Ban Gu died in prison in 92 CE, Ban Zhao finished the astronomical and chronological tables of the Book of Han."
   },
@@ -895,7 +1390,12 @@
     "type": "trivia",
     "category": "History",
     "question": "Which Song Dynasty polymath first described the magnetic needle compass for navigation and articulated the concept of true north?",
-    "options": ["Zhang Heng", "Zu Chongzhi", "Li Shizhen", "Shen Kuo (沈括)"],
+    "options": [
+      "Zhang Heng",
+      "Zu Chongzhi",
+      "Li Shizhen",
+      "Shen Kuo"
+    ],
     "correct_index": 3,
     "fact": "In his 1088 'Dream Pool Essays', Shen Kuo explained magnetic declination and how needles rubbed with lodestone point south."
   }

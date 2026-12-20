@@ -40,6 +40,7 @@ import type { AiSettings } from "../types";
 import beijingMapRaw from "../data/beijingMap.json";
 import beijingSubwayRaw from "../data/beijingSubway.json";
 import chinaMapRaw from "../data/chinaMap.json";
+import { playGlitchPartyFanfare } from "../gameAudio";
 import { useGameRoomRealtime } from "../useGameRoomRealtime";
 import {
   GameEmoteStage,
@@ -259,6 +260,19 @@ const CATEGORY_LABEL_MAP: Record<GeoGameCategory, string> = {
 };
 const CHOICE_LETTERS = ["A", "B", "C", "D"];
 
+const CONFETTI_PIECES = Array.from({ length: 44 }, (_, i) => ({
+  id: i,
+  left: ((i * 23) % 96) + 2,
+  delay: (i % 9) * 0.08,
+  duration: 2.1 + (i % 5) * 0.35,
+  drift: ((i % 7) - 3) * 34,
+  rotate: ((i % 2 === 0 ? 1 : -1) * (240 + (i % 5) * 90)),
+  color: ["#ff375f", "#ffd60a", "#30d158", "#0a84ff", "#bf5af2", "#ff9f0a", "#64d2ff"][
+    i % 7
+  ],
+  emoji: i % 5 === 0 ? ["🎉", "⚡", "🔥", "👑", "✨"][(i / 5) % 5] : null,
+}));
+
 const NAME_STORAGE_KEY = "kuai-vocab:geo-player-name";
 
 interface ChinaGeoGameWorkspaceProps {
@@ -300,6 +314,14 @@ export function ChinaGeoGameWorkspace({
   const [error, setError] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
   const [soundMuted, setSoundMuted] = useState(false);
+  const [partyOverlay, setPartyOverlay] = useState<{
+    key: string;
+    playerName: string;
+    basePoints: number;
+    boostedPoints: number;
+    multiplier: number;
+  } | null>(null);
+  const lastGlitchKeyRef = useRef<string | null>(null);
 
   const realtime = useGameRoomRealtime(sessionCode, playerId, soundMuted);
 
@@ -427,6 +449,29 @@ export function ChinaGeoGameWorkspace({
     }, 1000);
     return () => window.clearTimeout(t);
   }, [displaySeconds]);
+
+  // Trigger huge party animation for ALL players when the secret 5x comeback glitch hits on reveal!
+  useEffect(() => {
+    const ge = gameState?.round_results?.glitch_event;
+    if (!ge || gameState?.phase !== "reveal") return;
+    const key = `${gameState.code}-r${gameState.current_round}-${ge.player_id}`;
+    if (lastGlitchKeyRef.current === key) return;
+    lastGlitchKeyRef.current = key;
+    setPartyOverlay({
+      key,
+      playerName: ge.player_name,
+      basePoints: ge.base_points,
+      boostedPoints: ge.boosted_points,
+      multiplier: ge.multiplier,
+    });
+    if (!soundMuted) {
+      playGlitchPartyFanfare();
+    }
+    const timer = window.setTimeout(() => {
+      setPartyOverlay((cur) => (cur?.key === key ? null : cur));
+    }, 4800);
+    return () => window.clearTimeout(timer);
+  }, [gameState?.phase, gameState?.current_round, gameState?.code, gameState?.round_results?.glitch_event, soundMuted]);
 
   // Sync polled chat messages & incoming emotes (ensures 100% reliability even if WS reconnects)
   useEffect(() => {
@@ -1265,6 +1310,72 @@ export function ChinaGeoGameWorkspace({
   return (
     <div className="geo-play-shell">
       <GameEmoteStage emotes={realtime.activeEmotes} myPlayerId={playerId} />
+
+      {/* Huge Full-Screen 5x Glitch Party Celebration (shown to ALL players on reveal) */}
+      <AnimatePresence>
+        {partyOverlay && (
+          <motion.div
+            key={partyOverlay.key}
+            className="geo-glitch-party-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => setPartyOverlay(null)}
+          >
+            <div className="geo-confetti-layer" aria-hidden="true">
+              {CONFETTI_PIECES.map((c) => (
+                <motion.span
+                  key={c.id}
+                  className={c.emoji ? "geo-confetti-emoji" : "geo-confetti-ribbon"}
+                  style={{
+                    left: `${c.left}%`,
+                    background: c.emoji ? "transparent" : c.color,
+                  }}
+                  initial={{ y: -40, x: 0, rotate: 0, opacity: 1 }}
+                  animate={{
+                    y: "105vh",
+                    x: c.drift,
+                    rotate: c.rotate,
+                    opacity: [1, 1, 0.9, 0],
+                  }}
+                  transition={{
+                    duration: c.duration,
+                    delay: c.delay,
+                    ease: "easeIn",
+                  }}
+                >
+                  {c.emoji || ""}
+                </motion.span>
+              ))}
+            </div>
+
+            <motion.div
+              className="geo-glitch-party-card"
+              initial={{ scale: 0.45, rotate: -6, y: 24 }}
+              animate={{ scale: 1, rotate: 0, y: 0 }}
+              exit={{ scale: 0.85, opacity: 0 }}
+              transition={{ type: "spring", bounce: 0.42, duration: 0.55 }}
+            >
+              <div className="geo-glitch-eyebrow">🏆 PERFECT ANSWER REWARD 🏆</div>
+              <div className="geo-glitch-big-mult">5× POINTS!</div>
+              <div className="geo-glitch-sub">
+                <strong>{partyOverlay.playerName}</strong> nailed it solo!
+              </div>
+              <div className="geo-glitch-score-burst">
+                <span className="geo-glitch-old">
+                  +{partyOverlay.basePoints.toLocaleString()}
+                </span>
+                <span>→</span>
+                <span className="geo-glitch-new">
+                  +{partyOverlay.boostedPoints.toLocaleString()} PTS 🎉
+                </span>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* Top HUD */}
       <div className="geo-hud">
         <div className="geo-hud-left">
@@ -2306,12 +2417,12 @@ export function ChinaGeoGameWorkspace({
                           : `${g.distance_km} km`}
                       </span>
                       <span
-                        className="geo-rr-pts"
+                        className={`geo-rr-pts${g.glitch_5x ? " glitch-boost" : ""}`}
                         style={
                           g.points === 0 ? { color: "var(--ink-tertiary)" } : undefined
                         }
                       >
-                        +{g.points.toLocaleString()}
+                        {g.glitch_5x ? `⚡5× +${g.points.toLocaleString()}` : `+${g.points.toLocaleString()}`}
                       </span>
                     </div>
                   ))}

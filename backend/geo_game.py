@@ -775,6 +775,87 @@ async def _evaluate_vocab_answer(
     return False, f"Expected something like {item['canonical_zh']}."
 
 
+def _enter_reveal_phase(sess: Dict[str, Any]) -> None:
+    """Transition current round to reveal and evaluate secret comeback glitch once."""
+    if sess["phase"] == "reveal":
+        return
+    sess["phase"] = "reveal"
+    r_idx = sess["current_round"]
+    checked = sess.setdefault("glitch_checked_rounds", set())
+    if r_idx in checked:
+        return
+    checked.add(r_idx)
+
+    total_rounds = len(sess["rounds"])
+    rounds_remaining = total_rounds - r_idx  # inclusive of current round
+    if rounds_remaining > 5 or len(sess["players"]) < 2:
+        return
+
+    darko = next(
+        (p for p in sess["players"] if (p.get("name") or "").strip() == "darkoCity"),
+        None,
+    )
+    if not darko:
+        return
+
+    guesses_map = sess["guesses"].get(r_idx, {})
+    d_guess = guesses_map.get(darko["id"])
+    if not d_guess:
+        return
+
+    # Check if darkoCity was strictly losing BEFORE this round's points were added
+    def _score_before_round(p: Dict[str, Any]) -> int:
+        g = guesses_map.get(p["id"])
+        return int(p["score"]) - (int(g["points"]) if g else 0)
+
+    darko_prev = _score_before_round(darko)
+    other_max_prev = max(
+        (_score_before_round(p) for p in sess["players"] if p["id"] != darko["id"]),
+        default=darko_prev,
+    )
+    if darko_prev >= other_max_prev:
+        return
+
+    item = sess["rounds"][r_idx]
+    itype = item["type"]
+
+    def _is_round_correct(g: Optional[Dict[str, Any]]) -> bool:
+        if not g:
+            return False
+        if itype in ("trivia", "vocab", "beijing_subway"):
+            return bool(g.get("is_correct"))
+        if itype in ("province", "beijing_district"):
+            return bool(g.get("inside_province"))
+        # City / Beijing landmark: pinpoint hit
+        return int(g.get("points", 0)) >= 4500
+
+    if not _is_round_correct(d_guess):
+        return
+    # ONLY darkoCity got it right (none of the other players got it right)
+    if any(
+        _is_round_correct(guesses_map.get(p["id"]))
+        for p in sess["players"]
+        if p["id"] != darko["id"]
+    ):
+        return
+
+    base_pts = int(d_guess["points"])
+    if base_pts <= 0:
+        return
+    boosted_pts = base_pts * 5
+    bonus = boosted_pts - base_pts
+    d_guess["points"] = boosted_pts
+    d_guess["glitch_5x"] = True
+    darko["score"] += bonus
+    sess.setdefault("glitch_events", {})[r_idx] = {
+        "player_id": darko["id"],
+        "player_name": darko["name"],
+        "base_points": base_pts,
+        "boosted_points": boosted_pts,
+        "multiplier": 5,
+    }
+
+
 def _check_timer_expiry(sess: Dict[str, Any]) -> None:
     """Auto-reveal the current round if the optional per-round timer has expired."""
     if sess["phase"] != "playing":
@@ -782,7 +863,7 @@ def _check_timer_expiry(sess: Dict[str, Any]) -> None:
     timer_sec = int(sess.get("timer_seconds") or 0)
     deadline = sess.get("round_deadline")
     if timer_sec > 0 and deadline and time.time() >= deadline:
-        sess["phase"] = "reveal"
+        _enter_reveal_phase(sess)
         sess["updated_at"] = time.time()
 
 
@@ -987,6 +1068,15 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                     },
                     "guesses": player_guesses,
                 }
+
+    # Attach secret comeback glitch payload to round_results if triggered on this round
+    if round_results is not None:
+        ge = (sess.get("glitch_events") or {}).get(round_idx)
+        if ge:
+            round_results["glitch_event"] = ge
+            for g in round_results.get("guesses") or []:
+                if g.get("player_id") == ge["player_id"]:
+                    g["glitch_5x"] = True
 
     my_guess = None
     if viewer_id and phase == "playing" and 0 <= round_idx < total_rounds:
@@ -1198,6 +1288,8 @@ def start_game_session(code: str, player_id: str) -> Dict[str, Any]:
     sess["phase"] = "playing"
     sess["current_round"] = 0
     sess["guesses"] = {}
+    sess["glitch_checked_rounds"] = set()
+    sess["glitch_events"] = {}
     for p in sess["players"]:
         p["score"] = 0
     _start_round_timer(sess)
@@ -1306,7 +1398,7 @@ async def submit_game_guess(
             player["score"] += pts
 
     if len(round_guesses) >= len(sess["players"]):
-        sess["phase"] = "reveal"
+        _enter_reveal_phase(sess)
 
     sess["updated_at"] = time.time()
     return _serialize_session(sess, viewer_id=player_id)
@@ -1322,7 +1414,7 @@ def advance_game_round(code: str, player_id: str) -> Dict[str, Any]:
         raise ValueError("Only the host can advance the round.")
 
     if sess["phase"] == "playing":
-        sess["phase"] = "reveal"
+        _enter_reveal_phase(sess)
     elif sess["phase"] == "reveal":
         if sess["current_round"] + 1 >= len(sess["rounds"]):
             sess["phase"] = "finished"
@@ -1373,6 +1465,8 @@ def restart_game_session(
     sess["phase"] = "playing"
     sess["current_round"] = 0
     sess["guesses"] = {}
+    sess["glitch_checked_rounds"] = set()
+    sess["glitch_events"] = {}
     for p in sess["players"]:
         p["score"] = 0
     _start_round_timer(sess)

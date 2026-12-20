@@ -714,6 +714,7 @@ export interface GeoGameRevealGuess {
   line_id?: string;
   note?: string;
   is_correct?: boolean;
+  glitch_5x?: boolean;
   points: number;
 }
 
@@ -751,6 +752,13 @@ export interface GeoGameRoundResults {
     zh: string;
     color: string;
     fact: string;
+  };
+  glitch_event?: {
+    player_id: string;
+    player_name: string;
+    base_points: number;
+    boosted_points: number;
+    multiplier: number;
   };
   guesses: GeoGameRevealGuess[];
 }

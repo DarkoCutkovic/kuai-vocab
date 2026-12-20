@@ -183,3 +183,25 @@ export function playEmoteSound(emoteId: string): void {
       break;
   }
 }
+
+/**
+ * Huge celebratory party fanfare synth for the 5x comeback glitch!
+ */
+export function playGlitchPartyFanfare(): void {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  // Rising arcade arpeggio + brassy victory chord + sparkle chimes
+  const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+  notes.forEach((freq, i) => {
+    tone(ctx, "triangle", freq, freq, i * 0.065, 0.22, 0.22);
+    tone(ctx, "sawtooth", freq * 0.5, freq * 0.5, i * 0.065, 0.2, 0.1);
+  });
+  // Big final chord burst
+  tone(ctx, "sawtooth", 523.25, 523.25, 0.44, 0.65, 0.16);
+  tone(ctx, "sawtooth", 659.25, 659.25, 0.44, 0.65, 0.15);
+  tone(ctx, "sawtooth", 783.99, 783.99, 0.44, 0.65, 0.15);
+  tone(ctx, "triangle", 1046.5, 1046.5, 0.44, 0.72, 0.22);
+  // Sparkle twinkles
+  tone(ctx, "sine", 2093, 2349, 0.56, 0.18, 0.14);
+  tone(ctx, "sine", 2637, 2637, 0.68, 0.25, 0.14);
+}

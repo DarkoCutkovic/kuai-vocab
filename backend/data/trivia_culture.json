@@ -188,7 +188,7 @@
     "question": "Which traditional Chinese holiday is also known as Tomb-Sweeping Day and falls in early April?",
     "options": [
       "Laba Festival",
-      "Qingming Festival (清明节)",
+      "Qingming Festival",
       "Qixi Festival",
       "Ghost Festival"
     ],
@@ -203,7 +203,7 @@
     "options": [
       "Mulan",
       "Nuwa",
-      "Chang'e (嫦娥)",
+      "Chang'e",
       "Mazu"
     ],
     "correct_index": 2,
@@ -229,7 +229,7 @@
     "category": "Culture",
     "question": "What is the traditional name of the Spring Festival red-envelope money given by elders to children to ward off misfortune?",
     "options": [
-      "Yasuiqian (压岁钱)",
+      "Yasuiqian",
       "Laba money",
       "Chunjuan",
       "Taotie"
@@ -397,7 +397,7 @@
     "category": "Culture",
     "question": "What is the title of the classic text compiling the sayings and dialogues of Confucius and his disciples?",
     "options": [
-      "The Analects (Lunyu / 论语)",
+      "The Analects",
       "Dao De Jing",
       "Zhuangzi",
       "Book of Han"
@@ -483,7 +483,7 @@
     "options": [
       "Mohism",
       "Daoism",
-      "Legalism (Fajia / 法家)",
+      "Legalism",
       "Buddhism"
     ],
     "correct_index": 2,
@@ -554,7 +554,7 @@
       "Water Margin",
       "The Scholars",
       "Investiture of the Gods",
-      "Dream of the Red Chamber (红楼梦)"
+      "Dream of the Red Chamber"
     ],
     "correct_index": 3,
     "fact": "'Dream of the Red Chamber' is widely hailed as the pinnacle of classical Chinese fiction for its psychological depth and portrait of 18th-century society."
@@ -763,7 +763,7 @@
     "options": [
       "Cantonese Opera",
       "Qinqiang Opera",
-      "Kunqu (昆曲)",
+      "Kunqu",
       "Pingju Opera"
     ],
     "correct_index": 2,
@@ -778,7 +778,7 @@
       "Mount Tai",
       "Mount Emei",
       "Mount Huang",
-      "Mount Song (嵩山)"
+      "Mount Song"
     ],
     "correct_index": 3,
     "fact": "Founded in the late 5th century on Mount Song, Shaolin Temple became synonymous with Chan (Zen) Buddhism and Chinese martial arts."
@@ -819,7 +819,7 @@
     "options": [
       "Baguazhang",
       "Sanshou",
-      "Wing Chun (咏春拳)",
+      "Wing Chun",
       "Drunken Boxing"
     ],
     "correct_index": 2,
@@ -834,7 +834,7 @@
       "The broadsword (dao)",
       "The spear (qiang)",
       "The halberd (ji)",
-      "The straight sword (jian / 剑)"
+      "The straight sword"
     ],
     "correct_index": 3,
     "fact": "Favored by scholars and Daoist practitioners for precision and grace, the double-edged jian holds a prestigious place in Chinese martial lore."
@@ -845,7 +845,7 @@
     "category": "Culture",
     "question": "Which mountain range in Hubei province is famous as the spiritual heartland of Daoist internal martial arts?",
     "options": [
-      "Wudang Mountains (武当山)",
+      "Wudang Mountains",
       "Altai Mountains",
       "Changbai Mountains",
       "Wuyi Mountains"
@@ -957,8 +957,8 @@
     "category": "Culture",
     "question": "Which animal is the only mythical creature among the 12 animals of the Chinese zodiac (生肖)?",
     "options": [
-      "Dragon (龙)",
-      "Phoenix (凤)",
+      "Dragon",
+      "Phoenix",
       "Qilin",
       "White Tiger"
     ],
@@ -1181,7 +1181,7 @@
     "category": "Culture",
     "question": "Which ancient text is regarded as the foundational theoretical classic of Traditional Chinese Medicine?",
     "options": [
-      "Huangdi Neijing (Yellow Emperor's Inner Canon / 黄帝内经)",
+      "Huangdi Neijing",
       "The Book of Changes (Yijing)",
       "Dream Pool Essays",
       "Records of the Grand Historian"
@@ -1267,7 +1267,7 @@
     "options": [
       "Guqin",
       "Xun",
-      "Suona (唢呐)",
+      "Suona",
       "Bianqing"
     ],
     "correct_index": 2,
@@ -1282,7 +1282,7 @@
       "Clocks are believed to drain household electricity",
       "Only government officials may own chiming clocks",
       "Clocks symbolize greed in Confucian texts",
-      "Its pronunciation matches 'attending someone's funeral' (送终)"
+      "Its pronunciation matches 'attending someone's funeral'"
     ],
     "correct_index": 3,
     "fact": "Because 'song zhong' (give a clock) is an exact homophone for 'send off at one's end,' clocks are avoided as gifts—especially for elders."
@@ -1323,7 +1323,7 @@
     "options": [
       "It is the number of months in the lunar year",
       "Confucius had eight favorite disciples",
-      "Its pronunciation resembles 'fa' (发), meaning wealth and prosperity",
+      "Its pronunciation resembles 'fa', meaning wealth and prosperity",
       "It represents the eight gates of the Forbidden City"
     ],
     "correct_index": 2,

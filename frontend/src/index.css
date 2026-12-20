@@ -6756,3 +6756,113 @@ textarea:focus-visible {
   stroke-dasharray: 4 3;
   pointer-events: none;
 }
+
+/* Huge 5x Comeback Glitch Party Celebration */
+.geo-glitch-party-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at center,
+    rgba(191, 90, 242, 0.28),
+    rgba(0, 0, 0, 0.58)
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.geo-confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.geo-confetti-ribbon {
+  position: absolute;
+  top: 0;
+  width: 11px;
+  height: 22px;
+  border-radius: 3px;
+}
+
+.geo-confetti-emoji {
+  position: absolute;
+  top: 0;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.geo-glitch-party-card {
+  position: relative;
+  z-index: 2;
+  padding: 2rem 2.5rem;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #111827 0%, #1e1b4b 50%, #3b0764 100%);
+  border: 2px solid #ffd60a;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 42px rgba(255, 214, 10, 0.35);
+  text-align: center;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  max-width: min(92vw, 480px);
+}
+
+.geo-glitch-eyebrow {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffd60a;
+}
+
+.geo-glitch-big-mult {
+  font-size: clamp(2.4rem, 7vw, 3.6rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  background: linear-gradient(90deg, #ffd60a, #ff375f, #64d2ff, #30d158);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.geo-glitch-sub {
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.geo-glitch-score-burst {
+  margin-top: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 214, 10, 0.45);
+  font-weight: 800;
+}
+
+.geo-glitch-old {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.65);
+  text-decoration: line-through;
+}
+
+.geo-glitch-new {
+  font-size: 1.25rem;
+  color: #30d158;
+}
+
+.geo-rr-pts.glitch-boost {
+  color: #f59e0b;
+  font-weight: 800;
+}

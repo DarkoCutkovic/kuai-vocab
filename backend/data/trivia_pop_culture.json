@@ -173,9 +173,9 @@
     "category": "Pop Culture",
     "question": "Which Chinese folk-pop duo is famous for square-dancing (广场舞) classics like 'The Most Dazzling Folk Style' (最炫民族风)?",
     "options": [
-      "F.I.R. (飞儿乐团)",
-      "Mayday (五月天)",
-      "Phoenix Legend (凤凰传奇)",
+      "F.I.R.",
+      "Mayday",
+      "Phoenix Legend",
       "TFBOYS"
     ],
     "correct_index": 2,
@@ -468,8 +468,8 @@
     "question": "Who wrote and directed the 2019 animated smash hit Ne Zha (哪吒之魔童降世), famous for the line 'I am the master of my own fate' (我命由我不由天)?",
     "options": [
       "Makoto Shinkai",
-      "Tian Xiaopeng (田晓鹏)",
-      "Jiaozi (饺子 / Yang Yu)",
+      "Tian Xiaopeng",
+      "Jiaozi",
       "Hayao Miyazaki"
     ],
     "correct_index": 2,
@@ -761,10 +761,10 @@
     "category": "Pop Culture",
     "question": "Which Chinese studio developed the 2024 global hit action RPG Black Myth: Wukong (黑神话：悟空)?",
     "options": [
-      "Game Science (游戏科学)",
+      "Game Science",
       "Tencent TiMi Studio",
-      "Kuro Games (库洛游戏)",
-      "miHoYo (米哈游)"
+      "Kuro Games",
+      "miHoYo"
     ],
     "correct_index": 0,
     "fact": "Founded by former Tencent developers, Game Science spent years crafting Black Myth: Wukong around the mythology of Journey to the West."
@@ -789,10 +789,10 @@
     "category": "Pop Culture",
     "question": "Which Shanghai-based developer created both the open-world hit Genshin Impact and the sci-fi RPG Honkai: Star Rail?",
     "options": [
-      "Lilith Games (莉莉丝)",
-      "Hypergryph (鹰角网络)",
+      "Lilith Games",
+      "Hypergryph",
       "miHoYo (HoYoverse)",
-      "NetEase Games (网易游戏)"
+      "NetEase Games"
     ],
     "correct_index": 2,
     "fact": "Started by three Shanghai Jiao Tong University students in 2011, miHoYo became one of the world's largest independent game studios."
@@ -804,9 +804,9 @@
     "question": "Which Tencent mobile MOBA is a cultural titan in China and one of the highest-grossing video games in history?",
     "options": [
       "Mobile Legends: Bang Bang",
-      "Onmyoji (阴阳师)",
-      "Honor of Kings (王者荣耀)",
-      "Peacekeeper Elite (和平精英)"
+      "Onmyoji",
+      "Honor of Kings",
+      "Peacekeeper Elite"
     ],
     "correct_index": 2,
     "fact": "Developed by TiMi Studio Group, Honor of Kings features heroes inspired by Chinese history and mythology and is played by tens of millions daily."
@@ -831,9 +831,9 @@
     "category": "Pop Culture",
     "question": "Which Chongqing indie studio developed the acclaimed sci-fi factory-building game Dyson Sphere Program (戴森球计划)?",
     "options": [
-      "Pathea Games (帕斯亚科技)",
+      "Pathea Games",
       "Team Soda",
-      "Youthcat Studio (柚子猫游戏)",
+      "Youthcat Studio",
       "Zodiac Interactive"
     ],
     "correct_index": 2,
@@ -1000,9 +1000,9 @@
     "question": "Which November 11 shopping holiday was transformed by Alibaba's Taobao and Tmall into the world's largest online sales event?",
     "options": [
       "618 Shopping Festival",
-      "Qixi Festival (七夕)",
-      "Double Twelve (双十二)",
-      "Singles' Day (双十一)"
+      "Qixi Festival",
+      "Double Twelve",
+      "Singles' Day"
     ],
     "correct_index": 3,
     "fact": "Originally a lighthearted campus holiday celebrating singlehood on 11/11, Singles' Day became an e-commerce juggernaut starting in 2009."
@@ -1100,7 +1100,7 @@
       "It stands for three consecutive lucky draws",
       "It references a famous 1996 arcade game",
       "It is the emergency phone number in China",
-      "Six (liù) sounds like 溜 (liū), meaning 'smooth,' 'skilled,' or 'awesome'"
+      "Six (liù) sounds like liū, meaning smooth, skilled, or awesome"
     ],
     "correct_index": 3,
     "fact": "Pronounced liù-liù-liù, the number mimics the slang word 溜 (liū) to applaud an impressive play or clever move."
@@ -1114,7 +1114,7 @@
       "Because WeChat was founded on May 20",
       "Because roses bloom earliest on May 20",
       "Because May 20 is the lunar anniversary of Cowherd and Weaver Girl",
-      "Because '520' (wǔ èr líng) sounds like 'wo ai ni' (我爱你, 'I love you')"
+      "Because '520' (wǔ èr líng) sounds like 'wo ai ni'"
     ],
     "correct_index": 3,
     "fact": "Couples exchange gifts and special 520-RMB WeChat red packets on May 20 because the numbers sound like 'I love you' in Mandarin."
@@ -1293,9 +1293,9 @@
     "category": "Pop Culture",
     "question": "Which budget Chinese ice cream and tea chain is famous for its crowned snowman mascot 'Snow King' (雪王) and catchy jingle?",
     "options": [
-      "Mixue Ice City (蜜雪冰城)",
-      "Gong Cha (贡茶)",
-      "Nayuki (奈雪的茶)",
+      "Mixue Ice City",
+      "Gong Cha",
+      "Nayuki",
       "Coco Fresh Tea & Juice"
     ],
     "correct_index": 0,
@@ -1336,9 +1336,9 @@
     "question": "Which Beijing-based designer toy company popularized collectible 'blind boxes' (盲盒) globally through characters like Molly and Labubu?",
     "options": [
       "52TOYS",
-      "Pop Mart (泡泡玛特)",
+      "Pop Mart",
       "Top Toy",
-      "Miniso (名创优品)"
+      "Miniso"
     ],
     "correct_index": 1,
     "fact": "Pop Mart turned blind-box mystery figurines into an international pop-culture craze among young adult collectors."
@@ -1349,10 +1349,10 @@
     "category": "Pop Culture",
     "question": "Which Chinese coffee chain surpassed Starbucks in domestic store count and scored a viral hit with its Coconut Latte (生椰拿铁)?",
     "options": [
-      "Cotti Coffee (库迪咖啡)",
+      "Cotti Coffee",
       "Seesaw Coffee",
       "Manner Coffee",
-      "Luckin Coffee (瑞幸咖啡)"
+      "Luckin Coffee"
     ],
     "correct_index": 3,
     "fact": "Using app-first ordering and creative flavors like Coconut Latte and Moutai-infused latte, Luckin became China's largest coffee chain."

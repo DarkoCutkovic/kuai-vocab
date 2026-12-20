@@ -565,6 +565,24 @@ def province_border_distance_km(
     return (min_km if math.isfinite(min_km) else haversine_km(lat, lng, fallback_lat, fallback_lng), False)
 
 
+def _find_containing_region(
+    lat: float, lng: float, is_beijing: bool = False
+) -> Optional[Dict[str, str]]:
+    """Return {zh, en} of the China province or Beijing district containing (lat, lng), if any."""
+    _load_province_polygons()
+    if is_beijing:
+        for d in BEIJING_DISTRICTS:
+            for ring in _BEIJING_DISTRICT_POLYGONS.get(d["id"]) or []:
+                if _point_in_ring(lng, lat, ring):
+                    return {"zh": d["zh"], "en": d["en"]}
+        return None
+    for p in PROVINCES:
+        for ring in _PROVINCE_POLYGONS.get(p["id"]) or []:
+            if _point_in_ring(lng, lat, ring):
+                return {"zh": p["zh"], "en": p["en"]}
+    return None
+
+
 def compute_map_score(distance_km: float, loc_type: str, inside_province: bool = False) -> int:
     """GeoGuessr-style smooth exponential score (0..5000 pts) tuned to China or Beijing scale."""
     if loc_type == "beijing_district":
@@ -944,6 +962,7 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                                 "lng": g["lng"],
                                 "distance_km": g["distance_km"],
                                 "inside_province": bool(g.get("inside_province")),
+                                "picked_region": g.get("picked_region"),
                                 "points": g["points"],
                             }
                         )
@@ -1255,17 +1274,23 @@ async def submit_game_guess(
         else:
             if lat is None or lng is None:
                 raise ValueError("Please drop a pin on the map.")
+            picked_region = None
             if item["type"] in ("province", "beijing_district"):
+                is_bj = item["type"] == "beijing_district"
                 dist_raw, inside = province_border_distance_km(
                     float(lat),
                     float(lng),
                     item["id"],
                     item["lat"],
                     item["lng"],
-                    is_beijing=(item["type"] == "beijing_district"),
+                    is_beijing=is_bj,
                 )
                 dist = round(dist_raw, 1)
                 pts = compute_map_score(dist, item["type"], inside_province=inside)
+                if not inside:
+                    picked_region = _find_containing_region(
+                        float(lat), float(lng), is_beijing=is_bj
+                    )
             else:
                 inside = False
                 dist = round(haversine_km(float(lat), float(lng), item["lat"], item["lng"]), 1)
@@ -1275,6 +1300,7 @@ async def submit_game_guess(
                 "lng": round(float(lng), 4),
                 "distance_km": dist,
                 "inside_province": inside,
+                "picked_region": picked_region,
                 "points": pts,
             }
             player["score"] += pts

@@ -70,6 +70,9 @@ interface BeijingSubwayData {
 const CHINA_FEATURES = (chinaMapRaw as { features: GeoMapFeature[] }).features;
 const BEIJING_FEATURES = (beijingMapRaw as { features: GeoMapFeature[] }).features;
 const BEIJING_SUBWAY = beijingSubwayRaw as unknown as BeijingSubwayData;
+const BEIJING_SUBWAY_MAP = Object.fromEntries(
+  BEIJING_SUBWAY.lines.map((l) => [l.id, l])
+);
 
 const MAP_W = 860;
 const MAP_H = 660;
@@ -556,10 +559,10 @@ export function ChinaGeoGameWorkspace({
     }
   };
 
-  // Zoom controls
+  // Zoom controls (1x .. 8x)
   const adjustZoom = (delta: number) => {
     setZoom((prev) => {
-      const next = Math.max(1, Math.min(4, Number((prev + delta).toFixed(2))));
+      const next = Math.max(1, Math.min(8, Number((prev + delta).toFixed(2))));
       if (next <= 1) setPan({ x: 0, y: 0 });
       return next;
     });
@@ -1371,8 +1374,8 @@ export function ChinaGeoGameWorkspace({
                 <button
                   type="button"
                   className="geo-zoom-btn pressable"
-                  onClick={() => adjustZoom(0.6)}
-                  disabled={zoom >= 4}
+                  onClick={() => adjustZoom(0.75)}
+                  disabled={zoom >= 8}
                   title="Zoom in"
                   aria-label="Zoom in"
                 >
@@ -1381,7 +1384,7 @@ export function ChinaGeoGameWorkspace({
                 <button
                   type="button"
                   className="geo-zoom-btn pressable"
-                  onClick={() => adjustZoom(-0.6)}
+                  onClick={() => adjustZoom(-0.75)}
                   disabled={zoom <= 1}
                   title="Zoom out"
                   aria-label="Zoom out"
@@ -1595,6 +1598,26 @@ export function ChinaGeoGameWorkspace({
                       />
                       {reveal.subway_target.name} ({reveal.subway_target.zh})
                     </strong>
+                    {(() => {
+                      const mySubGuess = reveal.guesses.find(
+                        (g) => g.player_id === playerId
+                      );
+                      if (
+                        mySubGuess &&
+                        !mySubGuess.is_correct &&
+                        mySubGuess.line_id
+                      ) {
+                        const picked = BEIJING_SUBWAY_MAP[mySubGuess.line_id];
+                        if (picked) {
+                          return (
+                            <p style={{ color: "#ff453a", fontWeight: 560 }}>
+                              You selected: {picked.name} ({picked.zh})
+                            </p>
+                          );
+                        }
+                      }
+                      return null;
+                    })()}
                     {reveal.subway_target.fact && <p>{reveal.subway_target.fact}</p>}
                   </div>
                   {isHost ? (
@@ -1931,8 +1954,8 @@ export function ChinaGeoGameWorkspace({
                 <button
                   type="button"
                   className="geo-zoom-btn pressable"
-                  onClick={() => adjustZoom(0.6)}
-                  disabled={zoom >= 4}
+                  onClick={() => adjustZoom(0.75)}
+                  disabled={zoom >= 8}
                   title="Zoom in"
                   aria-label="Zoom in"
                 >
@@ -1941,7 +1964,7 @@ export function ChinaGeoGameWorkspace({
                 <button
                   type="button"
                   className="geo-zoom-btn pressable"
-                  onClick={() => adjustZoom(-0.6)}
+                  onClick={() => adjustZoom(-0.75)}
                   disabled={zoom <= 1}
                   title="Zoom out"
                   aria-label="Zoom out"
@@ -2167,6 +2190,24 @@ export function ChinaGeoGameWorkspace({
                           · {reveal.target.region}
                         </span>
                       )}
+                    {(() => {
+                      const myMapGuess = reveal.guesses.find(
+                        (g) => g.player_id === playerId
+                      );
+                      if (
+                        myMapGuess &&
+                        !myMapGuess.inside_province &&
+                        myMapGuess.picked_region
+                      ) {
+                        return (
+                          <p style={{ color: "#ff453a", fontWeight: 560 }}>
+                            You clicked in: {myMapGuess.picked_region.en} (
+                            {myMapGuess.picked_region.zh})
+                          </p>
+                        );
+                      }
+                      return null;
+                    })()}
                     {reveal.target.fact && <p>{reveal.target.fact}</p>}
                   </div>
                   {isHost ? (
@@ -2244,9 +2285,15 @@ export function ChinaGeoGameWorkspace({
                       />
                       <span className="geo-rr-name">{g.name}</span>
                       <span className="geo-rr-dist">
-                        {reveal.type === "trivia" || reveal.type === "beijing_subway"
+                        {reveal.type === "trivia"
                           ? g.is_correct
                             ? "Correct"
+                            : "Missed"
+                          : reveal.type === "beijing_subway"
+                          ? g.is_correct
+                            ? "Correct"
+                            : g.line_id && BEIJING_SUBWAY_MAP[g.line_id]
+                            ? `Picked ${BEIJING_SUBWAY_MAP[g.line_id].name}`
                             : "Missed"
                           : reveal.type === "vocab"
                           ? g.is_correct
@@ -2254,6 +2301,8 @@ export function ChinaGeoGameWorkspace({
                             : `Miss (${g.text_answer || "—"})`
                           : g.inside_province
                           ? "Inside!"
+                          : g.picked_region
+                          ? `${g.distance_km} km · ${g.picked_region.zh}`
                           : `${g.distance_km} km`}
                       </span>
                       <span

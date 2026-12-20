@@ -708,6 +708,7 @@ export interface GeoGameRevealGuess {
   lng?: number;
   distance_km?: number;
   inside_province?: boolean;
+  picked_region?: { zh: string; en: string } | null;
   choice_index?: number;
   text_answer?: string;
   line_id?: string;

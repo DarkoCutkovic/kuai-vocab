@@ -82,9 +82,78 @@ const MAP_BOUNDS: Record<
   { lngMin: number; lngMax: number; latMin: number; latMax: number }
 > = {
   china: { lngMin: 72.5, lngMax: 136.0, latMin: 17.5, latMax: 54.0 },
-  beijing: { lngMin: 115.38, lngMax: 117.55, latMin: 39.4, latMax: 41.08 },
-  subway: { lngMin: 116.14, lngMax: 116.74, latMin: 39.5, latMax: 40.14 },
+  // True 1:1 Mercator aspect ratio (812x612) so real CartoDB tiles have zero distortion
+  beijing: { lngMin: 115.02, lngMax: 117.88, latMin: 39.42, latMax: 41.06 },
+  subway: { lngMin: 115.87, lngMax: 116.97, latMin: 39.5, latMax: 40.14 },
 };
+
+interface MapTileRect {
+  key: string;
+  url: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function lngToTileX(lng: number, z: number): number {
+  return Math.floor(((lng + 180) / 360) * Math.pow(2, z));
+}
+
+function latToTileY(lat: number, z: number): number {
+  const rad = (lat * Math.PI) / 180;
+  return Math.floor(
+    ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) *
+      Math.pow(2, z)
+  );
+}
+
+function tileXToLng(tx: number, z: number): number {
+  return (tx / Math.pow(2, z)) * 360 - 180;
+}
+
+function tileYToLat(ty: number, z: number): number {
+  const n = Math.PI - (2 * Math.PI * ty) / Math.pow(2, z);
+  return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+}
+
+type TileStyle = "roadmap" | "satellite";
+
+function buildEsriTiles(
+  scope: "beijing" | "subway",
+  z: number,
+  style: TileStyle
+): MapTileRect[] {
+  const b = MAP_BOUNDS[scope];
+  const minX = lngToTileX(b.lngMin, z);
+  const maxX = lngToTileX(b.lngMax, z);
+  const minY = latToTileY(b.latMax, z);
+  const maxY = latToTileY(b.latMin, z);
+  const service =
+    style === "satellite"
+      ? "World_Imagery"
+      : "Canvas/World_Light_Gray_Base";
+  const tiles: MapTileRect[] = [];
+  for (let tx = minX; tx <= maxX; tx++) {
+    for (let ty = minY; ty <= maxY; ty++) {
+      const lngL = tileXToLng(tx, z);
+      const lngR = tileXToLng(tx + 1, z);
+      const latT = tileYToLat(ty, z);
+      const latB = tileYToLat(ty + 1, z);
+      const p1 = projectLatLng(latT, lngL, scope);
+      const p2 = projectLatLng(latB, lngR, scope);
+      tiles.push({
+        key: `${scope}-${style}-${z}-${tx}-${ty}`,
+        url: `https://server.arcgisonline.com/ArcGIS/rest/services/${service}/MapServer/tile/${z}/${ty}/${tx}`,
+        x: p1.x,
+        y: p1.y,
+        w: p2.x - p1.x + 0.6,
+        h: p2.y - p1.y + 0.6,
+      });
+    }
+  }
+  return tiles;
+}
 
 function mercY(lat: number): number {
   const rad = (lat * Math.PI) / 180;
@@ -275,21 +344,8 @@ export function ChinaGeoGameWorkspace({
     []
   );
 
-  const beijingDecor = useMemo(
-    () => ({
-      parks: BEIJING_SUBWAY.parks.map((p) => buildPolylinePath(p.points, "beijing", true)),
-      waterPolys: BEIJING_SUBWAY.water
-        .filter((w) => w.type === "polygon")
-        .map((w) => buildPolylinePath(w.points, "beijing", true)),
-      waterLines: BEIJING_SUBWAY.water
-        .filter((w) => w.type === "line")
-        .map((w) => buildPolylinePath(w.points, "beijing", false)),
-      rings: BEIJING_SUBWAY.ringRoads.map((r) =>
-        buildPolylinePath(r.points, "beijing", true)
-      ),
-    }),
-    []
-  );
+  const beijingTiles = useMemo(() => buildEsriTiles("beijing", 10, "satellite"), []);
+  const subwayTiles = useMemo(() => buildEsriTiles("subway", 11, "roadmap"), []);
 
   const subwayGeom = useMemo(
     () => ({
@@ -297,16 +353,6 @@ export function ChinaGeoGameWorkspace({
         name: f.name,
         d: buildFeaturePath(f, "subway"),
       })),
-      parks: BEIJING_SUBWAY.parks.map((p) => buildPolylinePath(p.points, "subway", true)),
-      waterPolys: BEIJING_SUBWAY.water
-        .filter((w) => w.type === "polygon")
-        .map((w) => buildPolylinePath(w.points, "subway", true)),
-      waterLines: BEIJING_SUBWAY.water
-        .filter((w) => w.type === "line")
-        .map((w) => buildPolylinePath(w.points, "subway", false)),
-      rings: BEIJING_SUBWAY.ringRoads.map((r) =>
-        buildPolylinePath(r.points, "subway", true)
-      ),
       lines: BEIJING_SUBWAY.lines.map((ln) => ({
         ...ln,
         d: buildPolylinePath(ln.points, "subway", false),
@@ -527,7 +573,10 @@ export function ChinaGeoGameWorkspace({
   // Pointer drag-to-pan (when zoomed) + click-to-drop-pin (with 7px hysteresis)
   const handleMapPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    // Only capture pointer when zoomed in for panning so child SVG elements (like subway lines) still receive clicks!
+    if (zoom > 1) {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
     dragRef.current = {
       pointerId: e.pointerId,
       startClientX: e.clientX,
@@ -1365,8 +1414,19 @@ export function ChinaGeoGameWorkspace({
                 aria-label="Interactive Beijing Subway Lines Map"
               >
                 <rect x={0} y={0} width={MAP_W} height={MAP_H} className="geo-bj-bg" />
-                {/* Urban Beijing districts, green parks, blue water, faint ring roads */}
-                <g>
+                {/* Realistic No-Labels CartoDB Voyager Map of Urban Beijing */}
+                <g style={{ pointerEvents: "none" }}>
+                  {subwayTiles.map((t) => (
+                    <image
+                      key={t.key}
+                      href={t.url}
+                      x={t.x}
+                      y={t.y}
+                      width={t.w}
+                      height={t.h}
+                      preserveAspectRatio="none"
+                    />
+                  ))}
                   {subwayGeom.districts.map((d) => (
                     <path
                       key={d.name}
@@ -1375,38 +1435,16 @@ export function ChinaGeoGameWorkspace({
                       style={{ strokeWidth: 1 * pinScale }}
                     />
                   ))}
-                  {subwayGeom.parks.map((d, i) => (
-                    <path key={`sp-${i}`} d={d} className="geo-bj-park" />
-                  ))}
-                  {subwayGeom.waterPolys.map((d, i) => (
-                    <path key={`swp-${i}`} d={d} className="geo-bj-water-poly" />
-                  ))}
-                  {subwayGeom.waterLines.map((d, i) => (
-                    <path
-                      key={`swl-${i}`}
-                      d={d}
-                      className="geo-bj-water-line"
-                      style={{ strokeWidth: 3 * pinScale }}
-                    />
-                  ))}
-                  {subwayGeom.rings.map((d, i) => (
-                    <path
-                      key={`sr-${i}`}
-                      d={d}
-                      className="geo-bj-ring-road"
-                      style={{ strokeWidth: 1.2 * pinScale }}
-                    />
-                  ))}
                 </g>
 
-                {/* Pre-drawn 16 Beijing Subway Lines — hover highlights, click selects! */}
+                {/* Pre-drawn 16 Beijing Subway Lines — hover highlights, click selects & stays thick when locked! */}
                 <g>
                   {subwayGeom.lines.map((ln) => {
                     const lockedId = gameState.my_guess?.line_id;
-                    const isPicked =
-                      gameState.phase === "playing"
-                        ? (lockedId || draftLineId) === ln.id
-                        : false;
+                    const isLockedChoice = Boolean(lockedId) && lockedId === ln.id;
+                    const isDraftChoice =
+                      gameState.phase === "playing" && !lockedId && draftLineId === ln.id;
+                    const isSelectedOrLocked = isLockedChoice || isDraftChoice;
                     const isHover =
                       gameState.phase === "playing" &&
                       !lockedId &&
@@ -1420,31 +1458,42 @@ export function ChinaGeoGameWorkspace({
                         (g) => g.player_id === playerId && g.line_id === ln.id
                       );
 
-                    let strokeColor = "var(--subway-idle)";
-                    let strokeWidth = 3.8 * pinScale;
-                    let opacity = 0.78;
+                    let strokeColor = "#334155";
+                    let strokeWidth = 4.2 * pinScale;
+                    let opacity = 0.88;
                     if (isCorrectLine) {
                       strokeColor = ln.color;
-                      strokeWidth = 7.5 * pinScale;
+                      strokeWidth = 8.5 * pinScale;
                       opacity = 1;
                     } else if (wrongPickedByMe) {
                       strokeColor = "#ff453a";
-                      strokeWidth = 6 * pinScale;
-                      opacity = 0.95;
-                    } else if (isPicked) {
-                      strokeColor = "var(--accent)";
-                      strokeWidth = 6.8 * pinScale;
+                      strokeWidth = 7.2 * pinScale;
+                      opacity = 0.98;
+                    } else if (isSelectedOrLocked) {
+                      strokeColor = "#0071e3";
+                      strokeWidth = 7.8 * pinScale;
                       opacity = 1;
                     } else if (isHover) {
-                      strokeColor = "#38bdf8";
-                      strokeWidth = 6.2 * pinScale;
+                      strokeColor = "#0ea5e9";
+                      strokeWidth = 7.4 * pinScale;
                       opacity = 1;
                     } else if (isReveal) {
-                      opacity = 0.25;
+                      opacity = 0.28;
                     }
 
                     return (
                       <g key={ln.id}>
+                        {/* Crisp white halo casing so every subway line stands out cleanly on real map tiles */}
+                        <path
+                          d={ln.d}
+                          fill="none"
+                          stroke="#ffffff"
+                          strokeWidth={strokeWidth + 3.2 * pinScale}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeOpacity={isReveal && !isCorrectLine && !wrongPickedByMe ? 0.25 : 0.92}
+                          style={{ pointerEvents: "none" }}
+                        />
                         <path
                           d={ln.d}
                           fill="none"
@@ -1453,14 +1502,17 @@ export function ChinaGeoGameWorkspace({
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           strokeOpacity={opacity}
-                          style={{ pointerEvents: "none", transition: "stroke 120ms ease, stroke-width 120ms ease" }}
+                          style={{
+                            pointerEvents: "none",
+                            transition: "stroke 110ms ease, stroke-width 110ms ease",
+                          }}
                         />
-                        {/* Wide transparent hit area for effortless hover & click */}
+                        {/* Wide transparent hit area for effortless hover & click selection */}
                         <path
                           d={ln.d}
                           fill="none"
                           stroke="transparent"
-                          strokeWidth={16 * pinScale}
+                          strokeWidth={18 * pinScale}
                           strokeLinecap="round"
                           strokeLinejoin="round"
                           style={{
@@ -1473,9 +1525,9 @@ export function ChinaGeoGameWorkspace({
                           onMouseLeave={() =>
                             setHoveredLineId((prev) => (prev === ln.id ? null : prev))
                           }
-                          onClick={(e) => {
-                            e.stopPropagation();
+                          onPointerDown={(e) => {
                             if (gameState.phase === "playing" && !lockedId) {
+                              e.stopPropagation();
                               setDraftLineId(ln.id);
                             }
                           }}
@@ -1931,29 +1983,18 @@ export function ChinaGeoGameWorkspace({
                   className={isBeijingMap ? "geo-bj-bg" : "geo-map-bg"}
                 />
 
-                {/* Beijing Map: Google/Apple-style green parks, blue water, gray ring roads (NO labels!) */}
+                {/* Realistic No-Labels CartoDB Voyager Map of Beijing (green parks, blue lakes/rivers, gray roads, ZERO labels!) */}
                 {isBeijingMap && (
-                  <g>
-                    {beijingDecor.parks.map((d, i) => (
-                      <path key={`bp-${i}`} d={d} className="geo-bj-park" />
-                    ))}
-                    {beijingDecor.waterPolys.map((d, i) => (
-                      <path key={`bwp-${i}`} d={d} className="geo-bj-water-poly" />
-                    ))}
-                    {beijingDecor.waterLines.map((d, i) => (
-                      <path
-                        key={`bwl-${i}`}
-                        d={d}
-                        className="geo-bj-water-line"
-                        style={{ strokeWidth: 2.5 * pinScale }}
-                      />
-                    ))}
-                    {beijingDecor.rings.map((d, i) => (
-                      <path
-                        key={`br-${i}`}
-                        d={d}
-                        className="geo-bj-ring-road"
-                        style={{ strokeWidth: 1.2 * pinScale }}
+                  <g style={{ pointerEvents: "none" }}>
+                    {beijingTiles.map((t) => (
+                      <image
+                        key={t.key}
+                        href={t.url}
+                        x={t.x}
+                        y={t.y}
+                        width={t.w}
+                        height={t.h}
+                        preserveAspectRatio="none"
                       />
                     ))}
                   </g>

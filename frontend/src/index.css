@@ -6703,29 +6703,30 @@ textarea:focus-visible {
 }
 
 .geo-bj-bg {
-  fill: color-mix(in srgb, var(--ink-primary) 5%, var(--bg-canvas));
+  fill: #e8ecef;
 }
 
 .geo-bj-district {
-  fill: color-mix(in srgb, var(--ink-primary) 4%, transparent);
-  stroke: color-mix(in srgb, var(--ink-primary) 34%, transparent);
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: rgba(255, 255, 255, 0.78);
   stroke-linejoin: round;
   transition: fill 120ms ease;
 }
 
 .geo-map-svg.interactive .geo-bj-district:hover {
-  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+  fill: rgba(56, 189, 248, 0.18);
 }
 
 .geo-bj-district.target-province {
   fill: rgba(48, 209, 88, 0.34) !important;
-  stroke: #30d158 !important;
-  stroke-width: 2 !important;
+  stroke: #16a34a !important;
+  stroke-width: 2.4 !important;
 }
 
 .geo-bj-district-subtle {
-  fill: color-mix(in srgb, var(--ink-primary) 3%, transparent);
-  stroke: color-mix(in srgb, var(--ink-primary) 16%, transparent);
+  fill: none;
+  stroke: rgba(15, 23, 42, 0.22);
+  stroke-dasharray: 4 3;
   stroke-linejoin: round;
 }
 

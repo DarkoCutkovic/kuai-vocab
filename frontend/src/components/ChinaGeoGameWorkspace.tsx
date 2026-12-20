@@ -40,7 +40,7 @@ import type { AiSettings } from "../types";
 import beijingMapRaw from "../data/beijingMap.json";
 import beijingSubwayRaw from "../data/beijingSubway.json";
 import chinaMapRaw from "../data/chinaMap.json";
-import { playGlitchPartyFanfare } from "../gameAudio";
+import { playGlitchPartyFanfare, playWinnerRevealChime } from "../gameAudio";
 import { useGameRoomRealtime } from "../useGameRoomRealtime";
 import {
   GameEmoteStage,
@@ -279,12 +279,16 @@ interface ChinaGeoGameWorkspaceProps {
   aiSettings: AiSettings;
   initialRoomCode?: string | null;
   onClearInitialRoomCode?: () => void;
+  onActiveSessionChange?: (
+    info: { code: string; playerId: string; isHost: boolean; inMatch: boolean } | null
+  ) => void;
 }
 
 export function ChinaGeoGameWorkspace({
   aiSettings,
   initialRoomCode = null,
   onClearInitialRoomCode,
+  onActiveSessionChange,
 }: ChinaGeoGameWorkspaceProps) {
   const [playerName, setPlayerName] = useState<string>(() => {
     try {
@@ -473,11 +477,36 @@ export function ChinaGeoGameWorkspace({
     return () => window.clearTimeout(timer);
   }, [gameState?.phase, gameState?.current_round, gameState?.code, gameState?.round_results?.glitch_event, soundMuted]);
 
-  // Sync polled chat messages & incoming emotes (ensures 100% reliability even if WS reconnects)
+  // Report active match session to App shell
+  useEffect(() => {
+    if (!onActiveSessionChange) return;
+    if (sessionCode && playerId && gameState) {
+      onActiveSessionChange({
+        code: sessionCode,
+        playerId,
+        isHost: gameState.host_id === playerId,
+        inMatch: gameState.phase === "playing" || gameState.phase === "reveal",
+      });
+    } else {
+      onActiveSessionChange(null);
+    }
+    return () => onActiveSessionChange(null);
+  }, [sessionCode, playerId, gameState?.host_id, gameState?.phase, onActiveSessionChange]);
+
+  // Sync polled chat messages, incoming emotes & earthquake events
   useEffect(() => {
     if (!gameState) return;
-    realtime.syncFromPolledState(gameState.chat_messages, gameState.recent_emotes);
-  }, [gameState?.chat_messages, gameState?.recent_emotes, realtime.syncFromPolledState]);
+    realtime.syncFromPolledState(
+      gameState.chat_messages,
+      gameState.recent_emotes,
+      gameState.recent_earthquakes
+    );
+  }, [
+    gameState?.chat_messages,
+    gameState?.recent_emotes,
+    gameState?.recent_earthquakes,
+    realtime.syncFromPolledState,
+  ]);
 
   // Live multiplayer sync polling (1.2s interval)
   useEffect(() => {
@@ -856,10 +885,10 @@ export function ChinaGeoGameWorkspace({
     return (
       <div className="geo-workspace">
         <div className="geo-hero">
-          <h1 className="hero-title">China Map Game</h1>
+          <h1 className="hero-title">Play &amp; Learn with Friends</h1>
           <p className="hero-subtitle">
-            Pin Chinese cities and provinces on the map — plus optional Chinese history
-            &amp; culture rounds. Play solo or share a link to compete live.
+            Pin Chinese cities, provinces, and Beijing landmarks, identify subway lines,
+            or battle over Chinese history, culture, politics, pop culture &amp; vocab.
           </p>
         </div>
 
@@ -1157,119 +1186,21 @@ export function ChinaGeoGameWorkspace({
   // -------------------------------------------------------------------------
   if (gameState.phase === "finished" && gameState.final_summary) {
     const { standings, max_possible_score, total_rounds } = gameState.final_summary;
-    const winner = standings[0];
 
     return (
       <div className="geo-workspace">
         <GameEmoteStage emotes={realtime.activeEmotes} myPlayerId={playerId} />
-        <motion.div
-          className="geo-finish-card"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", bounce: 0, duration: 0.34 }}
-        >
-          <div className="geo-finish-trophy">
-            <Trophy size={30} strokeWidth={1.8} />
-          </div>
-          <h1 className="hero-title">
-            {standings.length > 1 && winner
-              ? `${winner.name} wins!`
-              : "Game Complete"}
-          </h1>
-          <p className="hero-subtitle">
-            {total_rounds} rounds · Max possible {max_possible_score.toLocaleString()} pts
-          </p>
-
-          <div className="geo-standings-list">
-            {standings.map((s, idx) => (
-              <div
-                key={s.id}
-                className={`geo-standing-row${idx === 0 ? " is-first" : ""}${
-                  s.id === playerId ? " is-me" : ""
-                }`}
-              >
-                <div className="geo-standing-rank">
-                  {idx === 0 ? (
-                    <Crown size={16} style={{ color: "#f59e0b" }} />
-                  ) : (
-                    <span>#{idx + 1}</span>
-                  )}
-                </div>
-                <span className="geo-player-dot" style={{ background: s.color }} />
-                <div className="geo-standing-main">
-                  <div className="geo-standing-name">
-                    <strong>{s.name}</strong>
-                    {s.id === playerId && <span className="geo-you-tag">You</span>}
-                  </div>
-                  <div className="geo-standing-meta">
-                    <span>Avg {s.avg_distance_km} km</span>
-                    <span>·</span>
-                    <span>{s.accuracy_pct}% accuracy</span>
-                    {s.trivia_total && s.trivia_total > 0 ? (
-                      <>
-                        <span>·</span>
-                        <span>
-                          Trivia {s.trivia_correct}/{s.trivia_total}
-                        </span>
-                      </>
-                    ) : null}
-                    {s.vocab_total && s.vocab_total > 0 ? (
-                      <>
-                        <span>·</span>
-                        <span>
-                          Vocab {s.vocab_correct}/{s.vocab_total}
-                        </span>
-                      </>
-                    ) : null}
-                    {s.best_round && (
-                      <>
-                        <span>·</span>
-                        <span>
-                          Best: {s.best_round.zh} (
-                          {s.best_round.distance_km === 0
-                            ? "Inside!"
-                            : `${s.best_round.distance_km} km`}
-                          )
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <div className="geo-standing-score">
-                  <strong>{s.score.toLocaleString()}</strong>
-                  <span>pts</span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="geo-finish-actions">
-            {isHost ? (
-              <button
-                type="button"
-                className="practice-hero-btn pressable"
-                style={{ maxWidth: 260 }}
-                onClick={() => void handleRestart()}
-                disabled={busy}
-              >
-                {busy ? <Loader2 size={16} className="spin" /> : <RotateCcw size={16} />}
-                <span>Play Again</span>
-              </button>
-            ) : (
-              <span className="practice-shortcut-hint">
-                Waiting for host to start a rematch…
-              </span>
-            )}
-            <button
-              type="button"
-              className="practice-tool-btn pressable"
-              onClick={handleLeave}
-            >
-              <LogOut size={14} />
-              <span>Leave Room</span>
-            </button>
-          </div>
-        </motion.div>
+        <FinishedLeaderboardCard
+          standings={standings}
+          maxPossibleScore={max_possible_score}
+          totalRounds={total_rounds}
+          playerId={playerId}
+          isHost={isHost}
+          busy={busy}
+          soundMuted={soundMuted}
+          onRestart={() => void handleRestart()}
+          onLeave={handleLeave}
+        />
 
         <div style={{ maxWidth: 680, width: "100%", margin: "0 auto" }}>
           <GameSocialPanel
@@ -1308,8 +1239,65 @@ export function ChinaGeoGameWorkspace({
   const pinScale = 1 / Math.sqrt(zoom);
 
   return (
-    <div className="geo-play-shell">
+    <div
+      className={`geo-play-shell${realtime.activeEarthquake ? " geo-quake-shake" : ""}`}
+    >
       <GameEmoteStage emotes={realtime.activeEmotes} myPlayerId={playerId} />
+
+      {/* Dramatic Earthquake Overlay for ALL players */}
+      <AnimatePresence>
+        {realtime.activeEarthquake && (
+          <motion.div
+            key={realtime.activeEarthquake.id}
+            className="geo-quake-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={realtime.dismissEarthquake}
+          >
+            <motion.div
+              className="geo-quake-card"
+              initial={{ scale: 0.55, rotate: -5, y: 20 }}
+              animate={{
+                scale: 1,
+                rotate: [0, -3, 3, -2, 2, 0],
+                y: 0,
+              }}
+              exit={{ scale: 0.85, opacity: 0 }}
+              transition={{ duration: 0.55 }}
+            >
+              {(() => {
+                const eq = realtime.activeEarthquake;
+                const emoji = eq.emoji || "🌋";
+                const eyebrow = eq.eyebrow || "SEISMIC EVENT · ALERT";
+                const title = eq.title || "EARTHQUAKE!";
+                const affected =
+                  eq.affected_count ?? Math.max(0, gameState.players.length - 1);
+                return (
+                  <>
+                    <div className="geo-quake-eyebrow">
+                      {emoji} {eyebrow} {emoji}
+                    </div>
+                    <div className="geo-quake-title">{title}</div>
+                    {eq.reason && (
+                      <div className="geo-quake-reason">{eq.reason}</div>
+                    )}
+                    <div className="geo-quake-sub">
+                      <strong>{affected}</strong>{" "}
+                      {affected === 1 ? "player loses" : "players lose"}{" "}
+                      <strong>{eq.penalty.toLocaleString()} points!</strong>
+                    </div>
+                  </>
+                );
+              })()}
+              <div className="geo-quake-pill">
+                -{realtime.activeEarthquake.penalty.toLocaleString()} PTS 🎺
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Huge Full-Screen 5x Glitch Party Celebration (shown to ALL players on reveal) */}
       <AnimatePresence>
@@ -2444,5 +2432,306 @@ export function ChinaGeoGameWorkspace({
         </aside>
       </div>
     </div>
+  );
+}
+
+type FinalStandingItem = NonNullable<GeoGameState["final_summary"]>["standings"][number];
+
+function FinishedLeaderboardCard({
+  standings,
+  maxPossibleScore,
+  totalRounds,
+  playerId,
+  isHost,
+  busy,
+  soundMuted,
+  onRestart,
+  onLeave,
+}: {
+  standings: FinalStandingItem[];
+  maxPossibleScore: number;
+  totalRounds: number;
+  playerId: string | null;
+  isHost: boolean;
+  busy: boolean;
+  soundMuted: boolean;
+  onRestart: () => void;
+  onLeave: () => void;
+}) {
+  const [progress, setProgress] = useState(0);
+  const [revealed, setRevealed] = useState(false);
+  const chimePlayedRef = useRef(false);
+  const soundMutedRef = useRef(soundMuted);
+  soundMutedRef.current = soundMuted;
+
+  const winner = standings[0];
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      setProgress(1);
+      setRevealed(true);
+      return;
+    }
+
+    let rafId = 0;
+    const delayMs = 450;
+    const durationMs = 2800;
+    const startTs = performance.now() + delayMs;
+
+    const tick = (now: number) => {
+      if (now < startTs) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
+      const raw = Math.min(1, (now - startTs) / durationMs);
+      const eased = 1 - Math.pow(1 - raw, 2.2);
+      setProgress(eased);
+      if (raw < 1) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        setProgress(1);
+        setRevealed(true);
+        if (!chimePlayedRef.current && !soundMutedRef.current) {
+          chimePlayedRef.current = true;
+          playWinnerRevealChime();
+        }
+      }
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const handleSkip = () => {
+    setProgress(1);
+    setRevealed(true);
+    if (!chimePlayedRef.current && !soundMutedRef.current) {
+      chimePlayedRef.current = true;
+      playWinnerRevealChime();
+    }
+  };
+
+  const maxPos = useMemo(
+    () => Math.max(1, ...standings.map((s) => Math.max(0, s.score))),
+    [standings]
+  );
+  const maxNeg = useMemo(
+    () => Math.max(0, ...standings.map((s) => Math.max(0, -s.score))),
+    [standings]
+  );
+
+  const animatedRows = useMemo(() => {
+    const posCap = maxPos * progress;
+    const negCap = maxNeg * progress;
+    const mapped = standings.map((s, finalIdx) => {
+      const displayScore = revealed
+        ? s.score
+        : s.score >= 0
+        ? Math.round(Math.min(s.score, posCap))
+        : -Math.round(Math.min(-s.score, negCap));
+      const barPct =
+        displayScore > 0 ? Math.min(100, (displayScore / maxPos) * 100) : 0;
+      return { item: s, finalIdx, displayScore, barPct };
+    });
+
+    if (revealed) {
+      return mapped;
+    }
+    return [...mapped].sort((a, b) => {
+      if (b.displayScore !== a.displayScore) {
+        return b.displayScore - a.displayScore;
+      }
+      return a.item.name.localeCompare(b.item.name);
+    });
+  }, [standings, maxPos, maxNeg, progress, revealed]);
+
+  return (
+    <motion.div
+      className="geo-finish-card"
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <motion.div
+        className={`geo-finish-trophy${revealed ? " is-revealed" : ""}`}
+        animate={
+          revealed
+            ? { scale: [1, 1.14, 1] }
+            : { scale: [1, 1.04, 1], opacity: [0.85, 1, 0.85] }
+        }
+        transition={
+          revealed
+            ? { duration: 0.45, ease: "easeOut" }
+            : { duration: 1.4, repeat: Infinity, ease: "easeInOut" }
+        }
+      >
+        <Trophy size={30} strokeWidth={1.8} />
+      </motion.div>
+
+      <motion.h1
+        key={revealed ? "winner" : "tallying"}
+        className="hero-title"
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32 }}
+      >
+        {!revealed
+          ? "Tallying final scores…"
+          : standings.length > 1 && winner
+          ? `${winner.name} wins!`
+          : "Game Complete"}
+      </motion.h1>
+
+      <p className="hero-subtitle">
+        {totalRounds} rounds · Max possible {maxPossibleScore.toLocaleString()} pts
+      </p>
+
+      <div className="geo-standings-list">
+        {animatedRows.map(({ item: s, displayScore, barPct }, idx) => {
+          const isWinnerRow = revealed && idx === 0;
+          const isNegative = displayScore < 0;
+          return (
+            <motion.div
+              key={s.id}
+              layout
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                opacity: { duration: 0.42, delay: idx * 0.09 },
+                y: { duration: 0.42, delay: idx * 0.09 },
+                layout: { type: "spring", stiffness: 320, damping: 30 },
+              }}
+              className={`geo-standing-row${isWinnerRow ? " is-first" : ""}${
+                s.id === playerId ? " is-me" : ""
+              }`}
+            >
+              <div className="geo-standing-row-top">
+                <div className="geo-standing-rank">
+                  {isWinnerRow ? (
+                    <motion.span
+                      initial={{ scale: 0, rotate: -25 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: "spring", stiffness: 460, damping: 18 }}
+                      style={{ display: "inline-flex" }}
+                    >
+                      <Crown size={16} style={{ color: "#f59e0b" }} />
+                    </motion.span>
+                  ) : (
+                    <span>#{idx + 1}</span>
+                  )}
+                </div>
+                <span className="geo-player-dot" style={{ background: s.color }} />
+                <div className="geo-standing-main">
+                  <div className="geo-standing-name">
+                    <strong>{s.name}</strong>
+                    {s.id === playerId && <span className="geo-you-tag">You</span>}
+                  </div>
+                  <div className="geo-standing-meta">
+                    <span>Avg {s.avg_distance_km} km</span>
+                    <span>·</span>
+                    <span>{s.accuracy_pct}% accuracy</span>
+                    {s.trivia_total && s.trivia_total > 0 ? (
+                      <>
+                        <span>·</span>
+                        <span>
+                          Trivia {s.trivia_correct}/{s.trivia_total}
+                        </span>
+                      </>
+                    ) : null}
+                    {s.vocab_total && s.vocab_total > 0 ? (
+                      <>
+                        <span>·</span>
+                        <span>
+                          Vocab {s.vocab_correct}/{s.vocab_total}
+                        </span>
+                      </>
+                    ) : null}
+                    {s.best_round && (
+                      <>
+                        <span>·</span>
+                        <span>
+                          Best: {s.best_round.zh} (
+                          {s.best_round.distance_km === 0
+                            ? "Inside!"
+                            : `${s.best_round.distance_km} km`}
+                          )
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div
+                  className={`geo-standing-score${isNegative ? " is-negative" : ""}`}
+                >
+                  <strong>{displayScore.toLocaleString()}</strong>
+                  <span>pts</span>
+                </div>
+              </div>
+
+              <div
+                className={`geo-standing-bar-track${
+                  isNegative ? " is-negative" : ""
+                }`}
+              >
+                <div
+                  className={`geo-standing-bar-fill${
+                    isWinnerRow ? " is-winner" : ""
+                  }`}
+                  style={{
+                    width: `${barPct}%`,
+                    background: isWinnerRow ? undefined : s.color,
+                  }}
+                />
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {!revealed && (
+        <button
+          type="button"
+          className="geo-skip-reveal-btn"
+          onClick={handleSkip}
+        >
+          Skip count-up
+        </button>
+      )}
+
+      <motion.div
+        className="geo-finish-actions"
+        initial={false}
+        animate={{ opacity: revealed ? 1 : 0.45 }}
+        transition={{ duration: 0.3 }}
+      >
+        {isHost ? (
+          <button
+            type="button"
+            className="practice-hero-btn pressable"
+            style={{ maxWidth: 260 }}
+            onClick={onRestart}
+            disabled={busy}
+          >
+            {busy ? <Loader2 size={16} className="spin" /> : <RotateCcw size={16} />}
+            <span>Play Again</span>
+          </button>
+        ) : (
+          <span className="practice-shortcut-hint">
+            Waiting for host to start a rematch…
+          </span>
+        )}
+        <button
+          type="button"
+          className="practice-tool-btn pressable"
+          onClick={onLeave}
+        >
+          <LogOut size={14} />
+          <span>Leave Room</span>
+        </button>
+      </motion.div>
+    </motion.div>
   );
 }

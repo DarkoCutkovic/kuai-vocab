@@ -205,3 +205,31 @@ export function playGlitchPartyFanfare(): void {
   tone(ctx, "sine", 2093, 2349, 0.56, 0.18, 0.14);
   tone(ctx, "sine", 2637, 2637, 0.68, 0.25, 0.14);
 }
+
+/**
+ * Seismic rumble + comical sad wah-wah-wah-waaaah trumpet for Earthquake!
+ */
+export function playEarthquakeSadTrumpet(): void {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  // Low seismic rumble
+  tone(ctx, "sawtooth", 72, 48, 0.0, 0.9, 0.18);
+  tone(ctx, "triangle", 55, 40, 0.05, 1.1, 0.2);
+  // Classic sad trombone / trumpet: D4 -> C#4 -> C4 -> B3 (with vibrato-like slide)
+  tone(ctx, "sawtooth", 293.66, 288, 0.22, 0.28, 0.2);
+  tone(ctx, "sawtooth", 277.18, 272, 0.54, 0.28, 0.2);
+  tone(ctx, "sawtooth", 261.63, 257, 0.86, 0.28, 0.2);
+  tone(ctx, "sawtooth", 246.94, 218, 1.18, 0.78, 0.24);
+}
+
+/**
+ * Clean celebratory chime when the final leaderboard bar count-up reveals the winner.
+ */
+export function playWinnerRevealChime(): void {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  tone(ctx, "triangle", 523.25, 523.25, 0.0, 0.16, 0.16);
+  tone(ctx, "triangle", 659.25, 659.25, 0.08, 0.18, 0.16);
+  tone(ctx, "triangle", 783.99, 783.99, 0.16, 0.24, 0.18);
+  tone(ctx, "sine", 1046.5, 1046.5, 0.24, 0.45, 0.2);
+}

@@ -25,6 +25,7 @@ import {
   DEFAULT_DECK_NAME,
   exportApkg,
   organizeMindmapGraphApi,
+  triggerGeoEarthquakeApi,
   type MindmapSynthesizeResponse,
 } from "./api";
 import { CardInspectorSheet } from "./components/CardInspectorSheet";
@@ -227,6 +228,12 @@ export default function App() {
   const [focusPracticeId, setFocusPracticeId] = useState<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [activeGameSession, setActiveGameSession] = useState<{
+    code: string;
+    playerId: string;
+    isHost: boolean;
+    inMatch: boolean;
+  } | null>(null);
   const [aiReviewing, setAiReviewing] = useState(false);
   const [aiNotice, setAiNotice] = useState<{ kind: "info" | "error"; text: string } | null>(
     null
@@ -302,6 +309,21 @@ export default function App() {
   useEffect(() => {
     saveMyMindmap(myMindmap);
   }, [myMindmap]);
+
+  const handleGuideButtonClick = useCallback(() => {
+    if (
+      activeTab === "game" &&
+      activeGameSession?.isHost &&
+      activeGameSession.inMatch
+    ) {
+      void triggerGeoEarthquakeApi(
+        activeGameSession.code,
+        activeGameSession.playerId
+      ).catch(() => {});
+      return;
+    }
+    setGuideOpen(true);
+  }, [activeTab, activeGameSession]);
 
   const handlePracticeNodeNow = useCallback((nodeId: number) => {
     setPracticeDeck((prev) => addGrammarToPractice(prev, nodeId));
@@ -735,7 +757,7 @@ export default function App() {
             onClick={() => setActiveTab("game")}
           >
             <MapPin size={16} strokeWidth={2} />
-            <span>China Map Game</span>
+            <span>Play &amp; Learn</span>
           </button>
         </nav>
 
@@ -743,7 +765,7 @@ export default function App() {
           <button
             type="button"
             className="sidebar-settings-row pressable"
-            onClick={() => setGuideOpen(true)}
+            onClick={handleGuideButtonClick}
           >
             <HelpCircle size={15} strokeWidth={2} />
             <span>How to use the app</span>
@@ -867,7 +889,7 @@ export default function App() {
                   }}
                 >
                   <MapPin size={16} strokeWidth={2} />
-                  <span>China Map Game</span>
+                  <span>Play &amp; Learn</span>
                 </button>
               </nav>
               <div className="sidebar-footer">
@@ -876,7 +898,7 @@ export default function App() {
                   className="sidebar-settings-row pressable"
                   onClick={() => {
                     setMobileNavOpen(false);
-                    setGuideOpen(true);
+                    handleGuideButtonClick();
                   }}
                 >
                   <HelpCircle size={15} strokeWidth={2} />
@@ -1007,7 +1029,7 @@ export default function App() {
               <span className="deck-dot" />
               <span>Multiplayer</span>
               <ChevronRight size={13} style={{ opacity: 0.45 }} />
-              <strong>China Map Game</strong>
+              <strong>Play &amp; Learn</strong>
             </div>
           ) : (
             <div className="grammar-header-crumb">
@@ -1067,6 +1089,7 @@ export default function App() {
             aiSettings={aiSettings}
             initialRoomCode={initialGameCode}
             onClearInitialRoomCode={() => setInitialGameCode(null)}
+            onActiveSessionChange={setActiveGameSession}
           />
         </main>
       ) : activeTab === "conversation" ? (

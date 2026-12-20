@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { postGeoChatApi, postGeoEmoteApi } from "./api";
-import { playEmoteSound } from "./gameAudio";
+import { playEarthquakeSadTrumpet, playEmoteSound } from "./gameAudio";
+
+export interface RoomEarthquakeEvent {
+  id: string;
+  penalty: number;
+  affected_count?: number;
+  total_players?: number;
+  emoji?: string;
+  eyebrow?: string;
+  title?: string;
+  reason?: string;
+  ts: number;
+}
 
 export interface RoomChatMessage {
   id: string;
@@ -49,6 +61,8 @@ export function useGameRoomRealtime(
   const [wsConnected, setWsConnected] = useState(false);
   const [chatMessages, setChatMessages] = useState<RoomChatMessage[]>([]);
   const [activeEmotes, setActiveEmotes] = useState<RoomEmoteEvent[]>([]);
+  const [activeEarthquake, setActiveEarthquake] =
+    useState<RoomEarthquakeEvent | null>(null);
 
   // Voice chat state
   const [voiceEnabled, setVoiceEnabled] = useState(false);
@@ -66,6 +80,19 @@ export function useGameRoomRealtime(
   const audioElsRef = useRef<Map<string, HTMLAudioElement>>(new Map());
   const pendingIceRef = useRef<Map<string, RTCIceCandidateInit[]>>(new Map());
   const seenEmotesRef = useRef<Set<string>>(new Set());
+  const seenQuakesRef = useRef<Set<string>>(new Set());
+
+  const triggerEarthquakeDedup = useCallback((item: RoomEarthquakeEvent) => {
+    if (!item || !item.id || seenQuakesRef.current.has(item.id)) return;
+    seenQuakesRef.current.add(item.id);
+    if (!soundMutedRef.current) {
+      playEarthquakeSadTrumpet();
+    }
+    setActiveEarthquake(item);
+    window.setTimeout(() => {
+      setActiveEarthquake((cur) => (cur?.id === item.id ? null : cur));
+    }, 4600);
+  }, []);
 
   const appendChatDedup = useCallback((items: RoomChatMessage[]) => {
     if (!items || items.length === 0) return;
@@ -249,6 +276,8 @@ export function useGameRoomRealtime(
           appendChatDedup([msg as unknown as RoomChatMessage]);
         } else if (mtype === "emote") {
           triggerEmoteDedup(msg as unknown as RoomEmoteEvent);
+        } else if (mtype === "earthquake") {
+          triggerEarthquakeDedup(msg as unknown as RoomEarthquakeEvent);
         } else if (mtype === "voice_peers") {
           const peers = Array.isArray(msg.peers) ? (msg.peers as string[]) : [];
           setVoicePeers(peers);
@@ -365,6 +394,7 @@ export function useGameRoomRealtime(
     getOrCreatePc,
     sendWs,
     teardownVoice,
+    triggerEarthquakeDedup,
     triggerEmoteDedup,
   ]);
 
@@ -442,7 +472,11 @@ export function useGameRoomRealtime(
   );
 
   const syncFromPolledState = useCallback(
-    (polledChat?: RoomChatMessage[], polledEmotes?: RoomEmoteEvent[]) => {
+    (
+      polledChat?: RoomChatMessage[],
+      polledEmotes?: RoomEmoteEvent[],
+      polledQuakes?: RoomEarthquakeEvent[]
+    ) => {
       if (polledChat && polledChat.length > 0) {
         appendChatDedup(polledChat);
       }
@@ -451,14 +485,21 @@ export function useGameRoomRealtime(
           triggerEmoteDedup(em);
         }
       }
+      if (polledQuakes && polledQuakes.length > 0) {
+        for (const eq of polledQuakes) {
+          triggerEarthquakeDedup(eq);
+        }
+      }
     },
-    [appendChatDedup, triggerEmoteDedup]
+    [appendChatDedup, triggerEarthquakeDedup, triggerEmoteDedup]
   );
 
   return {
     wsConnected,
     chatMessages,
     activeEmotes,
+    activeEarthquake,
+    dismissEarthquake: () => setActiveEarthquake(null),
     voiceEnabled,
     micMuted,
     voicePeers,

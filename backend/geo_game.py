@@ -1168,6 +1168,12 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
         ):
             visible_emotes.append(em)
 
+    recent_quakes = [
+        eq
+        for eq in (sess.get("earthquake_log") or [])[-10:]
+        if now_ms - eq.get("ts", 0) <= 10000
+    ]
+
     return {
         "code": sess["code"],
         "phase": phase,
@@ -1185,6 +1191,7 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
         "final_summary": final_summary,
         "chat_messages": visible_chat,
         "recent_emotes": visible_emotes,
+        "recent_earthquakes": recent_quakes,
     }
 
 
@@ -1231,6 +1238,7 @@ def create_game_session(
         "guesses": {},
         "chat_log": [],
         "emote_log": [],
+        "earthquake_log": [],
         "created_at": now,
         "updated_at": now,
     }
@@ -1477,6 +1485,82 @@ def restart_game_session(
 # Real-time Room WebSocket Hub (Voice WebRTC signaling, Targeted Emotes & Chat)
 # ---------------------------------------------------------------------------
 
+CHAOS_EVENTS = [
+    {
+        "emoji": "🌋",
+        "eyebrow": "SEISMIC EVENT · ALERT",
+        "title": "EARTHQUAKE!",
+        "reason": "The ground just swallowed everyone's answer sheets.",
+    },
+    {
+        "emoji": "🐼",
+        "eyebrow": "WILDLIFE EMERGENCY",
+        "title": "PANDA STAMPEDE!",
+        "reason": "A gang of giant pandas ate the scoreboard.",
+    },
+    {
+        "emoji": "🐉",
+        "eyebrow": "IMPERIAL DECREE",
+        "title": "DRAGON TAX!",
+        "reason": "The Jade Emperor demanded an immediate tribute.",
+    },
+    {
+        "emoji": "🥟",
+        "eyebrow": "CULINARY CRISIS",
+        "title": "DUMPLING COMA!",
+        "reason": "Too many xiaolongbao caused a sudden brain freeze.",
+    },
+    {
+        "emoji": "🛸",
+        "eyebrow": "COSMIC ANOMALY",
+        "title": "ALIEN ABDUCTION!",
+        "reason": "UFOs beamed up everyone's geography notes.",
+    },
+    {
+        "emoji": "🌪️",
+        "eyebrow": "WEATHER WARNING",
+        "title": "GOBI SANDSTORM!",
+        "reason": "A fierce desert wind blew the pins right off the map.",
+    },
+    {
+        "emoji": "🚇",
+        "eyebrow": "BEIJING TRANSIT ALERT",
+        "title": "LINE 10 RUSH HOUR!",
+        "reason": "Everyone got trapped transferring at Guomao.",
+    },
+    {
+        "emoji": "☄️",
+        "eyebrow": "APOCALYPSE ALERT",
+        "title": "METEOR STRIKE!",
+        "reason": "A tiny space rock landed directly on the leaderboard.",
+    },
+    {
+        "emoji": "🧧",
+        "eyebrow": "FINANCIAL CRISIS",
+        "title": "RED ENVELOPE AUDIT!",
+        "reason": "The Lunar New Year tax collector arrived early.",
+    },
+    {
+        "emoji": "🍵",
+        "eyebrow": "TEA EMERGENCY",
+        "title": "SPILLED OOLONG!",
+        "reason": "Someone knocked hot tea all over the score server.",
+    },
+    {
+        "emoji": "⚡",
+        "eyebrow": "SPACE WEATHER",
+        "title": "SOLAR FLARE!",
+        "reason": "Cosmic rays mysteriously fried the scoreboard.",
+    },
+    {
+        "emoji": "🦜",
+        "eyebrow": "AVIAN INCIDENT",
+        "title": "ROGUE MAGPIE!",
+        "reason": "A very smug bird flew off with everyone's points.",
+    },
+]
+
+
 class GameRoomHub:
     def __init__(self) -> None:
         # room_code -> { player_id -> WebSocket }
@@ -1693,6 +1777,51 @@ class GameRoomHub:
             ]
         await self.broadcast(room, event, target_ids=recipients)
         return event
+
+    async def trigger_earthquake(self, code: str, player_id: str) -> Dict[str, Any]:
+        room = code.strip().upper()
+        sess = _SESSIONS.get(room)
+        if not sess:
+            raise ValueError("Game session not found.")
+        if sess["host_id"] != player_id:
+            raise ValueError("Only the host can trigger this.")
+        if sess["phase"] not in ("playing", "reveal"):
+            raise ValueError("Match is not active.")
+
+        penalty = 10000
+        affected_count = 0
+        for p in sess["players"]:
+            if p["id"] != sess["host_id"]:
+                p["score"] -= penalty  # negative scores allowed!
+                affected_count += 1
+
+        eq_log = sess.setdefault("earthquake_log", [])
+        last_title = eq_log[-1].get("title") if eq_log else None
+        pool = [e for e in CHAOS_EVENTS if e["title"] != last_title] or CHAOS_EVENTS
+        chosen = random.choice(pool)
+
+        event = {
+            "type": "earthquake",
+            "id": uuid.uuid4().hex[:10],
+            "penalty": penalty,
+            "affected_count": affected_count,
+            "total_players": len(sess["players"]),
+            "emoji": chosen["emoji"],
+            "eyebrow": chosen["eyebrow"],
+            "title": chosen["title"],
+            "reason": chosen["reason"],
+            "ts": int(time.time() * 1000),
+        }
+        eq_log.append(event)
+        if len(eq_log) > 20:
+            del eq_log[:-20]
+        sess["updated_at"] = time.time()
+
+        await self.broadcast(room, event, target_ids=None)
+        return {
+            "event": event,
+            "state": _serialize_session(sess, viewer_id=player_id),
+        }
 
 
 room_hub = GameRoomHub()

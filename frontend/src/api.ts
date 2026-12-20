@@ -829,6 +829,17 @@ export interface GeoGameState {
     target_names: string[];
     ts: number;
   }>;
+  recent_earthquakes?: Array<{
+    id: string;
+    penalty: number;
+    affected_count?: number;
+    total_players?: number;
+    emoji?: string;
+    eyebrow?: string;
+    title?: string;
+    reason?: string;
+    ts: number;
+  }>;
 }
 
 export async function createGeoGameApi(
@@ -1010,6 +1021,28 @@ export async function postGeoEmoteApi(
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || `Could not send emote (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function triggerGeoEarthquakeApi(
+  code: string,
+  playerId: string
+): Promise<{
+  event: { id: string; penalty: number; ts: number };
+  state: GeoGameState;
+}> {
+  const res = await fetch(
+    `/api/game/sessions/${encodeURIComponent(code)}/earthquake`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ player_id: playerId }),
+    }
+  );
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Earthquake failed (${res.status})`);
   }
   return res.json();
 }

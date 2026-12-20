@@ -817,6 +817,17 @@ async def api_game_emote(code: str, req: GameEmoteRequest):
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@app.post("/api/game/sessions/{code}/earthquake")
+async def api_game_earthquake(code: str, req: GamePlayerActionRequest):
+    try:
+        return await room_hub.trigger_earthquake(
+            code=code,
+            player_id=req.player_id,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 @app.websocket("/ws/game/{code}/{player_id}")
 async def ws_game_room(websocket: WebSocket, code: str, player_id: str):
     await room_hub.connect(code, player_id, websocket)

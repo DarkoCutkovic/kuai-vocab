@@ -664,7 +664,8 @@ export type GeoGameCategory =
   | "politics"
   | "pop_culture"
   | "vocab"
-  | "higher_lower";
+  | "higher_lower"
+  | "estimating";
 export type GeoGamePhase = "lobby" | "playing" | "reveal" | "finished";
 
 export interface GeoGamePlayer {
@@ -674,6 +675,19 @@ export interface GeoGamePlayer {
   is_host: boolean;
   score: number;
   has_guessed: boolean;
+  missed_streak?: number;
+}
+
+export interface ActiveGameRoomSummary {
+  code: string;
+  host_name: string;
+  phase: "lobby" | "playing" | "reveal";
+  player_count: number;
+  player_names: string[];
+  current_round: number;
+  total_rounds: number;
+  categories: GeoGameCategory[];
+  updated_at: number;
 }
 
 export interface GeoGamePrompt {
@@ -688,7 +702,8 @@ export interface GeoGamePrompt {
     | "beijing_subway"
     | "trivia"
     | "vocab"
-    | "higher_lower";
+    | "higher_lower"
+    | "estimating";
   // Map / Vocab / Subway fields
   zh?: string;
   pinyin?: string;
@@ -700,13 +715,35 @@ export interface GeoGamePrompt {
   category?: string;
   question?: string;
   options?: string[];
-  // Higher or Lower fields
+  // Higher or Lower (4-step gauntlet) fields
   emoji?: string;
   metric?: string;
   higher_label?: string;
   lower_label?: string;
+  hl_step?: number;
+  hl_total_steps?: number;
+  hl_step_seconds?: number;
+  hl_streak?: number;
+  hl_done?: boolean;
+  hl_failed_step?: number | null;
+  hl_timed_out?: boolean;
+  hl_last_reveal?: {
+    step: number;
+    left_name: string;
+    left_display: string;
+    right_name: string;
+    right_display: string;
+    correct: boolean;
+    timed_out?: boolean;
+    fact?: string;
+  } | null;
   left?: { name: string; zh?: string; value: number; display: string };
-  right?: { name: string; zh?: string };
+  right?: { name: string; zh?: string; value?: number; display?: string };
+  // Estimating slider fields
+  min?: number;
+  max?: number;
+  step?: number;
+  unit?: string;
 }
 
 export interface GeoGameRevealGuess {
@@ -721,6 +758,9 @@ export interface GeoGameRevealGuess {
   choice_index?: number;
   text_answer?: string;
   line_id?: string;
+  hl_streak?: number;
+  estimate_value?: number;
+  diff?: number;
   note?: string;
   is_correct?: boolean;
   glitch_5x?: boolean;
@@ -736,7 +776,8 @@ export interface GeoGameRoundResults {
     | "beijing_subway"
     | "trivia"
     | "vocab"
-    | "higher_lower";
+    | "higher_lower"
+    | "estimating";
   target?: {
     lat: number;
     lng: number;
@@ -754,6 +795,17 @@ export interface GeoGameRoundResults {
   left_display?: string;
   right_value?: number;
   right_display?: string;
+  chain?: Array<{
+    name: string;
+    zh?: string;
+    value: number;
+    display: string;
+    fact?: string;
+  }>;
+  answer?: number;
+  min?: number;
+  max?: number;
+  unit?: string;
   vocab_answer?: {
     canonical_zh: string;
     pinyin: string;
@@ -807,6 +859,13 @@ export interface GeoGameState {
   current_round: number;
   host_id: string;
   players: GeoGamePlayer[];
+  kick_suggestions?: Array<{
+    id: string;
+    name: string;
+    color: string;
+    missed_streak: number;
+  }>;
+  you_were_kicked?: boolean;
   current_prompt: GeoGamePrompt | null;
   my_guess: {
     lat?: number;
@@ -814,6 +873,10 @@ export interface GeoGameState {
     choice_index?: number;
     text_answer?: string;
     line_id?: string;
+    estimate_value?: number;
+    hl_step?: number;
+    hl_streak?: number;
+    hl_done?: boolean;
   } | null;
   round_results: GeoGameRoundResults | null;
   final_summary: {
@@ -940,6 +1003,7 @@ export async function submitGeoGuessApi(
     choiceIndex?: number;
     textAnswer?: string;
     lineId?: string;
+    estimateValue?: number;
   }
 ): Promise<GeoGameState> {
   const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}/guess`, {
@@ -952,6 +1016,7 @@ export async function submitGeoGuessApi(
       choice_index: payload.choiceIndex,
       text_answer: payload.textAnswer,
       line_id: payload.lineId,
+      estimate_value: payload.estimateValue,
     }),
   });
   if (!res.ok) {
@@ -1057,6 +1122,58 @@ export async function triggerGeoEarthquakeApi(
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || `Earthquake failed (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function listActiveGeoGamesApi(): Promise<{
+  sessions: ActiveGameRoomSummary[];
+}> {
+  const res = await fetch("/api/game/sessions");
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not load ongoing games (${res.status})`);
+  }
+  return res.json();
+}
+
+export async function leaveGeoGameApi(
+  code: string,
+  playerId: string
+): Promise<{ ok: boolean }> {
+  const res = await fetch(
+    `/api/game/sessions/${encodeURIComponent(code)}/leave`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ player_id: playerId }),
+    }
+  );
+  if (!res.ok) {
+    return { ok: false };
+  }
+  return res.json();
+}
+
+export async function kickGeoPlayerApi(
+  code: string,
+  playerId: string,
+  targetPlayerId: string
+): Promise<GeoGameState> {
+  const res = await fetch(
+    `/api/game/sessions/${encodeURIComponent(code)}/kick`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        player_id: playerId,
+        target_player_id: targetPlayerId,
+      }),
+    }
+  );
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not kick player (${res.status})`);
   }
   return res.json();
 }

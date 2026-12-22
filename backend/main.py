@@ -20,6 +20,9 @@ from geo_game import (
     create_game_session,
     get_game_session,
     join_game_session,
+    kick_game_player,
+    leave_game_session,
+    list_active_game_sessions,
     restart_game_session,
     room_hub,
     start_game_session,
@@ -282,6 +285,7 @@ class GameGuessRequest(BaseModel):
     choice_index: Optional[int] = None
     text_answer: Optional[str] = None
     line_id: Optional[str] = None
+    estimate_value: Optional[float] = None
 
 
 class GameRestartRequest(BaseModel):
@@ -728,6 +732,16 @@ def api_game_create(req: GameCreateRequest):
         raise HTTPException(status_code=400, detail=str(e))
 
 
+class GameKickRequest(BaseModel):
+    player_id: str
+    target_player_id: str
+
+
+@app.get("/api/game/sessions")
+def api_game_list():
+    return {"sessions": list_active_game_sessions()}
+
+
 @app.post("/api/game/sessions/{code}/join")
 def api_game_join(code: str, req: GameJoinRequest):
     try:
@@ -763,6 +777,7 @@ async def api_game_guess(code: str, req: GameGuessRequest):
             choice_index=req.choice_index,
             text_answer=req.text_answer,
             line_id=req.line_id,
+            estimate_value=req.estimate_value,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -812,6 +827,23 @@ async def api_game_emote(code: str, req: GameEmoteRequest):
             player_id=req.player_id,
             emote_id=req.emote_id,
             target_ids=req.target_ids,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/game/sessions/{code}/leave")
+def api_game_leave(code: str, req: GamePlayerActionRequest):
+    return leave_game_session(code=code, player_id=req.player_id)
+
+
+@app.post("/api/game/sessions/{code}/kick")
+def api_game_kick(code: str, req: GameKickRequest):
+    try:
+        return kick_game_player(
+            code=code,
+            host_id=req.player_id,
+            target_player_id=req.target_player_id,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

@@ -22,6 +22,7 @@ RUN pip install --no-cache-dir -r /app/backend/requirements.txt
 
 COPY backend/ /app/backend/
 COPY --from=frontend-builder /build/frontend/dist /app/frontend/dist
+COPY --from=frontend-builder /build/frontend/src/data /app/frontend/src/data
 
 # Download CC-CEDICT & pre-build compact SQLite index at build time (keeps RAM <120MB)
 RUN mkdir -p /app/backend/data /app/backend/media_cache \

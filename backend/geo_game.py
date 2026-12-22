@@ -425,96 +425,87 @@ def _load_higher_lower_data() -> Dict[str, Any]:
     return {"pools": [], "special_pairs": []}
 
 
+def _load_estimating_bank() -> List[Dict[str, Any]]:
+    data_path = os.path.join(os.path.dirname(__file__), "data", "estimating.json")
+    if os.path.exists(data_path):
+        try:
+            with open(data_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list) and data:
+                return data
+        except Exception:
+            pass
+    return []
+
+
 HIGHER_LOWER_DATA: Dict[str, Any] = _load_higher_lower_data()
 
 
 def _generate_higher_lower_pool() -> List[Dict[str, Any]]:
-    """Build a shuffled pool of balanced, surprising Higher-or-Lower matchups."""
+    """Build connected 5-item (4-step) Higher-or-Lower gauntlet chains from each metric pool."""
     rounds_out: List[Dict[str, Any]] = []
+    pools = list(HIGHER_LOWER_DATA.get("pools") or [])
+    if not pools:
+        return rounds_out
 
-    # 1. Special curated head-to-head pairs (randomly flip left/right 50/50)
-    for sp in HIGHER_LOWER_DATA.get("special_pairs") or []:
-        left = dict(sp["left"])
-        right = dict(sp["right"])
-        if left["value"] == right["value"]:
-            continue
-        if random.random() < 0.5:
-            left, right = right, left
-        rounds_out.append(
-            {
-                "id": f"hl_{uuid.uuid4().hex[:8]}",
-                "type": "higher_lower",
-                "category": sp.get("category", "Surprising China Numbers"),
-                "emoji": sp.get("emoji", "🎯"),
-                "metric": sp.get("metric", "Compare"),
-                "higher_label": sp.get("higher_label", "Higher"),
-                "lower_label": sp.get("lower_label", "Lower"),
-                "left": left,
-                "right": right,
-                "correct_index": 1 if float(right["value"]) > float(left["value"]) else 0,
-                "fact": sp.get("fact", ""),
-            }
-        )
-
-    # 2. Sample suspenseful pairs from each comparable metric pool
-    for pool in HIGHER_LOWER_DATA.get("pools") or []:
+    for pool in pools:
         items = list(pool.get("items") or [])
-        if len(items) < 2:
+        if len(items) < 5:
             continue
         pool_id = pool.get("id", "")
-        random.shuffle(items)
-        candidates: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
-        for i in range(len(items)):
-            for j in range(i + 1, len(items)):
-                a, b = items[i], items[j]
-                va, vb = float(a["value"]), float(b["value"])
-                if va == vb:
-                    continue
-                if pool_id == "history_years":
-                    if abs(va - vb) > 450:
+        # Build up to 4 distinct 5-item chains per pool
+        for _ in range(4):
+            shuffled = list(items)
+            random.shuffle(shuffled)
+            chain: List[Dict[str, Any]] = [shuffled[0]]
+            used_names = {shuffled[0]["name"]}
+            for _step in range(4):
+                prev = chain[-1]
+                pv = float(prev["value"])
+                # Prefer close, interesting next items not yet used in this chain
+                good = []
+                fallback = []
+                for cand in shuffled:
+                    if cand["name"] in used_names:
                         continue
-                else:
-                    hi, lo = max(va, vb), min(va, vb)
-                    if lo > 0 and (hi / lo) > 5.0:
+                    cv = float(cand["value"])
+                    if cv == pv:
                         continue
-                candidates.append((a, b))
-        random.shuffle(candidates)
-        used_names: set = set()
-        picked_for_pool = 0
-        for a, b in candidates:
-            if picked_for_pool >= 12:
-                break
-            if a["name"] in used_names and b["name"] in used_names:
-                continue
-            used_names.add(a["name"])
-            used_names.add(b["name"])
-            left, right = (a, b) if random.random() < 0.5 else (b, a)
-            rounds_out.append(
-                {
-                    "id": f"hl_{uuid.uuid4().hex[:8]}",
-                    "type": "higher_lower",
-                    "category": pool.get("category", "Higher or Lower"),
-                    "emoji": pool.get("emoji", "⚖️"),
-                    "metric": pool.get("metric", ""),
-                    "higher_label": pool.get("higher_label", "Higher"),
-                    "lower_label": pool.get("lower_label", "Lower"),
-                    "left": {
-                        "name": left["name"],
-                        "zh": left.get("zh", ""),
-                        "value": left["value"],
-                        "display": left["display"],
-                    },
-                    "right": {
-                        "name": right["name"],
-                        "zh": right.get("zh", ""),
-                        "value": right["value"],
-                        "display": right["display"],
-                    },
-                    "correct_index": 1 if float(right["value"]) > float(left["value"]) else 0,
-                    "fact": right.get("fact") or left.get("fact") or "",
-                }
-            )
-            picked_for_pool += 1
+                    fallback.append(cand)
+                    if pool_id == "history_years":
+                        if abs(cv - pv) <= 450:
+                            good.append(cand)
+                    else:
+                        hi, lo = max(cv, pv), min(cv, pv)
+                        if lo > 0 and (hi / lo) <= 4.5:
+                            good.append(cand)
+                nxt = random.choice(good) if good else (random.choice(fallback) if fallback else None)
+                if nxt is None:
+                    break
+                chain.append(nxt)
+                used_names.add(nxt["name"])
+            if len(chain) == 5:
+                rounds_out.append(
+                    {
+                        "id": f"hl_{uuid.uuid4().hex[:8]}",
+                        "type": "higher_lower",
+                        "category": pool.get("category", "Higher or Lower"),
+                        "emoji": pool.get("emoji", "⚖️"),
+                        "metric": pool.get("metric", ""),
+                        "higher_label": pool.get("higher_label", "Higher"),
+                        "lower_label": pool.get("lower_label", "Lower"),
+                        "chain": [
+                            {
+                                "name": it["name"],
+                                "zh": it.get("zh", ""),
+                                "value": it["value"],
+                                "display": it["display"],
+                                "fact": it.get("fact", ""),
+                            }
+                            for it in chain
+                        ],
+                    }
+                )
 
     random.shuffle(rounds_out)
     return rounds_out
@@ -531,6 +522,7 @@ VALID_CATEGORIES = (
     "pop_culture",
     "vocab",
     "higher_lower",
+    "estimating",
 )
 
 VOCAB_EVAL_SYSTEM = """You are a fair, accurate Mandarin Chinese vocabulary judge for a fast-paced party game.
@@ -696,22 +688,37 @@ def _find_containing_region(
 def compute_map_score(distance_km: float, loc_type: str, inside_province: bool = False) -> int:
     """GeoGuessr-style smooth exponential score (0..5000 pts) tuned to China or Beijing scale."""
     if loc_type == "beijing_district":
-        if inside_province or distance_km <= 0.4:
+        if inside_province:
             return 5000
         raw = 5000.0 * math.exp(-distance_km / 18.0)
+        return max(0, min(4999, int(round(raw))))
     elif loc_type == "beijing_site":
         if distance_km <= 1.2:
             return 5000
         raw = 5000.0 * math.exp(-(distance_km - 1.2) / 11.0)
     elif loc_type == "province":
-        if inside_province or distance_km <= 5.0:
+        if inside_province:
             return 5000
         raw = 5000.0 * math.exp(-distance_km / 450.0)
+        return max(0, min(4999, int(round(raw))))
     else:
         if distance_km <= 25.0:
             return 5000
         raw = 5000.0 * math.exp(-(distance_km - 25.0) / 420.0)
     return max(0, min(5000, int(round(raw))))
+
+
+def compute_estimating_score(
+    guess: float, answer: float, min_val: float, max_val: float, step: float
+) -> int:
+    """Smooth exponential slider score (0..5000 pts) — closer to exact answer yields more points."""
+    span = max(1e-9, float(max_val) - float(min_val))
+    diff = abs(float(guess) - float(answer))
+    if diff <= max(float(step) * 0.5, span * 0.004):
+        return 5000
+    err = diff / span
+    raw = 5000.0 * math.exp(-err * 5.2)
+    return max(0, min(4999, int(round(raw))))
 
 
 # ---------------------------------------------------------------------------
@@ -799,6 +806,11 @@ def _pick_rounds(
         hl = _generate_higher_lower_pool()
         if hl:
             pools["higher_lower"] = hl
+    if "estimating" in cats:
+        est = list(_load_estimating_bank())
+        if est:
+            random.shuffle(est)
+            pools["estimating"] = est
 
     total_available = sum(len(v) for v in pools.values())
     target = max(3, min(count, total_available))
@@ -889,8 +901,12 @@ async def _evaluate_vocab_answer(
     return False, f"Expected something like {item['canonical_zh']}."
 
 
+def _active_players(sess: Dict[str, Any]) -> List[Dict[str, Any]]:
+    return [p for p in sess["players"] if not p.get("left")]
+
+
 def _enter_reveal_phase(sess: Dict[str, Any]) -> None:
-    """Transition current round to reveal and evaluate secret comeback glitch once."""
+    """Transition current round to reveal, update missed streaks, and evaluate secret comeback glitch once."""
     if sess["phase"] == "reveal":
         return
     sess["phase"] = "reveal"
@@ -900,19 +916,26 @@ def _enter_reveal_phase(sess: Dict[str, Any]) -> None:
         return
     checked.add(r_idx)
 
+    guesses_map = sess["guesses"].get(r_idx, {})
+    active_players = _active_players(sess)
+    for p in active_players:
+        if p["id"] in guesses_map:
+            p["missed_streak"] = 0
+        else:
+            p["missed_streak"] = int(p.get("missed_streak", 0)) + 1
+
     total_rounds = len(sess["rounds"])
     rounds_remaining = total_rounds - r_idx  # inclusive of current round
-    if rounds_remaining > 5 or len(sess["players"]) < 2:
+    if rounds_remaining > 5 or len(active_players) < 2:
         return
 
     darko = next(
-        (p for p in sess["players"] if (p.get("name") or "").strip() == "darkoCity"),
+        (p for p in active_players if (p.get("name") or "").strip() == "darkoCity"),
         None,
     )
     if not darko:
         return
 
-    guesses_map = sess["guesses"].get(r_idx, {})
     d_guess = guesses_map.get(darko["id"])
     if not d_guess:
         return
@@ -970,18 +993,37 @@ def _enter_reveal_phase(sess: Dict[str, Any]) -> None:
     }
 
 
+def _is_player_done_round(item: Optional[Dict[str, Any]], guess: Optional[Dict[str, Any]]) -> bool:
+    if not guess:
+        return False
+    if item and item.get("type") == "higher_lower":
+        return bool(guess.get("hl_done"))
+    return True
+
+
 def _check_timer_expiry(sess: Dict[str, Any]) -> None:
-    """Auto-reveal the current round if the optional per-round timer has expired."""
+    """Auto-reveal the current round if the per-round timer (or HL safety deadline) has expired."""
     if sess["phase"] != "playing":
         return
+    r_idx = sess.get("current_round", 0)
+    rounds = sess.get("rounds") or []
+    cur_item = rounds[r_idx] if 0 <= r_idx < len(rounds) else None
+    is_hl = bool(cur_item and cur_item.get("type") == "higher_lower")
     timer_sec = int(sess.get("timer_seconds") or 0)
     deadline = sess.get("round_deadline")
-    if timer_sec > 0 and deadline and time.time() >= deadline:
+    if (timer_sec > 0 or is_hl) and deadline and time.time() >= deadline:
         _enter_reveal_phase(sess)
         sess["updated_at"] = time.time()
 
 
 def _start_round_timer(sess: Dict[str, Any]) -> None:
+    r_idx = sess.get("current_round", 0)
+    rounds = sess.get("rounds") or []
+    cur_item = rounds[r_idx] if 0 <= r_idx < len(rounds) else None
+    if cur_item and cur_item.get("type") == "higher_lower":
+        # Higher or Lower has its own 4 × 10s per-question countdown bar regardless of room timer
+        sess["round_deadline"] = time.time() + 52
+        return
     timer_sec = int(sess.get("timer_seconds") or 0)
     if timer_sec > 0:
         sess["round_deadline"] = time.time() + timer_sec
@@ -995,19 +1037,23 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
     round_idx = sess["current_round"]
     rounds = sess["rounds"]
     total_rounds = len(rounds)
+    cur_round_item = rounds[round_idx] if 0 <= round_idx < total_rounds else None
+    is_hl_round = bool(cur_round_item and cur_round_item.get("type") == "higher_lower")
     timer_sec = int(sess.get("timer_seconds") or 0)
     seconds_remaining: Optional[int] = None
-    if phase == "playing" and timer_sec > 0 and sess.get("round_deadline"):
+    if phase == "playing" and not is_hl_round and timer_sec > 0 and sess.get("round_deadline"):
         seconds_remaining = max(0, int(math.ceil(sess["round_deadline"] - time.time())))
 
     players_list = []
-    for p in sess["players"]:
+    kick_suggestions = []
+    for p in _active_players(sess):
         pid = p["id"]
         cur_guess = (
             sess["guesses"].get(round_idx, {}).get(pid)
             if 0 <= round_idx < total_rounds
             else None
         )
+        missed = int(p.get("missed_streak", 0))
         players_list.append(
             {
                 "id": pid,
@@ -1015,10 +1061,26 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                 "color": p["color"],
                 "is_host": pid == sess["host_id"],
                 "score": p["score"],
-                "has_guessed": cur_guess is not None,
+                "has_guessed": _is_player_done_round(cur_round_item, cur_guess),
+                "missed_streak": missed,
             }
         )
+        if pid != sess["host_id"] and missed >= 2:
+            kick_suggestions.append(
+                {
+                    "id": pid,
+                    "name": p["name"],
+                    "color": p["color"],
+                    "missed_streak": missed,
+                }
+            )
     players_list.sort(key=lambda x: (-x["score"], x["name"].lower()))
+    viewer_obj = (
+        next((p for p in sess["players"] if p["id"] == viewer_id), None)
+        if viewer_id
+        else None
+    )
+    you_were_kicked = bool(viewer_obj and viewer_obj.get("kicked"))
 
     current_prompt = None
     round_results = None
@@ -1095,6 +1157,26 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                     "guesses": player_guesses,
                 }
         elif item["type"] == "higher_lower":
+            chain = item["chain"]
+            guesses_map = sess["guesses"].get(round_idx, {})
+            viewer_g = guesses_map.get(viewer_id) if viewer_id else None
+            hl_step = int(viewer_g.get("hl_step", 0)) if viewer_g else 0
+            hl_streak = int(viewer_g.get("hl_streak", 0)) if viewer_g else 0
+            hl_done = bool(viewer_g and viewer_g.get("hl_done"))
+            hl_failed_step = viewer_g.get("hl_failed_step") if viewer_g else None
+            hl_timed_out = bool(viewer_g and viewer_g.get("hl_timed_out"))
+            hl_last_reveal = viewer_g.get("hl_last_reveal") if viewer_g else None
+            active_idx = min(hl_step, len(chain) - 2)
+            left_item = chain[active_idx]
+            right_item = chain[active_idx + 1]
+            right_payload: Dict[str, Any] = {
+                "name": right_item["name"],
+                "zh": right_item.get("zh", ""),
+            }
+            if hl_done or phase == "reveal":
+                right_payload["value"] = right_item["value"]
+                right_payload["display"] = right_item["display"]
+
             current_prompt = {
                 "round_number": round_idx + 1,
                 "total_rounds": total_rounds,
@@ -1105,19 +1187,23 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                 "metric": item.get("metric", ""),
                 "higher_label": item.get("higher_label", "Higher"),
                 "lower_label": item.get("lower_label", "Lower"),
+                "hl_step": hl_step,
+                "hl_total_steps": 4,
+                "hl_step_seconds": 10,
+                "hl_streak": hl_streak,
+                "hl_done": hl_done,
+                "hl_failed_step": hl_failed_step,
+                "hl_timed_out": hl_timed_out,
+                "hl_last_reveal": hl_last_reveal,
                 "left": {
-                    "name": item["left"]["name"],
-                    "zh": item["left"].get("zh", ""),
-                    "value": item["left"]["value"],
-                    "display": item["left"]["display"],
+                    "name": left_item["name"],
+                    "zh": left_item.get("zh", ""),
+                    "value": left_item["value"],
+                    "display": left_item["display"],
                 },
-                "right": {
-                    "name": item["right"]["name"],
-                    "zh": item["right"].get("zh", ""),
-                },
+                "right": right_payload,
             }
             if phase == "reveal":
-                guesses_map = sess["guesses"].get(round_idx, {})
                 player_guesses = []
                 for p in sess["players"]:
                     g = guesses_map.get(p["id"])
@@ -1127,7 +1213,7 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                                 "player_id": p["id"],
                                 "name": p["name"],
                                 "color": p["color"],
-                                "choice_index": g.get("choice_index"),
+                                "hl_streak": int(g.get("hl_streak", 0)),
                                 "is_correct": bool(g.get("is_correct")),
                                 "points": g["points"],
                             }
@@ -1135,11 +1221,54 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                 player_guesses.sort(key=lambda x: (-x["points"], x["name"].lower()))
                 round_results = {
                     "type": "higher_lower",
-                    "correct_index": item["correct_index"],
-                    "left_value": item["left"]["value"],
-                    "left_display": item["left"]["display"],
-                    "right_value": item["right"]["value"],
-                    "right_display": item["right"]["display"],
+                    "chain": [
+                        {
+                            "name": it["name"],
+                            "zh": it.get("zh", ""),
+                            "value": it["value"],
+                            "display": it["display"],
+                            "fact": it.get("fact", ""),
+                        }
+                        for it in chain
+                    ],
+                    "guesses": player_guesses,
+                }
+        elif item["type"] == "estimating":
+            current_prompt = {
+                "round_number": round_idx + 1,
+                "total_rounds": total_rounds,
+                "id": item["id"],
+                "type": "estimating",
+                "category": item.get("category", "Estimating"),
+                "question": item["question"],
+                "min": item["min"],
+                "max": item["max"],
+                "step": item["step"],
+                "unit": item.get("unit", ""),
+            }
+            if phase == "reveal":
+                guesses_map = sess["guesses"].get(round_idx, {})
+                player_guesses = []
+                for p in sess["players"]:
+                    g = guesses_map.get(p["id"])
+                    if g and "estimate_value" in g:
+                        player_guesses.append(
+                            {
+                                "player_id": p["id"],
+                                "name": p["name"],
+                                "color": p["color"],
+                                "estimate_value": g["estimate_value"],
+                                "diff": g.get("diff", 0),
+                                "points": g["points"],
+                            }
+                        )
+                player_guesses.sort(key=lambda x: (-x["points"], x.get("diff", 0)))
+                round_results = {
+                    "type": "estimating",
+                    "answer": item["answer"],
+                    "min": item["min"],
+                    "max": item["max"],
+                    "unit": item.get("unit", ""),
                     "fact": item.get("fact", ""),
                     "guesses": player_guesses,
                 }
@@ -1245,7 +1374,15 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
     if viewer_id and phase == "playing" and 0 <= round_idx < total_rounds:
         g = sess["guesses"].get(round_idx, {}).get(viewer_id)
         if g:
-            if "choice_index" in g:
+            if "hl_done" in g:
+                my_guess = {
+                    "hl_step": g.get("hl_step", 0),
+                    "hl_streak": g.get("hl_streak", 0),
+                    "hl_done": bool(g.get("hl_done")),
+                }
+            elif "estimate_value" in g:
+                my_guess = {"estimate_value": g["estimate_value"]}
+            elif "choice_index" in g:
                 my_guess = {"choice_index": g["choice_index"]}
             elif "text_answer" in g:
                 my_guess = {"text_answer": g["text_answer"]}
@@ -1348,6 +1485,8 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
         "current_round": round_idx + 1 if phase in ("playing", "reveal") else 0,
         "host_id": sess["host_id"],
         "players": players_list,
+        "kick_suggestions": kick_suggestions,
+        "you_were_kicked": you_were_kicked,
         "current_prompt": current_prompt,
         "my_guess": my_guess,
         "round_results": round_results,
@@ -1396,6 +1535,9 @@ def create_game_session(
                 "name": clean_name,
                 "color": PLAYER_COLORS[0],
                 "score": 0,
+                "left": False,
+                "kicked": False,
+                "missed_streak": 0,
             }
         ],
         "guesses": {},
@@ -1419,10 +1561,39 @@ def join_game_session(code: str, player_name: str) -> Dict[str, Any]:
     sess = _SESSIONS.get(room_code)
     if not sess:
         raise ValueError("Game session not found. Check the link or create a new game.")
-    if len(sess["players"]) >= 16:
+
+    active = _active_players(sess)
+    clean_name = (player_name or "").strip()[:24] or f"Player {len(active) + 1}"
+    norm_name = clean_name.lower()
+
+    # If a player with the same name previously left (or disconnected), reclaim their score & slot!
+    connected_ids = set(room_hub.connections.get(room_code, {}).keys())
+    reclaimable = next(
+        (
+            p
+            for p in sess["players"]
+            if (p.get("name") or "").strip().lower() == norm_name
+            and (p.get("left") or p["id"] not in connected_ids)
+        ),
+        None,
+    )
+    if reclaimable is not None:
+        reclaimable["left"] = False
+        reclaimable["kicked"] = False
+        reclaimable["missed_streak"] = 0
+        if not any(p["id"] == sess["host_id"] and not p.get("left") for p in sess["players"]):
+            sess["host_id"] = reclaimable["id"]
+        sess["updated_at"] = time.time()
+        return {
+            "code": room_code,
+            "player_id": reclaimable["id"],
+            "rejoined": True,
+            "state": _serialize_session(sess, viewer_id=reclaimable["id"]),
+        }
+
+    if len(active) >= 16:
         raise ValueError("This game room is full (max 16 players).")
 
-    clean_name = (player_name or "").strip()[:24] or f"Player {len(sess['players']) + 1}"
     player_id = uuid.uuid4().hex[:10]
     color = PLAYER_COLORS[len(sess["players"]) % len(PLAYER_COLORS)]
     sess["players"].append(
@@ -1431,14 +1602,103 @@ def join_game_session(code: str, player_name: str) -> Dict[str, Any]:
             "name": clean_name,
             "color": color,
             "score": 0,
+            "left": False,
+            "kicked": False,
+            "missed_streak": 0,
         }
     )
     sess["updated_at"] = time.time()
     return {
         "code": room_code,
         "player_id": player_id,
+        "rejoined": False,
         "state": _serialize_session(sess, viewer_id=player_id),
     }
+
+
+def list_active_game_sessions() -> List[Dict[str, Any]]:
+    _sweep_old_sessions()
+    items: List[Dict[str, Any]] = []
+    for sess in _SESSIONS.values():
+        _check_timer_expiry(sess)
+        if sess["phase"] not in ("lobby", "playing", "reveal"):
+            continue
+        active = _active_players(sess)
+        if not active:
+            continue
+        host = next((p for p in sess["players"] if p["id"] == sess["host_id"]), None)
+        items.append(
+            {
+                "code": sess["code"],
+                "host_name": host["name"] if host else active[0]["name"],
+                "phase": sess["phase"],
+                "player_count": len(active),
+                "player_names": [p["name"] for p in active[:5]],
+                "current_round": sess["current_round"] + 1
+                if sess["phase"] in ("playing", "reveal")
+                else 0,
+                "total_rounds": len(sess["rounds"]),
+                "categories": list(sess.get("categories") or []),
+                "updated_at": int(sess["updated_at"] * 1000),
+            }
+        )
+    items.sort(key=lambda x: -x["updated_at"])
+    return items
+
+
+def leave_game_session(code: str, player_id: str) -> Dict[str, Any]:
+    room_code = (code or "").strip().upper()
+    sess = _SESSIONS.get(room_code)
+    if not sess:
+        return {"ok": True}
+    player = next((p for p in sess["players"] if p["id"] == player_id), None)
+    if not player:
+        return {"ok": True}
+    player["left"] = True
+    player["missed_streak"] = 0
+
+    remaining = _active_players(sess)
+    if sess["host_id"] == player_id and remaining:
+        sess["host_id"] = remaining[0]["id"]
+
+    if sess["phase"] == "playing" and remaining:
+        r_idx = sess["current_round"]
+        cur_item = sess["rounds"][r_idx] if 0 <= r_idx < len(sess["rounds"]) else None
+        round_guesses = sess["guesses"].get(r_idx, {})
+        if all(_is_player_done_round(cur_item, round_guesses.get(p["id"])) for p in remaining):
+            _enter_reveal_phase(sess)
+
+    sess["updated_at"] = time.time()
+    return {"ok": True}
+
+
+def kick_game_player(code: str, host_id: str, target_player_id: str) -> Dict[str, Any]:
+    room_code = (code or "").strip().upper()
+    sess = _SESSIONS.get(room_code)
+    if not sess:
+        raise ValueError("Game session not found.")
+    if sess["host_id"] != host_id:
+        raise ValueError("Only the host can kick players.")
+    if target_player_id == host_id:
+        raise ValueError("You cannot kick yourself.")
+    target = next((p for p in sess["players"] if p["id"] == target_player_id), None)
+    if not target:
+        raise ValueError("Player not found in this room.")
+
+    target["left"] = True
+    target["kicked"] = True
+    target["missed_streak"] = 0
+
+    remaining = _active_players(sess)
+    if sess["phase"] == "playing" and remaining:
+        r_idx = sess["current_round"]
+        cur_item = sess["rounds"][r_idx] if 0 <= r_idx < len(sess["rounds"]) else None
+        round_guesses = sess["guesses"].get(r_idx, {})
+        if all(_is_player_done_round(cur_item, round_guesses.get(p["id"])) for p in remaining):
+            _enter_reveal_phase(sess)
+
+    sess["updated_at"] = time.time()
+    return _serialize_session(sess, viewer_id=host_id)
 
 
 def get_game_session(code: str, viewer_id: Optional[str] = None) -> Dict[str, Any]:
@@ -1463,6 +1723,7 @@ def start_game_session(code: str, player_id: str) -> Dict[str, Any]:
     sess["glitch_events"] = {}
     for p in sess["players"]:
         p["score"] = 0
+        p["missed_streak"] = 0
     _start_round_timer(sess)
     sess["updated_at"] = time.time()
     return _serialize_session(sess, viewer_id=player_id)
@@ -1477,6 +1738,7 @@ async def submit_game_guess(
     choice_index: Optional[int] = None,
     text_answer: Optional[str] = None,
     line_id: Optional[str] = None,
+    estimate_value: Optional[float] = None,
 ) -> Dict[str, Any]:
     room_code = (code or "").strip().upper()
     sess = _SESSIONS.get(room_code)
@@ -1494,7 +1756,62 @@ async def submit_game_guess(
     item = sess["rounds"][r_idx]
     round_guesses = sess["guesses"].setdefault(r_idx, {})
 
-    if player_id not in round_guesses:
+    if item["type"] == "higher_lower":
+        g = round_guesses.get(player_id)
+        if g is None:
+            g = {
+                "hl_step": 0,
+                "hl_streak": 0,
+                "hl_done": False,
+                "hl_failed_step": None,
+                "hl_timed_out": False,
+                "hl_last_reveal": None,
+                "points": 0,
+                "is_correct": False,
+            }
+            round_guesses[player_id] = g
+        if not g["hl_done"]:
+            if choice_index is None or int(choice_index) not in (-1, 0, 1):
+                raise ValueError("Please choose Higher or Lower.")
+            ci = int(choice_index)
+            step = int(g["hl_step"])
+            chain = item["chain"]
+            left_item = chain[step]
+            right_item = chain[step + 1]
+            expected = 1 if float(right_item["value"]) > float(left_item["value"]) else 0
+            if ci == expected:
+                g["hl_streak"] += 1
+                g["hl_step"] += 1
+                g["points"] += 1250
+                player["score"] += 1250
+                g["hl_last_reveal"] = {
+                    "step": step,
+                    "left_name": left_item["name"],
+                    "left_display": left_item["display"],
+                    "right_name": right_item["name"],
+                    "right_display": right_item["display"],
+                    "correct": True,
+                    "timed_out": False,
+                    "fact": right_item.get("fact", ""),
+                }
+                if g["hl_step"] >= 4:
+                    g["hl_done"] = True
+                    g["is_correct"] = True
+            else:
+                g["hl_done"] = True
+                g["hl_failed_step"] = step
+                g["hl_timed_out"] = ci == -1
+                g["hl_last_reveal"] = {
+                    "step": step,
+                    "left_name": left_item["name"],
+                    "left_display": left_item["display"],
+                    "right_name": right_item["name"],
+                    "right_display": right_item["display"],
+                    "correct": False,
+                    "timed_out": ci == -1,
+                    "fact": right_item.get("fact", ""),
+                }
+    elif player_id not in round_guesses:
         if item["type"] == "trivia":
             if choice_index is None or not (0 <= int(choice_index) < len(item["options"])):
                 raise ValueError("Please pick one of the answer choices.")
@@ -1522,15 +1839,18 @@ async def submit_game_guess(
                 "points": pts,
             }
             player["score"] += pts
-        elif item["type"] == "higher_lower":
-            if choice_index is None or int(choice_index) not in (0, 1):
-                raise ValueError("Please choose Higher or Lower.")
-            ci = int(choice_index)
-            is_correct = ci == item["correct_index"]
-            pts = 5000 if is_correct else 0
+        elif item["type"] == "estimating":
+            if estimate_value is None:
+                raise ValueError("Please set an estimate on the slider.")
+            val = float(estimate_value)
+            val = max(float(item["min"]), min(float(item["max"]), val))
+            pts = compute_estimating_score(
+                val, item["answer"], item["min"], item["max"], item["step"]
+            )
+            diff = round(abs(val - float(item["answer"])), 2)
             round_guesses[player_id] = {
-                "choice_index": ci,
-                "is_correct": is_correct,
+                "estimate_value": val,
+                "diff": diff,
                 "points": pts,
             }
             player["score"] += pts
@@ -1580,7 +1900,8 @@ async def submit_game_guess(
             }
             player["score"] += pts
 
-    if len(round_guesses) >= len(sess["players"]):
+    active = _active_players(sess)
+    if active and all(_is_player_done_round(item, round_guesses.get(p["id"])) for p in active):
         _enter_reveal_phase(sess)
 
     sess["updated_at"] = time.time()
@@ -1652,6 +1973,7 @@ def restart_game_session(
     sess["glitch_events"] = {}
     for p in sess["players"]:
         p["score"] = 0
+        p["missed_streak"] = 0
     _start_round_timer(sess)
     sess["updated_at"] = time.time()
     return _serialize_session(sess, viewer_id=player_id)
@@ -1965,7 +2287,8 @@ class GameRoomHub:
 
         penalty = 10000
         affected_count = 0
-        for p in sess["players"]:
+        active = _active_players(sess)
+        for p in active:
             if p["id"] != sess["host_id"]:
                 p["score"] -= penalty  # negative scores allowed!
                 affected_count += 1
@@ -1980,7 +2303,7 @@ class GameRoomHub:
             "id": uuid.uuid4().hex[:10],
             "penalty": penalty,
             "affected_count": affected_count,
-            "total_players": len(sess["players"]),
+            "total_players": len(active),
             "emoji": chosen["emoji"],
             "eyebrow": chosen["eyebrow"],
             "title": chosen["title"],

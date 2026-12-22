@@ -438,6 +438,83 @@ def _load_estimating_bank() -> List[Dict[str, Any]]:
     return []
 
 
+def _load_rank_it_bank() -> List[Dict[str, Any]]:
+    data_path = os.path.join(os.path.dirname(__file__), "data", "rank_it.json")
+    if os.path.exists(data_path):
+        try:
+            with open(data_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list) and data:
+                return data
+        except Exception:
+            pass
+    return []
+
+
+def _load_pin_the_dish_bank() -> List[Dict[str, Any]]:
+    data_path = os.path.join(os.path.dirname(__file__), "data", "pin_the_dish.json")
+    if os.path.exists(data_path):
+        try:
+            with open(data_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list) and data:
+                return data
+        except Exception:
+            pass
+    return []
+
+
+def _load_real_or_bs_bank() -> List[Dict[str, Any]]:
+    data_path = os.path.join(os.path.dirname(__file__), "data", "real_or_bs.json")
+    if os.path.exists(data_path):
+        try:
+            with open(data_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list) and data:
+                return data
+        except Exception:
+            pass
+    return []
+
+
+def _generate_real_or_bs_pool() -> List[Dict[str, Any]]:
+    """Group Real or BS statements into 4-step survival gauntlet rounds."""
+    bank = list(_load_real_or_bs_bank())
+    if len(bank) < 4:
+        return []
+    random.shuffle(bank)
+    rounds_out: List[Dict[str, Any]] = []
+    for i in range(0, len(bank) - 3, 4):
+        chunk = bank[i : i + 4]
+        rounds_out.append(
+            {
+                "id": f"rbs_r_{uuid.uuid4().hex[:8]}",
+                "type": "real_or_bs",
+                "statements": chunk,
+            }
+        )
+    random.shuffle(rounds_out)
+    return rounds_out
+
+
+def _generate_double_or_nothing_pool() -> List[Dict[str, Any]]:
+    """Build a shuffled wager pool from all 4 balanced trivia banks."""
+    combined: List[Dict[str, Any]] = []
+    for fname, fb in (
+        ("trivia_history.json", HISTORY_QUESTIONS),
+        ("trivia_culture.json", CULTURE_QUESTIONS),
+        ("trivia_politics.json", []),
+        ("trivia_pop_culture.json", []),
+    ):
+        for q in _load_trivia_bank(fname, fb):
+            item = dict(q)
+            item["id"] = f"don_{q['id']}"
+            item["type"] = "double_or_nothing"
+            combined.append(item)
+    random.shuffle(combined)
+    return combined
+
+
 HIGHER_LOWER_DATA: Dict[str, Any] = _load_higher_lower_data()
 
 
@@ -516,6 +593,7 @@ VALID_CATEGORIES = (
     "cities",
     "beijing_map",
     "beijing_subway",
+    "pin_the_dish",
     "history",
     "culture",
     "politics",
@@ -523,6 +601,9 @@ VALID_CATEGORIES = (
     "vocab",
     "higher_lower",
     "estimating",
+    "rank_it",
+    "double_or_nothing",
+    "real_or_bs",
 )
 
 VOCAB_EVAL_SYSTEM = """You are a fair, accurate Mandarin Chinese vocabulary judge for a fast-paced party game.
@@ -811,6 +892,36 @@ def _pick_rounds(
         if est:
             random.shuffle(est)
             pools["estimating"] = est
+    if "pin_the_dish" in cats:
+        dishes = list(_load_pin_the_dish_bank())
+        if dishes:
+            random.shuffle(dishes)
+            pools["pin_the_dish"] = dishes
+    if "rank_it" in cats:
+        rk_raw = list(_load_rank_it_bank())
+        if rk_raw:
+            random.shuffle(rk_raw)
+            rk_prepped = []
+            for q in rk_raw:
+                item = dict(q)
+                ids = [it["id"] for it in item["items"]]
+                shuffled = list(ids)
+                # Ensure starting order is NOT already the exact correct order
+                for _ in range(12):
+                    random.shuffle(shuffled)
+                    if shuffled != ids:
+                        break
+                item["shuffled_ids"] = shuffled
+                rk_prepped.append(item)
+            pools["rank_it"] = rk_prepped
+    if "double_or_nothing" in cats:
+        don = _generate_double_or_nothing_pool()
+        if don:
+            pools["double_or_nothing"] = don
+    if "real_or_bs" in cats:
+        rbs = _generate_real_or_bs_pool()
+        if rbs:
+            pools["real_or_bs"] = rbs
 
     total_available = sum(len(v) for v in pools.values())
     target = max(3, min(count, total_available))
@@ -918,11 +1029,13 @@ def _evaluate_performance_roast(
     def _is_wrong(g: Optional[Dict[str, Any]]) -> bool:
         if not g:
             return True
-        if itype in ("trivia", "vocab", "beijing_subway"):
+        if itype in ("trivia", "vocab", "beijing_subway", "double_or_nothing"):
             return not bool(g.get("is_correct"))
-        if itype == "higher_lower":
+        if itype in ("higher_lower", "real_or_bs"):
             return int(g.get("hl_streak", 0)) == 0
-        if itype in ("province", "beijing_district"):
+        if itype == "rank_it":
+            return int(g.get("correct_slots", 0)) == 0
+        if itype in ("province", "beijing_district", "pin_the_dish"):
             return (not bool(g.get("inside_province"))) and int(g.get("points", 0)) < 1500
         return int(g.get("points", 0)) < 1500
 
@@ -943,7 +1056,7 @@ def _evaluate_performance_roast(
     by_id = {p["id"]: p for p in active_players}
 
     # 1. Map disaster: way further away than everybody else
-    if itype in ("city", "province", "beijing_district", "beijing_site"):
+    if itype in ("city", "province", "beijing_district", "beijing_site", "pin_the_dish"):
         dist_rows = [
             (float(guesses_map[p["id"]]["distance_km"]), p)
             for p in active_players
@@ -1139,11 +1252,11 @@ def _evaluate_comeback_glitch(
     def _is_round_correct(g: Optional[Dict[str, Any]]) -> bool:
         if not g:
             return False
-        if itype in ("trivia", "vocab", "beijing_subway", "higher_lower"):
+        if itype in ("trivia", "vocab", "beijing_subway", "higher_lower", "rank_it", "double_or_nothing", "real_or_bs"):
             return bool(g.get("is_correct"))
-        if itype in ("province", "beijing_district"):
+        if itype in ("province", "beijing_district", "pin_the_dish"):
             return bool(g.get("inside_province"))
-        # City / Beijing landmark: pinpoint hit
+        # City / Beijing landmark / Estimating: pinpoint hit
         return int(g.get("points", 0)) >= 4500
 
     if not _is_round_correct(d_guess):
@@ -1176,22 +1289,24 @@ def _evaluate_comeback_glitch(
 def _is_player_done_round(item: Optional[Dict[str, Any]], guess: Optional[Dict[str, Any]]) -> bool:
     if not guess:
         return False
-    if item and item.get("type") == "higher_lower":
+    if item and item.get("type") in ("higher_lower", "real_or_bs"):
         return bool(guess.get("hl_done"))
+    if item and item.get("type") == "double_or_nothing":
+        return bool(guess.get("done"))
     return True
 
 
 def _check_timer_expiry(sess: Dict[str, Any]) -> None:
-    """Auto-reveal the current round if the per-round timer (or HL safety deadline) has expired."""
+    """Auto-reveal the current round if the per-round timer (or gauntlet safety deadline) has expired."""
     if sess["phase"] != "playing":
         return
     r_idx = sess.get("current_round", 0)
     rounds = sess.get("rounds") or []
     cur_item = rounds[r_idx] if 0 <= r_idx < len(rounds) else None
-    is_hl = bool(cur_item and cur_item.get("type") == "higher_lower")
+    is_gauntlet = bool(cur_item and cur_item.get("type") in ("higher_lower", "real_or_bs"))
     timer_sec = int(sess.get("timer_seconds") or 0)
     deadline = sess.get("round_deadline")
-    if (timer_sec > 0 or is_hl) and deadline and time.time() >= deadline:
+    if (timer_sec > 0 or is_gauntlet) and deadline and time.time() >= deadline:
         _enter_reveal_phase(sess)
         sess["updated_at"] = time.time()
 
@@ -1200,8 +1315,8 @@ def _start_round_timer(sess: Dict[str, Any]) -> None:
     r_idx = sess.get("current_round", 0)
     rounds = sess.get("rounds") or []
     cur_item = rounds[r_idx] if 0 <= r_idx < len(rounds) else None
-    if cur_item and cur_item.get("type") == "higher_lower":
-        # Higher or Lower has its own 4 × 10s per-question countdown bar regardless of room timer
+    if cur_item and cur_item.get("type") in ("higher_lower", "real_or_bs"):
+        # Gauntlet modes have their own 4 × 10s per-question countdown bar regardless of room timer
         sess["round_deadline"] = time.time() + 52
         return
     timer_sec = int(sess.get("timer_seconds") or 0)
@@ -1218,7 +1333,7 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
     rounds = sess["rounds"]
     total_rounds = len(rounds)
     cur_round_item = rounds[round_idx] if 0 <= round_idx < total_rounds else None
-    is_hl_round = bool(cur_round_item and cur_round_item.get("type") == "higher_lower")
+    is_hl_round = bool(cur_round_item and cur_round_item.get("type") in ("higher_lower", "real_or_bs"))
     timer_sec = int(sess.get("timer_seconds") or 0)
     seconds_remaining: Optional[int] = None
     if phase == "playing" and not is_hl_round and timer_sec > 0 and sess.get("round_deadline"):
@@ -1452,6 +1567,153 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                     "fact": item.get("fact", ""),
                     "guesses": player_guesses,
                 }
+        elif item["type"] == "rank_it":
+            by_oid = {it["id"]: it for it in item["items"]}
+            shuf_ids = item.get("shuffled_ids") or [it["id"] for it in item["items"]]
+            current_prompt = {
+                "round_number": round_idx + 1,
+                "total_rounds": total_rounds,
+                "id": item["id"],
+                "type": "rank_it",
+                "category": item.get("category", "Rank It!"),
+                "prompt": item["prompt"],
+                "top_label": item.get("top_label", "First"),
+                "bottom_label": item.get("bottom_label", "Last"),
+                "items": [
+                    {
+                        "id": by_oid[oid]["id"],
+                        "name": by_oid[oid]["name"],
+                        "zh": by_oid[oid].get("zh", ""),
+                    }
+                    for oid in shuf_ids
+                    if oid in by_oid
+                ],
+            }
+            if phase == "reveal":
+                guesses_map = sess["guesses"].get(round_idx, {})
+                player_guesses = []
+                for p in sess["players"]:
+                    g = guesses_map.get(p["id"])
+                    if g and "order" in g:
+                        player_guesses.append(
+                            {
+                                "player_id": p["id"],
+                                "name": p["name"],
+                                "color": p["color"],
+                                "order": g["order"],
+                                "correct_slots": int(g.get("correct_slots", 0)),
+                                "is_correct": bool(g.get("is_correct")),
+                                "points": g["points"],
+                            }
+                        )
+                player_guesses.sort(key=lambda x: (-x["points"], x["name"].lower()))
+                round_results = {
+                    "type": "rank_it",
+                    "correct_items": item["items"],
+                    "fact": item.get("fact", ""),
+                    "guesses": player_guesses,
+                }
+        elif item["type"] == "double_or_nothing":
+            guesses_map = sess["guesses"].get(round_idx, {})
+            viewer_g = guesses_map.get(viewer_id) if viewer_id else None
+            wager_locked = bool(viewer_g and viewer_g.get("wager") is not None)
+            current_prompt = {
+                "round_number": round_idx + 1,
+                "total_rounds": total_rounds,
+                "id": item["id"],
+                "type": "double_or_nothing",
+                "category": item.get("category", "China Trivia"),
+                "wager_locked": wager_locked,
+                "my_wager": int(viewer_g["wager"]) if wager_locked else None,
+                "min_wager": 500,
+                "max_wager": 5000,
+                "wager_step": 500,
+            }
+            if wager_locked or phase == "reveal":
+                current_prompt["question"] = item["question"]
+                current_prompt["options"] = item["options"]
+            if phase == "reveal":
+                player_guesses = []
+                for p in sess["players"]:
+                    g = guesses_map.get(p["id"])
+                    if g and g.get("done"):
+                        player_guesses.append(
+                            {
+                                "player_id": p["id"],
+                                "name": p["name"],
+                                "color": p["color"],
+                                "wager": int(g.get("wager", 0)),
+                                "choice_index": g.get("choice_index"),
+                                "is_correct": bool(g.get("is_correct")),
+                                "points": g["points"],
+                            }
+                        )
+                player_guesses.sort(key=lambda x: (-x["points"], x["name"].lower()))
+                round_results = {
+                    "type": "double_or_nothing",
+                    "correct_index": item["correct_index"],
+                    "question": item["question"],
+                    "options": item["options"],
+                    "fact": item.get("fact", ""),
+                    "guesses": player_guesses,
+                }
+        elif item["type"] == "real_or_bs":
+            stmts = item["statements"]
+            guesses_map = sess["guesses"].get(round_idx, {})
+            viewer_g = guesses_map.get(viewer_id) if viewer_id else None
+            hl_step = int(viewer_g.get("hl_step", 0)) if viewer_g else 0
+            hl_streak = int(viewer_g.get("hl_streak", 0)) if viewer_g else 0
+            hl_done = bool(viewer_g and viewer_g.get("hl_done"))
+            hl_failed_step = viewer_g.get("hl_failed_step") if viewer_g else None
+            hl_timed_out = bool(viewer_g and viewer_g.get("hl_timed_out"))
+            hl_last_reveal = viewer_g.get("hl_last_reveal") if viewer_g else None
+            active_idx = min(hl_step, len(stmts) - 1)
+            cur_stmt = stmts[active_idx]
+            current_prompt = {
+                "round_number": round_idx + 1,
+                "total_rounds": total_rounds,
+                "id": item["id"],
+                "type": "real_or_bs",
+                "category": cur_stmt.get("category", "Real or BS?"),
+                "statement": cur_stmt["statement"],
+                "hl_step": hl_step,
+                "hl_total_steps": 4,
+                "hl_step_seconds": 10,
+                "hl_streak": hl_streak,
+                "hl_done": hl_done,
+                "hl_failed_step": hl_failed_step,
+                "hl_timed_out": hl_timed_out,
+                "hl_last_reveal": hl_last_reveal,
+            }
+            if phase == "reveal":
+                player_guesses = []
+                for p in sess["players"]:
+                    g = guesses_map.get(p["id"])
+                    if g:
+                        player_guesses.append(
+                            {
+                                "player_id": p["id"],
+                                "name": p["name"],
+                                "color": p["color"],
+                                "hl_streak": int(g.get("hl_streak", 0)),
+                                "is_correct": bool(g.get("is_correct")),
+                                "points": g["points"],
+                            }
+                        )
+                player_guesses.sort(key=lambda x: (-x["points"], x["name"].lower()))
+                round_results = {
+                    "type": "real_or_bs",
+                    "statements": [
+                        {
+                            "statement": s["statement"],
+                            "is_real": bool(s["is_real"]),
+                            "category": s.get("category", ""),
+                            "fact": s.get("fact", ""),
+                        }
+                        for s in stmts
+                    ],
+                    "guesses": player_guesses,
+                }
         elif item["type"] == "beijing_subway":
             current_prompt = {
                 "round_number": round_idx + 1,
@@ -1498,7 +1760,7 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                 "zh": item["zh"],
                 "pinyin": item["pinyin"],
                 "en": item["en"],
-                "region": item.get("region") or item.get("province") or "",
+                "region": "" if item["type"] == "pin_the_dish" else (item.get("region") or item.get("province") or ""),
             }
             if phase == "reveal":
                 guesses_map = sess["guesses"].get(round_idx, {})
@@ -1520,10 +1782,13 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                             }
                         )
                 player_guesses.sort(key=lambda x: (-x["points"], x["distance_km"]))
+                region_lookup_id = (
+                    item["province_id"] if item["type"] == "pin_the_dish" else item["id"]
+                )
                 map_name = (
-                    _BEIJING_DISTRICT_MAP_NAME.get(item["id"], "")
+                    _BEIJING_DISTRICT_MAP_NAME.get(region_lookup_id, "")
                     if item["type"] == "beijing_district"
-                    else _PROVINCE_MAP_NAME.get(item["id"], "")
+                    else _PROVINCE_MAP_NAME.get(region_lookup_id, "")
                 )
                 round_results = {
                     "type": item["type"],
@@ -1566,6 +1831,14 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                     "hl_streak": g.get("hl_streak", 0),
                     "hl_done": bool(g.get("hl_done")),
                 }
+            elif "wager" in g:
+                my_guess = {
+                    "wager": g["wager"],
+                    "choice_index": g.get("choice_index"),
+                    "done": bool(g.get("done")),
+                }
+            elif "order" in g:
+                my_guess = {"order": g["order"]}
             elif "estimate_value" in g:
                 my_guess = {"estimate_value": g["estimate_value"]}
             elif "choice_index" in g:
@@ -1928,6 +2201,8 @@ async def submit_game_guess(
     text_answer: Optional[str] = None,
     line_id: Optional[str] = None,
     estimate_value: Optional[float] = None,
+    order: Optional[List[str]] = None,
+    wager: Optional[int] = None,
 ) -> Dict[str, Any]:
     room_code = (code or "").strip().upper()
     sess = _SESSIONS.get(room_code)
@@ -2000,6 +2275,80 @@ async def submit_game_guess(
                     "timed_out": ci == -1,
                     "fact": right_item.get("fact", ""),
                 }
+    elif item["type"] == "real_or_bs":
+        g = round_guesses.get(player_id)
+        if g is None:
+            g = {
+                "hl_step": 0,
+                "hl_streak": 0,
+                "hl_done": False,
+                "hl_failed_step": None,
+                "hl_timed_out": False,
+                "hl_last_reveal": None,
+                "points": 0,
+                "is_correct": False,
+            }
+            round_guesses[player_id] = g
+        if not g["hl_done"]:
+            if choice_index is None or int(choice_index) not in (-1, 0, 1):
+                raise ValueError("Please choose Real or BS.")
+            ci = int(choice_index)  # 1 = Real, 0 = BS, -1 = Timeout
+            step = int(g["hl_step"])
+            cur_s = item["statements"][step]
+            expected = 1 if bool(cur_s["is_real"]) else 0
+            if ci == expected:
+                g["hl_streak"] += 1
+                g["hl_step"] += 1
+                g["points"] += 1250
+                player["score"] += 1250
+                g["hl_last_reveal"] = {
+                    "step": step,
+                    "statement": cur_s["statement"],
+                    "is_real": bool(cur_s["is_real"]),
+                    "correct": True,
+                    "timed_out": False,
+                    "fact": cur_s.get("fact", ""),
+                }
+                if g["hl_step"] >= 4:
+                    g["hl_done"] = True
+                    g["is_correct"] = True
+            else:
+                g["hl_done"] = True
+                g["hl_failed_step"] = step
+                g["hl_timed_out"] = ci == -1
+                g["hl_last_reveal"] = {
+                    "step": step,
+                    "statement": cur_s["statement"],
+                    "is_real": bool(cur_s["is_real"]),
+                    "correct": False,
+                    "timed_out": ci == -1,
+                    "fact": cur_s.get("fact", ""),
+                }
+    elif item["type"] == "double_or_nothing":
+        g = round_guesses.get(player_id)
+        if g is None:
+            if wager is None:
+                raise ValueError("Please lock in your wager first.")
+            clean_wager = max(500, min(5000, int(round(int(wager) / 500) * 500)))
+            round_guesses[player_id] = {
+                "wager": clean_wager,
+                "choice_index": None,
+                "done": False,
+                "is_correct": False,
+                "points": 0,
+            }
+        elif not g.get("done"):
+            if choice_index is None or not (0 <= int(choice_index) < len(item["options"])):
+                raise ValueError("Please pick one of the answer choices.")
+            ci = int(choice_index)
+            is_correct = ci == item["correct_index"]
+            bet = int(g["wager"])
+            pts = bet if is_correct else -bet
+            g["choice_index"] = ci
+            g["is_correct"] = is_correct
+            g["points"] = pts
+            g["done"] = True
+            player["score"] += pts
     elif player_id not in round_guesses:
         if item["type"] == "trivia":
             if choice_index is None or not (0 <= int(choice_index) < len(item["options"])):
@@ -2043,6 +2392,166 @@ async def submit_game_guess(
                 "points": pts,
             }
             player["score"] += pts
+        elif item["type"] == "rank_it":
+            expected_ids = [it["id"] for it in item["items"]]
+            if not order or len(order) != len(expected_ids) or set(order) != set(expected_ids):
+                raise ValueError("Please rank all 4 items.")
+            correct_slots = sum(1 for i, oid in enumerate(order) if oid == expected_ids[i])
+            pts = correct_slots * 1250
+            round_guesses[player_id] = {
+                "order": list(order),
+                "correct_slots": correct_slots,
+                "is_correct": correct_slots == len(expected_ids),
+                "points": pts,
+            }
+            player["score"] += pts
+        elif item["type"] == "rank_it":
+            by_oid = {it["id"]: it for it in item["items"]}
+            shuf_ids = item.get("shuffled_ids") or [it["id"] for it in item["items"]]
+            current_prompt = {
+                "round_number": round_idx + 1,
+                "total_rounds": total_rounds,
+                "id": item["id"],
+                "type": "rank_it",
+                "category": item.get("category", "Rank It!"),
+                "prompt": item["prompt"],
+                "top_label": item.get("top_label", "First"),
+                "bottom_label": item.get("bottom_label", "Last"),
+                "items": [
+                    {
+                        "id": by_oid[oid]["id"],
+                        "name": by_oid[oid]["name"],
+                        "zh": by_oid[oid].get("zh", ""),
+                    }
+                    for oid in shuf_ids
+                    if oid in by_oid
+                ],
+            }
+            if phase == "reveal":
+                guesses_map = sess["guesses"].get(round_idx, {})
+                player_guesses = []
+                for p in sess["players"]:
+                    g = guesses_map.get(p["id"])
+                    if g and "order" in g:
+                        player_guesses.append(
+                            {
+                                "player_id": p["id"],
+                                "name": p["name"],
+                                "color": p["color"],
+                                "order": g["order"],
+                                "correct_slots": int(g.get("correct_slots", 0)),
+                                "is_correct": bool(g.get("is_correct")),
+                                "points": g["points"],
+                            }
+                        )
+                player_guesses.sort(key=lambda x: (-x["points"], x["name"].lower()))
+                round_results = {
+                    "type": "rank_it",
+                    "correct_items": item["items"],
+                    "fact": item.get("fact", ""),
+                    "guesses": player_guesses,
+                }
+        elif item["type"] == "double_or_nothing":
+            guesses_map = sess["guesses"].get(round_idx, {})
+            viewer_g = guesses_map.get(viewer_id) if viewer_id else None
+            wager_locked = bool(viewer_g and viewer_g.get("wager") is not None)
+            current_prompt = {
+                "round_number": round_idx + 1,
+                "total_rounds": total_rounds,
+                "id": item["id"],
+                "type": "double_or_nothing",
+                "category": item.get("category", "China Trivia"),
+                "wager_locked": wager_locked,
+                "my_wager": int(viewer_g["wager"]) if wager_locked else None,
+                "min_wager": 500,
+                "max_wager": 5000,
+                "wager_step": 500,
+            }
+            if wager_locked or phase == "reveal":
+                current_prompt["question"] = item["question"]
+                current_prompt["options"] = item["options"]
+            if phase == "reveal":
+                player_guesses = []
+                for p in sess["players"]:
+                    g = guesses_map.get(p["id"])
+                    if g and g.get("done"):
+                        player_guesses.append(
+                            {
+                                "player_id": p["id"],
+                                "name": p["name"],
+                                "color": p["color"],
+                                "wager": int(g.get("wager", 0)),
+                                "choice_index": g.get("choice_index"),
+                                "is_correct": bool(g.get("is_correct")),
+                                "points": g["points"],
+                            }
+                        )
+                player_guesses.sort(key=lambda x: (-x["points"], x["name"].lower()))
+                round_results = {
+                    "type": "double_or_nothing",
+                    "correct_index": item["correct_index"],
+                    "question": item["question"],
+                    "options": item["options"],
+                    "fact": item.get("fact", ""),
+                    "guesses": player_guesses,
+                }
+        elif item["type"] == "real_or_bs":
+            stmts = item["statements"]
+            guesses_map = sess["guesses"].get(round_idx, {})
+            viewer_g = guesses_map.get(viewer_id) if viewer_id else None
+            hl_step = int(viewer_g.get("hl_step", 0)) if viewer_g else 0
+            hl_streak = int(viewer_g.get("hl_streak", 0)) if viewer_g else 0
+            hl_done = bool(viewer_g and viewer_g.get("hl_done"))
+            hl_failed_step = viewer_g.get("hl_failed_step") if viewer_g else None
+            hl_timed_out = bool(viewer_g and viewer_g.get("hl_timed_out"))
+            hl_last_reveal = viewer_g.get("hl_last_reveal") if viewer_g else None
+            active_idx = min(hl_step, len(stmts) - 1)
+            cur_stmt = stmts[active_idx]
+            current_prompt = {
+                "round_number": round_idx + 1,
+                "total_rounds": total_rounds,
+                "id": item["id"],
+                "type": "real_or_bs",
+                "category": cur_stmt.get("category", "Real or BS?"),
+                "statement": cur_stmt["statement"],
+                "hl_step": hl_step,
+                "hl_total_steps": 4,
+                "hl_step_seconds": 10,
+                "hl_streak": hl_streak,
+                "hl_done": hl_done,
+                "hl_failed_step": hl_failed_step,
+                "hl_timed_out": hl_timed_out,
+                "hl_last_reveal": hl_last_reveal,
+            }
+            if phase == "reveal":
+                player_guesses = []
+                for p in sess["players"]:
+                    g = guesses_map.get(p["id"])
+                    if g:
+                        player_guesses.append(
+                            {
+                                "player_id": p["id"],
+                                "name": p["name"],
+                                "color": p["color"],
+                                "hl_streak": int(g.get("hl_streak", 0)),
+                                "is_correct": bool(g.get("is_correct")),
+                                "points": g["points"],
+                            }
+                        )
+                player_guesses.sort(key=lambda x: (-x["points"], x["name"].lower()))
+                round_results = {
+                    "type": "real_or_bs",
+                    "statements": [
+                        {
+                            "statement": s["statement"],
+                            "is_real": bool(s["is_real"]),
+                            "category": s.get("category", ""),
+                            "fact": s.get("fact", ""),
+                        }
+                        for s in stmts
+                    ],
+                    "guesses": player_guesses,
+                }
         elif item["type"] == "beijing_subway":
             picked_line = (line_id or "").strip()
             if not picked_line:
@@ -2059,18 +2568,22 @@ async def submit_game_guess(
             if lat is None or lng is None:
                 raise ValueError("Please drop a pin on the map.")
             picked_region = None
-            if item["type"] in ("province", "beijing_district"):
+            if item["type"] in ("province", "beijing_district", "pin_the_dish"):
                 is_bj = item["type"] == "beijing_district"
+                region_id = (
+                    item["province_id"] if item["type"] == "pin_the_dish" else item["id"]
+                )
                 dist_raw, inside = province_border_distance_km(
                     float(lat),
                     float(lng),
-                    item["id"],
+                    region_id,
                     item["lat"],
                     item["lng"],
                     is_beijing=is_bj,
                 )
                 dist = round(dist_raw, 1)
-                pts = compute_map_score(dist, item["type"], inside_province=inside)
+                score_type = "province" if item["type"] == "pin_the_dish" else item["type"]
+                pts = compute_map_score(dist, score_type, inside_province=inside)
                 if not inside:
                     picked_region = _find_containing_region(
                         float(lat), float(lng), is_beijing=is_bj

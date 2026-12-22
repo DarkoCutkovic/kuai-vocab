@@ -1,0 +1,702 @@
+[
+  {
+    "id": "rbs_001",
+    "statement": "In Chongqing, a subway train drives straight through the middle of a 19-story residential apartment building.",
+    "is_real": true,
+    "category": "Cities & Transit",
+    "fact": "True! Liziba Station on Chongqing's Line 2 monorail passes directly through floors 6 to 8 of an apartment block."
+  },
+  {
+    "id": "rbs_002",
+    "statement": "The Great Wall of China is the only human-made structure clearly visible from the Moon with the naked human eye.",
+    "is_real": false,
+    "category": "History",
+    "fact": "Total BS! Even from low Earth orbit, astronauts confirm the Great Wall is virtually invisible without magnification—let alone from the Moon 384,000 km away."
+  },
+  {
+    "id": "rbs_003",
+    "statement": "The Mandarin word for 'penguin' (企鹅) literally translates to 'business goose' or 'standing-on-tiptoe goose.'",
+    "is_real": true,
+    "category": "Mandarin & Culture",
+    "fact": "True! In 企鹅 (qǐ'é), 鹅 means goose and 企 originally meant standing on tiptoe—and today is the same character used in 企业 ('enterprise/business')."
+  },
+  {
+    "id": "rbs_004",
+    "statement": "Fortune cookies originated in 14th-century Beijing, where Ming rebels hid secret notes inside crisp folded pastries.",
+    "is_real": false,
+    "category": "Food & Daily Life",
+    "fact": "Total BS! That's a mix-up with a mooncake legend—fortune cookies evolved in early 20th-century California from Japanese tsujiura senbei crackers."
+  },
+  {
+    "id": "rbs_005",
+    "statement": "Despite spanning five geographical time zones east to west, all of China officially runs on one single time zone.",
+    "is_real": true,
+    "category": "Geography",
+    "fact": "True! Since 1949, the entire country has used Beijing Time (UTC+8), meaning the sun can rise as late as 10:00 a.m. in winter in western Xinjiang."
+  },
+  {
+    "id": "rbs_006",
+    "statement": "In China, WeChat is strictly a messaging app and is legally barred from processing payments, hailing taxis, or booking trains.",
+    "is_real": false,
+    "category": "Modern China",
+    "fact": "Total BS! WeChat is the ultimate 'super-app'—users pay bills, hail Didi rides, book train tickets, order food, and schedule doctor visits all inside it."
+  },
+  {
+    "id": "rbs_007",
+    "statement": "Beijing has no 'First Ring Road'—its concentric orbital expressways start numbering at the Second Ring Road.",
+    "is_real": true,
+    "category": "Cities & Transit",
+    "fact": "True! Beijing's Second Ring Road traces the old Ming-era city walls; there is no official First Ring Road, though the Forbidden City moat is sometimes jokingly called one."
+  },
+  {
+    "id": "rbs_008",
+    "statement": "The Chinese word for 'crisis' (危机) literally translates to 'danger plus opportunity,' reflecting an ancient Daoist proverb.",
+    "is_real": false,
+    "category": "Mandarin & Culture",
+    "fact": "Total BS! While 危 does mean danger, linguists note that 机 in 危机 means 'crucial point' or 'incipient moment'—not 'opportunity.'"
+  },
+  {
+    "id": "rbs_009",
+    "statement": "Paper money was first invented in China during the Song Dynasty—more than 600 years before Europe adopted banknotes.",
+    "is_real": true,
+    "category": "History",
+    "fact": "True! Merchants in Sichuan created promissory notes called jiaozi around 1000 CE, and the Song government began issuing official paper currency in 1024."
+  },
+  {
+    "id": "rbs_010",
+    "statement": "China's Yellow River gets its name from gold dust washed down from Qinghai mountains that early dynasties panned from the water.",
+    "is_real": false,
+    "category": "Geography",
+    "fact": "Total BS! The Yellow River's color comes from massive loads of yellow-brown loess silt eroded from the Loess Plateau, not gold dust."
+  },
+  {
+    "id": "rbs_011",
+    "statement": "In China, tapping two fingers lightly on the table while someone pours your tea is a silent way of saying 'thank you.'",
+    "is_real": true,
+    "category": "Food & Daily Life",
+    "fact": "True! Legend links the finger-tap (kòuzhǐlǐ) to Emperor Qianlong traveling in disguise—his companions tapped two fingers to mimic bowing without blowing his cover."
+  },
+  {
+    "id": "rbs_012",
+    "statement": "Beijing's Forbidden City was originally linked to the Summer Palace by a 15-kilometer underground stone tunnel for the emperor.",
+    "is_real": false,
+    "category": "Cities & Transit",
+    "fact": "Total BS! Emperors traveled between the Forbidden City and the Summer Palace by royal carriage or canal boat along the Changhe River, not through a tunnel."
+  },
+  {
+    "id": "rbs_013",
+    "statement": "In Shenzhen, food delivery app Meituan operates commercial drone routes that fly hot lunches and bubble tea straight to park lockers.",
+    "is_real": true,
+    "category": "Modern China",
+    "fact": "True! Meituan has completed hundreds of thousands of commercial drone deliveries in Shenzhen and Shanghai, dropping meals into designated kiosks in about 15 minutes."
+  },
+  {
+    "id": "rbs_014",
+    "statement": "Authentic Peking duck is traditionally boiled in spiced rice wine for four hours before being flash-fried to crisp the skin.",
+    "is_real": false,
+    "category": "Food & Daily Life",
+    "fact": "Total BS! Peking duck is air-pumped, glazed with maltose syrup, air-dried, and slow-roasted in a wood-fired oven—never boiled or deep-fried."
+  },
+  {
+    "id": "rbs_015",
+    "statement": "Because the number 4 sounds like 'death' in Mandarin, many Chinese apartment buildings and elevators skip floors 4, 14, and 24.",
+    "is_real": true,
+    "category": "Mandarin & Culture",
+    "fact": "True! Four (sì) sounds almost identical to death (sǐ), so developers frequently omit floors ending in 4—much like Western buildings sometimes skip floor 13."
+  },
+  {
+    "id": "rbs_016",
+    "statement": "Mount Everest's summit lies entirely inside Nepal, with the Chinese border stopping about two kilometers down the northern ridge.",
+    "is_real": false,
+    "category": "Geography",
+    "fact": "Total BS! The international border between China (Tibet) and Nepal runs directly across the very summit of Mount Everest (Qomolangma)."
+  },
+  {
+    "id": "rbs_017",
+    "statement": "In 1958, China launched a nationwide campaign to eradicate sparrows for eating grain—only to trigger a massive locust plague.",
+    "is_real": true,
+    "category": "History",
+    "fact": "True! The 'Four Pests' campaign decimated sparrow populations, allowing crop-eating insects to explode; by 1960, sparrows were removed from the target list."
+  },
+  {
+    "id": "rbs_018",
+    "statement": "Beijing's 'Bird's Nest' Olympic Stadium was dismantled in 2012 and shipped to Shanghai to be rebuilt as a cruise-ship terminal.",
+    "is_real": false,
+    "category": "Modern China",
+    "fact": "Total BS! The Bird's Nest still stands in Beijing's Olympic Green, where it hosted the 2022 Winter Olympics ceremonies and regularly stages concerts and sports."
+  },
+  {
+    "id": "rbs_019",
+    "statement": "Beijing's Daxing International Airport has a starfish-shaped terminal so no gate is more than an 8-minute walk from security.",
+    "is_real": true,
+    "category": "Cities & Transit",
+    "fact": "True! Designed by Zaha Hadid's studio, Daxing's radial six-pier layout keeps walking times from the central security hub to the farthest gate under about 8 minutes."
+  },
+  {
+    "id": "rbs_020",
+    "statement": "Written Chinese uses an alphabet of 64 phonetic letters that combine into square syllable blocks, similar to Korean Hangul.",
+    "is_real": false,
+    "category": "Mandarin & Culture",
+    "fact": "Total BS! Chinese uses logographic characters (hanzi), not a 64-letter alphabet; Korean Hangul is the featural alphabet arranged in syllable blocks."
+  },
+  {
+    "id": "rbs_021",
+    "statement": "China shares land borders with 14 different countries—tied with Russia for the most land neighbors of any nation on Earth.",
+    "is_real": true,
+    "category": "Geography",
+    "fact": "True! China's 22,000+ km of land borders touch 14 nations, from North Korea and Russia to Mongolia, Kazakhstan, India, Nepal, Vietnam, and Afghanistan."
+  },
+  {
+    "id": "rbs_022",
+    "statement": "Tea was first introduced to China by Portuguese traders in Macau during the 1500s, who brought leaves from plantations in Sri Lanka.",
+    "is_real": false,
+    "category": "History",
+    "fact": "Total BS! China is the birthplace of tea—archaeological evidence shows tea consumption in China over 2,000 years ago, and Europeans learned it from Asia."
+  },
+  {
+    "id": "rbs_023",
+    "statement": "In many Chinese cities, drinking plain hot water is the default—even in the middle of a sweltering 38°C summer afternoon.",
+    "is_real": true,
+    "category": "Food & Daily Life",
+    "fact": "True! Rooted in both traditional Chinese medicine and 20th-century public health campaigns for boiled water, hot water (rèshuǐ) is offered everywhere year-round."
+  },
+  {
+    "id": "rbs_024",
+    "statement": "Guangzhou's metro system was the first in China to open, beating the Beijing Subway by three years when it launched in 1966.",
+    "is_real": false,
+    "category": "Cities & Transit",
+    "fact": "Total BS! The Beijing Subway was China's first, opening in 1969 (with public service in 1971); Guangzhou's metro did not open until 1997."
+  },
+  {
+    "id": "rbs_025",
+    "statement": "In Chinese internet slang, typing '520' means 'I love you' because the digits sound like 'wǒ ài nǐ' when read aloud in Mandarin.",
+    "is_real": true,
+    "category": "Mandarin & Culture",
+    "fact": "True! Wǔ-èr-líng sounds close to wǒ ài nǐ, making May 20 (5/20) an unofficial Valentine's Day in China filled with flower deliveries and red envelopes."
+  },
+  {
+    "id": "rbs_026",
+    "statement": "China banned all private ownership of electric bicycles and scooters in major cities in 2022 to encourage more gasoline car sales.",
+    "is_real": false,
+    "category": "Modern China",
+    "fact": "Total BS! China has over 300 million electric two-wheelers on the road and heavily promotes electric mobility, though cities enforce helmet and battery rules."
+  },
+  {
+    "id": "rbs_027",
+    "statement": "Every single one of the thousands of life-sized Terracotta Warriors in Xi'an was crafted with a distinct face and hairstyle.",
+    "is_real": true,
+    "category": "History",
+    "fact": "True! Artisans assembled modular clay bodies and then hand-sculpted unique ears, mustaches, cheekbones, and headgear so no two warriors look identical."
+  },
+  {
+    "id": "rbs_028",
+    "statement": "Beijing sits at roughly the same latitude as Miami, Florida, which is why its summers regularly climb above 35 degrees Celsius.",
+    "is_real": false,
+    "category": "Geography",
+    "fact": "Total BS! Beijing is at 40°N—roughly the same latitude as New York City, Philadelphia, and Madrid, not Miami (25.8°N)."
+  },
+  {
+    "id": "rbs_029",
+    "statement": "Shanghai's Maglev train floats on magnets and carries airport passengers at 300 km/h—and used to cruise at 431 km/h.",
+    "is_real": true,
+    "category": "Cities & Transit",
+    "fact": "True! Opened in 2004, the Shanghai Maglev is the world's oldest commercial high-speed maglev, operating at 431 km/h for years before slowing to 300 km/h in 2021."
+  },
+  {
+    "id": "rbs_030",
+    "statement": "In China, it is considered polite to tip restaurant servers 15% to 20% in cash, and leaving no tip is seen as a serious insult.",
+    "is_real": false,
+    "category": "Food & Daily Life",
+    "fact": "Total BS! Tipping is not customary anywhere in mainland China; restaurant bills are paid as-is, and servers may even chase you down to return extra cash."
+  },
+  {
+    "id": "rbs_031",
+    "statement": "In Wuhan and Beijing, driverless robotaxis operated by Baidu's Apollo Go already pick up paying passengers with no human driver.",
+    "is_real": true,
+    "category": "Modern China",
+    "fact": "True! Apollo Go operates large commercial fleets of fully driverless robotaxis in Wuhan and designated zones of Beijing, Chongqing, and Shenzhen."
+  },
+  {
+    "id": "rbs_032",
+    "statement": "In Mandarin, there are over 40 distinct root words for different types of snow, borrowed from Manchu rulers in the Qing Dynasty.",
+    "is_real": false,
+    "category": "Mandarin & Culture",
+    "fact": "Total BS! That's a riff on the famous Inuit-snow myth; Mandarin simply modifies 雪 (xuě, snow) with adjectives like 大雪 (heavy snow) or 暴雪 (blizzard)."
+  },
+  {
+    "id": "rbs_033",
+    "statement": "China's shortest international land border is with Afghanistan—a remote high-altitude strip in the Wakhan Corridor under 100 km long.",
+    "is_real": true,
+    "category": "Geography",
+    "fact": "True! The China–Afghanistan border in the Pamir Mountains is roughly 76–92 km long, sitting at altitudes around 4,900 meters with no open road crossing."
+  },
+  {
+    "id": "rbs_034",
+    "statement": "Beijing has served continuously as China's capital without interruption since the First Emperor Qin Shi Huang unified China in 221 BCE.",
+    "is_real": false,
+    "category": "History",
+    "fact": "Total BS! Qin Shi Huang's capital was Xianyang near Xi'an; Beijing only became a major imperial capital over a millennium later under the Liao, Jin, Yuan, and Ming."
+  },
+  {
+    "id": "rbs_035",
+    "statement": "In Beijing, a beloved local breakfast is douzhi—a sour, grayish fermented mung bean drink that even many Chinese visitors find funky.",
+    "is_real": true,
+    "category": "Food & Daily Life",
+    "fact": "True! Douzhi (豆汁) is a quintessential old-Beijing specialty, typically paired with fried dough rings (jiaoquan) and crisp pickled vegetables."
+  },
+  {
+    "id": "rbs_036",
+    "statement": "Every subway station in Beijing must have at least one exit aligned with true north based on traditional Ming-dynasty feng shui rules.",
+    "is_real": false,
+    "category": "Cities & Transit",
+    "fact": "Total BS! Beijing's street grid largely follows cardinal directions, so many exits naturally face north or south, but there is no feng shui mandate for subway exits."
+  },
+  {
+    "id": "rbs_037",
+    "statement": "Mandarin Chinese has no verb tenses like English—the verb 'to eat' (吃) stays the exact same form for past, present, and future.",
+    "is_real": true,
+    "category": "Mandarin & Culture",
+    "fact": "True! Mandarin verbs don't conjugate for tense or person; speakers indicate time with context words like 'yesterday' or aspect particles like 了 (le)."
+  },
+  {
+    "id": "rbs_038",
+    "statement": "China does not have its own satellite navigation system and relies exclusively on Europe's Galileo network for domestic phones and trains.",
+    "is_real": false,
+    "category": "Modern China",
+    "fact": "Total BS! China built and operates BeiDou (BDS), a full global satellite navigation system with dozens of satellites used across Chinese phones, cars, and logistics."
+  },
+  {
+    "id": "rbs_039",
+    "statement": "During the Ming Dynasty, admiral Zheng He led treasure fleets with enormous wooden ships several times longer than Columbus's Santa Maria.",
+    "is_real": true,
+    "category": "History",
+    "fact": "True! Between 1405 and 1433, Zheng He's fleets sailed as far as East Africa with massive multi-masted treasure ships that dwarfed contemporary European caravels."
+  },
+  {
+    "id": "rbs_040",
+    "statement": "Lake Poyang in Jiangxi province is a saltwater lake left behind when the East China Sea receded after the last Ice Age.",
+    "is_real": false,
+    "category": "Geography",
+    "fact": "Total BS! Poyang Lake is China's largest freshwater lake, fed by rivers and connected to the Yangtze—though Qinghai Lake in the west is indeed saltwater."
+  },
+  {
+    "id": "rbs_041",
+    "statement": "In Chongqing, you can walk out of a building's 1st floor onto a busy street, ride an elevator up 22 floors, and exit onto another street.",
+    "is_real": true,
+    "category": "Cities & Transit",
+    "fact": "True! Built across steep river gorges and hills, Chongqing's Kuixinglou plaza famously connects street-level plazas on both its 1st and 22nd floors."
+  },
+  {
+    "id": "rbs_042",
+    "statement": "Chopsticks were originally invented in Tibet around 1700 CE as a lightweight alternative to iron forks for mountain nomads.",
+    "is_real": false,
+    "category": "Food & Daily Life",
+    "fact": "Total BS! Chopsticks originated in China at least 3,000 years ago (Shang Dynasty) as cooking utensils before becoming standard eating tools by the Han Dynasty."
+  },
+  {
+    "id": "rbs_043",
+    "statement": "In many Chinese cities, even tiny roadside fruit stalls and street musicians accept QR-code payments via WeChat Pay or Alipay.",
+    "is_real": true,
+    "category": "Modern China",
+    "fact": "True! Mobile QR payments are nearly universal across China, from upscale malls to wet markets and street vendors—most locals rarely carry physical cash."
+  },
+  {
+    "id": "rbs_044",
+    "statement": "Traditionally in China, every family surname is two characters long, with single-character surnames only introduced in the 1950s.",
+    "is_real": false,
+    "category": "Mandarin & Culture",
+    "fact": "Total BS! The vast majority of Chinese surnames—like Wang, Li, Zhang, and Chen—have been single-character names for thousands of years; two-character surnames are rare."
+  },
+  {
+    "id": "rbs_045",
+    "statement": "The Turpan Depression in Xinjiang sits 154 meters below sea level, making it one of the lowest dry land points on Earth.",
+    "is_real": true,
+    "category": "Geography",
+    "fact": "True! Ayding Lake at the bottom of the Turpan Depression is 154 meters below sea level—the lowest point in China and among the lowest anywhere on Earth."
+  },
+  {
+    "id": "rbs_046",
+    "statement": "Marco Polo's famous travel book was originally written in Classical Chinese during his seventeen years as a tax collector in Hangzhou.",
+    "is_real": false,
+    "category": "History",
+    "fact": "Total BS! Marco Polo dictated his account in Franco-Italian to writer Rustichello da Pisa while both were imprisoned in Genoa after his return to Italy."
+  },
+  {
+    "id": "rbs_047",
+    "statement": "Across China, groups of retirees gather in public parks every evening for synchronized 'square dancing' set to portable speakers.",
+    "is_real": true,
+    "category": "Food & Daily Life",
+    "fact": "True! Square dancing (guǎngchǎngwǔ) is a massive daily social and fitness phenomenon across China, with neighborhood troupes performing routines in plazas and parks."
+  },
+  {
+    "id": "rbs_048",
+    "statement": "In Xi'an, city buses are banned from entering the area inside the ancient city wall, leaving only bicycles and electric shuttles.",
+    "is_real": false,
+    "category": "Cities & Transit",
+    "fact": "Total BS! Regular city buses, taxis, and private cars all drive through the gates and across the streets inside Xi'an's Ming-dynasty city wall every day."
+  },
+  {
+    "id": "rbs_049",
+    "statement": "The Mandarin word for 'computer' (电脑) literally translates to 'electric brain,' while 'movie' (电影) literally means 'electric shadow.'",
+    "is_real": true,
+    "category": "Mandarin & Culture",
+    "fact": "True! Diànnǎo combines 电 (electric) + 脑 (brain), and diànyǐng combines 电 (electric) + 影 (shadow), reflecting how Mandarin builds modern nouns descriptively."
+  },
+  {
+    "id": "rbs_050",
+    "statement": "In China, livestream shopping is illegal for fresh groceries and cosmetics, so hosts may only sell electronics and books online.",
+    "is_real": false,
+    "category": "Modern China",
+    "fact": "Total BS! Cosmetics, snacks, and farm-fresh produce are actually among the biggest categories on Chinese livestreaming platforms like Douyin and Taobao Live."
+  },
+  {
+    "id": "rbs_051",
+    "statement": "In 132 CE, Han astronomer Zhang Heng built a bronze seismoscope that dropped a metal ball from a dragon's mouth to show quake direction.",
+    "is_real": true,
+    "category": "History",
+    "fact": "True! Historical records describe Zhang Heng's Houfeng Didong Yi detecting a quake hundreds of kilometers away in Gansu before messengers arrived in Luoyang."
+  },
+  {
+    "id": "rbs_052",
+    "statement": "Inner Mongolia is actually larger in land area than the independent country of Mongolia bordering it to the north.",
+    "is_real": false,
+    "category": "Geography",
+    "fact": "Total BS! Inner Mongolia covers about 1.18 million square kilometers, while the country of Mongolia is larger at roughly 1.56 million square kilometers."
+  },
+  {
+    "id": "rbs_053",
+    "statement": "The Beijing–Shanghai high-speed rail line includes the 164.8-kilometer Danyang–Kunshan Grand Bridge, the longest bridge on Earth.",
+    "is_real": true,
+    "category": "Cities & Transit",
+    "fact": "True! Completed in 2010, the viaduct stretches 164.8 km across canals, lakes, and rice paddies in Jiangsu province and holds the Guinness World Record."
+  },
+  {
+    "id": "rbs_054",
+    "statement": "In northern China, rice is the primary staple food at nearly every meal, while wheat noodles and buns are mainly eaten in the south.",
+    "is_real": false,
+    "category": "Food & Daily Life",
+    "fact": "Total BS! It's the other way around—northern China (including Beijing) is famous for wheat staples like dumplings, noodles, and mantou, while southern China is rice country."
+  },
+  {
+    "id": "rbs_055",
+    "statement": "On November 11—'Singles' Day'—Chinese e-commerce platforms regularly generate more sales than Black Friday and Cyber Monday combined.",
+    "is_real": true,
+    "category": "Modern China",
+    "fact": "True! Started by Nanjing university students in the 1990s and turned into a shopping holiday by Alibaba in 2009, 11.11 is the world's largest online retail event."
+  },
+  {
+    "id": "rbs_056",
+    "statement": "In Chinese Peking Opera, a performer with a completely white painted face always represents the heroic emperor or a righteous judge.",
+    "is_real": false,
+    "category": "Mandarin & Culture",
+    "fact": "Total BS! In Peking Opera, a white face symbolizes treachery, cunning, and deceit (such as Cao Cao), while red signifies loyalty and bravery."
+  },
+  {
+    "id": "rbs_057",
+    "statement": "Hainan Island in southern China is closer to Hanoi, Vietnam than it is to Beijing—by more than 1,800 kilometers.",
+    "is_real": true,
+    "category": "Geography",
+    "fact": "True! Haikou on Hainan is roughly 450 km from Hanoi, while Beijing lies around 2,300 km away to the north."
+  },
+  {
+    "id": "rbs_058",
+    "statement": "The Terracotta Army in Xi'an was discovered in 1922 by British archaeologists excavating an ancient Silk Road watchtower.",
+    "is_real": false,
+    "category": "History",
+    "fact": "Total BS! Local farmers digging a well near Mount Li stumbled upon the first clay fragments in March 1974—not British archaeologists in the 1920s."
+  },
+  {
+    "id": "rbs_059",
+    "statement": "In Sichuan cuisine, the tingling numbness of mala dishes comes from peppercorns that aren't related to black pepper or chili peppers.",
+    "is_real": true,
+    "category": "Food & Daily Life",
+    "fact": "True! Sichuan peppercorn (huājiāo) is the dried husk of a prickly ash berry in the citrus family, containing compounds that stimulate touch receptors."
+  },
+  {
+    "id": "rbs_060",
+    "statement": "China's high-speed trains automatically switch from standard gauge to narrow gauge tracks when crossing the Yangtze into southern provinces.",
+    "is_real": false,
+    "category": "Cities & Transit",
+    "fact": "Total BS! China's entire high-speed rail network uses uniform 1,435 mm standard gauge from Harbin in the north all the way to Hong Kong and Hainan."
+  },
+  {
+    "id": "rbs_061",
+    "statement": "In Beijing, locals frequently add a rolling 'r' sound (erhua) to the end of nouns, turning 'water' (shuǐ) into 'shuǐr.'",
+    "is_real": true,
+    "category": "Mandarin & Culture",
+    "fact": "True! Erhua (儿化) is the hallmark of the Beijing dialect, attaching a retroflex '-r' ending to everyday words—sometimes even changing a word's meaning."
+  },
+  {
+    "id": "rbs_062",
+    "statement": "High-speed rail tickets in China must still be bought in person at station windows, as online ticket booking was never rolled out.",
+    "is_real": false,
+    "category": "Modern China",
+    "fact": "Total BS! Almost all tickets are booked online via the official 12306 app or Trip.com, and travelers board simply by scanning their ID card or passport at e-gates."
+  },
+  {
+    "id": "rbs_063",
+    "statement": "The Forbidden City in Beijing was built using interlocking wooden mortise-and-tenon joinery—without a single nail in its main timber frames.",
+    "is_real": true,
+    "category": "History",
+    "fact": "True! Traditional dougong brackets and mortise-and-tenon joints allow the palace's wooden structures to flex during earthquakes without metal nails or glue."
+  },
+  {
+    "id": "rbs_064",
+    "statement": "China has no active or dormant volcanoes anywhere on its mainland, because the entire country sits inside a single tectonic plate.",
+    "is_real": false,
+    "category": "Geography",
+    "fact": "Total BS! China has several dormant and active volcanic fields, including Mount Paektu (Changbai Mountain) on the North Korean border and Wudalianchi in Heilongjiang."
+  },
+  {
+    "id": "rbs_065",
+    "statement": "Beijing's subway charges fares by distance traveled, starting at just 3 RMB (around 40 cents) for trips up to 6 kilometers.",
+    "is_real": true,
+    "category": "Cities & Transit",
+    "fact": "True! Beijing switched from a flat 2 RMB fare to distance-based pricing in 2014, starting at 3 RMB for the first 6 km and capping at 9–10 RMB for most urban trips."
+  },
+  {
+    "id": "rbs_066",
+    "statement": "Chinese hotpot is always served lukewarm because traditional food-safety customs discourage eating broth straight from a boiling pot.",
+    "is_real": false,
+    "category": "Food & Daily Life",
+    "fact": "Total BS! Hotpot (huǒguō) is eaten piping hot straight from a rolling simmer at the center of the table, where diners cook raw meat and veggies in seconds."
+  },
+  {
+    "id": "rbs_067",
+    "statement": "China produces and sells more than half of all electric vehicles bought anywhere on Earth each year.",
+    "is_real": true,
+    "category": "Modern China",
+    "fact": "True! Backed by domestic brands like BYD, NIO, and XPeng, China accounts for roughly 60% of global EV sales and leads the world in EV battery manufacturing."
+  },
+  {
+    "id": "rbs_068",
+    "statement": "Mandarin Chinese has six musical tones, whereas Cantonese spoken in Guangdong and Hong Kong only has two.",
+    "is_real": false,
+    "category": "Mandarin & Culture",
+    "fact": "Total BS! It's the reverse—Standard Mandarin has four main tones (plus a neutral tone), while Cantonese is famous for having six tone contours (nine historically)."
+  },
+  {
+    "id": "rbs_069",
+    "statement": "The Yangtze River is the longest river in Asia and flows entirely within a single country from Tibet to the East China Sea.",
+    "is_real": true,
+    "category": "Geography",
+    "fact": "True! At roughly 6,300 kilometers long, the Yangtze is the world's third-longest river and the longest river anywhere that lies wholly within one country."
+  },
+  {
+    "id": "rbs_070",
+    "statement": "During the Tang Dynasty, all silk garments were restricted to the color white because colored dyes were reserved for Buddhist temples.",
+    "is_real": false,
+    "category": "History",
+    "fact": "Total BS! Tang fashion was famously vibrant—empresses, nobles, and poets wore crimson, indigo, green, and gold silks, with yellow reserved for the emperor."
+  },
+  {
+    "id": "rbs_071",
+    "statement": "In Beijing's public parks, seniors regularly write giant calligraphy poems directly onto the pavement using sponge brushes dipped in water.",
+    "is_real": true,
+    "category": "Food & Daily Life",
+    "fact": "True! Known as dishu ('ground calligraphy'), it lets practitioners exercise and perfect brush strokes while the inkless poems evaporate cleanly in minutes."
+  },
+  {
+    "id": "rbs_072",
+    "statement": "Shanghai's Pudong skyline is legally barred from having any building taller than Shanghai Tower to protect Hongqiao Airport flight paths.",
+    "is_real": false,
+    "category": "Cities & Transit",
+    "fact": "Total BS! While China introduced a national 500-meter cap on new supertalls in 2021, there is no Pudong-specific rule tied to Shanghai Tower or Hongqiao flight paths."
+  },
+  {
+    "id": "rbs_073",
+    "statement": "Giving someone a clock as a birthday gift is a cultural taboo in China because 'give a clock' sounds identical to 'attend a funeral.'",
+    "is_real": true,
+    "category": "Mandarin & Culture",
+    "fact": "True! Sòng zhōng (送钟, give a clock) is an exact homophone for 送终 (pay final respects to the dying), so clocks are avoided as gifts."
+  },
+  {
+    "id": "rbs_074",
+    "statement": "In 2020, Shanghai replaced all traffic lights in the city center with holographic projections beamed upward from the asphalt.",
+    "is_real": false,
+    "category": "Modern China",
+    "fact": "Total BS! Shanghai uses standard LED traffic signals (alongside smart AI traffic management), not sci-fi asphalt holograms."
+  },
+  {
+    "id": "rbs_075",
+    "statement": "During the Qing Dynasty, Beijing's Forbidden City kept an ice-harvesting crew that cut frozen moat blocks to cool palace rooms in summer.",
+    "is_real": true,
+    "category": "History",
+    "fact": "True! Imperial ice cellars kept winter-cut ice blocks preserved in straw until summer, when servants placed them in perforated bronze chests to cool rooms."
+  },
+  {
+    "id": "rbs_076",
+    "statement": "The Gobi Desert consists entirely of flat sand dunes, allowing ancient Silk Road caravans to cross it in straight lines without compasses.",
+    "is_real": false,
+    "category": "Geography",
+    "fact": "Total BS! Most of the Gobi is rocky gravel plain and bare mountains rather than sand dunes, and Silk Road caravans skirted its edges along oasis chains."
+  },
+  {
+    "id": "rbs_077",
+    "statement": "Hong Kong's Central–Mid-Levels escalator is the world's longest outdoor covered escalator system, stretching over 800 meters uphill.",
+    "is_real": true,
+    "category": "Cities & Transit",
+    "fact": "True! Opened in 1993, it climbs 135 vertical meters and switches direction—running downhill for morning commuters and uphill for the rest of the day."
+  },
+  {
+    "id": "rbs_078",
+    "statement": "Milk tea and boba pearls were invented in Beijing's hutongs during the 1920s by street vendors selling cold summer desserts.",
+    "is_real": false,
+    "category": "Food & Daily Life",
+    "fact": "Total BS! Bubble tea (zhēnzhū nǎichá) was invented in Taiwan in the 1980s before exploding in popularity across mainland China and the world."
+  },
+  {
+    "id": "rbs_079",
+    "statement": "During the annual Lunar New Year travel rush (Chunyun), Chinese commuters make billions of trips in 40 days—the largest migration on Earth.",
+    "is_real": true,
+    "category": "Modern China",
+    "fact": "True! Chunyun sees billions of rail, road, and air journeys over 40 days as hundreds of millions of people travel home for family reunions."
+  },
+  {
+    "id": "rbs_080",
+    "statement": "The Chinese zodiac follows a 10-year cycle of animals, so each animal repeats on the exact same last digit of every decade.",
+    "is_real": false,
+    "category": "Mandarin & Culture",
+    "fact": "Total BS! The Chinese zodiac is a 12-year cycle (Rat through Pig), paired with 10 Heavenly Stems to create a 60-year sexagenary cycle."
+  },
+  {
+    "id": "rbs_081",
+    "statement": "China's Grand Canal, stretching roughly 1,800 kilometers from Beijing to Hangzhou, is the longest artificial waterway in the world.",
+    "is_real": true,
+    "category": "Geography",
+    "fact": "True! Built in sections starting in the 5th century BCE and linked under the Sui dynasty, it connects the Yellow and Yangtze river basins to Beijing."
+  },
+  {
+    "id": "rbs_082",
+    "statement": "The compass was invented in Ming-dynasty Guangzhou specifically to help coastal fishing boats navigate dense summer fog at sea.",
+    "is_real": false,
+    "category": "History",
+    "fact": "Total BS! Early lodestone compasses appeared over a millennium earlier in the Han Dynasty for feng shui geomancy before being adapted for navigation in the Song Dynasty."
+  },
+  {
+    "id": "rbs_083",
+    "statement": "During the Mid-Autumn Festival, Chinese bakeries sell mooncakes stuffed with fillings ranging from salted duck egg yolk to durian and crayfish.",
+    "is_real": true,
+    "category": "Food & Daily Life",
+    "fact": "True! Beyond classic lotus seed paste and red bean, modern mooncakes feature wildly creative fillings—including spicy mala crayfish, cream cheese, and durian."
+  },
+  {
+    "id": "rbs_084",
+    "statement": "Shenzhen's metro tickets are still issued as magnetized bamboo tokens in honor of the city's origins as a fishing and forestry village.",
+    "is_real": false,
+    "category": "Cities & Transit",
+    "fact": "Total BS! Shenzhen uses standard RFID plastic tokens, contactless transit cards, and QR-code phone payments—never magnetized bamboo."
+  },
+  {
+    "id": "rbs_085",
+    "statement": "In Mandarin, the syllable 'ma' can mean 'mother,' 'hemp,' 'horse,' or 'to scold' depending entirely on which of the four tones you use.",
+    "is_real": true,
+    "category": "Mandarin & Culture",
+    "fact": "True! Mā (1st tone) is mother, má (2nd) is hemp, mǎ (3rd) is horse, and mà (4th) is scold—plus neutral-tone ma turns a statement into a yes/no question."
+  },
+  {
+    "id": "rbs_086",
+    "statement": "Every Chinese smartphone is built with a physical magnetic compass dial on the back cover required by national emergency regulations.",
+    "is_real": false,
+    "category": "Modern China",
+    "fact": "Total BS! Chinese phones from Huawei, Xiaomi, OPPO, and Apple look just like smartphones anywhere else—navigation uses GPS/BeiDou chips, not physical dials."
+  },
+  {
+    "id": "rbs_087",
+    "statement": "Ancient Chinese imperial exams locked candidates inside tiny individual brick cells for up to three days straight to eat, sleep, and write.",
+    "is_real": true,
+    "category": "History",
+    "fact": "True! During the Ming and Qing keju exams, thousands of scholars sat in cramped brick cubicles with a wooden board serving as both desk and bed."
+  },
+  {
+    "id": "rbs_088",
+    "statement": "The Pearl River in southern China is longer than the Yellow River, making it the second-longest waterway in the country.",
+    "is_real": false,
+    "category": "Geography",
+    "fact": "Total BS! The Yellow River is about 5,464 km long (second in China), while the Pearl River system is around 2,400 km long (third in China)."
+  },
+  {
+    "id": "rbs_089",
+    "statement": "Sticking chopsticks vertically upright into a bowl of rice is considered rude in China because it resembles incense burned for the dead.",
+    "is_real": true,
+    "category": "Food & Daily Life",
+    "fact": "True! Upright chopsticks look like joss sticks placed in a bowl of ash at ancestral altars and funerals, so diners rest them across the rim or on a chopstick rest."
+  },
+  {
+    "id": "rbs_090",
+    "statement": "In China, red is traditionally worn at funerals to honor ancestors, while white is reserved exclusively for weddings and New Year.",
+    "is_real": false,
+    "category": "Mandarin & Culture",
+    "fact": "Total BS! It's the exact opposite—red symbolizes joy and luck (especially at weddings and New Year), while white is the traditional color of mourning and funerals."
+  },
+  {
+    "id": "rbs_091",
+    "statement": "Many Chinese restaurants let you scan a QR code taped to your table to browse the photo menu, customize spice, order, and pay in WeChat.",
+    "is_real": true,
+    "category": "Modern China",
+    "fact": "True! WeChat mini-programs handle table ordering and payment at most casual and mid-range restaurants in China, often without paper menus or flag-downs."
+  },
+  {
+    "id": "rbs_092",
+    "statement": "Beijing's Temple of Heaven Park has a dedicated high-speed rail stop directly beneath its southern lawn for visiting foreign dignitaries.",
+    "is_real": false,
+    "category": "Cities & Transit",
+    "fact": "Total BS! No high-speed rail line runs under the Temple of Heaven; only regular Beijing Subway lines (like Line 5 and Line 8) pass near its gates."
+  },
+  {
+    "id": "rbs_093",
+    "statement": "The takin, golden snub-nosed monkey, and giant panda all share the same mountainous bamboo-forest habitats in China's Sichuan province.",
+    "is_real": true,
+    "category": "Geography",
+    "fact": "True! Sichuan's misty Minshan and Qionglai mountains are biodiversity hotspots where giant pandas, golden snub-nosed monkeys, and Sichuan takins coexist."
+  },
+  {
+    "id": "rbs_094",
+    "statement": "Beijing's Tiananmen Gate was originally constructed in 1949 specifically for the founding ceremony of the People's Republic of China.",
+    "is_real": false,
+    "category": "History",
+    "fact": "Total BS! Tiananmen ('Gate of Heavenly Peace') was first built in 1417 during the Ming Dynasty as the main entrance to the Imperial City and rebuilt in 1651."
+  },
+  {
+    "id": "rbs_095",
+    "statement": "In China, the standard lunch break at many offices and schools includes time for a quick midday nap (wǔshuì), often right at your desk.",
+    "is_real": true,
+    "category": "Food & Daily Life",
+    "fact": "True! Post-lunch napping is deeply ingrained in Chinese daily life; offices routinely dim the lights after lunch while workers rest on travel pillows or folding cots."
+  },
+  {
+    "id": "rbs_096",
+    "statement": "Simplified Chinese characters were invented in the 1980s specifically so Chinese text could fit onto early personal computer screens.",
+    "is_real": false,
+    "category": "Mandarin & Culture",
+    "fact": "Total BS! The PRC's first major character simplification scheme was promulgated in 1956 (with a second list in 1964) to boost literacy, decades before PCs."
+  },
+  {
+    "id": "rbs_097",
+    "statement": "China's FAST telescope in Guizhou has a 500-meter dish carved into a mountain sinkhole, making it the world's largest single-dish radio telescope.",
+    "is_real": true,
+    "category": "Modern China",
+    "fact": "True! Completed in 2016 and nicknamed 'Sky Eye' (Tiānyǎn), the Five-hundred-meter Aperture Spherical Telescope is the largest filled-aperture radio telescope on Earth."
+  },
+  {
+    "id": "rbs_098",
+    "statement": "In Beijing, street vendors are legally required to close all food stalls by 6:00 p.m. to preserve evening quiet in residential neighborhoods.",
+    "is_real": false,
+    "category": "Food & Daily Life",
+    "fact": "Total BS! Night markets, late-night skewer joints (shāokǎo), and midnight snack streets are staples of Chinese city life—many spots don't even get busy until 9:00 p.m."
+  },
+  {
+    "id": "rbs_099",
+    "statement": "China's earliest known writing was carved onto ox shoulder blades and turtle shells that Shang priests heated until they cracked to tell the future.",
+    "is_real": true,
+    "category": "History",
+    "fact": "True! Oracle bone script (jiaguwen) from around 1200 BCE is the oldest attested form of Chinese writing, used for royal divination at Anyang."
+  },
+  {
+    "id": "rbs_100",
+    "statement": "China's space program has never landed a rover on the Moon, focusing exclusively on launching commercial weather satellites into Earth orbit.",
+    "is_real": false,
+    "category": "Modern China",
+    "fact": "Total BS! China's Chang'e program has landed multiple spacecraft on the Moon—including Yutu-2, the first rover ever to land on the Moon's far side, plus sample returns."
+  }
+]

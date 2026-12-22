@@ -286,6 +286,8 @@ class GameGuessRequest(BaseModel):
     text_answer: Optional[str] = None
     line_id: Optional[str] = None
     estimate_value: Optional[float] = None
+    order: Optional[List[str]] = None
+    wager: Optional[int] = None
 
 
 class GameRestartRequest(BaseModel):
@@ -778,6 +780,8 @@ async def api_game_guess(code: str, req: GameGuessRequest):
             text_answer=req.text_answer,
             line_id=req.line_id,
             estimate_value=req.estimate_value,
+            order=req.order,
+            wager=req.wager,
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

@@ -1,0 +1,3502 @@
+[
+  {
+    "id": "rk_001",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese cities from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Harbin",
+        "zh": "哈尔滨",
+        "stat": "45.8°N"
+      },
+      {
+        "id": "b",
+        "name": "Beijing",
+        "zh": "北京",
+        "stat": "39.9°N"
+      },
+      {
+        "id": "c",
+        "name": "Wuhan",
+        "zh": "武汉",
+        "stat": "30.6°N"
+      },
+      {
+        "id": "d",
+        "name": "Shenzhen",
+        "zh": "深圳",
+        "stat": "22.5°N"
+      }
+    ],
+    "fact": "Harbin and Shenzhen are separated by over 23 degrees of latitude—winter ice sculptures in the north, subtropical palms in the south."
+  },
+  {
+    "id": "rk_002",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these major Chinese cities from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Shenyang",
+        "zh": "沈阳",
+        "stat": "41.8°N"
+      },
+      {
+        "id": "b",
+        "name": "Xi'an",
+        "zh": "西安",
+        "stat": "34.3°N"
+      },
+      {
+        "id": "c",
+        "name": "Shanghai",
+        "zh": "上海",
+        "stat": "31.2°N"
+      },
+      {
+        "id": "d",
+        "name": "Guangzhou",
+        "zh": "广州",
+        "stat": "23.1°N"
+      }
+    ],
+    "fact": "Xi'an sits noticeably further north than Shanghai, right along the Qinling–Huaihe line dividing northern and southern China."
+  },
+  {
+    "id": "rk_003",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these inland Chinese cities from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Ürümqi",
+        "zh": "乌鲁木齐",
+        "stat": "43.8°N"
+      },
+      {
+        "id": "b",
+        "name": "Zhengzhou",
+        "zh": "郑州",
+        "stat": "34.7°N"
+      },
+      {
+        "id": "c",
+        "name": "Chengdu",
+        "zh": "成都",
+        "stat": "30.6°N"
+      },
+      {
+        "id": "d",
+        "name": "Kunming",
+        "zh": "昆明",
+        "stat": "25.0°N"
+      }
+    ],
+    "fact": "Ürümqi is the farthest major city from any ocean on Earth, sitting at roughly the same latitude as Toronto."
+  },
+  {
+    "id": "rk_004",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these provincial capitals from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Changchun",
+        "zh": "长春",
+        "stat": "43.9°N"
+      },
+      {
+        "id": "b",
+        "name": "Jinan",
+        "zh": "济南",
+        "stat": "36.7°N"
+      },
+      {
+        "id": "c",
+        "name": "Changsha",
+        "zh": "长沙",
+        "stat": "28.2°N"
+      },
+      {
+        "id": "d",
+        "name": "Haikou",
+        "zh": "海口",
+        "stat": "20.0°N"
+      }
+    ],
+    "fact": "Haikou, capital of tropical Hainan Province, is China's southernmost provincial capital."
+  },
+  {
+    "id": "rk_005",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these coastal Chinese cities from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Dalian",
+        "zh": "大连",
+        "stat": "38.9°N"
+      },
+      {
+        "id": "b",
+        "name": "Qingdao",
+        "zh": "青岛",
+        "stat": "36.1°N"
+      },
+      {
+        "id": "c",
+        "name": "Xiamen",
+        "zh": "厦门",
+        "stat": "24.5°N"
+      },
+      {
+        "id": "d",
+        "name": "Sanya",
+        "zh": "三亚",
+        "stat": "18.3°N"
+      }
+    ],
+    "fact": "Sanya on Hainan's southern tip is nicknamed 'China's Hawaii' and lies well south of the Tropic of Cancer."
+  },
+  {
+    "id": "rk_006",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese cities from East to West",
+    "top_label": "Eastmost",
+    "bottom_label": "Westmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Shanghai",
+        "zh": "上海",
+        "stat": "121.5°E"
+      },
+      {
+        "id": "b",
+        "name": "Beijing",
+        "zh": "北京",
+        "stat": "116.4°E"
+      },
+      {
+        "id": "c",
+        "name": "Xi'an",
+        "zh": "西安",
+        "stat": "108.9°E"
+      },
+      {
+        "id": "d",
+        "name": "Lhasa",
+        "zh": "拉萨",
+        "stat": "91.1°E"
+      }
+    ],
+    "fact": "Despite spanning over 30 degrees of longitude from Shanghai to Lhasa, all of China runs on a single Beijing time zone."
+  },
+  {
+    "id": "rk_007",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese cities from East to West",
+    "top_label": "Eastmost",
+    "bottom_label": "Westmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Harbin",
+        "zh": "哈尔滨",
+        "stat": "126.5°E"
+      },
+      {
+        "id": "b",
+        "name": "Nanjing",
+        "zh": "南京",
+        "stat": "118.8°E"
+      },
+      {
+        "id": "c",
+        "name": "Chongqing",
+        "zh": "重庆",
+        "stat": "106.5°E"
+      },
+      {
+        "id": "d",
+        "name": "Kashgar",
+        "zh": "喀什",
+        "stat": "76.0°E"
+      }
+    ],
+    "fact": "Kashgar sits over 50 degrees west of Harbin—when the sun rises in Harbin, it is still the middle of the night in Kashgar."
+  },
+  {
+    "id": "rk_008",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese cities from East to West",
+    "top_label": "Eastmost",
+    "bottom_label": "Westmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Hangzhou",
+        "zh": "杭州",
+        "stat": "120.2°E"
+      },
+      {
+        "id": "b",
+        "name": "Wuhan",
+        "zh": "武汉",
+        "stat": "114.3°E"
+      },
+      {
+        "id": "c",
+        "name": "Chengdu",
+        "zh": "成都",
+        "stat": "104.1°E"
+      },
+      {
+        "id": "d",
+        "name": "Ürümqi",
+        "zh": "乌鲁木齐",
+        "stat": "87.6°E"
+      }
+    ],
+    "fact": "Traveling west from Hangzhou to Ürümqi crosses from humid coastal plains into the arid heart of Central Asia."
+  },
+  {
+    "id": "rk_009",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Yangtze River cities from East (river mouth) to West (upstream)",
+    "top_label": "Eastmost",
+    "bottom_label": "Westmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Shanghai",
+        "zh": "上海",
+        "stat": "121.5°E"
+      },
+      {
+        "id": "b",
+        "name": "Nanjing",
+        "zh": "南京",
+        "stat": "118.8°E"
+      },
+      {
+        "id": "c",
+        "name": "Wuhan",
+        "zh": "武汉",
+        "stat": "114.3°E"
+      },
+      {
+        "id": "d",
+        "name": "Chongqing",
+        "zh": "重庆",
+        "stat": "106.5°E"
+      }
+    ],
+    "fact": "All four megacities grew into major trading hubs along the navigable trunk of the Yangtze River."
+  },
+  {
+    "id": "rk_010",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Greater Bay Area cities from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Guangzhou",
+        "zh": "广州",
+        "stat": "23.13°N"
+      },
+      {
+        "id": "b",
+        "name": "Shenzhen",
+        "zh": "深圳",
+        "stat": "22.54°N"
+      },
+      {
+        "id": "c",
+        "name": "Hong Kong",
+        "zh": "香港",
+        "stat": "22.32°N"
+      },
+      {
+        "id": "d",
+        "name": "Macau",
+        "zh": "澳门",
+        "stat": "22.20°N"
+      }
+    ],
+    "fact": "Macau lies slightly south of central Hong Kong, across the mouth of the Pearl River Estuary."
+  },
+  {
+    "id": "rk_011",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these famous Chinese landmarks from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Badaling Great Wall",
+        "zh": "八达岭长城",
+        "stat": "40.4°N"
+      },
+      {
+        "id": "b",
+        "name": "Terracotta Army",
+        "zh": "兵马俑",
+        "stat": "34.4°N"
+      },
+      {
+        "id": "c",
+        "name": "West Lake, Hangzhou",
+        "zh": "西湖",
+        "stat": "30.2°N"
+      },
+      {
+        "id": "d",
+        "name": "Guilin Li River",
+        "zh": "漓江",
+        "stat": "25.3°N"
+      }
+    ],
+    "fact": "This north-to-south journey spans over 1,700 km from Beijing's mountain passes to Guangxi's karst peaks."
+  },
+  {
+    "id": "rk_012",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these iconic Chinese landmarks from East to West",
+    "top_label": "Eastmost",
+    "bottom_label": "Westmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "The Bund, Shanghai",
+        "zh": "外滩",
+        "stat": "121.5°E"
+      },
+      {
+        "id": "b",
+        "name": "Forbidden City, Beijing",
+        "zh": "故宫",
+        "stat": "116.4°E"
+      },
+      {
+        "id": "c",
+        "name": "Leshan Giant Buddha",
+        "zh": "乐山大佛",
+        "stat": "103.8°E"
+      },
+      {
+        "id": "d",
+        "name": "Potala Palace, Lhasa",
+        "zh": "布达拉宫",
+        "stat": "91.1°E"
+      }
+    ],
+    "fact": "The Bund in Shanghai sits 30 degrees east of Lhasa's Potala Palace—roughly a two-hour solar time difference."
+  },
+  {
+    "id": "rk_013",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese islands from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Chongming Island",
+        "zh": "崇明岛",
+        "stat": "31.6°N"
+      },
+      {
+        "id": "b",
+        "name": "Zhoushan Island",
+        "zh": "舟山岛",
+        "stat": "30.0°N"
+      },
+      {
+        "id": "c",
+        "name": "Gulangyu Island",
+        "zh": "鼓浪屿",
+        "stat": "24.4°N"
+      },
+      {
+        "id": "d",
+        "name": "Hainan Island",
+        "zh": "海南岛",
+        "stat": "19.2°N"
+      }
+    ],
+    "fact": "Chongming Island at the mouth of the Yangtze is the world's largest alluvial river island."
+  },
+  {
+    "id": "rk_014",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese deserts and sandy lands from East to West",
+    "top_label": "Eastmost",
+    "bottom_label": "Westmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Horqin Sandy Land",
+        "zh": "科尔沁沙地",
+        "stat": "121.0°E"
+      },
+      {
+        "id": "b",
+        "name": "Kubuqi Desert",
+        "zh": "库布齐沙漠",
+        "stat": "108.5°E"
+      },
+      {
+        "id": "c",
+        "name": "Badain Jaran Desert",
+        "zh": "巴丹吉林沙漠",
+        "stat": "102.0°E"
+      },
+      {
+        "id": "d",
+        "name": "Taklamakan Desert",
+        "zh": "塔克拉玛干沙漠",
+        "stat": "83.0°E"
+      }
+    ],
+    "fact": "The Badain Jaran Desert in Inner Mongolia is home to the tallest stationary sand dunes on Earth, towering over 400 meters."
+  },
+  {
+    "id": "rk_015",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese provinces by their capital's latitude, North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Heilongjiang (Harbin)",
+        "zh": "黑龙江",
+        "stat": "45.8°N"
+      },
+      {
+        "id": "b",
+        "name": "Shanxi (Taiyuan)",
+        "zh": "山西",
+        "stat": "37.9°N"
+      },
+      {
+        "id": "c",
+        "name": "Sichuan (Chengdu)",
+        "zh": "四川",
+        "stat": "30.6°N"
+      },
+      {
+        "id": "d",
+        "name": "Yunnan (Kunming)",
+        "zh": "云南",
+        "stat": "25.0°N"
+      }
+    ],
+    "fact": "Heilongjiang's name means 'Black Dragon River,' referring to the Amur River along China's northern border."
+  },
+  {
+    "id": "rk_016",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these historic Silk Road stops in China from East to West",
+    "top_label": "Eastmost",
+    "bottom_label": "Westmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Xi'an",
+        "zh": "西安",
+        "stat": "108.9°E"
+      },
+      {
+        "id": "b",
+        "name": "Lanzhou",
+        "zh": "兰州",
+        "stat": "103.8°E"
+      },
+      {
+        "id": "c",
+        "name": "Dunhuang",
+        "zh": "敦煌",
+        "stat": "94.7°E"
+      },
+      {
+        "id": "d",
+        "name": "Kashgar",
+        "zh": "喀什",
+        "stat": "76.0°E"
+      }
+    ],
+    "fact": "Caravans leaving ancient Chang'an (Xi'an) followed the narrow Hexi Corridor through Lanzhou and Dunhuang before skirting the Taklamakan to Kashgar."
+  },
+  {
+    "id": "rk_017",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Beijing Central Axis landmarks from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Bird's Nest Stadium",
+        "zh": "鸟巢",
+        "stat": "39.99°N"
+      },
+      {
+        "id": "b",
+        "name": "Drum Tower",
+        "zh": "鼓楼",
+        "stat": "39.94°N"
+      },
+      {
+        "id": "c",
+        "name": "Forbidden City",
+        "zh": "故宫",
+        "stat": "39.92°N"
+      },
+      {
+        "id": "d",
+        "name": "Temple of Heaven",
+        "zh": "天坛",
+        "stat": "39.88°N"
+      }
+    ],
+    "fact": "Beijing's historic 7.8 km Central Axis was inscribed as a UNESCO World Heritage Site in 2024, with the Olympic Park extending it northward."
+  },
+  {
+    "id": "rk_018",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Beijing landmarks from West to East",
+    "top_label": "Westmost",
+    "bottom_label": "Eastmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Summer Palace",
+        "zh": "颐和园",
+        "stat": "116.27°E"
+      },
+      {
+        "id": "b",
+        "name": "Tiananmen Square",
+        "zh": "天安门广场",
+        "stat": "116.40°E"
+      },
+      {
+        "id": "c",
+        "name": "Sanlitun",
+        "zh": "三里屯",
+        "stat": "116.45°E"
+      },
+      {
+        "id": "d",
+        "name": "Universal Beijing Resort",
+        "zh": "北京环球度假区",
+        "stat": "116.68°E"
+      }
+    ],
+    "fact": "Crossing Beijing from the Summer Palace in Haidian to Universal Resort in Tongzhou covers over 35 km west to east."
+  },
+  {
+    "id": "rk_019",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Beijing–Shanghai High-Speed Railway stations from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Beijing South",
+        "zh": "北京南站",
+        "stat": "39.87°N"
+      },
+      {
+        "id": "b",
+        "name": "Jinan West",
+        "zh": "济南西站",
+        "stat": "36.67°N"
+      },
+      {
+        "id": "c",
+        "name": "Nanjing South",
+        "zh": "南京南站",
+        "stat": "31.97°N"
+      },
+      {
+        "id": "d",
+        "name": "Shanghai Hongqiao",
+        "zh": "上海虹桥站",
+        "stat": "31.19°N"
+      }
+    ],
+    "fact": "Fuxing bullet trains connect Beijing South and Shanghai Hongqiao in as little as 4 hours 18 minutes."
+  },
+  {
+    "id": "rk_020",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these seas bordering China from North to South",
+    "top_label": "Northmost",
+    "bottom_label": "Southmost",
+    "items": [
+      {
+        "id": "a",
+        "name": "Bohai Sea",
+        "zh": "渤海",
+        "stat": "38.5°N"
+      },
+      {
+        "id": "b",
+        "name": "Yellow Sea",
+        "zh": "黄海",
+        "stat": "35.0°N"
+      },
+      {
+        "id": "c",
+        "name": "East China Sea",
+        "zh": "东海",
+        "stat": "28.0°N"
+      },
+      {
+        "id": "d",
+        "name": "South China Sea",
+        "zh": "南海",
+        "stat": "14.0°N"
+      }
+    ],
+    "fact": "The shallow Bohai Sea is an inland sea nestled between the Liaodong and Shandong peninsulas, just east of Beijing and Tianjin."
+  },
+  {
+    "id": "rk_021",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these Chinese dynasties from Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Shang Dynasty",
+        "zh": "商朝",
+        "stat": "~1600 BCE"
+      },
+      {
+        "id": "b",
+        "name": "Qin Dynasty",
+        "zh": "秦朝",
+        "stat": "221 BCE"
+      },
+      {
+        "id": "c",
+        "name": "Tang Dynasty",
+        "zh": "唐朝",
+        "stat": "618 CE"
+      },
+      {
+        "id": "d",
+        "name": "Qing Dynasty",
+        "zh": "清朝",
+        "stat": "1644 CE"
+      }
+    ],
+    "fact": "From Shang oracle bones to the fall of the Qing in 1912, these four dynasties span over 3,500 years of recorded Chinese history."
+  },
+  {
+    "id": "rk_022",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these imperial Chinese dynasties from Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Han Dynasty",
+        "zh": "汉朝",
+        "stat": "202 BCE"
+      },
+      {
+        "id": "b",
+        "name": "Song Dynasty",
+        "zh": "宋朝",
+        "stat": "960 CE"
+      },
+      {
+        "id": "c",
+        "name": "Yuan Dynasty",
+        "zh": "元朝",
+        "stat": "1271 CE"
+      },
+      {
+        "id": "d",
+        "name": "Ming Dynasty",
+        "zh": "明朝",
+        "stat": "1368 CE"
+      }
+    ],
+    "fact": "The Song, Yuan, and Ming succeeded one another in a continuous 700-year arc from 960 to 1644 CE."
+  },
+  {
+    "id": "rk_023",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these early Chinese historical eras from Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Western Zhou",
+        "zh": "西周",
+        "stat": "1046 BCE"
+      },
+      {
+        "id": "b",
+        "name": "Spring and Autumn Period",
+        "zh": "春秋时期",
+        "stat": "770 BCE"
+      },
+      {
+        "id": "c",
+        "name": "Warring States Period",
+        "zh": "战国时期",
+        "stat": "475 BCE"
+      },
+      {
+        "id": "d",
+        "name": "Three Kingdoms Period",
+        "zh": "三国时期",
+        "stat": "220 CE"
+      }
+    ],
+    "fact": "The Spring and Autumn and Warring States periods produced China's 'Hundred Schools of Thought,' including Confucianism and Daoism."
+  },
+  {
+    "id": "rk_024",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these famous Chinese rulers by when their reign began, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Qin Shi Huang",
+        "zh": "秦始皇",
+        "stat": "221 BCE"
+      },
+      {
+        "id": "b",
+        "name": "Emperor Wu of Han",
+        "zh": "汉武帝",
+        "stat": "141 BCE"
+      },
+      {
+        "id": "c",
+        "name": "Empress Wu Zetian",
+        "zh": "武则天",
+        "stat": "690 CE"
+      },
+      {
+        "id": "d",
+        "name": "Emperor Kangxi",
+        "zh": "康熙帝",
+        "stat": "1661 CE"
+      }
+    ],
+    "fact": "Wu Zetian remains the only woman in Chinese history to rule as emperor in her own right, while Kangxi reigned for a record 61 years."
+  },
+  {
+    "id": "rk_025",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank China's Four Great Inventions by earliest documented milestone, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Papermaking (Cai Lun)",
+        "zh": "造纸术",
+        "stat": "~105 CE"
+      },
+      {
+        "id": "b",
+        "name": "Gunpowder",
+        "zh": "火药",
+        "stat": "~850 CE"
+      },
+      {
+        "id": "c",
+        "name": "Movable-Type Printing (Bi Sheng)",
+        "zh": "活字印刷术",
+        "stat": "~1040 CE"
+      },
+      {
+        "id": "d",
+        "name": "Magnetic Compass for Navigation",
+        "zh": "指南针航海",
+        "stat": "~1088 CE"
+      }
+    ],
+    "fact": "While lodestones were used for divination in the Han Dynasty, Shen Kuo first documented the magnetic needle compass for navigation in 1088 CE."
+  },
+  {
+    "id": "rk_026",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these famous Chinese landmarks by when construction began, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Terracotta Army",
+        "zh": "兵马俑",
+        "stat": "246 BCE"
+      },
+      {
+        "id": "b",
+        "name": "Mogao Caves, Dunhuang",
+        "zh": "莫高窟",
+        "stat": "366 CE"
+      },
+      {
+        "id": "c",
+        "name": "Giant Wild Goose Pagoda",
+        "zh": "大雁塔",
+        "stat": "652 CE"
+      },
+      {
+        "id": "d",
+        "name": "Forbidden City",
+        "zh": "故宫",
+        "stat": "1406 CE"
+      }
+    ],
+    "fact": "The Forbidden City was built in just 14 years (1406–1420) by over a million workers under the Yongle Emperor."
+  },
+  {
+    "id": "rk_027",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these Beijing imperial landmarks by initial construction year, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Marco Polo Bridge (Lugou Bridge)",
+        "zh": "卢沟桥",
+        "stat": "1189 CE"
+      },
+      {
+        "id": "b",
+        "name": "Temple of Heaven",
+        "zh": "天坛",
+        "stat": "1420 CE"
+      },
+      {
+        "id": "c",
+        "name": "Old Summer Palace (Yuanmingyuan)",
+        "zh": "圆明园",
+        "stat": "1707 CE"
+      },
+      {
+        "id": "d",
+        "name": "Summer Palace (Yiheyuan)",
+        "zh": "颐和园",
+        "stat": "1750 CE"
+      }
+    ],
+    "fact": "Completed under the Jin Dynasty in 1192, the Marco Polo Bridge predates both the Forbidden City and the Temple of Heaven by over two centuries."
+  },
+  {
+    "id": "rk_028",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these classic Chinese novels by earliest known publication/composition era, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Romance of the Three Kingdoms",
+        "zh": "三国演义",
+        "stat": "~1360s"
+      },
+      {
+        "id": "b",
+        "name": "Journey to the West",
+        "zh": "西游记",
+        "stat": "1592"
+      },
+      {
+        "id": "c",
+        "name": "The Plum in the Golden Vase",
+        "zh": "金瓶梅",
+        "stat": "1610"
+      },
+      {
+        "id": "d",
+        "name": "Dream of the Red Chamber",
+        "zh": "红楼梦",
+        "stat": "1791"
+      }
+    ],
+    "fact": "Dream of the Red Chamber was circulated in handwritten manuscripts for decades before its first printed edition appeared in 1791."
+  },
+  {
+    "id": "rk_029",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these celebrated Chinese thinkers and poets by birth year, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Confucius",
+        "zh": "孔子",
+        "stat": "551 BCE"
+      },
+      {
+        "id": "b",
+        "name": "Qu Yuan",
+        "zh": "屈原",
+        "stat": "340 BCE"
+      },
+      {
+        "id": "c",
+        "name": "Li Bai",
+        "zh": "李白",
+        "stat": "701 CE"
+      },
+      {
+        "id": "d",
+        "name": "Su Shi (Su Dongpo)",
+        "zh": "苏轼",
+        "stat": "1037 CE"
+      }
+    ],
+    "fact": "Over 1,500 years separate Confucius from Song Dynasty polymath Su Shi, who also lent his name to Dongpo pork."
+  },
+  {
+    "id": "rk_030",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these turning points in modern Chinese history from Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "First Opium War",
+        "zh": "第一次鸦片战争",
+        "stat": "1839"
+      },
+      {
+        "id": "b",
+        "name": "Xinhai Revolution",
+        "zh": "辛亥革命",
+        "stat": "1911"
+      },
+      {
+        "id": "c",
+        "name": "May Fourth Movement",
+        "zh": "五四运动",
+        "stat": "1919"
+      },
+      {
+        "id": "d",
+        "name": "Founding of the PRC",
+        "zh": "中华人民共和国成立",
+        "stat": "1949"
+      }
+    ],
+    "fact": "The 1911 Xinhai Revolution ended over two millennia of imperial dynastic rule in China."
+  },
+  {
+    "id": "rk_031",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these Reform and Opening-Up milestones from Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Shenzhen Special Economic Zone",
+        "zh": "深圳经济特区",
+        "stat": "1980"
+      },
+      {
+        "id": "b",
+        "name": "Shanghai Stock Exchange Reopens",
+        "zh": "上海证券交易所",
+        "stat": "1990"
+      },
+      {
+        "id": "c",
+        "name": "Hong Kong Handover",
+        "zh": "香港回归",
+        "stat": "1997"
+      },
+      {
+        "id": "d",
+        "name": "China Joins the WTO",
+        "zh": "中国加入世贸组织",
+        "stat": "2001"
+      }
+    ],
+    "fact": "Within four decades of becoming China's first Special Economic Zone in 1980, Shenzhen grew from a market town into a 17-million-person tech hub."
+  },
+  {
+    "id": "rk_032",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these Chinese space program milestones from Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Dong Fang Hong 1 Satellite",
+        "zh": "东方红一号",
+        "stat": "1970"
+      },
+      {
+        "id": "b",
+        "name": "Shenzhou 5 Crewed Flight",
+        "zh": "神舟五号",
+        "stat": "2003"
+      },
+      {
+        "id": "c",
+        "name": "Chang'e 4 Far-Side Moon Landing",
+        "zh": "嫦娥四号",
+        "stat": "2019"
+      },
+      {
+        "id": "d",
+        "name": "Tiangong Space Station Completed",
+        "zh": "天宫空间站建成",
+        "stat": "2022"
+      }
+    ],
+    "fact": "In 2003, Yang Liwei aboard Shenzhou 5 made China the third nation to independently launch a human into orbit."
+  },
+  {
+    "id": "rk_033",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these Chinese tech companies by founding year, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Huawei",
+        "zh": "华为",
+        "stat": "1987"
+      },
+      {
+        "id": "b",
+        "name": "Tencent",
+        "zh": "腾讯",
+        "stat": "1998"
+      },
+      {
+        "id": "c",
+        "name": "Alibaba",
+        "zh": "阿里巴巴",
+        "stat": "1999"
+      },
+      {
+        "id": "d",
+        "name": "ByteDance",
+        "zh": "字节跳动",
+        "stat": "2012"
+      }
+    ],
+    "fact": "Tencent (Shenzhen) and Alibaba (Hangzhou) were founded just a year apart in the late-1990s dot-com wave."
+  },
+  {
+    "id": "rk_034",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these iconic Chinese apps and platforms by launch year, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Taobao",
+        "zh": "淘宝",
+        "stat": "2003"
+      },
+      {
+        "id": "b",
+        "name": "Weibo",
+        "zh": "微博",
+        "stat": "2009"
+      },
+      {
+        "id": "c",
+        "name": "WeChat",
+        "zh": "微信",
+        "stat": "2011"
+      },
+      {
+        "id": "d",
+        "name": "Douyin",
+        "zh": "抖音",
+        "stat": "2016"
+      }
+    ],
+    "fact": "WeChat launched in January 2011 as a simple voice-messaging app before evolving into China's all-in-one super-app."
+  },
+  {
+    "id": "rk_035",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these major international events hosted in China from Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Beijing Asian Games",
+        "zh": "北京亚运会",
+        "stat": "1990"
+      },
+      {
+        "id": "b",
+        "name": "Beijing Summer Olympics",
+        "zh": "北京夏季奥运会",
+        "stat": "2008"
+      },
+      {
+        "id": "c",
+        "name": "Shanghai World Expo",
+        "zh": "上海世博会",
+        "stat": "2010"
+      },
+      {
+        "id": "d",
+        "name": "Beijing Winter Olympics",
+        "zh": "北京冬季奥运会",
+        "stat": "2022"
+      }
+    ],
+    "fact": "With the 2022 Winter Games, Beijing became the first city in history to host both the Summer and Winter Olympics."
+  },
+  {
+    "id": "rk_036",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these iconic Chinese skyscrapers by completion year, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Jin Mao Tower, Shanghai",
+        "zh": "金茂大厦",
+        "stat": "1999"
+      },
+      {
+        "id": "b",
+        "name": "Shanghai World Financial Center",
+        "zh": "上海环球金融中心",
+        "stat": "2008"
+      },
+      {
+        "id": "c",
+        "name": "Shanghai Tower",
+        "zh": "上海中心大厦",
+        "stat": "2015"
+      },
+      {
+        "id": "d",
+        "name": "China Zun, Beijing",
+        "zh": "中国尊",
+        "stat": "2018"
+      }
+    ],
+    "fact": "Shanghai's Lujiazui 'kitchen trio'—Jin Mao, the bottle-opener SWFC, and twisting Shanghai Tower—rose side by side over 16 years."
+  },
+  {
+    "id": "rk_037",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these prestigious Chinese universities by founding year, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Tianjin University (Peiyang)",
+        "zh": "天津大学",
+        "stat": "1895"
+      },
+      {
+        "id": "b",
+        "name": "Peking University",
+        "zh": "北京大学",
+        "stat": "1898"
+      },
+      {
+        "id": "c",
+        "name": "Fudan University",
+        "zh": "复旦大学",
+        "stat": "1905"
+      },
+      {
+        "id": "d",
+        "name": "Tsinghua University",
+        "zh": "清华大学",
+        "stat": "1911"
+      }
+    ],
+    "fact": "Founded in 1895 as Peiyang University, Tianjin University is recognized as China's first modern university."
+  },
+  {
+    "id": "rk_038",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these global food & coffee chains by their first Mainland China opening, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "KFC (Beijing Qianmen)",
+        "zh": "肯德基",
+        "stat": "1987"
+      },
+      {
+        "id": "b",
+        "name": "McDonald's (Shenzhen)",
+        "zh": "麦当劳",
+        "stat": "1990"
+      },
+      {
+        "id": "c",
+        "name": "Starbucks (Beijing)",
+        "zh": "星巴克",
+        "stat": "1999"
+      },
+      {
+        "id": "d",
+        "name": "Shake Shack (Shanghai)",
+        "zh": "昔客堡",
+        "stat": "2019"
+      }
+    ],
+    "fact": "KFC opened China's first Western fast-food restaurant near Tiananmen Square in November 1987, drawing hours-long queues."
+  },
+  {
+    "id": "rk_039",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these Chinese engineering marvels by when construction started, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Dujiangyan Irrigation System",
+        "zh": "都江堰",
+        "stat": "256 BCE"
+      },
+      {
+        "id": "b",
+        "name": "Zhaozhou Bridge",
+        "zh": "赵州桥",
+        "stat": "605 CE"
+      },
+      {
+        "id": "c",
+        "name": "Ming Great Wall",
+        "zh": "明长城",
+        "stat": "1368 CE"
+      },
+      {
+        "id": "d",
+        "name": "Three Gorges Dam",
+        "zh": "三峡大坝",
+        "stat": "1994 CE"
+      }
+    ],
+    "fact": "Built in 256 BCE without a dam, Sichuan's Dujiangyan still irrigates millions of acres of farmland today."
+  },
+  {
+    "id": "rk_040",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these modern Chinese megaprojects by opening year, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Qinghai–Tibet Railway to Lhasa",
+        "zh": "青藏铁路",
+        "stat": "2006"
+      },
+      {
+        "id": "b",
+        "name": "Beijing–Tianjin Intercity HSR",
+        "zh": "京津城际铁路",
+        "stat": "2008"
+      },
+      {
+        "id": "c",
+        "name": "Hong Kong–Zhuhai–Macau Bridge",
+        "zh": "港珠澳大桥",
+        "stat": "2018"
+      },
+      {
+        "id": "d",
+        "name": "Beijing Daxing International Airport",
+        "zh": "北京大兴国际机场",
+        "stat": "2019"
+      }
+    ],
+    "fact": "Opened right before the 2008 Olympics, the Beijing–Tianjin line was China's first 350 km/h high-speed railway."
+  },
+  {
+    "id": "rk_041",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these Mainland Chinese skyscrapers from Tallest to Shortest",
+    "top_label": "Tallest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Shanghai Tower",
+        "zh": "上海中心大厦",
+        "stat": "632 m"
+      },
+      {
+        "id": "b",
+        "name": "Ping An Finance Center, Shenzhen",
+        "zh": "平安金融中心",
+        "stat": "599 m"
+      },
+      {
+        "id": "c",
+        "name": "Guangzhou CTF Finance Centre",
+        "zh": "广州周大福金融中心",
+        "stat": "530 m"
+      },
+      {
+        "id": "d",
+        "name": "China Zun, Beijing",
+        "zh": "中国尊",
+        "stat": "528 m"
+      }
+    ],
+    "fact": "At 632 meters, Shanghai Tower is China's tallest building and features one of the world's fastest elevators at 20.5 m/s."
+  },
+  {
+    "id": "rk_042",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these famous Chinese broadcast & TV towers from Tallest to Shortest",
+    "top_label": "Tallest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Canton Tower, Guangzhou",
+        "zh": "广州塔",
+        "stat": "604 m"
+      },
+      {
+        "id": "b",
+        "name": "Oriental Pearl Tower, Shanghai",
+        "zh": "东方明珠塔",
+        "stat": "468 m"
+      },
+      {
+        "id": "c",
+        "name": "Central Radio & TV Tower, Beijing",
+        "zh": "中央广播电视塔",
+        "stat": "405 m"
+      },
+      {
+        "id": "d",
+        "name": "CCTV Headquarters, Beijing",
+        "zh": "央视总部大楼",
+        "stat": "234 m"
+      }
+    ],
+    "fact": "Nicknamed 'Little Waist' (小蛮腰) for its twisting hyperboloid shape, Canton Tower was briefly the tallest tower in the world upon opening in 2010."
+  },
+  {
+    "id": "rk_043",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these towering Chinese mountains from Tallest to Shortest",
+    "top_label": "Tallest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Mount Everest (Qomolangma)",
+        "zh": "珠穆朗玛峰",
+        "stat": "8,849 m"
+      },
+      {
+        "id": "b",
+        "name": "Gongga Shan (Minya Konka)",
+        "zh": "贡嘎山",
+        "stat": "7,556 m"
+      },
+      {
+        "id": "c",
+        "name": "Jade Dragon Snow Mountain",
+        "zh": "玉龙雪山",
+        "stat": "5,596 m"
+      },
+      {
+        "id": "d",
+        "name": "Mount Taibai, Qinling",
+        "zh": "太白山",
+        "stat": "3,771 m"
+      }
+    ],
+    "fact": "Known as the 'King of Sichuan Mountains,' 7,556 m Gongga Shan is the highest peak in China outside the Himalayas and Karakoram–Kunlun ranges."
+  },
+  {
+    "id": "rk_044",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank four of China's Five Great Mountains (五岳) from Tallest to Shortest",
+    "top_label": "Tallest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Mount Hua (West)",
+        "zh": "华山",
+        "stat": "2,155 m"
+      },
+      {
+        "id": "b",
+        "name": "Mount Heng, Shanxi (North)",
+        "zh": "北岳恒山",
+        "stat": "2,016 m"
+      },
+      {
+        "id": "c",
+        "name": "Mount Tai (East)",
+        "zh": "泰山",
+        "stat": "1,545 m"
+      },
+      {
+        "id": "d",
+        "name": "Mount Song (Center)",
+        "zh": "嵩山",
+        "stat": "1,492 m"
+      }
+    ],
+    "fact": "Although Mount Tai is the most revered by emperors, sheer-cliffed Mount Hua in Shaanxi is actually over 600 meters taller."
+  },
+  {
+    "id": "rk_045",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these famous scenic Chinese peaks from Tallest to Shortest",
+    "top_label": "Tallest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Mount Emei, Sichuan",
+        "zh": "峨眉山",
+        "stat": "3,099 m"
+      },
+      {
+        "id": "b",
+        "name": "Mount Changbai, Jilin",
+        "zh": "长白山",
+        "stat": "2,744 m"
+      },
+      {
+        "id": "c",
+        "name": "Huangshan (Yellow Mountain)",
+        "zh": "黄山",
+        "stat": "1,864 m"
+      },
+      {
+        "id": "d",
+        "name": "Mount Lu, Jiangxi",
+        "zh": "庐山",
+        "stat": "1,474 m"
+      }
+    ],
+    "fact": "Mount Changbai's summit cradles Heaven Lake (天池), a deep volcanic crater lake straddling the China–North Korea border."
+  },
+  {
+    "id": "rk_046",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these monumental Chinese statues from Tallest to Shortest (statue height)",
+    "top_label": "Tallest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Spring Temple Buddha, Henan",
+        "zh": "中原大佛",
+        "stat": "128 m"
+      },
+      {
+        "id": "b",
+        "name": "Guanyin of Nanshan, Hainan",
+        "zh": "南山海上观音",
+        "stat": "108 m"
+      },
+      {
+        "id": "c",
+        "name": "Leshan Giant Buddha, Sichuan",
+        "zh": "乐山大佛",
+        "stat": "71 m"
+      },
+      {
+        "id": "d",
+        "name": "Tian Tan Buddha, Hong Kong",
+        "zh": "天坛大佛",
+        "stat": "34 m"
+      }
+    ],
+    "fact": "Carved directly into a river cliff during the Tang Dynasty, the 71 m Leshan Giant Buddha remains the largest ancient stone Buddha in the world."
+  },
+  {
+    "id": "rk_047",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these famous Chinese pagodas from Tallest to Shortest",
+    "top_label": "Tallest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Liaodi Pagoda, Hebei",
+        "zh": "料敌塔",
+        "stat": "84 m"
+      },
+      {
+        "id": "b",
+        "name": "Leifeng Pagoda, Hangzhou",
+        "zh": "雷峰塔",
+        "stat": "71 m"
+      },
+      {
+        "id": "c",
+        "name": "Yingxian Wooden Pagoda, Shanxi",
+        "zh": "应县木塔",
+        "stat": "67 m"
+      },
+      {
+        "id": "d",
+        "name": "Giant Wild Goose Pagoda, Xi'an",
+        "zh": "大雁塔",
+        "stat": "64 m"
+      }
+    ],
+    "fact": "Built in 1056 without a single iron nail, the 67 m Yingxian Wooden Pagoda is the tallest all-timber pagoda still standing in the world."
+  },
+  {
+    "id": "rk_048",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Beijing CBD skyscrapers from Tallest to Shortest",
+    "top_label": "Tallest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "China Zun (CITIC Tower)",
+        "zh": "中国尊",
+        "stat": "528 m"
+      },
+      {
+        "id": "b",
+        "name": "China World Tower A",
+        "zh": "国贸大厦A座",
+        "stat": "330 m"
+      },
+      {
+        "id": "c",
+        "name": "Fortune Financial Center",
+        "zh": "财富金融中心",
+        "stat": "267 m"
+      },
+      {
+        "id": "d",
+        "name": "CCTV Headquarters",
+        "zh": "央视总部大楼",
+        "stat": "234 m"
+      }
+    ],
+    "fact": "Modeled after an ancient bronze ceremonial vessel (尊), China Zun towers nearly 200 meters above Beijing's second-tallest skyscraper."
+  },
+  {
+    "id": "rk_049",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Shanghai Lujiazui skyline icons from Tallest to Shortest",
+    "top_label": "Tallest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Shanghai Tower",
+        "zh": "上海中心大厦",
+        "stat": "632 m"
+      },
+      {
+        "id": "b",
+        "name": "Shanghai World Financial Center",
+        "zh": "上海环球金融中心",
+        "stat": "492 m"
+      },
+      {
+        "id": "c",
+        "name": "Oriental Pearl Tower",
+        "zh": "东方明珠塔",
+        "stat": "468 m"
+      },
+      {
+        "id": "d",
+        "name": "Jin Mao Tower",
+        "zh": "金茂大厦",
+        "stat": "421 m"
+      }
+    ],
+    "fact": "All four of these icons stand within a 1-kilometer radius in Pudong's Lujiazui financial district."
+  },
+  {
+    "id": "rk_050",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese cities by elevation above sea level, Highest to Lowest",
+    "top_label": "Highest",
+    "bottom_label": "Lowest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Lhasa",
+        "zh": "拉萨",
+        "stat": "3,656 m"
+      },
+      {
+        "id": "b",
+        "name": "Kunming",
+        "zh": "昆明",
+        "stat": "1,892 m"
+      },
+      {
+        "id": "c",
+        "name": "Chengdu",
+        "zh": "成都",
+        "stat": "500 m"
+      },
+      {
+        "id": "d",
+        "name": "Shanghai",
+        "zh": "上海",
+        "stat": "4 m"
+      }
+    ],
+    "fact": "China's geography drops in three dramatic 'steps' from the Tibetan Plateau down through central basins to sea-level eastern plains."
+  },
+  {
+    "id": "rk_051",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese airports by runway elevation, Highest to Lowest",
+    "top_label": "Highest",
+    "bottom_label": "Lowest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Daocheng Yading Airport",
+        "zh": "稻城亚丁机场",
+        "stat": "4,411 m"
+      },
+      {
+        "id": "b",
+        "name": "Lhasa Gonggar Airport",
+        "zh": "拉萨贡嘎机场",
+        "stat": "3,570 m"
+      },
+      {
+        "id": "c",
+        "name": "Kunming Changshui Airport",
+        "zh": "昆明长水机场",
+        "stat": "2,103 m"
+      },
+      {
+        "id": "d",
+        "name": "Beijing Capital Airport",
+        "zh": "北京首都机场",
+        "stat": "35 m"
+      }
+    ],
+    "fact": "At 4,411 meters in western Sichuan, Daocheng Yading is the highest civilian airport in the world."
+  },
+  {
+    "id": "rk_052",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these famous Chinese waterfalls by drop height, Tallest to Shortest",
+    "top_label": "Tallest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Yuntai Waterfall, Henan",
+        "zh": "云台天瀑",
+        "stat": "314 m"
+      },
+      {
+        "id": "b",
+        "name": "Huangguoshu Waterfall, Guizhou",
+        "zh": "黄果树瀑布",
+        "stat": "78 m"
+      },
+      {
+        "id": "c",
+        "name": "Changbai Waterfall, Jilin",
+        "zh": "长白瀑布",
+        "stat": "68 m"
+      },
+      {
+        "id": "d",
+        "name": "Hukou Waterfall, Yellow River",
+        "zh": "壶口瀑布",
+        "stat": "30 m"
+      }
+    ],
+    "fact": "Though Hukou is the shortest of the four, its roaring golden rapids are the largest waterfall on the entire Yellow River."
+  },
+  {
+    "id": "rk_053",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these major Chinese rivers from Longest to Shortest",
+    "top_label": "Longest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Yangtze River",
+        "zh": "长江",
+        "stat": "6,300 km"
+      },
+      {
+        "id": "b",
+        "name": "Yellow River",
+        "zh": "黄河",
+        "stat": "5,464 km"
+      },
+      {
+        "id": "c",
+        "name": "Heilongjiang (Amur River)",
+        "zh": "黑龙江",
+        "stat": "4,444 km"
+      },
+      {
+        "id": "d",
+        "name": "Pearl River",
+        "zh": "珠江",
+        "stat": "2,400 km"
+      }
+    ],
+    "fact": "The Yangtze is the longest river in Asia and the longest river in the world flowing entirely within a single country."
+  },
+  {
+    "id": "rk_054",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese rivers and tributaries from Longest to Shortest",
+    "top_label": "Longest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Tarim River",
+        "zh": "塔里木河",
+        "stat": "2,179 km"
+      },
+      {
+        "id": "b",
+        "name": "Songhua River",
+        "zh": "松花江",
+        "stat": "1,927 km"
+      },
+      {
+        "id": "c",
+        "name": "Han River",
+        "zh": "汉江",
+        "stat": "1,577 km"
+      },
+      {
+        "id": "d",
+        "name": "Huai River",
+        "zh": "淮河",
+        "stat": "1,000 km"
+      }
+    ],
+    "fact": "Xinjiang's Tarim River is China's longest endorheic (inland) river—it evaporates into the desert without ever reaching an ocean."
+  },
+  {
+    "id": "rk_055",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Chinese metro networks by total route length, Longest to Shortest",
+    "top_label": "Longest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Shanghai Metro",
+        "zh": "上海地铁",
+        "stat": "~831 km"
+      },
+      {
+        "id": "b",
+        "name": "Guangzhou Metro",
+        "zh": "广州地铁",
+        "stat": "~653 km"
+      },
+      {
+        "id": "c",
+        "name": "Shenzhen Metro",
+        "zh": "深圳地铁",
+        "stat": "~555 km"
+      },
+      {
+        "id": "d",
+        "name": "Hong Kong MTR",
+        "zh": "香港港铁",
+        "stat": "~240 km"
+      }
+    ],
+    "fact": "China operates more than half of the world's longest urban rail networks, with Shanghai and Beijing each exceeding 800 km."
+  },
+  {
+    "id": "rk_056",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Chinese high-speed rail lines from Longest to Shortest",
+    "top_label": "Longest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Beijing–Guangzhou HSR",
+        "zh": "京广高铁",
+        "stat": "2,298 km"
+      },
+      {
+        "id": "b",
+        "name": "Beijing–Shanghai HSR",
+        "zh": "京沪高铁",
+        "stat": "1,318 km"
+      },
+      {
+        "id": "c",
+        "name": "Beijing–Shenyang HSR",
+        "zh": "京沈高铁",
+        "stat": "698 km"
+      },
+      {
+        "id": "d",
+        "name": "Beijing–Tianjin Intercity",
+        "zh": "京津城际",
+        "stat": "117 km"
+      }
+    ],
+    "fact": "The Beijing–Guangzhou line is the world's longest continuous high-speed railway, cutting a 22-hour trip down to about 8 hours."
+  },
+  {
+    "id": "rk_057",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these record-breaking Chinese bridges by total length, Longest to Shortest",
+    "top_label": "Longest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Danyang–Kunshan Grand Bridge",
+        "zh": "丹昆特大桥",
+        "stat": "164.8 km"
+      },
+      {
+        "id": "b",
+        "name": "Hong Kong–Zhuhai–Macau Bridge",
+        "zh": "港珠澳大桥",
+        "stat": "55.0 km"
+      },
+      {
+        "id": "c",
+        "name": "Hangzhou Bay Bridge",
+        "zh": "杭州湾跨海大桥",
+        "stat": "35.7 km"
+      },
+      {
+        "id": "d",
+        "name": "Nanjing Yangtze River Bridge",
+        "zh": "南京长江大桥",
+        "stat": "6.8 km"
+      }
+    ],
+    "fact": "Carrying the Beijing–Shanghai HSR across Jiangsu's lakes and paddies, the Danyang–Kunshan Grand Bridge is the longest bridge on Earth."
+  },
+  {
+    "id": "rk_058",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Beijing Ring Roads from Longest (outermost) to Shortest (innermost)",
+    "top_label": "Longest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "6th Ring Road",
+        "zh": "六环路",
+        "stat": "187.6 km"
+      },
+      {
+        "id": "b",
+        "name": "5th Ring Road",
+        "zh": "五环路",
+        "stat": "98.6 km"
+      },
+      {
+        "id": "c",
+        "name": "4th Ring Road",
+        "zh": "四环路",
+        "stat": "65.3 km"
+      },
+      {
+        "id": "d",
+        "name": "2nd Ring Road",
+        "zh": "二环路",
+        "stat": "32.7 km"
+      }
+    ],
+    "fact": "Beijing's 2nd Ring Road traces the footprint of the old Ming–Qing city walls, while the 6th Ring Road loops nearly 188 km around the suburbs."
+  },
+  {
+    "id": "rk_059",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these classic Beijing Subway lines by length, Longest to Shortest",
+    "top_label": "Longest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Line 10 (Outer Loop)",
+        "zh": "北京地铁10号线",
+        "stat": "57.1 km"
+      },
+      {
+        "id": "b",
+        "name": "Line 13",
+        "zh": "北京地铁13号线",
+        "stat": "40.9 km"
+      },
+      {
+        "id": "c",
+        "name": "Line 5",
+        "zh": "北京地铁5号线",
+        "stat": "27.6 km"
+      },
+      {
+        "id": "d",
+        "name": "Line 2 (Inner Loop)",
+        "zh": "北京地铁2号线",
+        "stat": "23.1 km"
+      }
+    ],
+    "fact": "Beijing's Line 10 is one of the longest fully underground metro loop lines in the world, with 45 stations."
+  },
+  {
+    "id": "rk_060",
+    "type": "rank_it",
+    "category": "History",
+    "prompt": "Rank these historic Chinese structures and axes by total length, Longest to Shortest",
+    "top_label": "Longest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Great Wall of China (all eras)",
+        "zh": "中国长城总长",
+        "stat": "21,196 km"
+      },
+      {
+        "id": "b",
+        "name": "Grand Canal (Beijing–Hangzhou)",
+        "zh": "京杭大运河",
+        "stat": "1,794 km"
+      },
+      {
+        "id": "c",
+        "name": "Beijing Central Axis",
+        "zh": "北京中轴线",
+        "stat": "7.8 km"
+      },
+      {
+        "id": "d",
+        "name": "Forbidden City North–South Axis",
+        "zh": "故宫南北长度",
+        "stat": "0.96 km"
+      }
+    ],
+    "fact": "A 2012 archaeological survey measured all surviving walls, trenches, and natural barriers of the Great Wall across dynasties at 21,196 km."
+  },
+  {
+    "id": "rk_061",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank China's land borders with these neighbors from Longest to Shortest",
+    "top_label": "Longest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Mongolia",
+        "zh": "蒙古",
+        "stat": "4,630 km"
+      },
+      {
+        "id": "b",
+        "name": "Russia",
+        "zh": "俄罗斯",
+        "stat": "4,179 km"
+      },
+      {
+        "id": "c",
+        "name": "Kazakhstan",
+        "zh": "哈萨克斯坦",
+        "stat": "1,765 km"
+      },
+      {
+        "id": "d",
+        "name": "Vietnam",
+        "zh": "越南",
+        "stat": "1,297 km"
+      }
+    ],
+    "fact": "China shares land borders with 14 countries—tied with Russia for the most of any nation—with Mongolia being its longest."
+  },
+  {
+    "id": "rk_062",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these Chinese mega-tunnels and sea crossings by total length, Longest to Shortest",
+    "top_label": "Longest",
+    "bottom_label": "Shortest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Hong Kong–Zhuhai–Macau Bridge-Tunnel",
+        "zh": "港珠澳大桥",
+        "stat": "55.0 km"
+      },
+      {
+        "id": "b",
+        "name": "New Guanjiao Rail Tunnel, Qinghai",
+        "zh": "新关角隧道",
+        "stat": "32.6 km"
+      },
+      {
+        "id": "c",
+        "name": "Shenzhen–Zhongshan Link",
+        "zh": "深中通道",
+        "stat": "24.0 km"
+      },
+      {
+        "id": "d",
+        "name": "Qinling Zhongnanshan Highway Tunnel",
+        "zh": "秦岭终南山公路隧道",
+        "stat": "18.0 km"
+      }
+    ],
+    "fact": "Opened in 2024, the 24 km Shenzhen–Zhongshan Link slashed driving time across the Pearl River Estuary from two hours to 30 minutes."
+  },
+  {
+    "id": "rk_063",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese provinces and autonomous regions by land area, Largest to Smallest",
+    "top_label": "Largest",
+    "bottom_label": "Smallest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Xinjiang",
+        "zh": "新疆",
+        "stat": "1.66M km²"
+      },
+      {
+        "id": "b",
+        "name": "Tibet",
+        "zh": "西藏",
+        "stat": "1.23M km²"
+      },
+      {
+        "id": "c",
+        "name": "Inner Mongolia",
+        "zh": "内蒙古",
+        "stat": "1.18M km²"
+      },
+      {
+        "id": "d",
+        "name": "Sichuan",
+        "zh": "四川",
+        "stat": "486,000 km²"
+      }
+    ],
+    "fact": "Xinjiang alone covers about one-sixth of China's entire landmass—roughly the size of Iran or three times the size of France."
+  },
+  {
+    "id": "rk_064",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese provinces by land area, Largest to Smallest",
+    "top_label": "Largest",
+    "bottom_label": "Smallest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Qinghai",
+        "zh": "青海",
+        "stat": "722,000 km²"
+      },
+      {
+        "id": "b",
+        "name": "Heilongjiang",
+        "zh": "黑龙江",
+        "stat": "473,000 km²"
+      },
+      {
+        "id": "c",
+        "name": "Yunnan",
+        "zh": "云南",
+        "stat": "394,000 km²"
+      },
+      {
+        "id": "d",
+        "name": "Hainan",
+        "zh": "海南",
+        "stat": "35,400 km²"
+      }
+    ],
+    "fact": "Qinghai is China's largest province (excluding autonomous regions), yet it has one of the smallest populations at under 6 million."
+  },
+  {
+    "id": "rk_065",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank China's 4 Direct-Administered Municipalities by land area, Largest to Smallest",
+    "top_label": "Largest",
+    "bottom_label": "Smallest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Chongqing",
+        "zh": "重庆",
+        "stat": "82,400 km²"
+      },
+      {
+        "id": "b",
+        "name": "Beijing",
+        "zh": "北京",
+        "stat": "16,410 km²"
+      },
+      {
+        "id": "c",
+        "name": "Tianjin",
+        "zh": "天津",
+        "stat": "11,966 km²"
+      },
+      {
+        "id": "d",
+        "name": "Shanghai",
+        "zh": "上海",
+        "stat": "6,341 km²"
+      }
+    ],
+    "fact": "Chongqing's municipal boundary covers 82,400 km²—nearly the size of Austria and 13 times larger than Shanghai."
+  },
+  {
+    "id": "rk_066",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Chinese provinces by population (2020 Census), Most to Least",
+    "top_label": "Most Populous",
+    "bottom_label": "Least Populous",
+    "items": [
+      {
+        "id": "a",
+        "name": "Guangdong",
+        "zh": "广东",
+        "stat": "126.0M"
+      },
+      {
+        "id": "b",
+        "name": "Shandong",
+        "zh": "山东",
+        "stat": "101.5M"
+      },
+      {
+        "id": "c",
+        "name": "Sichuan",
+        "zh": "四川",
+        "stat": "83.7M"
+      },
+      {
+        "id": "d",
+        "name": "Tibet",
+        "zh": "西藏",
+        "stat": "3.6M"
+      }
+    ],
+    "fact": "If Guangdong were a country, its 126 million residents would make it roughly the 11th most populous nation on Earth, rivaling Japan."
+  },
+  {
+    "id": "rk_067",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Chinese municipalities and SARs by population (2020 Census), Most to Least",
+    "top_label": "Most Populous",
+    "bottom_label": "Least Populous",
+    "items": [
+      {
+        "id": "a",
+        "name": "Chongqing",
+        "zh": "重庆",
+        "stat": "32.1M"
+      },
+      {
+        "id": "b",
+        "name": "Shanghai",
+        "zh": "上海",
+        "stat": "24.9M"
+      },
+      {
+        "id": "c",
+        "name": "Beijing",
+        "zh": "北京",
+        "stat": "21.9M"
+      },
+      {
+        "id": "d",
+        "name": "Hong Kong",
+        "zh": "香港",
+        "stat": "7.5M"
+      }
+    ],
+    "fact": "While Chongqing has the largest total municipal population, Shanghai has a higher urban core density."
+  },
+  {
+    "id": "rk_068",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Chinese cities by resident population (2020 Census), Most to Least",
+    "top_label": "Most Populous",
+    "bottom_label": "Least Populous",
+    "items": [
+      {
+        "id": "a",
+        "name": "Chengdu",
+        "zh": "成都",
+        "stat": "20.9M"
+      },
+      {
+        "id": "b",
+        "name": "Guangzhou",
+        "zh": "广州",
+        "stat": "18.7M"
+      },
+      {
+        "id": "c",
+        "name": "Hangzhou",
+        "zh": "杭州",
+        "stat": "11.9M"
+      },
+      {
+        "id": "d",
+        "name": "Macau",
+        "zh": "澳门",
+        "stat": "0.68M"
+      }
+    ],
+    "fact": "Chengdu crossed the 20-million resident mark in the 2020 census, making it China's fourth-largest city by municipal population."
+  },
+  {
+    "id": "rk_069",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these famous Chinese lakes by surface area, Largest to Smallest",
+    "top_label": "Largest",
+    "bottom_label": "Smallest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Qinghai Lake",
+        "zh": "青海湖",
+        "stat": "4,625 km²"
+      },
+      {
+        "id": "b",
+        "name": "Poyang Lake",
+        "zh": "鄱阳湖",
+        "stat": "3,210 km²"
+      },
+      {
+        "id": "c",
+        "name": "Taihu Lake",
+        "zh": "太湖",
+        "stat": "2,250 km²"
+      },
+      {
+        "id": "d",
+        "name": "West Lake, Hangzhou",
+        "zh": "西湖",
+        "stat": "6.4 km²"
+      }
+    ],
+    "fact": "Saltwater Qinghai Lake is China's largest lake overall, while Jiangxi's Poyang Lake is China's largest freshwater lake."
+  },
+  {
+    "id": "rk_070",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese islands by land area, Largest to Smallest",
+    "top_label": "Largest",
+    "bottom_label": "Smallest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Taiwan Island",
+        "zh": "台湾岛",
+        "stat": "35,808 km²"
+      },
+      {
+        "id": "b",
+        "name": "Hainan Island",
+        "zh": "海南岛",
+        "stat": "33,210 km²"
+      },
+      {
+        "id": "c",
+        "name": "Chongming Island",
+        "zh": "崇明岛",
+        "stat": "1,267 km²"
+      },
+      {
+        "id": "d",
+        "name": "Hong Kong Island",
+        "zh": "香港岛",
+        "stat": "78 km²"
+      }
+    ],
+    "fact": "Hong Kong Island is only 78 km²—making up less than 8% of the Hong Kong SAR's total land area."
+  },
+  {
+    "id": "rk_071",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these iconic Beijing landmarks by total ground area, Largest to Smallest",
+    "top_label": "Largest",
+    "bottom_label": "Smallest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Summer Palace",
+        "zh": "颐和园",
+        "stat": "290 ha"
+      },
+      {
+        "id": "b",
+        "name": "Temple of Heaven Park",
+        "zh": "天坛公园",
+        "stat": "273 ha"
+      },
+      {
+        "id": "c",
+        "name": "Forbidden City",
+        "zh": "故宫",
+        "stat": "72 ha"
+      },
+      {
+        "id": "d",
+        "name": "Tiananmen Square",
+        "zh": "天安门广场",
+        "stat": "44 ha"
+      }
+    ],
+    "fact": "Temple of Heaven Park is nearly four times the size of the Forbidden City—because imperial rites held Heaven above the Emperor."
+  },
+  {
+    "id": "rk_072",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these Chinese provinces by annual GDP (2023), Largest to Smallest",
+    "top_label": "Largest",
+    "bottom_label": "Smallest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Guangdong",
+        "zh": "广东",
+        "stat": "¥13.6T"
+      },
+      {
+        "id": "b",
+        "name": "Jiangsu",
+        "zh": "江苏",
+        "stat": "¥12.8T"
+      },
+      {
+        "id": "c",
+        "name": "Zhejiang",
+        "zh": "浙江",
+        "stat": "¥8.3T"
+      },
+      {
+        "id": "d",
+        "name": "Qinghai",
+        "zh": "青海",
+        "stat": "¥0.38T"
+      }
+    ],
+    "fact": "Guangdong has ranked #1 in provincial GDP for over 35 consecutive years, with an economy larger than South Korea's."
+  },
+  {
+    "id": "rk_073",
+    "type": "rank_it",
+    "category": "Geography",
+    "prompt": "Rank these Chinese ethnic groups by population (2020 Census), Largest to Smallest",
+    "top_label": "Largest",
+    "bottom_label": "Smallest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Han",
+        "zh": "汉族",
+        "stat": "1.286B"
+      },
+      {
+        "id": "b",
+        "name": "Zhuang",
+        "zh": "壮族",
+        "stat": "19.6M"
+      },
+      {
+        "id": "c",
+        "name": "Uyghur",
+        "zh": "维吾尔族",
+        "stat": "11.8M"
+      },
+      {
+        "id": "d",
+        "name": "Tibetan",
+        "zh": "藏族",
+        "stat": "7.1M"
+      }
+    ],
+    "fact": "China officially recognizes 56 ethnic groups; the Zhuang, centered in Guangxi, are the largest minority group at nearly 20 million."
+  },
+  {
+    "id": "rk_074",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these Sinitic language branches by native speakers, Most to Fewest",
+    "top_label": "Most Speakers",
+    "bottom_label": "Fewest Speakers",
+    "items": [
+      {
+        "id": "a",
+        "name": "Mandarin",
+        "zh": "官话",
+        "stat": "~940M"
+      },
+      {
+        "id": "b",
+        "name": "Yue (Cantonese)",
+        "zh": "粤语",
+        "stat": "~85M"
+      },
+      {
+        "id": "c",
+        "name": "Hakka",
+        "zh": "客家话",
+        "stat": "~44M"
+      },
+      {
+        "id": "d",
+        "name": "Gan",
+        "zh": "赣语",
+        "stat": "~22M"
+      }
+    ],
+    "fact": "Mandarin has more native speakers than any other language in the world, while Cantonese preserves six to nine distinct tones."
+  },
+  {
+    "id": "rk_075",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these triple-element Hanzi from Fewest to Most strokes",
+    "top_label": "Fewest Strokes",
+    "bottom_label": "Most Strokes",
+    "items": [
+      {
+        "id": "a",
+        "name": "zhòng (crowd)",
+        "zh": "众",
+        "stat": "6 strokes"
+      },
+      {
+        "id": "b",
+        "name": "pǐn (product/taste)",
+        "zh": "品",
+        "stat": "9 strokes"
+      },
+      {
+        "id": "c",
+        "name": "sēn (forest)",
+        "zh": "森",
+        "stat": "12 strokes"
+      },
+      {
+        "id": "d",
+        "name": "xīn (prosperity)",
+        "zh": "鑫",
+        "stat": "24 strokes"
+      }
+    ],
+    "fact": "Each character triples a single radical: 人 (2×3=6), 口 (3×3=9), 木 (4×3=12), and 金 (8×3=24)!"
+  },
+  {
+    "id": "rk_076",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these nature Hanzi from Fewest to Most strokes",
+    "top_label": "Fewest Strokes",
+    "bottom_label": "Most Strokes",
+    "items": [
+      {
+        "id": "a",
+        "name": "shān (mountain)",
+        "zh": "山",
+        "stat": "3 strokes"
+      },
+      {
+        "id": "b",
+        "name": "shuǐ (water)",
+        "zh": "水",
+        "stat": "4 strokes"
+      },
+      {
+        "id": "c",
+        "name": "yǔ (rain)",
+        "zh": "雨",
+        "stat": "8 strokes"
+      },
+      {
+        "id": "d",
+        "name": "xuě (snow)",
+        "zh": "雪",
+        "stat": "11 strokes"
+      }
+    ],
+    "fact": "Snow (雪) literally builds on rain (雨, 8 strokes) by adding 彐 (3 strokes) underneath—historically depicting rain you can sweep with a hand."
+  },
+  {
+    "id": "rk_077",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these Chinese number Hanzi from Fewest to Most strokes",
+    "top_label": "Fewest Strokes",
+    "bottom_label": "Most Strokes",
+    "items": [
+      {
+        "id": "a",
+        "name": "yī (one)",
+        "zh": "一",
+        "stat": "1 stroke"
+      },
+      {
+        "id": "b",
+        "name": "qiān (thousand)",
+        "zh": "千",
+        "stat": "3 strokes"
+      },
+      {
+        "id": "c",
+        "name": "sì (four)",
+        "zh": "四",
+        "stat": "5 strokes"
+      },
+      {
+        "id": "d",
+        "name": "líng (zero)",
+        "zh": "零",
+        "stat": "13 strokes"
+      }
+    ],
+    "fact": "Ironically, zero (零) takes 13 strokes to write—more than four times as many as thousand (千, 3 strokes)!"
+  },
+  {
+    "id": "rk_078",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these Simplified animal Hanzi from Fewest to Most strokes",
+    "top_label": "Fewest Strokes",
+    "bottom_label": "Most Strokes",
+    "items": [
+      {
+        "id": "a",
+        "name": "mǎ (horse)",
+        "zh": "马",
+        "stat": "3 strokes"
+      },
+      {
+        "id": "b",
+        "name": "lóng (dragon)",
+        "zh": "龙",
+        "stat": "5 strokes"
+      },
+      {
+        "id": "c",
+        "name": "yáng (sheep)",
+        "zh": "羊",
+        "stat": "6 strokes"
+      },
+      {
+        "id": "d",
+        "name": "yú (fish)",
+        "zh": "鱼",
+        "stat": "8 strokes"
+      }
+    ],
+    "fact": "Simplified Chinese cut the dragon (龍 → 龙) from 16 strokes down to just 5, making it simpler than sheep (羊) and fish (鱼)."
+  },
+  {
+    "id": "rk_079",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these food & drink Hanzi from Fewest to Most strokes",
+    "top_label": "Fewest Strokes",
+    "bottom_label": "Most Strokes",
+    "items": [
+      {
+        "id": "a",
+        "name": "mǐ (rice)",
+        "zh": "米",
+        "stat": "6 strokes"
+      },
+      {
+        "id": "b",
+        "name": "fàn (meal/cooked rice)",
+        "zh": "饭",
+        "stat": "7 strokes"
+      },
+      {
+        "id": "c",
+        "name": "chá (tea)",
+        "zh": "茶",
+        "stat": "9 strokes"
+      },
+      {
+        "id": "d",
+        "name": "cān (banquet/meal)",
+        "zh": "餐",
+        "stat": "16 strokes"
+      }
+    ],
+    "fact": "Tea (茶) combines the grass radical 艹 (3), person 人 (2), and tree 木 (4) for 9 strokes—a person resting between grass and trees."
+  },
+  {
+    "id": "rk_080",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these heart-radical Hanzi from Fewest to Most strokes",
+    "top_label": "Fewest Strokes",
+    "bottom_label": "Most Strokes",
+    "items": [
+      {
+        "id": "a",
+        "name": "xīn (heart)",
+        "zh": "心",
+        "stat": "4 strokes"
+      },
+      {
+        "id": "b",
+        "name": "máng (busy)",
+        "zh": "忙",
+        "stat": "6 strokes"
+      },
+      {
+        "id": "c",
+        "name": "sī (think)",
+        "zh": "思",
+        "stat": "9 strokes"
+      },
+      {
+        "id": "d",
+        "name": "xiǎng (want/miss)",
+        "zh": "想",
+        "stat": "13 strokes"
+      }
+    ],
+    "fact": "Many Chinese emotion and thought words contain the heart radical 心 (or 忄), reflecting the classical view that the heart is the seat of the mind."
+  },
+  {
+    "id": "rk_081",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these everyday Simplified Hanzi from Fewest to Most strokes",
+    "top_label": "Fewest Strokes",
+    "bottom_label": "Most Strokes",
+    "items": [
+      {
+        "id": "a",
+        "name": "zhōng (middle)",
+        "zh": "中",
+        "stat": "4 strokes"
+      },
+      {
+        "id": "b",
+        "name": "guó (country)",
+        "zh": "国",
+        "stat": "8 strokes"
+      },
+      {
+        "id": "c",
+        "name": "ài (love)",
+        "zh": "爱",
+        "stat": "10 strokes"
+      },
+      {
+        "id": "d",
+        "name": "yíng (win)",
+        "zh": "赢",
+        "stat": "17 strokes"
+      }
+    ],
+    "fact": "Learners love remembering 赢 (win, 17 strokes) as five parts: 亡 (crisis awareness), 口 (communication), 月 (time), 贝 (wealth), and 凡 (calmness)."
+  },
+  {
+    "id": "rk_082",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these 'ma' words by Mandarin tone, 1st Tone to 4th Tone",
+    "top_label": "1st Tone",
+    "bottom_label": "4th Tone",
+    "items": [
+      {
+        "id": "a",
+        "name": "Mom",
+        "zh": "妈",
+        "stat": "1st tone (mā)"
+      },
+      {
+        "id": "b",
+        "name": "Hemp / Numb",
+        "zh": "麻",
+        "stat": "2nd tone (má)"
+      },
+      {
+        "id": "c",
+        "name": "Horse",
+        "zh": "马",
+        "stat": "3rd tone (mǎ)"
+      },
+      {
+        "id": "d",
+        "name": "Scold",
+        "zh": "骂",
+        "stat": "4th tone (mà)"
+      }
+    ],
+    "fact": "The classic tongue twister 'Māma qí mǎ, mǎ màn, māma mà mǎ' (Mom rides a horse; the horse is slow; mom scolds the horse) uses all four tones."
+  },
+  {
+    "id": "rk_083",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these 'tang' words by Mandarin tone, 1st Tone to 4th Tone",
+    "top_label": "1st Tone",
+    "bottom_label": "4th Tone",
+    "items": [
+      {
+        "id": "a",
+        "name": "Soup",
+        "zh": "汤",
+        "stat": "1st tone (tāng)"
+      },
+      {
+        "id": "b",
+        "name": "Sugar",
+        "zh": "糖",
+        "stat": "2nd tone (táng)"
+      },
+      {
+        "id": "c",
+        "name": "Lie down",
+        "zh": "躺",
+        "stat": "3rd tone (tǎng)"
+      },
+      {
+        "id": "d",
+        "name": "Scalding hot",
+        "zh": "烫",
+        "stat": "4th tone (tàng)"
+      }
+    ],
+    "fact": "Mixing up 1st and 2nd tone at a restaurant can turn 'tāng' (soup) into 'táng' (sugar)!"
+  },
+  {
+    "id": "rk_084",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these 'wen' words by Mandarin tone, 1st Tone to 4th Tone",
+    "top_label": "1st Tone",
+    "bottom_label": "4th Tone",
+    "items": [
+      {
+        "id": "a",
+        "name": "Warm",
+        "zh": "温",
+        "stat": "1st tone (wēn)"
+      },
+      {
+        "id": "b",
+        "name": "Writing / Culture",
+        "zh": "文",
+        "stat": "2nd tone (wén)"
+      },
+      {
+        "id": "c",
+        "name": "Kiss",
+        "zh": "吻",
+        "stat": "3rd tone (wěn)"
+      },
+      {
+        "id": "d",
+        "name": "Ask",
+        "zh": "问",
+        "stat": "4th tone (wèn)"
+      }
+    ],
+    "fact": "Confusing 3rd tone 'wěn' (kiss) with 4th tone 'wèn' (ask) in 'Wǒ kěyǐ wèn nǐ ma?' is a classic Mandarin learner blunder."
+  },
+  {
+    "id": "rk_085",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these Mandarin words by HSK 2.0 level, Easiest to Hardest",
+    "top_label": "HSK 1 (Easiest)",
+    "bottom_label": "HSK 6 (Hardest)",
+    "items": [
+      {
+        "id": "a",
+        "name": "xièxie (thank you)",
+        "zh": "谢谢",
+        "stat": "HSK 1"
+      },
+      {
+        "id": "b",
+        "name": "lǚyóu (travel)",
+        "zh": "旅游",
+        "stat": "HSK 2"
+      },
+      {
+        "id": "c",
+        "name": "huánjìng (environment)",
+        "zh": "环境",
+        "stat": "HSK 3"
+      },
+      {
+        "id": "d",
+        "name": "tuǒxié (compromise)",
+        "zh": "妥协",
+        "stat": "HSK 6"
+      }
+    ],
+    "fact": "Standard HSK 2.0 scales from 150 basic survival words at HSK 1 up to 5,000+ advanced words at HSK 6."
+  },
+  {
+    "id": "rk_086",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these Mandarin verbs by HSK 2.0 level, Easiest to Hardest",
+    "top_label": "HSK 1 (Easiest)",
+    "bottom_label": "HSK 6 (Hardest)",
+    "items": [
+      {
+        "id": "a",
+        "name": "chī (to eat)",
+        "zh": "吃",
+        "stat": "HSK 1"
+      },
+      {
+        "id": "b",
+        "name": "zhǔnbèi (to prepare)",
+        "zh": "准备",
+        "stat": "HSK 2"
+      },
+      {
+        "id": "c",
+        "name": "gǔlì (to encourage)",
+        "zh": "鼓励",
+        "stat": "HSK 4"
+      },
+      {
+        "id": "d",
+        "name": "chǎnshù (to expound)",
+        "zh": "阐述",
+        "stat": "HSK 6"
+      }
+    ],
+    "fact": "HSK 1 starts with everyday verbs like 吃 (eat), while HSK 6 tests formal academic verbs like 阐述 (expound)."
+  },
+  {
+    "id": "rk_087",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these Chinese number units from Smallest to Largest",
+    "top_label": "Smallest",
+    "bottom_label": "Largest",
+    "items": [
+      {
+        "id": "a",
+        "name": "bǎi",
+        "zh": "百",
+        "stat": "100 (10²)"
+      },
+      {
+        "id": "b",
+        "name": "wàn",
+        "zh": "万",
+        "stat": "10,000 (10⁴)"
+      },
+      {
+        "id": "c",
+        "name": "yì",
+        "zh": "亿",
+        "stat": "100 million (10⁸)"
+      },
+      {
+        "id": "d",
+        "name": "zhào",
+        "zh": "兆",
+        "stat": "1 trillion (10¹²)"
+      }
+    ],
+    "fact": "Unlike English's 3-digit grouping (thousand, million, billion), Chinese groups large numbers by 4 digits: 万 (10⁴), 亿 (10⁸), 兆 (10¹²)."
+  },
+  {
+    "id": "rk_088",
+    "type": "rank_it",
+    "category": "Mandarin & Hanzi",
+    "prompt": "Rank these traditional Chinese time units from Shortest to Longest",
+    "top_label": "Shortest",
+    "bottom_label": "Longest",
+    "items": [
+      {
+        "id": "a",
+        "name": "yí kè",
+        "zh": "一刻",
+        "stat": "15 min"
+      },
+      {
+        "id": "b",
+        "name": "yí ge shíchen",
+        "zh": "一个时辰",
+        "stat": "2 hours"
+      },
+      {
+        "id": "c",
+        "name": "yì xún",
+        "zh": "一旬",
+        "stat": "10 days"
+      },
+      {
+        "id": "d",
+        "name": "yì jiǎzǐ",
+        "zh": "一甲子",
+        "stat": "60 years"
+      }
+    ],
+    "fact": "Traditional China divided the day into 12 two-hour shíchen (时辰) named after the 12 Earthly Branches, and years into 60-year jiǎzǐ cycles."
+  },
+  {
+    "id": "rk_089",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these everyday Beijing/China items from Cheapest to Priciest (typical RMB)",
+    "top_label": "Cheapest",
+    "bottom_label": "Priciest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Shared bike 30-min ride",
+        "zh": "共享单车",
+        "stat": "~¥1.5"
+      },
+      {
+        "id": "b",
+        "name": "Jianbing street crepe",
+        "zh": "煎饼果子",
+        "stat": "~¥8"
+      },
+      {
+        "id": "c",
+        "name": "Luckin Coffee latte",
+        "zh": "瑞幸咖啡",
+        "stat": "~¥15"
+      },
+      {
+        "id": "d",
+        "name": "Peking Duck whole roast",
+        "zh": "北京烤鸭",
+        "stat": "~¥268"
+      }
+    ],
+    "fact": "In China's mobile-payment economy, you can scan a QR code for a ¥1.5 bike ride, a ¥8 breakfast jianbing, and a ¥268 duck banquet all on the same app."
+  },
+  {
+    "id": "rk_090",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these Chinese transit fares and attraction tickets from Cheapest to Priciest",
+    "top_label": "Cheapest",
+    "bottom_label": "Priciest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Beijing Subway base fare",
+        "zh": "北京地铁起步价",
+        "stat": "¥3"
+      },
+      {
+        "id": "b",
+        "name": "Forbidden City peak ticket",
+        "zh": "故宫旺季门票",
+        "stat": "¥60"
+      },
+      {
+        "id": "c",
+        "name": "Beijing–Shanghai HSR (2nd Class)",
+        "zh": "京沪高铁二等座",
+        "stat": "¥553"
+      },
+      {
+        "id": "d",
+        "name": "Shanghai Disneyland peak ticket",
+        "zh": "上海迪士尼门票",
+        "stat": "¥799"
+      }
+    ],
+    "fact": "At just ¥60 (under $9) in peak season, the Forbidden City is one of the best-value world-class museums on the planet."
+  },
+  {
+    "id": "rk_091",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Beijing Subway lines by opening year, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Line 1",
+        "zh": "北京地铁1号线",
+        "stat": "1969"
+      },
+      {
+        "id": "b",
+        "name": "Line 2 (Loop)",
+        "zh": "北京地铁2号线",
+        "stat": "1984"
+      },
+      {
+        "id": "c",
+        "name": "Line 13",
+        "zh": "北京地铁13号线",
+        "stat": "2002"
+      },
+      {
+        "id": "d",
+        "name": "Daxing Airport Express",
+        "zh": "大兴机场线",
+        "stat": "2019"
+      }
+    ],
+    "fact": "Opened in 1969, Beijing Subway Line 1 was China's very first subway line; the Daxing Airport Express hits 160 km/h—China's fastest metro line."
+  },
+  {
+    "id": "rk_092",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Chinese cities by when their first metro line opened, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Beijing",
+        "zh": "北京",
+        "stat": "1969"
+      },
+      {
+        "id": "b",
+        "name": "Tianjin",
+        "zh": "天津",
+        "stat": "1984"
+      },
+      {
+        "id": "c",
+        "name": "Shanghai",
+        "zh": "上海",
+        "stat": "1993"
+      },
+      {
+        "id": "d",
+        "name": "Chengdu",
+        "zh": "成都",
+        "stat": "2010"
+      }
+    ],
+    "fact": "Tianjin beat Shanghai by nine years to open Mainland China's second metro system in 1984."
+  },
+  {
+    "id": "rk_093",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Beijing Ring Roads by full-loop completion year, Oldest to Newest",
+    "top_label": "Oldest",
+    "bottom_label": "Newest",
+    "items": [
+      {
+        "id": "a",
+        "name": "2nd Ring Road",
+        "zh": "二环路",
+        "stat": "1992"
+      },
+      {
+        "id": "b",
+        "name": "3rd Ring Road",
+        "zh": "三环路",
+        "stat": "1994"
+      },
+      {
+        "id": "c",
+        "name": "4th Ring Road",
+        "zh": "四环路",
+        "stat": "2001"
+      },
+      {
+        "id": "d",
+        "name": "6th Ring Road",
+        "zh": "六环路",
+        "stat": "2009"
+      }
+    ],
+    "fact": "Beijing's concentric ring roads expanded rapidly alongside the city's growth—and there is no '1st Ring Road'!"
+  },
+  {
+    "id": "rk_094",
+    "type": "rank_it",
+    "category": "Cities & Transit",
+    "prompt": "Rank these Chinese cities by straight-line distance from Beijing, Closest to Farthest",
+    "top_label": "Closest to Beijing",
+    "bottom_label": "Farthest from Beijing",
+    "items": [
+      {
+        "id": "a",
+        "name": "Tianjin",
+        "zh": "天津",
+        "stat": "115 km"
+      },
+      {
+        "id": "b",
+        "name": "Shanghai",
+        "zh": "上海",
+        "stat": "1,068 km"
+      },
+      {
+        "id": "c",
+        "name": "Chengdu",
+        "zh": "成都",
+        "stat": "1,517 km"
+      },
+      {
+        "id": "d",
+        "name": "Ürümqi",
+        "zh": "乌鲁木齐",
+        "stat": "2,415 km"
+      }
+    ],
+    "fact": "Ürümqi is more than twice as far from Beijing as Shanghai is—a nearly 4-hour flight inside the same country."
+  },
+  {
+    "id": "rk_095",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these Chinese Zodiac animals by their traditional cycle order, First to Last",
+    "top_label": "Earlier in Cycle",
+    "bottom_label": "Later in Cycle",
+    "items": [
+      {
+        "id": "a",
+        "name": "Rat",
+        "zh": "鼠",
+        "stat": "1st"
+      },
+      {
+        "id": "b",
+        "name": "Dragon",
+        "zh": "龙",
+        "stat": "5th"
+      },
+      {
+        "id": "c",
+        "name": "Monkey",
+        "zh": "猴",
+        "stat": "9th"
+      },
+      {
+        "id": "d",
+        "name": "Pig",
+        "zh": "猪",
+        "stat": "12th"
+      }
+    ],
+    "fact": "In folklore's Great Race, the clever Rat hitched a ride on the Ox and leapt off at the finish line to claim 1st place, while the Pig arrived 12th."
+  },
+  {
+    "id": "rk_096",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these traditional Chinese festivals through the lunar year, Earliest to Latest",
+    "top_label": "Earlier in Year",
+    "bottom_label": "Later in Year",
+    "items": [
+      {
+        "id": "a",
+        "name": "Spring Festival (Chinese New Year)",
+        "zh": "春节",
+        "stat": "1st mo, Day 1"
+      },
+      {
+        "id": "b",
+        "name": "Dragon Boat Festival",
+        "zh": "端午节",
+        "stat": "5th mo, Day 5"
+      },
+      {
+        "id": "c",
+        "name": "Mid-Autumn Festival",
+        "zh": "中秋节",
+        "stat": "8th mo, Day 15"
+      },
+      {
+        "id": "d",
+        "name": "Double Ninth Festival",
+        "zh": "重阳节",
+        "stat": "9th mo, Day 9"
+      }
+    ],
+    "fact": "Double Ninth (重阳节) falls on the 9th day of the 9th lunar month—a day for hiking mountains and honoring elders."
+  },
+  {
+    "id": "rk_097",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these famous Chinese teas from Least to Most oxidized",
+    "top_label": "Least Oxidized",
+    "bottom_label": "Most Oxidized",
+    "items": [
+      {
+        "id": "a",
+        "name": "Longjing Green Tea",
+        "zh": "龙井绿茶",
+        "stat": "~0%"
+      },
+      {
+        "id": "b",
+        "name": "Tieguanyin Oolong",
+        "zh": "铁观音乌龙",
+        "stat": "~35%"
+      },
+      {
+        "id": "c",
+        "name": "Keemun Black Tea",
+        "zh": "祁门红茶",
+        "stat": "~90%"
+      },
+      {
+        "id": "d",
+        "name": "Shou Pu-erh (Ripe)",
+        "zh": "熟普洱",
+        "stat": "100% (fermented)"
+      }
+    ],
+    "fact": "All true teas come from the same plant (Camellia sinensis); oxidation and fermentation create the spectrum from crisp Longjing to earthy Pu-erh."
+  },
+  {
+    "id": "rk_098",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these iconic Chinese drinks by typical alcohol content (ABV), Lowest to Highest",
+    "top_label": "Lowest ABV",
+    "bottom_label": "Highest ABV",
+    "items": [
+      {
+        "id": "a",
+        "name": "Tsingtao Beer",
+        "zh": "青岛啤酒",
+        "stat": "~4.3% ABV"
+      },
+      {
+        "id": "b",
+        "name": "Shaoxing Huangjiu",
+        "zh": "绍兴黄酒",
+        "stat": "~15% ABV"
+      },
+      {
+        "id": "c",
+        "name": "Moutai Flying Fairy",
+        "zh": "飞天茅台",
+        "stat": "53% ABV"
+      },
+      {
+        "id": "d",
+        "name": "Red Star Erguotou",
+        "zh": "红星二锅头",
+        "stat": "56% ABV"
+      }
+    ],
+    "fact": "Beijing's fiery classic Red Star Erguotou packs 56% ABV—even stronger than 53% Moutai, at a tiny fraction of the price."
+  },
+  {
+    "id": "rk_099",
+    "type": "rank_it",
+    "category": "Culture & Food",
+    "prompt": "Rank these RMB banknote back-side landmarks by note value, Smallest to Largest",
+    "top_label": "Smallest Note",
+    "bottom_label": "Largest Note",
+    "items": [
+      {
+        "id": "a",
+        "name": "West Lake (Three Pools)",
+        "zh": "三潭印月",
+        "stat": "¥1"
+      },
+      {
+        "id": "b",
+        "name": "Mount Tai",
+        "zh": "泰山",
+        "stat": "¥5"
+      },
+      {
+        "id": "c",
+        "name": "Guilin Li River",
+        "zh": "桂林山水",
+        "stat": "¥20"
+      },
+      {
+        "id": "d",
+        "name": "Great Hall of the People",
+        "zh": "人民大会堂",
+        "stat": "¥100"
+      }
+    ],
+    "fact": "Every fifth-series RMB banknote features a famous Chinese landmark on the back—Guilin's Li River on the ¥20 note is a favorite photo spot."
+  },
+  {
+    "id": "rk_100",
+    "type": "rank_it",
+    "category": "Modern China",
+    "prompt": "Rank these Chinese trains by top commercial speed, Fastest to Slowest",
+    "top_label": "Fastest",
+    "bottom_label": "Slowest",
+    "items": [
+      {
+        "id": "a",
+        "name": "Shanghai Maglev (peak service)",
+        "zh": "上海磁浮列车",
+        "stat": "431 km/h"
+      },
+      {
+        "id": "b",
+        "name": "Fuxing CR400 HSR",
+        "zh": "复兴号高铁",
+        "stat": "350 km/h"
+      },
+      {
+        "id": "c",
+        "name": "D-Series EMU Train",
+        "zh": "动车组 (D字头)",
+        "stat": "250 km/h"
+      },
+      {
+        "id": "d",
+        "name": "Classic Green Train (K-Series)",
+        "zh": "绿皮火车 (K字头)",
+        "stat": "120 km/h"
+      }
+    ],
+    "fact": "China's rail network spans everything from nostalgic 120 km/h overnight green trains to 350 km/h Fuxing bullet trains and the Shanghai Maglev."
+  }
+]

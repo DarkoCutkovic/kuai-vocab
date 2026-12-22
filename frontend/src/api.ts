@@ -659,13 +659,17 @@ export type GeoGameCategory =
   | "cities"
   | "beijing_map"
   | "beijing_subway"
+  | "pin_the_dish"
   | "history"
   | "culture"
   | "politics"
   | "pop_culture"
   | "vocab"
   | "higher_lower"
-  | "estimating";
+  | "estimating"
+  | "rank_it"
+  | "double_or_nothing"
+  | "real_or_bs";
 export type GeoGamePhase = "lobby" | "playing" | "reveal" | "finished";
 
 export interface GeoGamePlayer {
@@ -700,10 +704,14 @@ export interface GeoGamePrompt {
     | "beijing_district"
     | "beijing_site"
     | "beijing_subway"
+    | "pin_the_dish"
     | "trivia"
     | "vocab"
     | "higher_lower"
-    | "estimating";
+    | "estimating"
+    | "rank_it"
+    | "double_or_nothing"
+    | "real_or_bs";
   // Map / Vocab / Subway fields
   zh?: string;
   pinyin?: string;
@@ -729,14 +737,17 @@ export interface GeoGamePrompt {
   hl_timed_out?: boolean;
   hl_last_reveal?: {
     step: number;
-    left_name: string;
-    left_display: string;
-    right_name: string;
-    right_display: string;
+    left_name?: string;
+    left_display?: string;
+    right_name?: string;
+    right_display?: string;
+    statement?: string;
+    is_real?: boolean;
     correct: boolean;
     timed_out?: boolean;
     fact?: string;
   } | null;
+  statement?: string;
   left?: { name: string; zh?: string; value: number; display: string };
   right?: { name: string; zh?: string; value?: number; display?: string };
   // Estimating slider fields
@@ -744,6 +755,17 @@ export interface GeoGamePrompt {
   max?: number;
   step?: number;
   unit?: string;
+  // Rank It! fields
+  prompt?: string;
+  top_label?: string;
+  bottom_label?: string;
+  items?: Array<{ id: string; name: string; zh?: string }>;
+  // Double or Nothing fields
+  wager_locked?: boolean;
+  my_wager?: number | null;
+  min_wager?: number;
+  max_wager?: number;
+  wager_step?: number;
 }
 
 export interface GeoGameRevealGuess {
@@ -761,6 +783,9 @@ export interface GeoGameRevealGuess {
   hl_streak?: number;
   estimate_value?: number;
   diff?: number;
+  order?: string[];
+  correct_slots?: number;
+  wager?: number;
   note?: string;
   is_correct?: boolean;
   glitch_5x?: boolean;
@@ -775,17 +800,21 @@ export interface GeoGameRoundResults {
     | "beijing_district"
     | "beijing_site"
     | "beijing_subway"
+    | "pin_the_dish"
     | "trivia"
     | "vocab"
     | "higher_lower"
-    | "estimating";
+    | "estimating"
+    | "rank_it"
+    | "double_or_nothing"
+    | "real_or_bs";
   target?: {
     lat: number;
     lng: number;
     zh: string;
     pinyin: string;
     en: string;
-    type: "city" | "province" | "beijing_district" | "beijing_site";
+    type: "city" | "province" | "beijing_district" | "beijing_site" | "pin_the_dish";
     region: string;
     fact: string;
     map_name?: string;
@@ -807,6 +836,15 @@ export interface GeoGameRoundResults {
   min?: number;
   max?: number;
   unit?: string;
+  correct_items?: Array<{ id: string; name: string; zh?: string; stat: string }>;
+  statements?: Array<{
+    statement: string;
+    is_real: boolean;
+    category?: string;
+    fact?: string;
+  }>;
+  question?: string;
+  options?: string[];
   vocab_answer?: {
     canonical_zh: string;
     pinyin: string;
@@ -882,6 +920,9 @@ export interface GeoGameState {
     text_answer?: string;
     line_id?: string;
     estimate_value?: number;
+    order?: string[];
+    wager?: number;
+    done?: boolean;
     hl_step?: number;
     hl_streak?: number;
     hl_done?: boolean;
@@ -1012,6 +1053,8 @@ export async function submitGeoGuessApi(
     textAnswer?: string;
     lineId?: string;
     estimateValue?: number;
+    order?: string[];
+    wager?: number;
   }
 ): Promise<GeoGameState> {
   const res = await fetch(`/api/game/sessions/${encodeURIComponent(code)}/guess`, {
@@ -1025,6 +1068,8 @@ export async function submitGeoGuessApi(
       text_answer: payload.textAnswer,
       line_id: payload.lineId,
       estimate_value: payload.estimateValue,
+      order: payload.order,
+      wager: payload.wager,
     }),
   });
   if (!res.ok) {

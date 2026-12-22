@@ -8337,3 +8337,299 @@ textarea:focus-visible {
   color: #d97706;
   vertical-align: middle;
 }
+
+
+/* ---------------------------------------------------------------------------
+   Rank It! (Drag / Tap-to-Order) & Double or Nothing Wager Mode
+   --------------------------------------------------------------------------- */
+
+.geo-rank-axis-label {
+  font-size: 0.72rem;
+  font-weight: 720;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-tertiary);
+  margin: 0.35rem 0;
+}
+
+.geo-rank-list {
+  list-style: none;
+  margin: 0.3rem 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.geo-rank-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.72rem 0.9rem;
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--hairline);
+  cursor: grab;
+  user-select: none;
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.geo-rank-item:active:not(.is-locked):not(.is-reveal) {
+  cursor: grabbing;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+
+.geo-rank-item.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-canvas));
+}
+
+.geo-rank-item.is-locked,
+.geo-rank-item.is-reveal {
+  cursor: default;
+}
+
+.geo-rank-item.is-hit {
+  border-color: color-mix(in srgb, #22c55e 52%, var(--hairline));
+  background: color-mix(in srgb, #22c55e 8%, var(--bg-canvas));
+}
+
+.geo-rank-item.is-miss {
+  border-color: color-mix(in srgb, #ff453a 45%, var(--hairline));
+  background: color-mix(in srgb, #ff453a 7%, var(--bg-canvas));
+}
+
+.geo-rank-slot {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--hairline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 760;
+  color: var(--ink-secondary);
+  flex-shrink: 0;
+}
+
+.geo-rank-grip {
+  color: var(--ink-tertiary);
+  flex-shrink: 0;
+}
+
+.geo-rank-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.geo-rank-text strong {
+  font-size: 0.94rem;
+}
+
+.geo-rank-zh {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.geo-rank-arrows {
+  display: inline-flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.geo-rank-arrow-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: var(--surface-elevated);
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.geo-rank-arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.geo-rank-stat-pill {
+  font-size: 0.8rem;
+  font-weight: 740;
+  font-variant-numeric: tabular-nums;
+  padding: 0.18rem 0.58rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Double or Nothing Wager Card */
+.geo-don-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.geo-don-stake-pill {
+  font-size: 0.78rem;
+  font-weight: 760;
+  font-variant-numeric: tabular-nums;
+  padding: 0.22rem 0.68rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  border: 1px solid color-mix(in srgb, #f59e0b 45%, transparent);
+  color: #f59e0b;
+}
+
+.geo-don-wager-box {
+  margin-top: 0.85rem;
+  padding: 1.45rem 1.2rem;
+  border-radius: 18px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: center;
+}
+
+.geo-don-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ink-secondary);
+}
+
+.geo-don-amount {
+  font-size: clamp(2rem, 4.6vw, 2.75rem);
+  font-weight: 860;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: #f59e0b;
+}
+
+.geo-don-presets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .geo-rank-arrow-btn {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+
+/* Real or BS? 4-Step Gauntlet */
+.geo-rbs-stage {
+  padding: 1rem 1.35rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  text-align: center;
+}
+
+.geo-rbs-statement {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.3vw, 1.42rem);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-primary);
+  max-width: 44ch;
+  padding: 1.35rem 1.25rem;
+  border-radius: 18px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  width: 100%;
+}
+
+.geo-rbs-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 440px;
+}
+
+.geo-rbs-reveal-list {
+  padding: 0.75rem 1.35rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.geo-rbs-reveal-item {
+  padding: 0.72rem 0.9rem;
+  border-radius: 13px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.geo-rbs-reveal-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.geo-rbs-reveal-top strong {
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.geo-rbs-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 0.16rem 0.52rem;
+  border-radius: var(--radius-pill);
+  flex-shrink: 0;
+}
+
+.geo-rbs-badge.is-real {
+  background: color-mix(in srgb, #22c55e 16%, transparent);
+  color: #16a34a;
+}
+
+.geo-rbs-badge.is-bs {
+  background: color-mix(in srgb, #ef4444 16%, transparent);
+  color: #dc2626;
+}
+
+.geo-rbs-reveal-fact {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+  .geo-rbs-stage {
+    padding: 0.75rem 0.85rem 0.9rem;
+  }
+  .geo-rbs-statement {
+    padding: 1rem 0.9rem;
+    font-size: 1.05rem;
+  }
+  .geo-rbs-reveal-list {
+    padding: 0.65rem 0.85rem 0.9rem;
+  }
+}

@@ -1,4 +1,6 @@
 import {
+  ArrowDown,
+  ArrowUp,
   Award,
   BookOpen,
   Check,
@@ -8,6 +10,7 @@ import {
   Eye,
   EyeOff,
   Flag,
+  GripVertical,
   Link2,
   Loader2,
   LogOut,
@@ -26,7 +29,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, Reorder, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   advanceGeoRoundApi,
@@ -252,6 +255,7 @@ const CATEGORY_OPTIONS: Array<{
   { value: "cities", label: "Cities", emoji: "📍" },
   { value: "beijing_map", label: "Beijing Map", emoji: "🏯" },
   { value: "beijing_subway", label: "Beijing Subway", emoji: "🚇" },
+  { value: "pin_the_dish", label: "Pin the Dish", emoji: "🍜" },
   { value: "history", label: "History", emoji: "📜" },
   { value: "culture", label: "Culture", emoji: "🏮" },
   { value: "politics", label: "Politics", emoji: "🏛️" },
@@ -259,12 +263,16 @@ const CATEGORY_OPTIONS: Array<{
   { value: "vocab", label: "Vocab (EN → 汉字)", emoji: "✍️" },
   { value: "higher_lower", label: "Higher or Lower", emoji: "⚖️" },
   { value: "estimating", label: "Estimating", emoji: "📏" },
+  { value: "rank_it", label: "Rank It!", emoji: "📊" },
+  { value: "double_or_nothing", label: "Double or Nothing", emoji: "🎲" },
+  { value: "real_or_bs", label: "Real or BS?", emoji: "🤯" },
 ];
 const CATEGORY_LABEL_MAP: Record<GeoGameCategory, string> = {
   provinces: "Provinces",
   cities: "Cities",
   beijing_map: "Beijing Map",
   beijing_subway: "Beijing Subway",
+  pin_the_dish: "Pin the Dish",
   history: "History",
   culture: "Culture",
   politics: "Politics",
@@ -272,6 +280,9 @@ const CATEGORY_LABEL_MAP: Record<GeoGameCategory, string> = {
   vocab: "Vocab",
   higher_lower: "Higher or Lower",
   estimating: "Estimating",
+  rank_it: "Rank It!",
+  double_or_nothing: "Double or Nothing",
+  real_or_bs: "Real or BS?",
 };
 const CHOICE_LETTERS = ["A", "B", "C", "D"];
 
@@ -519,7 +530,7 @@ export function ChinaGeoGameWorkspace({
     }
     const timer = window.setTimeout(() => {
       setRoastToast((cur) => (cur?.id === roast.id ? null : cur));
-    }, 5800);
+    }, 2000);
     return () => window.clearTimeout(timer);
   }, [gameState?.phase, gameState?.round_results?.roast, soundMuted]);
 
@@ -1538,11 +1549,21 @@ export function ChinaGeoGameWorkspace({
   const isVocab = prompt?.type === "vocab";
   const isHigherLower = prompt?.type === "higher_lower";
   const isEstimating = prompt?.type === "estimating";
+  const isRankIt = prompt?.type === "rank_it";
+  const isDoubleOrNothing = prompt?.type === "double_or_nothing";
+  const isRealOrBs = prompt?.type === "real_or_bs";
   const isSubway = prompt?.type === "beijing_subway";
   const isBeijingMap =
     prompt?.type === "beijing_district" || prompt?.type === "beijing_site";
   const isMapRound =
-    !isTrivia && !isVocab && !isSubway && !isHigherLower && !isEstimating;
+    !isTrivia &&
+    !isVocab &&
+    !isSubway &&
+    !isHigherLower &&
+    !isEstimating &&
+    !isRankIt &&
+    !isDoubleOrNothing &&
+    !isRealOrBs;
   const activeScope: MapScope = isBeijingMap ? "beijing" : "china";
   const activeRegionPaths = isBeijingMap ? beijingPaths : chinaPaths;
   const targetPt =
@@ -1717,8 +1738,16 @@ export function ChinaGeoGameWorkspace({
               ? `${prompt?.emoji || "⚖️"} ${prompt?.category || "Higher or Lower"}`
               : isEstimating
               ? `📏 ${prompt?.category || "Estimating"}`
+              : isRankIt
+              ? `📊 ${prompt?.category || "Rank It!"}`
+              : isDoubleOrNothing
+              ? `🎲 Double or Nothing · ${prompt?.category || "Trivia"}`
+              : isRealOrBs
+              ? `🤯 Real or BS? · ${prompt?.category || "China"}`
               : isSubway
               ? "Beijing Subway"
+              : prompt?.type === "pin_the_dish"
+              ? "🍜 Pin the Dish"
               : prompt?.type === "beijing_district"
               ? "Beijing District"
               : prompt?.type === "beijing_site"
@@ -1743,14 +1772,24 @@ export function ChinaGeoGameWorkspace({
               <span className="geo-target-sub">{prompt.zh}</span>
             </div>
           )}
-          {(isTrivia || isVocab || isHigherLower || isEstimating) && (
+          {(isTrivia ||
+            isVocab ||
+            isHigherLower ||
+            isEstimating ||
+            isRankIt ||
+            isDoubleOrNothing ||
+            isRealOrBs) && (
             <span className="geo-target-sub" style={{ fontWeight: 620 }}>
               {isVocab
                 ? "Hit or Miss · 5,000 pts"
-                : isHigherLower
+                : isHigherLower || isRealOrBs
                 ? "4-Step Streak · 1,250 pts each"
                 : isEstimating
                 ? "Slider Estimate · up to 5,000 pts"
+                : isRankIt
+                ? "Sort 1–4 · 1,250 pts per slot"
+                : isDoubleOrNothing
+                ? "Risk Round · ±Bet (500–5,000)"
                 : "Single Choice · 5,000 pts"}
             </span>
           )}
@@ -2373,6 +2412,114 @@ export function ChinaGeoGameWorkspace({
             }}
             onAdvance={() => void handleAdvance()}
           />
+        ) : isRankIt && prompt ? (
+          <RankItCard
+            prompt={prompt}
+            phase={gameState.phase}
+            myOrder={gameState.my_guess?.order}
+            reveal={reveal}
+            players={gameState.players}
+            playerId={playerId}
+            isHost={isHost}
+            busy={busy}
+            submittingGuess={submittingGuess}
+            isLastRound={gameState.current_round >= gameState.total_rounds}
+            onSubmitOrder={async (order) => {
+              if (!sessionCode || !playerId) return;
+              setSubmittingGuess(true);
+              setError("");
+              try {
+                const st = await submitGeoGuessApi(sessionCode, playerId, {
+                  order,
+                });
+                setGameState(st);
+              } catch (err) {
+                setError(
+                  err instanceof Error ? err.message : "Could not submit order."
+                );
+              } finally {
+                setSubmittingGuess(false);
+              }
+            }}
+            onAdvance={() => void handleAdvance()}
+          />
+        ) : isDoubleOrNothing && prompt ? (
+          <DoubleOrNothingCard
+            prompt={prompt}
+            phase={gameState.phase}
+            myGuess={gameState.my_guess}
+            reveal={reveal}
+            players={gameState.players}
+            playerId={playerId}
+            isHost={isHost}
+            busy={busy}
+            submittingGuess={submittingGuess}
+            isLastRound={gameState.current_round >= gameState.total_rounds}
+            onLockWager={async (wager) => {
+              if (!sessionCode || !playerId) return;
+              setSubmittingGuess(true);
+              setError("");
+              try {
+                const st = await submitGeoGuessApi(sessionCode, playerId, {
+                  wager,
+                });
+                setGameState(st);
+              } catch (err) {
+                setError(
+                  err instanceof Error ? err.message : "Could not lock wager."
+                );
+              } finally {
+                setSubmittingGuess(false);
+              }
+            }}
+            onSubmitChoice={async (choiceIdx) => {
+              if (!sessionCode || !playerId) return;
+              setSubmittingGuess(true);
+              setError("");
+              try {
+                const st = await submitGeoGuessApi(sessionCode, playerId, {
+                  choiceIndex: choiceIdx,
+                });
+                setGameState(st);
+              } catch (err) {
+                setError(
+                  err instanceof Error ? err.message : "Could not submit answer."
+                );
+              } finally {
+                setSubmittingGuess(false);
+              }
+            }}
+            onAdvance={() => void handleAdvance()}
+          />
+        ) : isRealOrBs && prompt ? (
+          <RealOrBsGauntletCard
+            prompt={prompt}
+            phase={gameState.phase}
+            reveal={reveal}
+            players={gameState.players}
+            isHost={isHost}
+            busy={busy}
+            submittingGuess={submittingGuess}
+            isLastRound={gameState.current_round >= gameState.total_rounds}
+            onSubmitStep={async (choice) => {
+              if (!sessionCode || !playerId) return;
+              setSubmittingGuess(true);
+              setError("");
+              try {
+                const st = await submitGeoGuessApi(sessionCode, playerId, {
+                  choiceIndex: choice,
+                });
+                setGameState(st);
+              } catch (err) {
+                setError(
+                  err instanceof Error ? err.message : "Could not submit choice."
+                );
+              } finally {
+                setSubmittingGuess(false);
+              }
+            }}
+            onAdvance={() => void handleAdvance()}
+          />
         ) : isTrivia && prompt ? (
           <div className="geo-trivia-card">
             <div className="geo-trivia-body">
@@ -2878,7 +3025,14 @@ export function ChinaGeoGameWorkspace({
                           ? g.is_correct
                             ? "Correct"
                             : "Missed"
-                          : reveal.type === "higher_lower"
+                          : reveal.type === "double_or_nothing"
+                          ? `Bet ${(g.wager ?? 0).toLocaleString()} · ${
+                              g.is_correct ? "Won" : "Lost"
+                            }`
+                          : reveal.type === "rank_it"
+                          ? `${g.correct_slots ?? 0}/4 in place`
+                          : reveal.type === "higher_lower" ||
+                            reveal.type === "real_or_bs"
                           ? `${g.hl_streak ?? 0}/4 streak`
                           : reveal.type === "estimating"
                           ? `${Number(g.estimate_value ?? 0).toLocaleString()}${
@@ -2903,10 +3057,18 @@ export function ChinaGeoGameWorkspace({
                       <span
                         className={`geo-rr-pts${g.glitch_5x ? " glitch-boost" : ""}`}
                         style={
-                          g.points === 0 ? { color: "var(--ink-tertiary)" } : undefined
+                          g.points < 0
+                            ? { color: "#ff453a" }
+                            : g.points === 0
+                            ? { color: "var(--ink-tertiary)" }
+                            : undefined
                         }
                       >
-                        {g.glitch_5x ? `⚡5× +${g.points.toLocaleString()}` : `+${g.points.toLocaleString()}`}
+                        {g.glitch_5x
+                          ? `⚡5× +${g.points.toLocaleString()}`
+                          : g.points < 0
+                          ? `${g.points.toLocaleString()}`
+                          : `+${g.points.toLocaleString()}`}
                       </span>
                     </div>
                   ))}
@@ -3832,6 +3994,860 @@ function EstimatingSliderCard({
             )}
           </div>
         ) : null}
+      </div>
+    </div>
+  );
+}
+
+
+function RankItCard({
+  prompt,
+  phase,
+  myOrder,
+  reveal,
+  players,
+  playerId,
+  isHost,
+  busy,
+  submittingGuess,
+  isLastRound,
+  onSubmitOrder,
+  onAdvance,
+}: {
+  prompt: NonNullable<GeoGameState["current_prompt"]>;
+  phase: GeoGameState["phase"];
+  myOrder?: string[];
+  reveal: GeoGameState["round_results"];
+  players: GeoGameState["players"];
+  playerId: string | null;
+  isHost: boolean;
+  busy: boolean;
+  submittingGuess: boolean;
+  isLastRound: boolean;
+  onSubmitOrder: (order: string[]) => Promise<void>;
+  onAdvance: () => void;
+}) {
+  const initialItems = prompt.items || [];
+  const [items, setItems] = useState(initialItems);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setItems(prompt.items || []);
+    setSelectedId(null);
+  }, [prompt.id]);
+
+  const locked = Boolean(myOrder && myOrder.length > 0);
+  const isReveal = phase === "reveal" && reveal && reveal.type === "rank_it";
+
+  const displayItems = useMemo(() => {
+    if (locked && myOrder) {
+      const byId = Object.fromEntries(initialItems.map((it) => [it.id, it]));
+      return myOrder.map((id) => byId[id]).filter(Boolean);
+    }
+    return items;
+  }, [locked, myOrder, initialItems, items]);
+
+  const moveIndex = (fromIdx: number, toIdx: number) => {
+    if (locked || phase !== "playing") return;
+    if (toIdx < 0 || toIdx >= items.length) return;
+    setItems((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return next;
+    });
+    setSelectedId(null);
+  };
+
+  const handleTapSwap = (id: string) => {
+    if (locked || phase !== "playing") return;
+    if (!selectedId) {
+      setSelectedId(id);
+      return;
+    }
+    if (selectedId === id) {
+      setSelectedId(null);
+      return;
+    }
+    setItems((prev) => {
+      const next = [...prev];
+      const i1 = next.findIndex((x) => x.id === selectedId);
+      const i2 = next.findIndex((x) => x.id === id);
+      if (i1 >= 0 && i2 >= 0) {
+        [next[i1], next[i2]] = [next[i2], next[i1]];
+      }
+      return next;
+    });
+    setSelectedId(null);
+  };
+
+  const myReveal = isReveal
+    ? reveal.guesses.find((g) => g.player_id === playerId)
+    : null;
+
+  return (
+    <div className="geo-trivia-card geo-rank-card">
+      <div className="geo-trivia-body">
+        <span className="geo-trivia-cat">
+          <span>📊</span>
+          <span>{prompt.category || "Rank It!"}</span>
+        </span>
+        <h2 className="geo-trivia-question">{prompt.prompt}</h2>
+
+        <div className="geo-rank-axis-label">
+          ↑ {prompt.top_label || "First"}
+        </div>
+
+        {!isReveal ? (
+          <Reorder.Group
+            axis="y"
+            values={displayItems}
+            onReorder={(next) => {
+              if (!locked && phase === "playing") {
+                setItems(next);
+                setSelectedId(null);
+              }
+            }}
+            className="geo-rank-list"
+          >
+            {displayItems.map((it, idx) => {
+              const isPicked = selectedId === it.id;
+              return (
+                <Reorder.Item
+                  key={it.id}
+                  value={it}
+                  dragListener={!locked && phase === "playing"}
+                  className={`geo-rank-item${isPicked ? " is-selected" : ""}${
+                    locked ? " is-locked" : ""
+                  }`}
+                  onClick={() => handleTapSwap(it.id)}
+                >
+                  <span className="geo-rank-slot">#{idx + 1}</span>
+                  {!locked && (
+                    <GripVertical
+                      size={16}
+                      className="geo-rank-grip"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <div className="geo-rank-text">
+                    <strong>{it.name}</strong>
+                    {it.zh && <span className="geo-rank-zh">{it.zh}</span>}
+                  </div>
+                  {!locked && (
+                    <div
+                      className="geo-rank-arrows"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        type="button"
+                        className="geo-rank-arrow-btn pressable"
+                        disabled={idx === 0}
+                        onClick={() => moveIndex(idx, idx - 1)}
+                        aria-label={`Move ${it.name} up`}
+                      >
+                        <ArrowUp size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="geo-rank-arrow-btn pressable"
+                        disabled={idx === displayItems.length - 1}
+                        onClick={() => moveIndex(idx, idx + 1)}
+                        aria-label={`Move ${it.name} down`}
+                      >
+                        <ArrowDown size={14} />
+                      </button>
+                    </div>
+                  )}
+                </Reorder.Item>
+              );
+            })}
+          </Reorder.Group>
+        ) : (
+          <div className="geo-rank-list">
+            {(reveal.correct_items || []).map((it, idx) => {
+              const myAtSlot = myReveal?.order?.[idx];
+              const hit = myAtSlot === it.id;
+              return (
+                <div
+                  key={it.id}
+                  className={`geo-rank-item is-reveal${
+                    myReveal ? (hit ? " is-hit" : " is-miss") : ""
+                  }`}
+                >
+                  <span className="geo-rank-slot">#{idx + 1}</span>
+                  <div className="geo-rank-text">
+                    <strong>{it.name}</strong>
+                    {it.zh && <span className="geo-rank-zh">{it.zh}</span>}
+                  </div>
+                  <span className="geo-rank-stat-pill">{it.stat}</span>
+                  {myReveal &&
+                    (hit ? (
+                      <Check
+                        size={16}
+                        strokeWidth={2.6}
+                        style={{ color: "#22c55e", flexShrink: 0 }}
+                      />
+                    ) : (
+                      <X
+                        size={16}
+                        strokeWidth={2.6}
+                        style={{ color: "#ff453a", flexShrink: 0 }}
+                      />
+                    ))}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <div className="geo-rank-axis-label">
+          ↓ {prompt.bottom_label || "Last"}
+        </div>
+      </div>
+
+      <div className="geo-map-bar">
+        {phase === "playing" ? (
+          locked ? (
+            <div className="geo-waiting-row">
+              <div className="discover-loading-pill">
+                <Loader2 size={14} className="spin" />
+                <span>
+                  Order locked! Waiting for other players (
+                  {players.filter((p) => p.has_guessed).length}/{players.length})
+                </span>
+              </div>
+              {isHost && (
+                <button
+                  type="button"
+                  className="practice-tool-btn pressable"
+                  onClick={onAdvance}
+                  disabled={busy}
+                >
+                  <Flag size={13} />
+                  <span>Reveal Now</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="geo-action-row">
+              <span className="practice-shortcut-hint">
+                Drag, use arrows, or tap two items to swap · 1,250 pts per right slot
+              </span>
+              <button
+                type="button"
+                className="deck-save-btn pressable"
+                disabled={submittingGuess || items.length < 4}
+                onClick={() => void onSubmitOrder(items.map((x) => x.id))}
+              >
+                {submittingGuess ? (
+                  <Loader2 size={14} className="spin" />
+                ) : (
+                  <Check size={14} strokeWidth={2.5} />
+                )}
+                <span>Lock In Order</span>
+              </button>
+            </div>
+          )
+        ) : reveal ? (
+          <div className="geo-reveal-bar">
+            <div className="geo-reveal-fact">
+              <strong>
+                {myReveal
+                  ? `You placed ${myReveal.correct_slots ?? 0}/4 in the exact spot (+${myReveal.points.toLocaleString()} pts)`
+                  : "Correct Ranking"}
+              </strong>
+              {reveal.fact && <p>{reveal.fact}</p>}
+            </div>
+            {isHost ? (
+              <button
+                type="button"
+                className="deck-save-btn pressable"
+                onClick={onAdvance}
+                disabled={busy}
+              >
+                {busy ? (
+                  <Loader2 size={14} className="spin" />
+                ) : (
+                  <Play size={14} />
+                )}
+                <span>{isLastRound ? "Finish Game" : "Next Round"}</span>
+              </button>
+            ) : (
+              <span className="practice-shortcut-hint">
+                Waiting for host…
+              </span>
+            )}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function DoubleOrNothingCard({
+  prompt,
+  phase,
+  myGuess,
+  reveal,
+  players,
+  playerId,
+  isHost,
+  busy,
+  submittingGuess,
+  isLastRound,
+  onLockWager,
+  onSubmitChoice,
+  onAdvance,
+}: {
+  prompt: NonNullable<GeoGameState["current_prompt"]>;
+  phase: GeoGameState["phase"];
+  myGuess: GeoGameState["my_guess"];
+  reveal: GeoGameState["round_results"];
+  players: GeoGameState["players"];
+  playerId: string | null;
+  isHost: boolean;
+  busy: boolean;
+  submittingGuess: boolean;
+  isLastRound: boolean;
+  onLockWager: (wager: number) => Promise<void>;
+  onSubmitChoice: (choiceIdx: number) => Promise<void>;
+  onAdvance: () => void;
+}) {
+  const minW = prompt.min_wager ?? 500;
+  const maxW = prompt.max_wager ?? 5000;
+  const stepW = prompt.wager_step ?? 500;
+  const [wagerDraft, setWagerDraft] = useState(2500);
+  const [choiceDraft, setChoiceDraft] = useState<number | null>(null);
+
+  useEffect(() => {
+    setWagerDraft(2500);
+    setChoiceDraft(null);
+  }, [prompt.id]);
+
+  const wagerLocked = Boolean(prompt.wager_locked);
+  const activeWager = prompt.my_wager ?? wagerDraft;
+  const answerDone = Boolean(myGuess?.done);
+  const isReveal =
+    phase === "reveal" && reveal && reveal.type === "double_or_nothing";
+  const pct = ((wagerDraft - minW) / Math.max(1, maxW - minW)) * 100;
+
+  return (
+    <div className="geo-trivia-card geo-don-card">
+      <div className="geo-trivia-body">
+        <div className="geo-don-head-row">
+          <span className="geo-trivia-cat">
+            <span>🎲</span>
+            <span>Double or Nothing · {prompt.category || "Trivia"}</span>
+          </span>
+          {(wagerLocked || isReveal) && prompt.my_wager && (
+            <span className="geo-don-stake-pill">
+              At Stake: ±{prompt.my_wager.toLocaleString()} pts
+            </span>
+          )}
+        </div>
+
+        {/* STAGE 1: Place Wager BEFORE seeing the question */}
+        {!wagerLocked && !isReveal ? (
+          <div className="geo-don-wager-box">
+            <h2 className="geo-trivia-question" style={{ textAlign: "center" }}>
+              How confident are you in <strong>{prompt.category || "this topic"}</strong>?
+            </h2>
+            <p className="geo-don-sub">
+              Get it right to win your bet. Miss and you <strong>lose</strong> it!
+            </p>
+
+            <div className="geo-don-amount">
+              ±{wagerDraft.toLocaleString()} pts
+            </div>
+
+            <div className="geo-est-range-wrap" style={{ width: "100%", maxWidth: 420 }}>
+              <input
+                type="range"
+                className="geo-est-slider"
+                min={minW}
+                max={maxW}
+                step={stepW}
+                value={wagerDraft}
+                onChange={(e) => setWagerDraft(Number(e.target.value))}
+                style={{
+                  background: `linear-gradient(90deg, #f59e0b ${pct}%, color-mix(in srgb, var(--ink-primary) 14%, transparent) ${pct}%)`,
+                }}
+              />
+              <div className="geo-est-bounds">
+                <span>{minW.toLocaleString()} pts</span>
+                <span>{maxW.toLocaleString()} pts</span>
+              </div>
+            </div>
+
+            <div className="geo-don-presets">
+              {[1000, 2500, 5000].map((val) => (
+                <button
+                  key={val}
+                  type="button"
+                  className={`geo-mini-chip pressable${
+                    wagerDraft === val ? " active" : ""
+                  }`}
+                  onClick={() => setWagerDraft(val)}
+                >
+                  {val === 5000 ? "🔥 ALL IN (5,000)" : `${val.toLocaleString()} pts`}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="practice-hero-btn pressable"
+              style={{ maxWidth: 300, marginTop: "0.4rem" }}
+              disabled={submittingGuess}
+              onClick={() => void onLockWager(activeWager)}
+            >
+              {submittingGuess ? (
+                <Loader2 size={16} className="spin" />
+              ) : (
+                <Check size={16} strokeWidth={2.5} />
+              )}
+              <span>Lock Bet &amp; Reveal Question</span>
+            </button>
+          </div>
+        ) : (
+          /* STAGE 2 & 3: Question + 4 Choices (and Reveal) */
+          <>
+            <h2 className="geo-trivia-question">
+              {prompt.question || reveal?.question}
+            </h2>
+            <div className="geo-trivia-options">
+              {(prompt.options || reveal?.options || []).map((opt, idx) => {
+                const lockedIdx = myGuess?.choice_index;
+                const isSelected =
+                  phase === "playing"
+                    ? lockedIdx !== undefined && lockedIdx !== null
+                      ? lockedIdx === idx
+                      : choiceDraft === idx
+                    : false;
+                const isCorrectOpt = isReveal && reveal.correct_index === idx;
+                const pickers = isReveal
+                  ? reveal.guesses.filter((g) => g.choice_index === idx)
+                  : [];
+                const myWrongPick =
+                  isReveal &&
+                  !isCorrectOpt &&
+                  pickers.some((g) => g.player_id === playerId);
+
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    className={`geo-trivia-opt pressable${
+                      isSelected ? " selected" : ""
+                    }${isCorrectOpt ? " correct" : ""}${
+                      myWrongPick ? " wrong" : ""
+                    }`}
+                    disabled={phase !== "playing" || answerDone}
+                    onClick={() => setChoiceDraft(idx)}
+                  >
+                    <span className="geo-opt-letter">{CHOICE_LETTERS[idx]}</span>
+                    <span className="geo-opt-text">{opt}</span>
+                    {isCorrectOpt && (
+                      <Check
+                        size={16}
+                        strokeWidth={2.6}
+                        style={{ color: "var(--green)" }}
+                      />
+                    )}
+                    {myWrongPick && (
+                      <X
+                        size={16}
+                        strokeWidth={2.6}
+                        style={{ color: "#ff453a" }}
+                      />
+                    )}
+                    {pickers.length > 0 && (
+                      <span className="geo-opt-pickers">
+                        {pickers.map((p) => (
+                          <span
+                            key={p.player_id}
+                            className="geo-player-dot"
+                            style={{ background: p.color }}
+                            title={`${p.name} (Bet ${(p.wager ?? 0).toLocaleString()})`}
+                          />
+                        ))}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="geo-map-bar">
+        {phase === "playing" ? (
+          !wagerLocked ? (
+            <span className="practice-shortcut-hint">
+              Lock in your wager above to see the question
+            </span>
+          ) : answerDone ? (
+            <div className="geo-waiting-row">
+              <div className="discover-loading-pill">
+                <Loader2 size={14} className="spin" />
+                <span>
+                  Answer locked! Waiting for others (
+                  {players.filter((p) => p.has_guessed).length}/{players.length})
+                </span>
+              </div>
+              {isHost && (
+                <button
+                  type="button"
+                  className="practice-tool-btn pressable"
+                  onClick={onAdvance}
+                  disabled={busy}
+                >
+                  <Flag size={13} />
+                  <span>Reveal Now</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="geo-action-row">
+              <span className="practice-shortcut-hint">
+                Betting ±{(prompt.my_wager ?? 0).toLocaleString()} pts — pick carefully!
+              </span>
+              <button
+                type="button"
+                className="deck-save-btn pressable"
+                disabled={choiceDraft === null || submittingGuess}
+                onClick={() =>
+                  choiceDraft !== null && void onSubmitChoice(choiceDraft)
+                }
+              >
+                {submittingGuess ? (
+                  <Loader2 size={14} className="spin" />
+                ) : (
+                  <Check size={14} strokeWidth={2.5} />
+                )}
+                <span>Lock In Answer</span>
+              </button>
+            </div>
+          )
+        ) : reveal ? (
+          <div className="geo-reveal-bar">
+            <div className="geo-reveal-fact">
+              <strong>
+                Answer: {(reveal.options || [])[reveal.correct_index ?? 0]}
+              </strong>
+              {reveal.fact && <p>{reveal.fact}</p>}
+            </div>
+            {isHost ? (
+              <button
+                type="button"
+                className="deck-save-btn pressable"
+                onClick={onAdvance}
+                disabled={busy}
+              >
+                {busy ? (
+                  <Loader2 size={14} className="spin" />
+                ) : (
+                  <Play size={14} />
+                )}
+                <span>{isLastRound ? "Finish Game" : "Next Round"}</span>
+              </button>
+            ) : (
+              <span className="practice-shortcut-hint">
+                Waiting for host…
+              </span>
+            )}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+
+function RealOrBsGauntletCard({
+  prompt,
+  phase,
+  reveal,
+  players,
+  isHost,
+  busy,
+  submittingGuess,
+  isLastRound,
+  onSubmitStep,
+  onAdvance,
+}: {
+  prompt: NonNullable<GeoGameState["current_prompt"]>;
+  phase: GeoGameState["phase"];
+  reveal: GeoGameState["round_results"];
+  players: GeoGameState["players"];
+  isHost: boolean;
+  busy: boolean;
+  submittingGuess: boolean;
+  isLastRound: boolean;
+  onSubmitStep: (choice: -1 | 0 | 1) => Promise<void>;
+  onAdvance: () => void;
+}) {
+  const stepSeconds = prompt.hl_step_seconds ?? 10;
+  const totalSteps = prompt.hl_total_steps ?? 4;
+  const currentStep = prompt.hl_step ?? 0;
+  const streak = prompt.hl_streak ?? 0;
+  const done = Boolean(prompt.hl_done) || phase === "reveal";
+
+  const [barPct, setBarPct] = useState(100);
+  const [secsLeft, setSecsLeft] = useState(stepSeconds);
+  const timedOutStepRef = useRef<string | null>(null);
+  const onSubmitRef = useRef(onSubmitStep);
+  onSubmitRef.current = onSubmitStep;
+
+  const stepKey = `${prompt.id}_${currentStep}`;
+
+  useEffect(() => {
+    if (done || phase !== "playing") return;
+    setBarPct(100);
+    setSecsLeft(stepSeconds);
+    const startTs = performance.now();
+    const durationMs = stepSeconds * 1000;
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - startTs;
+      const rem = Math.max(0, durationMs - elapsed);
+      setBarPct((rem / durationMs) * 100);
+      setSecsLeft(Math.ceil(rem / 1000));
+      if (rem <= 0) {
+        if (timedOutStepRef.current !== stepKey) {
+          timedOutStepRef.current = stepKey;
+          void onSubmitRef.current(-1);
+        }
+        return;
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [stepKey, done, phase, stepSeconds]);
+
+  const isReveal = phase === "reveal" && reveal && reveal.type === "real_or_bs";
+  const urgent = barPct <= 30;
+  const warn = barPct > 30 && barPct <= 55;
+
+  return (
+    <div className="geo-trivia-card geo-hl-card">
+      {phase === "playing" && !done && (
+        <div className="geo-hl-timer-wrap">
+          <div className="geo-hl-timer-track">
+            <div
+              className={`geo-hl-timer-fill${
+                urgent ? " urgent" : warn ? " warn" : ""
+              }`}
+              style={{ width: `${barPct}%` }}
+            />
+          </div>
+          <span
+            className={`geo-hl-timer-secs${
+              urgent ? " urgent" : warn ? " warn" : ""
+            }`}
+          >
+            {secsLeft}s
+          </span>
+        </div>
+      )}
+
+      <div className="geo-hl-header">
+        <span className="geo-trivia-cat">
+          <span>🤯</span>
+          <span>Real or BS? · {prompt.category || "China"}</span>
+        </span>
+        <div className="geo-hl-steps-bar" aria-label="Streak progress">
+          {Array.from({ length: totalSteps }, (_, idx) => {
+            const passed = idx < streak;
+            const failed =
+              prompt.hl_failed_step !== null &&
+              prompt.hl_failed_step !== undefined &&
+              idx === prompt.hl_failed_step;
+            const active = !done && idx === currentStep;
+            return (
+              <span
+                key={idx}
+                className={`geo-hl-step-dot${passed ? " is-passed" : ""}${
+                  failed ? " is-failed" : ""
+                }${active ? " is-active" : ""}`}
+              >
+                {passed ? (
+                  <Check size={11} strokeWidth={3} />
+                ) : failed ? (
+                  <X size={11} strokeWidth={3} />
+                ) : (
+                  idx + 1
+                )}
+              </span>
+            );
+          })}
+          <span className="geo-hl-score-chip">
+            +{(streak * 1250).toLocaleString()} pts
+          </span>
+        </div>
+      </div>
+
+      {prompt.hl_last_reveal && !isReveal && (
+        <div
+          className={`geo-hl-step-toast ${
+            prompt.hl_last_reveal.correct ? "is-ok" : "is-fail"
+          }`}
+        >
+          {prompt.hl_last_reveal.correct ? (
+            <>
+              <Check size={14} strokeWidth={2.6} />
+              <span>
+                <strong>+1,250 pts!</strong>{" "}
+                {prompt.hl_last_reveal.is_real ? "REAL" : "TOTAL BS"} —{" "}
+                {prompt.hl_last_reveal.fact}
+              </span>
+            </>
+          ) : (
+            <>
+              <X size={14} strokeWidth={2.6} />
+              <span>
+                {prompt.hl_last_reveal.timed_out ? "Time's up! " : "Out! "}
+                That was{" "}
+                <strong>
+                  {prompt.hl_last_reveal.is_real ? "REAL" : "TOTAL BS"}
+                </strong>
+                . {prompt.hl_last_reveal.fact}
+              </span>
+            </>
+          )}
+        </div>
+      )}
+
+      {isReveal && reveal.statements ? (
+        <div className="geo-rbs-reveal-list">
+          {reveal.statements.map((s, idx) => (
+            <div key={idx} className="geo-rbs-reveal-item">
+              <div className="geo-rbs-reveal-top">
+                <strong>
+                  #{idx + 1} {s.statement}
+                </strong>
+                <span
+                  className={`geo-rbs-badge ${
+                    s.is_real ? "is-real" : "is-bs"
+                  }`}
+                >
+                  {s.is_real ? "REAL" : "TOTAL BS"}
+                </span>
+              </div>
+              {s.fact && <p className="geo-rbs-reveal-fact">{s.fact}</p>}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="geo-rbs-stage">
+          <span className="geo-hl-side-tag">
+            Statement {Math.min(currentStep + 1, totalSteps)} of {totalSteps}
+          </span>
+          <motion.p
+            key={stepKey}
+            className="geo-rbs-statement"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24 }}
+          >
+            “{prompt.statement}”
+          </motion.p>
+
+          {done ? (
+            <div
+              className={`geo-hl-verdict-pill ${
+                streak === totalSteps ? "is-higher" : "is-lower"
+              }`}
+            >
+              {streak === totalSteps
+                ? "Perfect 4/4! +5,000 pts"
+                : prompt.hl_timed_out
+                ? `Timed out · ${streak}/4 (+${(streak * 1250).toLocaleString()} pts)`
+                : `Eliminated · ${streak}/4 (+${(streak * 1250).toLocaleString()} pts)`}
+            </div>
+          ) : (
+            <div className="geo-rbs-btn-row">
+              <button
+                type="button"
+                className="geo-hl-btn is-higher pressable"
+                disabled={submittingGuess}
+                onClick={() => void onSubmitStep(1)}
+              >
+                <span>✅ REAL</span>
+              </button>
+              <button
+                type="button"
+                className="geo-hl-btn is-lower pressable"
+                disabled={submittingGuess}
+                onClick={() => void onSubmitStep(0)}
+              >
+                <span>🤥 TOTAL BS</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="geo-map-bar">
+        {phase === "playing" ? (
+          done ? (
+            <div className="geo-waiting-row">
+              <div className="discover-loading-pill">
+                <Loader2 size={14} className="spin" />
+                <span>
+                  Waiting for other players to finish (
+                  {players.filter((p) => p.has_guessed).length}/{players.length})
+                </span>
+              </div>
+              {isHost && (
+                <button
+                  type="button"
+                  className="practice-tool-btn pressable"
+                  onClick={onAdvance}
+                  disabled={busy}
+                >
+                  <Flag size={13} />
+                  <span>Reveal Now</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <span className="practice-shortcut-hint">
+              10s per statement · +1,250 pts each · One mistake ends your streak!
+            </span>
+          )
+        ) : (
+          <div className="geo-reveal-bar">
+            <div className="geo-reveal-fact">
+              <strong>Real or BS Gauntlet Complete!</strong>
+              <p>Each correct call earned +1,250 pts (max 5,000 pts for 4/4).</p>
+            </div>
+            {isHost ? (
+              <button
+                type="button"
+                className="deck-save-btn pressable"
+                onClick={onAdvance}
+                disabled={busy}
+              >
+                {busy ? (
+                  <Loader2 size={14} className="spin" />
+                ) : (
+                  <Play size={14} />
+                )}
+                <span>{isLastRound ? "Finish Game" : "Next Round"}</span>
+              </button>
+            ) : (
+              <span className="practice-shortcut-hint">
+                Waiting for host…
+              </span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

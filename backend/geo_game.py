@@ -905,8 +905,177 @@ def _active_players(sess: Dict[str, Any]) -> List[Dict[str, Any]]:
     return [p for p in sess["players"] if not p.get("left")]
 
 
+def _evaluate_performance_roast(
+    sess: Dict[str, Any],
+    r_idx: int,
+    active_players: List[Dict[str, Any]],
+    guesses_map: Dict[str, Dict[str, Any]],
+) -> None:
+    """Update per-player wrong_streak and (at most once every 4 rounds) emit a subtle roast."""
+    item = sess["rounds"][r_idx]
+    itype = item["type"]
+
+    def _is_wrong(g: Optional[Dict[str, Any]]) -> bool:
+        if not g:
+            return True
+        if itype in ("trivia", "vocab", "beijing_subway"):
+            return not bool(g.get("is_correct"))
+        if itype == "higher_lower":
+            return int(g.get("hl_streak", 0)) == 0
+        if itype in ("province", "beijing_district"):
+            return (not bool(g.get("inside_province"))) and int(g.get("points", 0)) < 1500
+        return int(g.get("points", 0)) < 1500
+
+    for p in active_players:
+        if _is_wrong(guesses_map.get(p["id"])):
+            p["wrong_streak"] = int(p.get("wrong_streak", 0)) + 1
+        else:
+            p["wrong_streak"] = 0
+
+    # Strict cooldown: max once every 4 rounds, never collide with 5x glitch party
+    last_roast = int(sess.get("last_roast_round", -999))
+    if (r_idx - last_roast) < 4 or len(active_players) < 1:
+        return
+    if r_idx in (sess.get("glitch_events") or {}):
+        return
+
+    roast: Optional[Dict[str, Any]] = None
+    by_id = {p["id"]: p for p in active_players}
+
+    # 1. Map disaster: way further away than everybody else
+    if itype in ("city", "province", "beijing_district", "beijing_site"):
+        dist_rows = [
+            (float(guesses_map[p["id"]]["distance_km"]), p)
+            for p in active_players
+            if p["id"] in guesses_map and "distance_km" in guesses_map[p["id"]]
+        ]
+        if len(dist_rows) >= 2:
+            dist_rows.sort(key=lambda x: -x[0])
+            worst_d, worst_p = dist_rows[0]
+            second_d, _ = dist_rows[1]
+            min_abs = 20.0 if itype in ("beijing_district", "beijing_site") else 350.0
+            if worst_d >= min_abs and second_d > 0 and (worst_d / second_d) >= 2.2:
+                mult = round(worst_d / second_d, 1)
+                m_str = f"{int(mult)}" if mult == int(mult) else f"{mult:.1f}"
+                roast = {
+                    "id": f"roast_{r_idx}_{uuid.uuid4().hex[:6]}",
+                    "player_id": worst_p["id"],
+                    "emoji": "🧭",
+                    "tag": f"{m_str}× further",
+                    "text": random.choice([
+                        f"{worst_p['name']} was {m_str}× further away than anybody else ({round(worst_d)} km off).",
+                        f"Different map? {worst_p['name']} landed {m_str}× further off than everyone else.",
+                        f"Someone check {worst_p['name']}'s compass — {m_str}× further away than the room.",
+                    ]),
+                }
+            elif worst_d >= min_abs and second_d == 0:
+                roast = {
+                    "id": f"roast_{r_idx}_{uuid.uuid4().hex[:6]}",
+                    "player_id": worst_p["id"],
+                    "emoji": "📍",
+                    "tag": f"{round(worst_d)} km off",
+                    "text": f"Everyone else landed inside — {worst_p['name']} was {round(worst_d)} km away.",
+                }
+        elif len(dist_rows) == 1:
+            worst_d, worst_p = dist_rows[0]
+            solo_min = 35.0 if itype in ("beijing_district", "beijing_site") else 1200.0
+            if worst_d >= solo_min:
+                roast = {
+                    "id": f"roast_{r_idx}_{uuid.uuid4().hex[:6]}",
+                    "player_id": worst_p["id"],
+                    "emoji": "🧭",
+                    "tag": f"{round(worst_d)} km off",
+                    "text": random.choice([
+                        f"Different map? {worst_p['name']} landed {round(worst_d)} km off the mark.",
+                        f"Someone check {worst_p['name']}'s compass — {round(worst_d)} km away!",
+                    ]),
+                }
+
+    # 2. Cold streak (3+ wrong/low rounds in a row)
+    if roast is None:
+        cold = [p for p in active_players if int(p.get("wrong_streak", 0)) >= 3]
+        if cold:
+            cold.sort(key=lambda p: -int(p.get("wrong_streak", 0)))
+            target = cold[0]
+            st = int(target["wrong_streak"])
+            roast = {
+                "id": f"roast_{r_idx}_{uuid.uuid4().hex[:6]}",
+                "player_id": target["id"],
+                "emoji": "🥶",
+                "tag": f"🥶 ×{st}",
+                "text": random.choice([
+                    f"{target['name']} is on a {st}-round cold streak. Someone send help.",
+                    f"{st} misses in a row for {target['name']}. Statistical anomaly.",
+                    f"Is {target['name']} playing with their eyes closed? {st} misses straight.",
+                ]),
+            }
+
+    # 3. Lone miss (only 1 player got it wrong while everyone else nailed it)
+    if roast is None and itype in ("trivia", "vocab", "beijing_subway", "province", "beijing_district"):
+        wrong_players = [p for p in active_players if _is_wrong(guesses_map.get(p["id"]))]
+        if len(wrong_players) == 1 and len(active_players) >= 2 and random.random() < 0.78:
+            target = wrong_players[0]
+            roast = {
+                "id": f"roast_{r_idx}_{uuid.uuid4().hex[:6]}",
+                "player_id": target["id"],
+                "emoji": "👀",
+                "tag": "lone miss",
+                "text": random.choice([
+                    f"Literally everyone got that right except {target['name']}.",
+                    f"{target['name']} was the only person in the room who missed that.",
+                    f"Unanimous… except for {target['name']}.",
+                ]),
+            }
+
+    # 4. Estimating way further off than everyone else
+    if roast is None and itype == "estimating":
+        est_rows = [
+            (float(guesses_map[p["id"]].get("diff", 0)), int(guesses_map[p["id"]].get("points", 0)), p)
+            for p in active_players
+            if p["id"] in guesses_map and "estimate_value" in guesses_map[p["id"]]
+        ]
+        if len(est_rows) >= 2:
+            est_rows.sort(key=lambda x: -x[0])
+            w_diff, w_pts, w_p = est_rows[0]
+            s_diff, _, _ = est_rows[1]
+            if w_pts < 1400 and s_diff > 0 and (w_diff / s_diff) >= 2.8:
+                mult = round(w_diff / s_diff, 1)
+                m_str = f"{int(mult)}" if mult == int(mult) else f"{mult:.1f}"
+                roast = {
+                    "id": f"roast_{r_idx}_{uuid.uuid4().hex[:6]}",
+                    "player_id": w_p["id"],
+                    "emoji": "📏",
+                    "tag": f"{m_str}× off",
+                    "text": f"{w_p['name']}'s estimate was {m_str}× further off than anybody else.",
+                }
+
+    # 5. Higher or Lower instant Q1 wipeout while someone else crushed it
+    if roast is None and itype == "higher_lower":
+        wiped = [
+            p for p in active_players
+            if p["id"] in guesses_map and int(guesses_map[p["id"]].get("hl_streak", 0)) == 0
+        ]
+        crushed = [
+            p for p in active_players
+            if p["id"] in guesses_map and int(guesses_map[p["id"]].get("hl_streak", 0)) >= 3
+        ]
+        if len(wiped) == 1 and (crushed or len(active_players) == 1) and random.random() < 0.78:
+            target = wiped[0]
+            roast = {
+                "id": f"roast_{r_idx}_{uuid.uuid4().hex[:6]}",
+                "player_id": target["id"],
+                "emoji": "💀",
+                "tag": "out on Q1",
+                "text": f"{target['name']} didn't even survive Question 1 of Higher or Lower.",
+            }
+
+    if roast is not None:
+        sess["last_roast_round"] = r_idx
+        sess.setdefault("roast_events", {})[r_idx] = roast
+
+
 def _enter_reveal_phase(sess: Dict[str, Any]) -> None:
-    """Transition current round to reveal, update missed streaks, and evaluate secret comeback glitch once."""
+    """Transition current round to reveal, update streaks/roasts, and evaluate secret comeback glitch once."""
     if sess["phase"] == "reveal":
         return
     sess["phase"] = "reveal"
@@ -924,6 +1093,17 @@ def _enter_reveal_phase(sess: Dict[str, Any]) -> None:
         else:
             p["missed_streak"] = int(p.get("missed_streak", 0)) + 1
 
+    # Evaluate secret comeback glitch first, then rare performance roasts (never both on same round)
+    _evaluate_comeback_glitch(sess, r_idx, active_players, guesses_map)
+    _evaluate_performance_roast(sess, r_idx, active_players, guesses_map)
+
+
+def _evaluate_comeback_glitch(
+    sess: Dict[str, Any],
+    r_idx: int,
+    active_players: List[Dict[str, Any]],
+    guesses_map: Dict[str, Dict[str, Any]],
+) -> None:
     total_rounds = len(sess["rounds"])
     rounds_remaining = total_rounds - r_idx  # inclusive of current round
     if rounds_remaining > 5 or len(active_players) < 2:
@@ -1361,7 +1541,7 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                     "guesses": player_guesses,
                 }
 
-    # Attach secret comeback glitch payload to round_results if triggered on this round
+    # Attach secret comeback glitch & rare performance roast to round_results if triggered
     if round_results is not None:
         ge = (sess.get("glitch_events") or {}).get(round_idx)
         if ge:
@@ -1369,6 +1549,12 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
             for g in round_results.get("guesses") or []:
                 if g.get("player_id") == ge["player_id"]:
                     g["glitch_5x"] = True
+        roast = (sess.get("roast_events") or {}).get(round_idx)
+        if roast:
+            round_results["roast"] = roast
+            for g in round_results.get("guesses") or []:
+                if g.get("player_id") == roast["player_id"]:
+                    g["roast_tag"] = roast.get("tag", "")
 
     my_guess = None
     if viewer_id and phase == "playing" and 0 <= round_idx < total_rounds:
@@ -1721,9 +1907,12 @@ def start_game_session(code: str, player_id: str) -> Dict[str, Any]:
     sess["guesses"] = {}
     sess["glitch_checked_rounds"] = set()
     sess["glitch_events"] = {}
+    sess["roast_events"] = {}
+    sess["last_roast_round"] = -999
     for p in sess["players"]:
         p["score"] = 0
         p["missed_streak"] = 0
+        p["wrong_streak"] = 0
     _start_round_timer(sess)
     sess["updated_at"] = time.time()
     return _serialize_session(sess, viewer_id=player_id)
@@ -1971,9 +2160,12 @@ def restart_game_session(
     sess["guesses"] = {}
     sess["glitch_checked_rounds"] = set()
     sess["glitch_events"] = {}
+    sess["roast_events"] = {}
+    sess["last_roast_round"] = -999
     for p in sess["players"]:
         p["score"] = 0
         p["missed_streak"] = 0
+        p["wrong_streak"] = 0
     _start_round_timer(sess)
     sess["updated_at"] = time.time()
     return _serialize_session(sess, viewer_id=player_id)

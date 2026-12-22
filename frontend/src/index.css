@@ -7906,3 +7906,434 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
   color: var(--accent);
 }
+
+
+/* ==========================================================================
+   Phone & iPad / Tablet Optimization (Strictly Responsive & Touch-Only)
+   Desktop PC (>1080px with mouse pointer) remains 100% unchanged.
+   ========================================================================== */
+
+/* Touch devices (iPhone, iPad, Android tablets & phones):
+   Apple HIG 44px touch targets, native tap feel, smooth map pinch/pan,
+   and 16px input font-size to prevent iOS Safari auto-zoom on focus. */
+@media (hover: none) and (pointer: coarse) {
+  .geo-map-svg {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .geo-zoom-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  .geo-hl-btn {
+    height: 52px;
+    font-size: 1rem;
+  }
+
+  .geo-est-nudge {
+    width: 44px;
+    height: 44px;
+    font-size: 1.25rem;
+  }
+
+  .geo-est-slider {
+    height: 10px;
+  }
+
+  .geo-est-slider::-webkit-slider-thumb {
+    width: 30px;
+    height: 30px;
+  }
+
+  .geo-est-slider::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+  }
+
+  .geo-trivia-opt {
+    min-height: 52px;
+  }
+
+  .geo-emote-btn {
+    min-height: 44px;
+  }
+
+  .geo-kick-btn {
+    min-height: 38px;
+    padding: 0.42rem 0.9rem;
+  }
+
+  .geo-lb-kick-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Prevent iOS Safari zoom-in when focusing inputs */
+  .field-input-sm,
+  .geo-code-input,
+  .geo-timer-custom-input,
+  .geo-vocab-input,
+  .geo-chat-input {
+    font-size: 16px;
+  }
+
+  .geo-hl-btn,
+  .geo-trivia-opt,
+  .geo-zoom-btn,
+  .geo-browse-btn,
+  .geo-est-nudge,
+  .geo-emote-btn,
+  .geo-kick-btn {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* iPad / Tablet (Portrait & Landscape <= 1080px):
+   Give the map/question stage full width, and place leaderboard + social
+   side-by-side in a balanced 2-column row underneath. */
+@media (max-width: 1080px) {
+  .geo-stage-grid {
+    grid-template-columns: 1fr;
+    gap: 0.95rem;
+  }
+
+  .geo-side-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    align-items: start;
+  }
+
+  .geo-play-shell {
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Phone & Narrow Tablet (<= 768px) */
+@media (max-width: 768px) {
+  .geo-workspace,
+  .geo-play-shell {
+    padding-left: 0.55rem;
+    padding-right: 0.55rem;
+    padding-bottom: max(1.4rem, env(safe-area-inset-bottom));
+  }
+
+  .geo-side-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .geo-hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+    padding: 0.7rem 0.8rem;
+  }
+
+  .geo-hud-left {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .geo-hud-right {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .geo-target-zh {
+    font-size: clamp(1.05rem, 4.5vw, 1.35rem);
+  }
+
+  .geo-target-sub {
+    font-size: 0.78rem;
+  }
+
+  .geo-map-viewport {
+    min-height: 290px;
+  }
+
+  .geo-zoom-controls {
+    top: 8px;
+    right: 8px;
+    gap: 0.3rem;
+  }
+
+  .geo-map-bar {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .geo-action-row,
+  .geo-waiting-row,
+  .geo-reveal-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .geo-action-row .deck-save-btn,
+  .geo-reveal-bar .deck-save-btn,
+  .geo-waiting-row .practice-tool-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  /* Higher or Lower compact mobile layout so both cards fit on 1 screen */
+  .geo-hl-timer-wrap {
+    padding: 0.6rem 0.85rem 0;
+  }
+
+  .geo-hl-header {
+    padding: 0.65rem 0.85rem 0.25rem;
+    gap: 0.45rem;
+  }
+
+  .geo-hl-step-toast {
+    margin: 0.3rem 0.85rem 0;
+    font-size: 0.78rem;
+  }
+
+  .geo-hl-arena {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding: 0.6rem 0.85rem 0.85rem;
+  }
+
+  .geo-hl-side {
+    padding: 0.95rem 0.9rem;
+    gap: 0.25rem;
+    border-radius: 15px;
+  }
+
+  .geo-hl-name {
+    font-size: 1.12rem;
+  }
+
+  .geo-hl-value {
+    margin-top: 0.25rem;
+    font-size: 1.85rem;
+  }
+
+  .geo-hl-vs {
+    justify-self: center;
+    width: 32px;
+    height: 32px;
+    font-size: 0.7rem;
+    margin: -0.25rem 0;
+    z-index: 2;
+  }
+
+  .geo-hl-actions {
+    margin-top: 0.45rem;
+    max-width: 100%;
+    gap: 0.45rem;
+  }
+
+  .geo-hl-chain-reveal {
+    padding: 0.75rem 0.85rem 0.9rem;
+  }
+
+  .geo-hl-chain-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Estimating slider compact mobile layout */
+  .geo-est-control-box {
+    padding: 1rem 0.85rem;
+    gap: 0.85rem;
+  }
+
+  .geo-est-readout {
+    font-size: clamp(1.65rem, 7vw, 2.2rem);
+  }
+
+  .geo-est-guess-row {
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+  }
+
+  /* Lobby, Invite, Browse Modal & Kick Banner */
+  .geo-lobby-card,
+  .geo-panel-card,
+  .geo-finish-card {
+    padding: 1rem 0.95rem;
+    border-radius: 16px;
+  }
+
+  .geo-lobby-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .geo-invite-box {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .geo-invite-box .deck-save-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .geo-browse-modal {
+    max-height: 86dvh;
+    padding: 1rem;
+    border-radius: 18px;
+  }
+
+  .geo-room-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .geo-room-item .deck-save-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+
+  .geo-kick-banner {
+    padding: 0.65rem 0.8rem;
+    font-size: 0.82rem;
+  }
+
+  .geo-emote-stage {
+    top: max(58px, env(safe-area-inset-top));
+    width: min(94vw, 360px);
+  }
+
+  .geo-quake-card {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .geo-standing-row {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .geo-standing-row-top {
+    gap: 0.5rem;
+  }
+
+  .geo-standing-score strong {
+    font-size: 1rem;
+  }
+}
+
+/* Small Phones (<= 430px) */
+@media (max-width: 430px) {
+  .geo-hl-steps-bar {
+    gap: 0.25rem;
+  }
+
+  .geo-hl-step-dot {
+    width: 20px;
+    height: 20px;
+    font-size: 0.66rem;
+  }
+
+  .geo-finish-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .geo-finish-actions .practice-hero-btn,
+  .geo-finish-actions .practice-tool-btn {
+    max-width: 100% !important;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+
+/* ---------------------------------------------------------------------------
+   Expandable Emote "More" Header & Subtle Performance Roast Toast
+   --------------------------------------------------------------------------- */
+
+.geo-emote-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.geo-emote-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-size: 0.72rem;
+  font-weight: 640;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.geo-emote-more-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink-primary);
+}
+
+.geo-roast-stage {
+  position: fixed;
+  top: max(68px, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  z-index: 9400;
+  display: flex;
+  justify-content: center;
+  padding: 0 0.75rem;
+  pointer-events: none;
+}
+
+.geo-roast-toast {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: min(92vw, 480px);
+  padding: 0.68rem 1.05rem;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-elevated) 94%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid color-mix(in srgb, #ff9f0a 48%, var(--hairline));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.26);
+  cursor: pointer;
+}
+
+.geo-roast-emoji {
+  font-size: 1.35rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.geo-roast-text {
+  font-size: 0.88rem;
+  font-weight: 620;
+  line-height: 1.35;
+  color: var(--ink-primary);
+}
+
+.geo-rr-roast-pill {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.06rem 0.38rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.66rem;
+  font-weight: 700;
+  background: color-mix(in srgb, #ff9f0a 16%, transparent);
+  color: #d97706;
+  vertical-align: middle;
+}

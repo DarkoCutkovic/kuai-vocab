@@ -12,61 +12,147 @@ export interface TauntEmote {
 }
 
 export const TAUNT_EMOTES: readonly TauntEmote[] = [
+  // Quick-bar top 4
   {
     id: "heheheha",
     emoji: "👑",
     label: "Heheheha",
-    caption: "HE HE HE HA!",
+    caption: "HE HE HE HA! 👑",
     accent: "#f59e0b",
-  },
-  {
-    id: "crying",
-    emoji: "😭",
-    label: "Waaah",
-    caption: "Waaah~ 😭",
-    accent: "#38bdf8",
   },
   {
     id: "clown",
     emoji: "🤡",
     label: "Clown",
-    caption: "Honk honk! 🤡",
+    caption: "Honk honk! Absolute circus 🤡",
     accent: "#ff453a",
+  },
+  {
+    id: "goodjob",
+    emoji: "😘",
+    label: "Good Job",
+    caption: "Good job! 😘",
+    accent: "#ec4899",
+  },
+  {
+    id: "crying",
+    emoji: "😭",
+    label: "Cry More",
+    caption: "Cry about it 😭",
+    accent: "#38bdf8",
+  },
+  // Expanded provocative drawer ("More")
+  {
+    id: "gpsbroken",
+    emoji: "🧭",
+    label: "GPS Broken",
+    caption: "Is your GPS broken?! 🧭",
+    accent: "#f97316",
+  },
+  {
+    id: "blindfold",
+    emoji: "🙈",
+    label: "Blindfolded",
+    caption: "Playing blindfolded? 🙈",
+    accent: "#eab308",
+  },
+  {
+    id: "wrongplanet",
+    emoji: "🪐",
+    label: "Wrong Planet",
+    caption: "Bro picked the wrong planet 🪐",
+    accent: "#8b5cf6",
+  },
+  {
+    id: "holdthisl",
+    emoji: "💀",
+    label: "Hold This L",
+    caption: "Here, hold this massive L 💀",
+    accent: "#ef4444",
+  },
+  {
+    id: "npc",
+    emoji: "🤖",
+    label: "NPC Move",
+    caption: "Certified NPC behavior 🤖",
+    accent: "#06b6d4",
+  },
+  {
+    id: "rentfree",
+    emoji: "🏠",
+    label: "Rent Free",
+    caption: "Living in your head rent free 🏠",
+    accent: "#10b981",
+  },
+  {
+    id: "tutorial",
+    emoji: "🎓",
+    label: "Tutorial?",
+    caption: "Did you skip the tutorial? 🎓",
+    accent: "#3b82f6",
+  },
+  {
+    id: "choked",
+    emoji: "🫠",
+    label: "Choked",
+    caption: "Generational choke job 🫠",
+    accent: "#f43f5e",
+  },
+  {
+    id: "freeelo",
+    emoji: "🎁",
+    label: "Free Points",
+    caption: "Thanks for the free points 🎁",
+    accent: "#22c55e",
+  },
+  {
+    id: "uninstall",
+    emoji: "🗑️",
+    label: "Close Tab",
+    caption: "Might be time to close the tab 🗑️",
+    accent: "#64748b",
+  },
+  {
+    id: "carry",
+    emoji: "🎒",
+    label: "Backpack",
+    caption: "My back hurts carrying this room 🎒",
+    accent: "#d946ef",
+  },
+  {
+    id: "sideeye",
+    emoji: "😒",
+    label: "Side Eye",
+    caption: "Criminal offensive side eye 😒",
+    accent: "#a855f7",
   },
   {
     id: "soclose",
     emoji: "🤏",
     label: "So Close",
-    caption: "Sooo close… NOT!",
+    caption: "Sooo close… NOT! 🤏",
     accent: "#a855f7",
   },
   {
     id: "bigbrain",
     emoji: "🧠",
     label: "200 IQ",
-    caption: "200 IQ play 🧠",
+    caption: "200 IQ diff 🧠",
     accent: "#30d158",
   },
   {
     id: "tooeasy",
-    emoji: "😴",
+    emoji: "🥱",
     label: "Too Easy",
-    caption: "Yawn… too easy",
+    caption: "Yawn… wake me up when it's hard 🥱",
     accent: "#64748b",
   },
   {
     id: "cooked",
     emoji: "🔥",
     label: "Cooked",
-    caption: "You're COOKED 🔥",
+    caption: "You are beyond COOKED 🔥",
     accent: "#fb923c",
-  },
-  {
-    id: "skillissue",
-    emoji: "🍜",
-    label: "菜就多练",
-    caption: "菜就多练 (Skill issue!)",
-    accent: "#ec4899",
   },
 ];
 
@@ -172,14 +258,50 @@ export function playEmoteSound(emoteId: string): void {
       tone(ctx, "sawtooth", 554, 540, 0.28, 0.32, 0.15);
       break;
 
-    case "skillissue":
+    case "gpsbroken":
+    case "wrongplanet":
+      // Sci-fi radar blip + downward crash
+      tone(ctx, "sine", 880, 1200, 0.0, 0.12, 0.16);
+      tone(ctx, "sawtooth", 640, 150, 0.14, 0.38, 0.2);
+      break;
+
+    case "blindfold":
+    case "sideeye":
+      // Suspicious dramatic low-high eyebrow raise
+      tone(ctx, "triangle", 196, 185, 0.0, 0.18, 0.22);
+      tone(ctx, "sawtooth", 147, 110, 0.2, 0.42, 0.22);
+      break;
+
+    case "holdthisl":
+    case "choked":
+    case "uninstall":
+      // Harsh buzzer + sad drop
+      tone(ctx, "sawtooth", 180, 165, 0.0, 0.22, 0.22);
+      tone(ctx, "square", 150, 95, 0.24, 0.42, 0.18);
+      break;
+
+    case "npc":
+    case "tutorial":
+      // Robotic dial-up boop-beep-boop
+      tone(ctx, "square", 520, 520, 0.0, 0.07, 0.13);
+      tone(ctx, "square", 390, 390, 0.09, 0.07, 0.13);
+      tone(ctx, "square", 260, 220, 0.18, 0.22, 0.15);
+      break;
+
+    case "rentfree":
+    case "freeelo":
+    case "carry":
+      // Smug cash-register / coin ding-ding!
+      tone(ctx, "sine", 987, 987, 0.0, 0.09, 0.18);
+      tone(ctx, "sine", 1318, 1318, 0.1, 0.28, 0.2);
+      break;
+
+    case "goodjob":
     default:
-      // Cheeky arcade "nanny-nanny-boo-boo" taunt
-      tone(ctx, "square", 523, 523, 0.0, 0.09, 0.12);
-      tone(ctx, "square", 440, 440, 0.11, 0.09, 0.12);
-      tone(ctx, "square", 587, 587, 0.22, 0.09, 0.13);
-      tone(ctx, "square", 523, 523, 0.33, 0.12, 0.13);
-      tone(ctx, "square", 659, 659, 0.48, 0.2, 0.15);
+      // Cheeky kiss pop + warm chime
+      tone(ctx, "sine", 420, 960, 0.0, 0.08, 0.2);
+      tone(ctx, "triangle", 784, 784, 0.12, 0.14, 0.18);
+      tone(ctx, "triangle", 1046.5, 1046.5, 0.24, 0.26, 0.2);
       break;
   }
 }
@@ -232,4 +354,14 @@ export function playWinnerRevealChime(): void {
   tone(ctx, "triangle", 659.25, 659.25, 0.08, 0.18, 0.16);
   tone(ctx, "triangle", 783.99, 783.99, 0.16, 0.24, 0.18);
   tone(ctx, "sine", 1046.5, 1046.5, 0.24, 0.45, 0.2);
+}
+
+/**
+ * Subtle dry comedic sting when a rare performance roast callout appears.
+ */
+export function playRoastSting(): void {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  tone(ctx, "triangle", 220, 196, 0.0, 0.14, 0.14);
+  tone(ctx, "triangle", 165, 130, 0.16, 0.34, 0.16);
 }

@@ -47,7 +47,11 @@ import type { AiSettings } from "../types";
 import beijingMapRaw from "../data/beijingMap.json";
 import beijingSubwayRaw from "../data/beijingSubway.json";
 import chinaMapRaw from "../data/chinaMap.json";
-import { playGlitchPartyFanfare, playWinnerRevealChime } from "../gameAudio";
+import {
+  playGlitchPartyFanfare,
+  playRoastSting,
+  playWinnerRevealChime,
+} from "../gameAudio";
 import { useGameRoomRealtime } from "../useGameRoomRealtime";
 import {
   GameEmoteStage,
@@ -359,6 +363,10 @@ export function ChinaGeoGameWorkspace({
   // Interactive SVG map zoom & pan state
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const touchPointersRef = useRef<Map<number, { x: number; y: number }>>(
+    new Map()
+  );
+  const pinchRef = useRef<{ startDist: number; startZoom: number } | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startClientX: number;
@@ -370,6 +378,12 @@ export function ChinaGeoGameWorkspace({
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const lastRoundRef = useRef<number>(0);
+  const [roastToast, setRoastToast] = useState<{
+    id: string;
+    emoji: string;
+    text: string;
+  } | null>(null);
+  const seenRoastIdRef = useRef<string | null>(null);
 
   const chinaPaths = useMemo(
     () =>
@@ -492,6 +506,22 @@ export function ChinaGeoGameWorkspace({
     }, 4800);
     return () => window.clearTimeout(timer);
   }, [gameState?.phase, gameState?.current_round, gameState?.code, gameState?.round_results?.glitch_event, soundMuted]);
+
+  // Trigger brief, subtle performance roast toast for ALL players when present
+  useEffect(() => {
+    const roast = gameState?.round_results?.roast;
+    if (gameState?.phase !== "reveal" || !roast || !roast.id) return;
+    if (seenRoastIdRef.current === roast.id) return;
+    seenRoastIdRef.current = roast.id;
+    setRoastToast({ id: roast.id, emoji: roast.emoji, text: roast.text });
+    if (!soundMuted) {
+      playRoastSting();
+    }
+    const timer = window.setTimeout(() => {
+      setRoastToast((cur) => (cur?.id === roast.id ? null : cur));
+    }, 5800);
+    return () => window.clearTimeout(timer);
+  }, [gameState?.phase, gameState?.round_results?.roast, soundMuted]);
 
   // Report active match session to App shell
   useEffect(() => {
@@ -712,12 +742,28 @@ export function ChinaGeoGameWorkspace({
     setPan({ x: 0, y: 0 });
   };
 
-  // Pointer drag-to-pan (when zoomed) + click-to-drop-pin (with 7px hysteresis)
+  // Pointer drag-to-pan (when zoomed) + two-finger pinch-to-zoom (touch) + click-to-drop-pin
   const handleMapPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (e.button !== 0) return;
+
+    if (e.pointerType === "touch") {
+      touchPointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touchPointersRef.current.size === 2) {
+        const pts = Array.from(touchPointersRef.current.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        pinchRef.current = { startDist: Math.max(10, dist), startZoom: zoom };
+        dragRef.current = null; // Cancel single-finger tap/drag during pinch
+        return;
+      }
+    }
+
     // Only capture pointer when zoomed in for panning so child SVG elements (like subway lines) still receive clicks!
     if (zoom > 1) {
-      e.currentTarget.setPointerCapture(e.pointerId);
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore if pointer already released
+      }
     }
     dragRef.current = {
       pointerId: e.pointerId,
@@ -730,11 +776,28 @@ export function ChinaGeoGameWorkspace({
   };
 
   const handleMapPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === "touch" && touchPointersRef.current.has(e.pointerId)) {
+      touchPointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (touchPointersRef.current.size === 2 && pinchRef.current) {
+        const pts = Array.from(touchPointersRef.current.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const ratio = dist / pinchRef.current.startDist;
+        const nextZoom = Math.max(
+          1,
+          Math.min(8, Number((pinchRef.current.startZoom * ratio).toFixed(2)))
+        );
+        setZoom(nextZoom);
+        if (nextZoom <= 1) setPan({ x: 0, y: 0 });
+        return;
+      }
+    }
+
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== e.pointerId) return;
     const dx = e.clientX - drag.startClientX;
     const dy = e.clientY - drag.startClientY;
-    if (!drag.moved && Math.hypot(dx, dy) > 7) {
+    const threshold = e.pointerType === "touch" ? 12 : 7;
+    if (!drag.moved && Math.hypot(dx, dy) > threshold) {
       drag.moved = true;
     }
     if (drag.moved && zoom > 1 && svgRef.current) {
@@ -750,13 +813,24 @@ export function ChinaGeoGameWorkspace({
     }
   };
 
+  const releaseTouchPointer = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.pointerType === "touch") {
+      touchPointersRef.current.delete(e.pointerId);
+      if (touchPointersRef.current.size < 2) {
+        pinchRef.current = null;
+      }
+    }
+  };
+
   const handleMapPointerUp = (
     e: React.PointerEvent<SVGSVGElement>,
     scope: MapScope
   ) => {
+    const wasPinching = pinchRef.current !== null;
+    releaseTouchPointer(e);
     const drag = dragRef.current;
     dragRef.current = null;
-    if (drag?.moved) return; // Was a pan drag, not a pin tap
+    if (wasPinching || drag?.moved) return; // Was a pinch or pan drag, not a pin tap
 
     if (!gameState || gameState.phase !== "playing" || gameState.my_guess) return;
     const svg = svgRef.current;
@@ -1407,6 +1481,28 @@ export function ChinaGeoGameWorkspace({
     return (
       <div className="geo-workspace">
         <GameEmoteStage emotes={realtime.activeEmotes} myPlayerId={playerId} />
+
+      {/* Subtle Rare Performance Roast Toast (visible briefly to ALL players) */}
+      <div className="geo-roast-stage">
+        <AnimatePresence>
+          {roastToast && (
+            <motion.div
+              key={roastToast.id}
+              className="geo-roast-toast"
+              initial={{ opacity: 0, y: -18, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 360, damping: 26 }}
+              onClick={() => setRoastToast(null)}
+              role="status"
+              aria-live="polite"
+            >
+              <span className="geo-roast-emoji">{roastToast.emoji}</span>
+              <span className="geo-roast-text">{roastToast.text}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
         <FinishedLeaderboardCard
           standings={standings}
           maxPossibleScore={max_possible_score}
@@ -1463,6 +1559,28 @@ export function ChinaGeoGameWorkspace({
       className={`geo-play-shell${realtime.activeEarthquake ? " geo-quake-shake" : ""}`}
     >
       <GameEmoteStage emotes={realtime.activeEmotes} myPlayerId={playerId} />
+
+      {/* Subtle Rare Performance Roast Toast (visible briefly to ALL players) */}
+      <div className="geo-roast-stage">
+        <AnimatePresence>
+          {roastToast && (
+            <motion.div
+              key={roastToast.id}
+              className="geo-roast-toast"
+              initial={{ opacity: 0, y: -18, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 360, damping: 26 }}
+              onClick={() => setRoastToast(null)}
+              role="status"
+              aria-live="polite"
+            >
+              <span className="geo-roast-emoji">{roastToast.emoji}</span>
+              <span className="geo-roast-text">{roastToast.text}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
       {/* Dramatic Earthquake Overlay for ALL players */}
       <AnimatePresence>
@@ -1795,7 +1913,12 @@ export function ChinaGeoGameWorkspace({
                 className={`geo-map-svg${zoom > 1 ? " zoomed" : ""}`}
                 onPointerDown={handleMapPointerDown}
                 onPointerMove={handleMapPointerMove}
-                onPointerUp={() => {
+                onPointerUp={(e) => {
+                  releaseTouchPointer(e);
+                  dragRef.current = null;
+                }}
+                onPointerCancel={(e) => {
+                  releaseTouchPointer(e);
                   dragRef.current = null;
                 }}
                 role="img"
@@ -2440,6 +2563,10 @@ export function ChinaGeoGameWorkspace({
                 onPointerDown={handleMapPointerDown}
                 onPointerMove={handleMapPointerMove}
                 onPointerUp={(e) => handleMapPointerUp(e, activeScope)}
+                onPointerCancel={(e) => {
+                  releaseTouchPointer(e);
+                  dragRef.current = null;
+                }}
                 role="img"
                 aria-label={isBeijingMap ? "Interactive map of Beijing" : "Interactive map of China"}
               >
@@ -2740,7 +2867,12 @@ export function ChinaGeoGameWorkspace({
                         className="geo-player-dot"
                         style={{ background: g.color }}
                       />
-                      <span className="geo-rr-name">{g.name}</span>
+                      <span className="geo-rr-name">
+                        {g.name}
+                        {g.roast_tag && (
+                          <span className="geo-rr-roast-pill">{g.roast_tag}</span>
+                        )}
+                      </span>
                       <span className="geo-rr-dist">
                         {reveal.type === "trivia"
                           ? g.is_correct

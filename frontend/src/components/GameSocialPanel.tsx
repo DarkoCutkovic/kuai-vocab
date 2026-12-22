@@ -1,4 +1,6 @@
 import {
+  ChevronDown,
+  ChevronUp,
   Headphones,
   Lock,
   MessageSquare,
@@ -151,6 +153,7 @@ export function GameSocialPanel({
   const [selectedTargets, setSelectedTargets] = useState<string[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [cooldown, setCooldown] = useState(false);
+  const [emotesExpanded, setEmotesExpanded] = useState(false);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   const otherPlayers = players.filter((p) => p.id !== myPlayerId);
@@ -219,26 +222,46 @@ export function GameSocialPanel({
         </div>
       </div>
 
-      {/* Emote Pad */}
+      {/* Emote Pad (4 quick emotes + expandable "More" drawer) */}
       <div className="geo-side-section">
-        <div className="discover-section-label">
-          <Smile size={13} />
-          <span>Emotes</span>
+        <div className="geo-emote-head-row">
+          <div className="discover-section-label">
+            <Smile size={13} />
+            <span>Emotes</span>
+          </div>
+          <button
+            type="button"
+            className="geo-emote-more-btn pressable"
+            onClick={() => setEmotesExpanded((v) => !v)}
+          >
+            <span>
+              {emotesExpanded
+                ? "Less"
+                : `More (+${TAUNT_EMOTES.length - 4})`}
+            </span>
+            {emotesExpanded ? (
+              <ChevronUp size={13} />
+            ) : (
+              <ChevronDown size={13} />
+            )}
+          </button>
         </div>
         <div className="geo-emote-grid">
-          {TAUNT_EMOTES.map((em) => (
-            <button
-              key={em.id}
-              type="button"
-              className="geo-emote-btn pressable"
-              onClick={() => handleEmoteClick(em.id)}
-              disabled={cooldown}
-              title={em.caption}
-            >
-              <span className="geo-emote-btn-emoji">{em.emoji}</span>
-              <span className="geo-emote-btn-label">{em.label}</span>
-            </button>
-          ))}
+          {(emotesExpanded ? TAUNT_EMOTES : TAUNT_EMOTES.slice(0, 4)).map(
+            (em) => (
+              <button
+                key={em.id}
+                type="button"
+                className="geo-emote-btn pressable"
+                onClick={() => handleEmoteClick(em.id)}
+                disabled={cooldown}
+                title={em.caption}
+              >
+                <span className="geo-emote-btn-emoji">{em.emoji}</span>
+                <span className="geo-emote-btn-label">{em.label}</span>
+              </button>
+            )
+          )}
         </div>
       </div>
 

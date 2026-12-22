@@ -246,6 +246,7 @@ const CATEGORY_OPTIONS: Array<{
   { value: "politics", label: "Politics", emoji: "🏛️" },
   { value: "pop_culture", label: "Pop Culture", emoji: "🎬" },
   { value: "vocab", label: "Vocab (EN → 汉字)", emoji: "✍️" },
+  { value: "higher_lower", label: "Higher or Lower", emoji: "⚖️" },
 ];
 const CATEGORY_LABEL_MAP: Record<GeoGameCategory, string> = {
   provinces: "Provinces",
@@ -257,6 +258,7 @@ const CATEGORY_LABEL_MAP: Record<GeoGameCategory, string> = {
   politics: "Politics",
   pop_culture: "Pop Culture",
   vocab: "Vocab",
+  higher_lower: "Higher or Lower",
 };
 const CHOICE_LETTERS = ["A", "B", "C", "D"];
 
@@ -1223,10 +1225,11 @@ export function ChinaGeoGameWorkspace({
   const reveal = gameState.round_results;
   const isTrivia = prompt?.type === "trivia";
   const isVocab = prompt?.type === "vocab";
+  const isHigherLower = prompt?.type === "higher_lower";
   const isSubway = prompt?.type === "beijing_subway";
   const isBeijingMap =
     prompt?.type === "beijing_district" || prompt?.type === "beijing_site";
-  const isMapRound = !isTrivia && !isVocab && !isSubway;
+  const isMapRound = !isTrivia && !isVocab && !isSubway && !isHigherLower;
   const activeScope: MapScope = isBeijingMap ? "beijing" : "china";
   const activeRegionPaths = isBeijingMap ? beijingPaths : chinaPaths;
   const targetPt =
@@ -1375,6 +1378,8 @@ export function ChinaGeoGameWorkspace({
               ? prompt?.category || "Trivia"
               : isVocab
               ? "Vocab · EN → 汉字"
+              : isHigherLower
+              ? `${prompt?.emoji || "⚖️"} ${prompt?.category || "Higher or Lower"}`
               : isSubway
               ? "Beijing Subway"
               : prompt?.type === "beijing_district"
@@ -1401,9 +1406,13 @@ export function ChinaGeoGameWorkspace({
               <span className="geo-target-sub">{prompt.zh}</span>
             </div>
           )}
-          {(isTrivia || isVocab) && (
+          {(isTrivia || isVocab || isHigherLower) && (
             <span className="geo-target-sub" style={{ fontWeight: 620 }}>
-              {isVocab ? "Hit or Miss · 5,000 pts" : "Single Choice · 5,000 pts"}
+              {isVocab
+                ? "Hit or Miss · 5,000 pts"
+                : isHigherLower
+                ? "Higher or Lower · 5,000 pts"
+                : "Single Choice · 5,000 pts"}
             </span>
           )}
         </div>
@@ -1904,6 +1913,249 @@ export function ChinaGeoGameWorkspace({
               )}
             </div>
           </div>
+        ) : isHigherLower && prompt && prompt.left && prompt.right ? (
+          <div className="geo-trivia-card geo-hl-card">
+            <div className="geo-hl-header">
+              <span className="geo-trivia-cat">
+                <span>{prompt.emoji || "⚖️"}</span>
+                <span>{prompt.category || "Higher or Lower"}</span>
+              </span>
+              {prompt.metric && (
+                <span className="geo-hl-metric-pill">{prompt.metric}</span>
+              )}
+            </div>
+
+            <div className="geo-hl-arena">
+              {/* Left Reference Card */}
+              <div className="geo-hl-side is-left">
+                <span className="geo-hl-side-tag">Reference</span>
+                <h3 className="geo-hl-name">{prompt.left.name}</h3>
+                {prompt.left.zh && (
+                  <div className="geo-hl-zh">{prompt.left.zh}</div>
+                )}
+                <div className="geo-hl-value">{prompt.left.display}</div>
+              </div>
+
+              <div className="geo-hl-vs" aria-hidden="true">
+                VS
+              </div>
+
+              {/* Right Challenger Card */}
+              {(() => {
+                const lockedChoice = gameState.my_guess?.choice_index;
+                const isReveal = gameState.phase === "reveal" && reveal;
+                const hiLabel = prompt.higher_label || "Higher";
+                const loLabel = prompt.lower_label || "Lower";
+                const myReveal = isReveal
+                  ? reveal.guesses.find((g) => g.player_id === playerId)
+                  : null;
+                const correctIsHigher = isReveal && reveal.correct_index === 1;
+                const hiPickers = isReveal
+                  ? reveal.guesses.filter((g) => g.choice_index === 1)
+                  : [];
+                const loPickers = isReveal
+                  ? reveal.guesses.filter((g) => g.choice_index === 0)
+                  : [];
+
+                const lockHL = async (choice: 0 | 1) => {
+                  if (
+                    !sessionCode ||
+                    !playerId ||
+                    submittingGuess ||
+                    lockedChoice !== undefined
+                  )
+                    return;
+                  setSubmittingGuess(true);
+                  setError("");
+                  try {
+                    const st = await submitGeoGuessApi(sessionCode, playerId, {
+                      choiceIndex: choice,
+                    });
+                    setGameState(st);
+                  } catch (err) {
+                    setError(
+                      err instanceof Error ? err.message : "Could not submit choice."
+                    );
+                  } finally {
+                    setSubmittingGuess(false);
+                  }
+                };
+
+                return (
+                  <div
+                    className={`geo-hl-side is-right${
+                      isReveal
+                        ? myReveal?.is_correct
+                          ? " is-hit"
+                          : " is-miss"
+                        : ""
+                    }`}
+                  >
+                    <span className="geo-hl-side-tag">Challenger</span>
+                    <h3 className="geo-hl-name">{prompt.right.name}</h3>
+                    {prompt.right.zh && (
+                      <div className="geo-hl-zh">{prompt.right.zh}</div>
+                    )}
+
+                    {isReveal ? (
+                      <motion.div
+                        className="geo-hl-reveal-wrap"
+                        initial={{ scale: 0.72, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 22,
+                        }}
+                      >
+                        <div className="geo-hl-value is-revealed">
+                          {reveal.right_display}
+                        </div>
+                        <div
+                          className={`geo-hl-verdict-pill ${
+                            correctIsHigher ? "is-higher" : "is-lower"
+                          }`}
+                        >
+                          {correctIsHigher ? `▲ ${hiLabel}` : `▼ ${loLabel}`} than{" "}
+                          {prompt.left.name}
+                        </div>
+                        <div className="geo-hl-pickers-row">
+                          <div className="geo-hl-picker-group">
+                            <span>▲ {hiLabel}:</span>
+                            {hiPickers.length > 0 ? (
+                              hiPickers.map((p) => (
+                                <span
+                                  key={p.player_id}
+                                  className="geo-player-dot"
+                                  style={{ background: p.color }}
+                                  title={p.name}
+                                />
+                              ))
+                            ) : (
+                              <span className="geo-hl-none">—</span>
+                            )}
+                          </div>
+                          <div className="geo-hl-picker-group">
+                            <span>▼ {loLabel}:</span>
+                            {loPickers.length > 0 ? (
+                              loPickers.map((p) => (
+                                <span
+                                  key={p.player_id}
+                                  className="geo-player-dot"
+                                  style={{ background: p.color }}
+                                  title={p.name}
+                                />
+                              ))
+                            ) : (
+                              <span className="geo-hl-none">—</span>
+                            )}
+                          </div>
+                        </div>
+                      </motion.div>
+                    ) : (
+                      <div className="geo-hl-actions">
+                        <button
+                          type="button"
+                          className={`geo-hl-btn is-higher pressable${
+                            lockedChoice === 1 ? " is-picked" : ""
+                          }`}
+                          disabled={
+                            submittingGuess || lockedChoice !== undefined
+                          }
+                          onClick={() => void lockHL(1)}
+                        >
+                          <span>▲ {hiLabel}</span>
+                          {lockedChoice === 1 && <Check size={16} strokeWidth={2.6} />}
+                        </button>
+                        <button
+                          type="button"
+                          className={`geo-hl-btn is-lower pressable${
+                            lockedChoice === 0 ? " is-picked" : ""
+                          }`}
+                          disabled={
+                            submittingGuess || lockedChoice !== undefined
+                          }
+                          onClick={() => void lockHL(0)}
+                        >
+                          <span>▼ {loLabel}</span>
+                          {lockedChoice === 0 && <Check size={16} strokeWidth={2.6} />}
+                        </button>
+                        <div className="geo-hl-prompt-line">
+                          than {prompt.left.name}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+
+            <div className="geo-map-bar">
+              {gameState.phase === "playing" ? (
+                gameState.my_guess ? (
+                  <div className="geo-waiting-row">
+                    <div className="discover-loading-pill">
+                      <Loader2 size={14} className="spin" />
+                      <span>
+                        Choice locked! Waiting for other players (
+                        {gameState.players.filter((p) => p.has_guessed).length}/
+                        {gameState.players.length})
+                      </span>
+                    </div>
+                    {isHost && (
+                      <button
+                        type="button"
+                        className="practice-tool-btn pressable"
+                        onClick={() => void handleAdvance()}
+                        disabled={busy}
+                      >
+                        <Flag size={13} />
+                        <span>Reveal Now</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <span className="practice-shortcut-hint">
+                    Tap {prompt.higher_label || "Higher"} or{" "}
+                    {prompt.lower_label || "Lower"} to lock in immediately
+                  </span>
+                )
+              ) : reveal ? (
+                <div className="geo-reveal-bar">
+                  <div className="geo-reveal-fact">
+                    <strong>
+                      {prompt.right.name}: {reveal.right_display} (vs{" "}
+                      {reveal.left_display})
+                    </strong>
+                    {reveal.fact && <p>{reveal.fact}</p>}
+                  </div>
+                  {isHost ? (
+                    <button
+                      type="button"
+                      className="deck-save-btn pressable"
+                      onClick={() => void handleAdvance()}
+                      disabled={busy}
+                    >
+                      {busy ? (
+                        <Loader2 size={14} className="spin" />
+                      ) : (
+                        <Play size={14} />
+                      )}
+                      <span>
+                        {gameState.current_round >= gameState.total_rounds
+                          ? "Finish Game"
+                          : "Next Round"}
+                      </span>
+                    </button>
+                  ) : (
+                    <span className="practice-shortcut-hint">
+                      Waiting for host…
+                    </span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </div>
         ) : isTrivia && prompt ? (
           <div className="geo-trivia-card">
             <div className="geo-trivia-body">
@@ -2384,7 +2636,7 @@ export function ChinaGeoGameWorkspace({
                       />
                       <span className="geo-rr-name">{g.name}</span>
                       <span className="geo-rr-dist">
-                        {reveal.type === "trivia"
+                        {reveal.type === "trivia" || reveal.type === "higher_lower"
                           ? g.is_correct
                             ? "Correct"
                             : "Missed"

@@ -1,0 +1,303 @@
+{
+  "pools": [
+    {
+      "id": "city_pop",
+      "category": "City Population",
+      "emoji": "🏙️",
+      "metric": "Population (millions)",
+      "unit": "M",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "items": [
+        {"name": "Chongqing", "zh": "重庆", "value": 32.1, "display": "32.1M", "fact": "Chongqing municipality spans a massive area roughly the size of Austria."},
+        {"name": "Shanghai", "zh": "上海", "value": 24.9, "display": "24.9M", "fact": "Shanghai is China's financial hub and most populous urban core."},
+        {"name": "Beijing", "zh": "北京", "value": 21.8, "display": "21.8M", "fact": "Beijing's population is capped around 23 million under urban planning rules."},
+        {"name": "Chengdu", "zh": "成都", "value": 21.4, "display": "21.4M", "fact": "Chengdu has surged past 21 million residents, nearly tying Beijing."},
+        {"name": "Guangzhou", "zh": "广州", "value": 18.8, "display": "18.8M", "fact": "Guangzhou anchors the Pearl River Delta megaregion."},
+        {"name": "Shenzhen", "zh": "深圳", "value": 17.8, "display": "17.8M", "fact": "Shenzhen grew from a fishing town of ~300,000 in 1980 to nearly 18 million."},
+        {"name": "Wuhan", "zh": "武汉", "value": 13.7, "display": "13.7M", "fact": "Wuhan sits at the confluence of the Yangtze and Han rivers."},
+        {"name": "Tianjin", "zh": "天津", "value": 13.6, "display": "13.6M", "fact": "Tianjin is Beijing's coastal neighbor and one of China's four direct municipalities."},
+        {"name": "Xi'an", "zh": "西安", "value": 13.1, "display": "13.1M", "fact": "Ancient Chang'an is now a booming tech and aerospace hub of over 13 million."},
+        {"name": "Suzhou", "zh": "苏州", "value": 12.9, "display": "12.9M", "fact": "Famous for its classical gardens, Suzhou is also an industrial powerhouse."},
+        {"name": "Zhengzhou", "zh": "郑州", "value": 13.0, "display": "13.0M", "fact": "Zhengzhou is China's central rail crossroads and capital of Henan."},
+        {"name": "Hangzhou", "zh": "杭州", "value": 12.5, "display": "12.5M", "fact": "Home to West Lake and Alibaba, Hangzhou has grown rapidly over the past decade."},
+        {"name": "Changsha", "zh": "长沙", "value": 10.5, "display": "10.5M", "fact": "Hunan's capital is famous for spicy cuisine, nightlife, and TV studios."},
+        {"name": "Qingdao", "zh": "青岛", "value": 10.4, "display": "10.4M", "fact": "Known for Tsingtao Beer and coastal German-era architecture."},
+        {"name": "Harbin", "zh": "哈尔滨", "value": 9.8, "display": "9.8M", "fact": "Heilongjiang's capital hosts the world's largest Ice and Snow Festival."},
+        {"name": "Nanjing", "zh": "南京", "value": 9.5, "display": "9.5M", "fact": "Capital of six ancient dynasties and Jiangsu province."},
+        {"name": "Kunming", "zh": "昆明", "value": 8.7, "display": "8.7M", "fact": "Called the 'Spring City' for its mild year-round highland climate."},
+        {"name": "Hong Kong", "zh": "香港", "value": 7.5, "display": "7.5M", "fact": "One of the most densely populated metropolises on Earth."},
+        {"name": "Dalian", "zh": "大连", "value": 7.5, "display": "7.5M", "fact": "A major port city on the tip of the Liaodong Peninsula."},
+        {"name": "Xiamen", "zh": "厦门", "value": 5.3, "display": "5.3M", "fact": "A coastal island city in Fujian famous for Gulangyu Island."},
+        {"name": "Lhasa", "zh": "拉萨", "value": 0.9, "display": "0.9M", "fact": "Tibet's capital sits at 3,656 meters above sea level."},
+        {"name": "Macau", "zh": "澳门", "value": 0.7, "display": "0.7M", "fact": "Macau is the most densely populated region in the world."}
+      ]
+    },
+    {
+      "id": "towers",
+      "category": "Skyscraper & Monument Height",
+      "emoji": "🏗️",
+      "metric": "Height (meters)",
+      "unit": "m",
+      "higher_label": "Taller",
+      "lower_label": "Shorter",
+      "items": [
+        {"name": "Shanghai Tower", "zh": "上海中心大厦", "value": 632, "display": "632 m", "fact": "China's tallest building and the third-tallest in the world."},
+        {"name": "Canton Tower", "zh": "广州塔", "value": 600, "display": "600 m", "fact": "Guangzhou's twisted 'Slim Waist' tower was briefly the world's tallest tower."},
+        {"name": "Ping An Finance Centre", "zh": "平安金融中心", "value": 599, "display": "599 m", "fact": "Shenzhen's supertall icon misses 600m by just one meter."},
+        {"name": "Tianjin CTF Finance Centre", "zh": "天津周大福金融中心", "value": 530, "display": "530 m", "fact": "One of the tallest buildings in northern China."},
+        {"name": "China Zun (CITIC Tower)", "zh": "中国尊", "value": 528, "display": "528 m", "fact": "Beijing's tallest skyscraper, shaped like an ancient bronze wine vessel."},
+        {"name": "Taipei 101", "zh": "台北101", "value": 508, "display": "508 m", "fact": "Held the record as the world's tallest building from 2004 to 2010."},
+        {"name": "Shanghai World Financial Center", "zh": "上海环球金融中心", "value": 492, "display": "492 m", "fact": "Nicknamed the 'Bottle Opener' for its trapezoidal top cutout."},
+        {"name": "ICC Hong Kong", "zh": "环球贸易广场", "value": 484, "display": "484 m", "fact": "Hong Kong's tallest skyscraper, overlooking Victoria Harbour."},
+        {"name": "Oriental Pearl Tower", "zh": "东方明珠塔", "value": 468, "display": "468 m", "fact": "Completed in 1994, it defined Pudong's futuristic skyline."},
+        {"name": "Jin Mao Tower", "zh": "金茂大厦", "value": 421, "display": "421 m", "fact": "Its tiered silhouette is inspired by traditional Chinese pagodas."},
+        {"name": "CCTV Headquarters", "zh": "中央广播电视总台总部", "value": 234, "display": "234 m", "fact": "Affectionately nicknamed 'Big Pants' (大裤衩) by Beijing locals."},
+        {"name": "Spring Temple Buddha", "zh": "中原大佛", "value": 128, "display": "128 m", "fact": "Located in Henan, it is one of the tallest statues in the world."},
+        {"name": "Leshan Giant Buddha", "zh": "乐山大佛", "value": 71, "display": "71 m", "fact": "Carved into a Sichuan cliffside during the Tang Dynasty over 90 years."},
+        {"name": "Giant Wild Goose Pagoda", "zh": "大雁塔", "value": 64, "display": "64 m", "fact": "Built in Xi'an in 652 CE to house Buddhist sutras brought from India."},
+        {"name": "Temple of Heaven Hall", "zh": "祈年殿", "value": 38, "display": "38 m", "fact": "Built entirely of wood without a single nail in Ming-era Beijing."}
+      ]
+    },
+    {
+      "id": "mountains",
+      "category": "Mountain & Peak Elevation",
+      "emoji": "⛰️",
+      "metric": "Elevation (meters)",
+      "unit": "m",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "items": [
+        {"name": "Mount Everest (Qomolangma)", "zh": "珠穆朗玛峰", "value": 8849, "display": "8,849 m", "fact": "Earth's highest peak sits on the Tibet–Nepal border."},
+        {"name": "Mount Gongga", "zh": "贡嘎山", "value": 7556, "display": "7,556 m", "fact": "Known as the 'King of Sichuan Mountains'."},
+        {"name": "Jade Dragon Snow Mountain", "zh": "玉龙雪山", "value": 5596, "display": "5,596 m", "fact": "Towers dramatically above Lijiang in Yunnan."},
+        {"name": "Lhasa City Elevation", "zh": "拉萨海拔", "value": 3656, "display": "3,656 m", "fact": "One of the highest-altitude cities in the world."},
+        {"name": "Mount Emei", "zh": "峨眉山", "value": 3099, "display": "3,099 m", "fact": "One of China's Four Sacred Buddhist Mountains, famous for its Golden Summit."},
+        {"name": "Mount Wutai", "zh": "五台山", "value": 3061, "display": "3,061 m", "fact": "The highest peak in northern China's Shanxi province."},
+        {"name": "Mount Changbai (Paektu)", "zh": "长白山", "value": 2744, "display": "2,744 m", "fact": "Crowned by Heaven Lake, a stunning volcanic crater lake."},
+        {"name": "Mount Hua", "zh": "华山", "value": 2155, "display": "2,155 m", "fact": "Famous for its sheer granite cliffs and plank-walk trail."},
+        {"name": "Mount Huangshan", "zh": "黄山", "value": 1864, "display": "1,864 m", "fact": "Its gnarled pines and sea of clouds inspired classic ink paintings."},
+        {"name": "Mount Wudang", "zh": "武当山", "value": 1612, "display": "1,612 m", "fact": "The spiritual birthplace of Taoist internal martial arts."},
+        {"name": "Mount Tai", "zh": "泰山", "value": 1545, "display": "1,545 m", "fact": "Emperors climbed Mount Tai for millennia to perform heaven-and-earth rites."},
+        {"name": "Mount Lushan", "zh": "庐山", "value": 1474, "display": "1,474 m", "fact": "Beloved summer retreat celebrated in Li Bai's waterfall poems."},
+        {"name": "Fragrant Hills (Beijing)", "zh": "香山", "value": 575, "display": "575 m", "fact": "Beijing's favorite autumn spot for red maple leaves."},
+        {"name": "Victoria Peak (Hong Kong)", "zh": "太平山", "value": 552, "display": "552 m", "fact": "Offers Hong Kong's iconic panoramic skyline view."}
+      ]
+    },
+    {
+      "id": "history_years",
+      "category": "Historical Year",
+      "emoji": "⏳",
+      "metric": "Year (CE)",
+      "unit": "",
+      "higher_label": "Later",
+      "lower_label": "Earlier",
+      "items": [
+        {"name": "Cai Lun's Papermaking", "zh": "蔡伦造纸", "value": 105, "display": "105 CE", "fact": "Cai Lun presented improved paper to the Eastern Han court in 105 CE."},
+        {"name": "Tang Dynasty Founded", "zh": "唐朝建立", "value": 618, "display": "618 CE", "fact": "Widely regarded as a golden age of Chinese poetry and cosmopolitan culture."},
+        {"name": "Song Dynasty Founded", "zh": "宋朝建立", "value": 960, "display": "960 CE", "fact": "The Song era pioneered movable type, paper money, and compass navigation."},
+        {"name": "Yuan Dynasty Founded", "zh": "元朝建立", "value": 1271, "display": "1271 CE", "fact": "Kublai Khan established Dadu—modern Beijing—as the imperial capital."},
+        {"name": "Forbidden City Completed", "zh": "紫禁城建成", "value": 1420, "display": "1420", "fact": "Built in 14 years under the Yongle Emperor with over a million workers."},
+        {"name": "Qing Dynasty Takes Beijing", "zh": "清朝入关", "value": 1644, "display": "1644", "fact": "Marked the end of the Ming Dynasty and the rise of the Qing."},
+        {"name": "First Opium War Begins", "zh": "第一次鸦片战争", "value": 1839, "display": "1839", "fact": "Triggered after Lin Zexu destroyed confiscated opium in Humen."},
+        {"name": "Peking University Founded", "zh": "北京大学建校", "value": 1898, "display": "1898", "fact": "Founded as the Imperial University of Peking during the Hundred Days' Reform."},
+        {"name": "Xinhai Revolution", "zh": "辛亥革命", "value": 1911, "display": "1911", "fact": "Ended over 2,000 years of imperial dynastic rule in China."},
+        {"name": "May Fourth Movement", "zh": "五四运动", "value": 1919, "display": "1919", "fact": "Sparked by student protests in Beijing against the Treaty of Versailles."},
+        {"name": "PRC Founded", "zh": "中华人民共和国成立", "value": 1949, "display": "1949", "fact": "Proclaimed at Tiananmen on October 1, 1949."},
+        {"name": "First Beijing Subway Line Opens", "zh": "北京地铁开通", "value": 1969, "display": "1969", "fact": "China's very first subway system opened in Beijing in 1969."},
+        {"name": "Reform and Opening-Up Begins", "zh": "改革开放", "value": 1978, "display": "1978", "fact": "Launched at the Third Plenum of the 11th Central Committee."},
+        {"name": "Hong Kong Handover", "zh": "香港回归", "value": 1997, "display": "1997", "fact": "Sovereignty over Hong Kong returned to China on July 1, 1997."},
+        {"name": "China Joins the WTO", "zh": "中国加入世贸组织", "value": 2001, "display": "2001", "fact": "China became the 143rd member of the World Trade Organization."},
+        {"name": "First Chinese Astronaut in Space", "zh": "神舟五号载人航天", "value": 2003, "display": "2003", "fact": "Yang Liwei orbited Earth aboard Shenzhou 5 in October 2003."},
+        {"name": "Beijing Summer Olympics", "zh": "北京夏季奥运会", "value": 2008, "display": "2008", "fact": "Opened on 08/08/2008 at 8:08 PM in the Bird's Nest."},
+        {"name": "WeChat Launched", "zh": "微信发布", "value": 2011, "display": "2011", "fact": "Tencent released WeChat in January 2011; it now tops 1.3 billion users."},
+        {"name": "Douyin (TikTok) Launched", "zh": "抖音发布", "value": 2016, "display": "2016", "fact": "ByteDance launched Douyin in September 2016."},
+        {"name": "Beijing Winter Olympics", "zh": "北京冬奥会", "value": 2022, "display": "2022", "fact": "Made Beijing the first city ever to host both Summer and Winter Olympics."}
+      ]
+    },
+    {
+      "id": "subways",
+      "category": "Metro Network Length",
+      "emoji": "🚇",
+      "metric": "Track Length (km)",
+      "unit": "km",
+      "higher_label": "Longer",
+      "lower_label": "Shorter",
+      "items": [
+        {"name": "Beijing Subway", "zh": "北京地铁", "value": 836, "display": "836 km", "fact": "Alternates with Shanghai as the longest metro system on Earth."},
+        {"name": "Shanghai Metro", "zh": "上海地铁", "value": 831, "display": "831 km", "fact": "Carries over 10 million daily rides across 20 lines."},
+        {"name": "Guangzhou Metro", "zh": "广州地铁", "value": 653, "display": "653 km", "fact": "Features some of the fastest express metro trains in China."},
+        {"name": "Chengdu Metro", "zh": "成都地铁", "value": 602, "display": "602 km", "fact": "Built at breakneck speed—its first line only opened in 2010!"},
+        {"name": "Shenzhen Metro", "zh": "深圳地铁", "value": 567, "display": "567 km", "fact": "Connects seamlessly to Hong Kong border crossings."},
+        {"name": "Chongqing Rail Transit", "zh": "重庆轨道交通", "value": 538, "display": "538 km", "fact": "Famous for Line 2's monorail passing straight through a residential building."},
+        {"name": "Hangzhou Metro", "zh": "杭州地铁", "value": 516, "display": "516 km", "fact": "Expanded massively ahead of the 2023 Asian Games."},
+        {"name": "Wuhan Metro", "zh": "武汉地铁", "value": 486, "display": "486 km", "fact": "Multiple lines tunnel directly beneath the Yangtze River."},
+        {"name": "Nanjing Metro", "zh": "南京地铁", "value": 473, "display": "473 km", "fact": "Extends deep into neighboring suburban counties and cities."},
+        {"name": "Xi'an Metro", "zh": "西安地铁", "value": 311, "display": "311 km", "fact": "Construction routinely pauses whenever workers uncover ancient tombs!"},
+        {"name": "Tianjin Metro", "zh": "天津地铁", "value": 301, "display": "301 km", "fact": "China's second city ever to build a subway, opening in 1984."},
+        {"name": "Hong Kong MTR", "zh": "香港港铁", "value": 245, "display": "245 km", "fact": "One of the most profitable and punctual transit systems in the world."}
+      ]
+    },
+    {
+      "id": "lengths",
+      "category": "Rivers & Mega-Structures",
+      "emoji": "🌉",
+      "metric": "Length (km)",
+      "unit": "km",
+      "higher_label": "Longer",
+      "lower_label": "Shorter",
+      "items": [
+        {"name": "Great Wall (All Dynasties)", "zh": "长城总长度", "value": 21196, "display": "21,196 km", "fact": "Official 2012 survey counted every wall section across all dynasties."},
+        {"name": "Yangtze River", "zh": "长江", "value": 6300, "display": "6,300 km", "fact": "Asia's longest river and the third-longest in the world."},
+        {"name": "Yellow River", "zh": "黄河", "value": 5464, "display": "5,464 km", "fact": "Called the cradle of Chinese civilization, tinted by Loess Plateau silt."},
+        {"name": "Heilongjiang (Amur River)", "zh": "黑龙江", "value": 4444, "display": "4,444 km", "fact": "Forms a long stretch of the border between China and Russia."},
+        {"name": "Lancang (Mekong) River", "zh": "澜沧江", "value": 4350, "display": "4,350 km", "fact": "Originates on the Tibetan Plateau before flowing through Southeast Asia."},
+        {"name": "Pearl River", "zh": "珠江", "value": 2400, "display": "2,400 km", "fact": "China's third-longest river, draining into the South China Sea."},
+        {"name": "Qinghai–Tibet Railway", "zh": "青藏铁路", "value": 1956, "display": "1,956 km", "fact": "The world's highest railway, climbing above 5,000 meters."},
+        {"name": "Beijing–Hangzhou Grand Canal", "zh": "京杭大运河", "value": 1776, "display": "1,776 km", "fact": "The longest and oldest artificial canal in the world."},
+        {"name": "Beijing–Shanghai HSR", "zh": "京沪高铁", "value": 1318, "display": "1,318 km", "fact": "Fuxing bullet trains cover this route in as little as 4 hours 18 minutes."},
+        {"name": "Danyang–Kunshan Grand Bridge", "zh": "丹昆特大桥", "value": 165, "display": "165 km", "fact": "The world's longest bridge, carrying the Beijing–Shanghai high-speed rail."},
+        {"name": "Beijing 5th Ring Road", "zh": "北京五环路", "value": 99, "display": "99 km", "fact": "A full expressway loop encircling urban Beijing."},
+        {"name": "Hong Kong–Zhuhai–Macau Bridge", "zh": "港珠澳大桥", "value": 55, "display": "55 km", "fact": "The world's longest sea-crossing bridge-tunnel system."}
+      ]
+    },
+    {
+      "id": "areas",
+      "category": "Province & Region Area",
+      "emoji": "🗺️",
+      "metric": "Area (thousand km²)",
+      "unit": "k km²",
+      "higher_label": "Larger",
+      "lower_label": "Smaller",
+      "items": [
+        {"name": "Xinjiang", "zh": "新疆", "value": 1665, "display": "1,665k km²", "fact": "Makes up roughly one-sixth of China's entire land area."},
+        {"name": "Tibet (Xizang)", "zh": "西藏", "value": 1228, "display": "1,228k km²", "fact": "China's second-largest region, averaging over 4,500m in elevation."},
+        {"name": "Inner Mongolia", "zh": "内蒙古", "value": 1183, "display": "1,183k km²", "fact": "Stretches over 2,400 km from east to west across northern China."},
+        {"name": "Qinghai", "zh": "青海", "value": 722, "display": "722k km²", "fact": "Source of the Yangtze, Yellow, and Mekong rivers."},
+        {"name": "Sichuan", "zh": "四川", "value": 486, "display": "486k km²", "fact": "Larger than Spain and home to wild giant pandas."},
+        {"name": "Heilongjiang", "zh": "黑龙江", "value": 473, "display": "473k km²", "fact": "China's northeasternmost province, nearly identical in size to Sichuan."},
+        {"name": "Gansu", "zh": "甘肃", "value": 426, "display": "426k km²", "fact": "Contains the historic Hexi Corridor of the ancient Silk Road."},
+        {"name": "Yunnan", "zh": "云南", "value": 394, "display": "394k km²", "fact": "China's most biodiverse and ethnically diverse province."},
+        {"name": "Guangdong", "zh": "广东", "value": 180, "display": "180k km²", "fact": "China's largest provincial economy, larger than England."},
+        {"name": "Shandong", "zh": "山东", "value": 158, "display": "158k km²", "fact": "Birthplace of Confucius and home to Mount Tai."},
+        {"name": "Fujian", "zh": "福建", "value": 124, "display": "124k km²", "fact": "Over 80% mountainous, famous for oolong tea and tulou earth buildings."},
+        {"name": "Jiangsu", "zh": "江苏", "value": 107, "display": "107k km²", "fact": "Flat, canal-laced coastal province just north of Shanghai."},
+        {"name": "Zhejiang", "zh": "浙江", "value": 106, "display": "106k km²", "fact": "Virtually tied with Jiangsu in size—only 1,000 km² smaller!"},
+        {"name": "Taiwan", "zh": "台湾", "value": 36, "display": "36k km²", "fact": "Just slightly larger than Hainan Island."},
+        {"name": "Hainan", "zh": "海南", "value": 35, "display": "35k km²", "fact": "China's tropical island province, dubbed the 'Hawaii of China'."},
+        {"name": "Beijing Municipality", "zh": "北京市", "value": 16.4, "display": "16.4k km²", "fact": "Roughly the size of Kuwait or half of Belgium."},
+        {"name": "Shanghai Municipality", "zh": "上海市", "value": 6.3, "display": "6.3k km²", "fact": "Less than half the land area of Beijing, yet more populous!"}
+      ]
+    }
+  ],
+  "special_pairs": [
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "Terracotta Warriors", "zh": "兵马俑数量", "value": 8000, "display": "~8,000"},
+      "right": {"name": "Rooms in the Forbidden City", "zh": "故宫房间数", "value": 9999, "display": "9,999"},
+      "fact": "Legend says the Forbidden City has 9,999.5 rooms—half a room shy of Heaven's 10,000—outnumbering the ~8,000 Terracotta Warriors."
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "Officially Recognized Ethnic Groups", "zh": "中国民族数", "value": 56, "display": "56"},
+      "right": {"name": "China's UNESCO World Heritage Sites", "zh": "中国世界遗产", "value": 59, "display": "59"},
+      "fact": "China has 59 UNESCO World Heritage Sites—second most in the world, just edging out its 56 ethnic groups."
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "Wild Giant Pandas in China", "zh": "野生大熊猫", "value": 1864, "display": "~1,864"},
+      "right": {"name": "Characters Needed for 99% News Literacy", "zh": "常用汉字", "value": 3000, "display": "~3,000"},
+      "fact": "Knowing ~3,000 Chinese characters covers 99% of modern newspapers—well above the ~1,864 wild giant pandas."
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "New York Subway Stations", "zh": "纽约地铁站", "value": 472, "display": "472"},
+      "right": {"name": "Beijing Subway Stations", "zh": "北京地铁站", "value": 490, "display": "490"},
+      "fact": "Beijing's rapid expansion pushed it past New York City in total station count (~490 vs 472)."
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "HSK 1–6 Vocabulary Words", "zh": "HSK 1-6词汇", "value": 5000, "display": "5,000"},
+      "right": {"name": "Bridges in Chongqing", "zh": "重庆桥梁数", "value": 14000, "display": "~14,000"},
+      "fact": "Nicknamed the 'Bridge Capital of China', Chongqing has over 14,000 bridges across its rivers and valleys."
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "Characters in Kangxi Dictionary", "zh": "康熙字典字数", "value": 47035, "display": "47,035"},
+      "right": {"name": "China's High-Speed Rail Network (km)", "zh": "中国高铁里程", "value": 45000, "display": "45,000 km"},
+      "fact": "The 1716 Kangxi Dictionary catalogs 47,035 characters—just slightly higher than China's 45,000 km of high-speed rail!"
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "Countries Bordering China", "zh": "中国陆地邻国", "value": 14, "display": "14"},
+      "right": {"name": "Chinese Zodiac Animals", "zh": "十二生肖", "value": 12, "display": "12"},
+      "fact": "China shares land borders with 14 countries—tied with Russia for the most in the world."
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "Beijing Municipal Districts", "zh": "北京行政区", "value": 16, "display": "16"},
+      "right": {"name": "Beijing Subway Lines (Operating)", "zh": "北京地铁线路", "value": 27, "display": "27"},
+      "fact": "Beijing has 16 administrative districts served by 27 rail transit lines."
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "Population of Australia (M)", "zh": "澳大利亚人口", "value": 27.0, "display": "27.0M"},
+      "right": {"name": "Population of Chongqing (M)", "zh": "重庆人口", "value": 32.1, "display": "32.1M"},
+      "fact": "A single Chinese municipality—Chongqing—has over 5 million more residents than all of Australia!"
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "Population of Germany (M)", "zh": "德国人口", "value": 84.5, "display": "84.5M"},
+      "right": {"name": "Population of Guangdong Province (M)", "zh": "广东省人口", "value": 127.0, "display": "127.0M"},
+      "fact": "Guangdong alone has 127 million people—roughly 50% more than all of Germany."
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "Time Zones in Russia", "zh": "俄罗斯时区", "value": 11, "display": "11"},
+      "right": {"name": "Official Time Zones in China", "zh": "中国官方时区", "value": 1, "display": "1"},
+      "fact": "Despite spanning 5 geographical time zones, all of China uses a single standard time: Beijing Time (UTC+8)."
+    },
+    {
+      "category": "Surprising China Numbers",
+      "emoji": "🎯",
+      "higher_label": "Higher",
+      "lower_label": "Lower",
+      "left": {"name": "Max Speed of Fuxing Bullet Train (km/h)", "zh": "复兴号时速", "value": 350, "display": "350 km/h"},
+      "right": {"name": "Max Speed of Shanghai Maglev (km/h)", "zh": "上海磁悬浮时速", "value": 431, "display": "431 km/h"},
+      "fact": "The Shanghai Maglev reached 431 km/h in commercial service, beating Fuxing's 350 km/h."
+    }
+  ]
+}

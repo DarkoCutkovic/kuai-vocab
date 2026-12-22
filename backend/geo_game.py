@@ -411,6 +411,115 @@ BEIJING_SUBWAY_LINES: List[Dict[str, Any]] = _load_beijing_subway_lines()
 
 GAME_VOCAB_POOL: List[Dict[str, Any]] = _load_game_vocab()
 
+
+def _load_higher_lower_data() -> Dict[str, Any]:
+    data_path = os.path.join(os.path.dirname(__file__), "data", "higher_lower.json")
+    if os.path.exists(data_path):
+        try:
+            with open(data_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    return {"pools": [], "special_pairs": []}
+
+
+HIGHER_LOWER_DATA: Dict[str, Any] = _load_higher_lower_data()
+
+
+def _generate_higher_lower_pool() -> List[Dict[str, Any]]:
+    """Build a shuffled pool of balanced, surprising Higher-or-Lower matchups."""
+    rounds_out: List[Dict[str, Any]] = []
+
+    # 1. Special curated head-to-head pairs (randomly flip left/right 50/50)
+    for sp in HIGHER_LOWER_DATA.get("special_pairs") or []:
+        left = dict(sp["left"])
+        right = dict(sp["right"])
+        if left["value"] == right["value"]:
+            continue
+        if random.random() < 0.5:
+            left, right = right, left
+        rounds_out.append(
+            {
+                "id": f"hl_{uuid.uuid4().hex[:8]}",
+                "type": "higher_lower",
+                "category": sp.get("category", "Surprising China Numbers"),
+                "emoji": sp.get("emoji", "🎯"),
+                "metric": sp.get("metric", "Compare"),
+                "higher_label": sp.get("higher_label", "Higher"),
+                "lower_label": sp.get("lower_label", "Lower"),
+                "left": left,
+                "right": right,
+                "correct_index": 1 if float(right["value"]) > float(left["value"]) else 0,
+                "fact": sp.get("fact", ""),
+            }
+        )
+
+    # 2. Sample suspenseful pairs from each comparable metric pool
+    for pool in HIGHER_LOWER_DATA.get("pools") or []:
+        items = list(pool.get("items") or [])
+        if len(items) < 2:
+            continue
+        pool_id = pool.get("id", "")
+        random.shuffle(items)
+        candidates: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
+        for i in range(len(items)):
+            for j in range(i + 1, len(items)):
+                a, b = items[i], items[j]
+                va, vb = float(a["value"]), float(b["value"])
+                if va == vb:
+                    continue
+                if pool_id == "history_years":
+                    if abs(va - vb) > 450:
+                        continue
+                else:
+                    hi, lo = max(va, vb), min(va, vb)
+                    if lo > 0 and (hi / lo) > 5.0:
+                        continue
+                candidates.append((a, b))
+        random.shuffle(candidates)
+        used_names: set = set()
+        picked_for_pool = 0
+        for a, b in candidates:
+            if picked_for_pool >= 12:
+                break
+            if a["name"] in used_names and b["name"] in used_names:
+                continue
+            used_names.add(a["name"])
+            used_names.add(b["name"])
+            left, right = (a, b) if random.random() < 0.5 else (b, a)
+            rounds_out.append(
+                {
+                    "id": f"hl_{uuid.uuid4().hex[:8]}",
+                    "type": "higher_lower",
+                    "category": pool.get("category", "Higher or Lower"),
+                    "emoji": pool.get("emoji", "⚖️"),
+                    "metric": pool.get("metric", ""),
+                    "higher_label": pool.get("higher_label", "Higher"),
+                    "lower_label": pool.get("lower_label", "Lower"),
+                    "left": {
+                        "name": left["name"],
+                        "zh": left.get("zh", ""),
+                        "value": left["value"],
+                        "display": left["display"],
+                    },
+                    "right": {
+                        "name": right["name"],
+                        "zh": right.get("zh", ""),
+                        "value": right["value"],
+                        "display": right["display"],
+                    },
+                    "correct_index": 1 if float(right["value"]) > float(left["value"]) else 0,
+                    "fact": right.get("fact") or left.get("fact") or "",
+                }
+            )
+            picked_for_pool += 1
+
+    random.shuffle(rounds_out)
+    return rounds_out
+
+
 VALID_CATEGORIES = (
     "provinces",
     "cities",
@@ -421,6 +530,7 @@ VALID_CATEGORIES = (
     "politics",
     "pop_culture",
     "vocab",
+    "higher_lower",
 )
 
 VOCAB_EVAL_SYSTEM = """You are a fair, accurate Mandarin Chinese vocabulary judge for a fast-paced party game.
@@ -685,6 +795,10 @@ def _pick_rounds(
         v = [q for q in GAME_VOCAB_POOL if int(q.get("hsk_level", 4)) <= max_hsk]
         random.shuffle(v)
         pools["vocab"] = v
+    if "higher_lower" in cats:
+        hl = _generate_higher_lower_pool()
+        if hl:
+            pools["higher_lower"] = hl
 
     total_available = sum(len(v) for v in pools.values())
     target = max(3, min(count, total_available))
@@ -822,7 +936,7 @@ def _enter_reveal_phase(sess: Dict[str, Any]) -> None:
     def _is_round_correct(g: Optional[Dict[str, Any]]) -> bool:
         if not g:
             return False
-        if itype in ("trivia", "vocab", "beijing_subway"):
+        if itype in ("trivia", "vocab", "beijing_subway", "higher_lower"):
             return bool(g.get("is_correct"))
         if itype in ("province", "beijing_district"):
             return bool(g.get("inside_province"))
@@ -978,6 +1092,55 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                         "accepted_zh": item.get("accepted_zh") or [],
                         "en": item["en"],
                     },
+                    "guesses": player_guesses,
+                }
+        elif item["type"] == "higher_lower":
+            current_prompt = {
+                "round_number": round_idx + 1,
+                "total_rounds": total_rounds,
+                "id": item["id"],
+                "type": "higher_lower",
+                "category": item.get("category", "Higher or Lower"),
+                "emoji": item.get("emoji", "⚖️"),
+                "metric": item.get("metric", ""),
+                "higher_label": item.get("higher_label", "Higher"),
+                "lower_label": item.get("lower_label", "Lower"),
+                "left": {
+                    "name": item["left"]["name"],
+                    "zh": item["left"].get("zh", ""),
+                    "value": item["left"]["value"],
+                    "display": item["left"]["display"],
+                },
+                "right": {
+                    "name": item["right"]["name"],
+                    "zh": item["right"].get("zh", ""),
+                },
+            }
+            if phase == "reveal":
+                guesses_map = sess["guesses"].get(round_idx, {})
+                player_guesses = []
+                for p in sess["players"]:
+                    g = guesses_map.get(p["id"])
+                    if g:
+                        player_guesses.append(
+                            {
+                                "player_id": p["id"],
+                                "name": p["name"],
+                                "color": p["color"],
+                                "choice_index": g.get("choice_index"),
+                                "is_correct": bool(g.get("is_correct")),
+                                "points": g["points"],
+                            }
+                        )
+                player_guesses.sort(key=lambda x: (-x["points"], x["name"].lower()))
+                round_results = {
+                    "type": "higher_lower",
+                    "correct_index": item["correct_index"],
+                    "left_value": item["left"]["value"],
+                    "left_display": item["left"]["display"],
+                    "right_value": item["right"]["value"],
+                    "right_display": item["right"]["display"],
+                    "fact": item.get("fact", ""),
                     "guesses": player_guesses,
                 }
         elif item["type"] == "beijing_subway":
@@ -1356,6 +1519,18 @@ async def submit_game_guess(
                 "text_answer": clean_txt,
                 "is_correct": is_hit,
                 "note": note,
+                "points": pts,
+            }
+            player["score"] += pts
+        elif item["type"] == "higher_lower":
+            if choice_index is None or int(choice_index) not in (0, 1):
+                raise ValueError("Please choose Higher or Lower.")
+            ci = int(choice_index)
+            is_correct = ci == item["correct_index"]
+            pts = 5000 if is_correct else 0
+            round_guesses[player_id] = {
+                "choice_index": ci,
+                "is_correct": is_correct,
                 "points": pts,
             }
             player["score"] += pts

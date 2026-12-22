@@ -35,7 +35,7 @@
     "options": [
       "Broth is injected with a syringe after steaming",
       "Dumplings are boiled directly in broth before serving",
-      "Solidified meat aspic is wrapped inside and melts during steaming",
+      "Solidified meat aspic melts inside during steaming",
       "Ice cubes of stock are added just before folding"
     ],
     "correct_index": 2,
@@ -76,8 +76,8 @@
     "question": "What kind of sauce is traditionally spread onto thin pancakes when serving Peking Duck (北京烤鸭)?",
     "options": [
       "Oyster sauce",
-      "Sweet bean sauce (tianmianjiang)",
-      "Fermented black bean chili oil",
+      "Sweet bean sauce",
+      "Fermented black bean sauce",
       "Sesame peanut paste"
     ],
     "correct_index": 1,
@@ -117,10 +117,10 @@
     "category": "Culture",
     "question": "What distinguishes a 'Yuanyang' (鸳鸯) hot pot from a standard single-broth hot pot?",
     "options": [
-      "It has a divider separating two different broths, typically one spicy and one mild",
-      "It is cooked exclusively over charcoal in an earthen clay jug",
+      "A divider splits the pot into two different broths",
+      "It is cooked exclusively over charcoal in a clay jug",
       "It uses only seafood and pickled cabbage instead of meat",
-      "It is served chilled as a summer specialty"
+      "It is served chilled as a refreshing summer specialty"
     ],
     "correct_index": 0,
     "fact": "Named after mandarin ducks that symbolize pairs, a Yuanyang hot pot splits the pot in two so diners can enjoy both fiery mala broth and mild bone or herbal broth."
@@ -162,7 +162,7 @@
       "Qingming Festival",
       "Double Ninth Festival",
       "Dragon Boat Festival",
-      "Lantern Festival (Yuanxiao Jie)"
+      "Lantern Festival"
     ],
     "correct_index": 3,
     "fact": "The Lantern Festival falls on the first full moon of the lunar year, celebrated with glowing lantern displays, lantern riddles, and sweet glutinous rice balls."
@@ -173,9 +173,9 @@
     "category": "Culture",
     "question": "Why are glutinous rice dumplings called 'zongzi' (粽子) eaten during the Dragon Boat Festival?",
     "options": [
-      "To commemorate the poet Qu Yuan, as villagers originally threw rice into the river to keep fish from his body",
+      "To honor the poet Qu Yuan and protect his body",
       "To celebrate the harvest of autumn bamboo shoots",
-      "To mark the birthday of the Kitchen God",
+      "To mark the annual birthday of the Kitchen God",
       "To symbolize the reunion of the Cowherd and Weaver Girl"
     ],
     "correct_index": 0,
@@ -244,9 +244,9 @@
     "question": "Which activities are traditionally associated with the Double Ninth Festival (重阳节) on the ninth day of the ninth lunar month?",
     "options": [
       "Floating paper boats and eating mooncakes",
-      "Climbing mountains, drinking chrysanthemum wine, and honoring elders",
+      "Climbing mountains and honoring elders",
       "Pasting paper cuttings and racing dragon boats",
-      "Eating Laba porridge and sweeping tombs"
+      "Eating Laba porridge and sweeping ancestral tombs"
     ],
     "correct_index": 1,
     "fact": "Double Ninth Festival (Chongyang) is celebrated by ascending high places, admiring chrysanthemums, wearing dogwood, and showing respect for senior citizens."
@@ -259,7 +259,7 @@
     "options": [
       "To cool down the stove before spring cleaning",
       "To thank him for the autumn wheat harvest",
-      "To sweeten his words—or seal his lips—before he reports to the Jade Emperor",
+      "To sweeten his annual report to Heaven",
       "To invite wealth deities into the courtyard"
     ],
     "correct_index": 2,
@@ -274,7 +274,7 @@
       "Steamed salted duck",
       "Sweet osmanthus rice cakes",
       "Braised lion's head meatballs",
-      "Multi-grain congee (Laba porridge)"
+      "Multi-grain congee"
     ],
     "correct_index": 3,
     "fact": "Laba congee (腊八粥) combines rice, beans, millet, lotus seeds, and dried fruits to celebrate harvests and warmth in midwinter."
@@ -285,8 +285,8 @@
     "category": "Culture",
     "question": "In traditional Chinese customs, why is the character 'Fu' (福, meaning good fortune) often hung upside down on doors during Spring Festival?",
     "options": [
-      "Because 'upside down' (dao) sounds like 'arrive' (dao), signifying fortune has arrived",
-      "Because hanging it upright is reserved only for temples",
+      "Because 'upside down' is a pun on 'has arrived'",
+      "Because hanging it upright is reserved for temples",
       "To confuse wandering spirits passing the doorway",
       "To indicate the household is currently traveling"
     ],
@@ -330,7 +330,7 @@
       "Tieguanyin",
       "Pu-erh",
       "Da Hong Pao",
-      "Longjing (Dragon Well)"
+      "Longjing"
     ],
     "correct_index": 3,
     "fact": "Longjing (Dragon Well) green tea is prized for its flat, sword-shaped leaves, jade-green color, and chestnut-like aroma."
@@ -356,7 +356,7 @@
     "question": "Tieguanyin (铁观音, Iron Goddess of Mercy) belongs to which major category of Chinese tea?",
     "options": [
       "White tea",
-      "Oolong tea (qingcha)",
+      "Oolong tea",
       "Yellow tea",
       "Green tea"
     ],
@@ -370,9 +370,9 @@
     "question": "What special property makes Yixing Zisha (紫砂) clay teapots prized for Gongfu tea brewing?",
     "options": [
       "They are lined with pure silver inside to chill the tea",
-      "They change color from white to blue when boiling water is added",
-      "Their unglazed porous clay absorbs tea oils over time, enhancing future brews",
-      "They are carved from translucent river jade"
+      "They change color from white to blue with boiling water",
+      "Their porous clay absorbs tea oils and seasons over time",
+      "They are hand-carved from translucent green river jade"
     ],
     "correct_index": 2,
     "fact": "Yixing purple-sand clay is porous and unglazed, gradually seasoning with the aroma of a single tea type after repeated use."
@@ -412,9 +412,9 @@
     "question": "In Confucian thought, what does the central virtue 'ren' (仁) represent?",
     "options": [
       "Strict military discipline",
-      "Benevolence and humaneness toward others",
-      "Detachment from all worldly affairs",
-      "Mastery of legal codes"
+      "Benevolence and humaneness",
+      "Detachment from worldly affairs",
+      "Mastery of imperial legal codes"
     ],
     "correct_index": 1,
     "fact": "Ren is the supreme Confucian virtue of empathy, kindness, and humane care, famously echoed in the Golden Rule: do not impose on others what you do not desire."
@@ -426,8 +426,8 @@
     "question": "In Daoism, what does the ideal of 'wuwei' (无为) encourage?",
     "options": [
       "Refusing to speak for three years",
-      "Rejecting all art and music",
-      "Effortless action in harmony with the natural flow of the Dao",
+      "Rejecting all art, poetry, and music",
+      "Effortless action in harmony with nature",
       "Conquering neighbors through strict laws"
     ],
     "correct_index": 2,
@@ -467,10 +467,10 @@
     "category": "Culture",
     "question": "How did the Confucian thinker Mencius (孟子) view innate human nature?",
     "options": [
-      "Human nature is inherently selfish and requires harsh punishment",
-      "Human nature is innately good, holding sprouts of compassion that must be nurtured",
+      "Human nature is inherently selfish and needs harsh laws",
+      "Human nature is innately good and must be nurtured",
       "Human nature is determined solely by one's zodiac sign",
-      "Only rulers possess moral potential"
+      "Only imperial rulers possess true moral potential"
     ],
     "correct_index": 1,
     "fact": "Mencius argued that every person naturally possesses 'four sprouts' of virtue—such as compassion at seeing a child near a well—that flourish through cultivation."
@@ -495,10 +495,10 @@
     "category": "Culture",
     "question": "In the Yin-Yang (阴阳) concept, what do the contrasting black and white halves with opposite-colored dots signify?",
     "options": [
-      "A permanent battle between absolute good and absolute evil",
-      "The separation of heaven and earth forever",
-      "The superiority of yang over yin",
-      "Complementary, interdependent forces that each contain the seed of the other"
+      "A permanent battle between absolute good and evil",
+      "The permanent separation of heaven and earth",
+      "The eternal superiority of yang over yin",
+      "Complementary forces that each contain the other"
     ],
     "correct_index": 3,
     "fact": "Yin (dark, receptive, cool) and Yang (bright, active, warm) are relational and cyclical, continuously transforming into one another."
@@ -509,7 +509,7 @@
     "category": "Culture",
     "question": "Which foundational Confucian value is denoted by the character 'xiao' (孝)?",
     "options": [
-      "Filial piety—respect, care, and devotion toward parents and ancestors",
+      "Filial piety toward parents",
       "Courage on the battlefield",
       "Skill in poetry and calligraphy",
       "Frugality in merchant trade"
@@ -523,10 +523,10 @@
     "category": "Culture",
     "question": "Which four works make up the 'Four Great Classical Novels' (四大名著) of Chinese literature?",
     "options": [
-      "Analects, Dao De Jing, Zhuangzi, Book of Songs",
+      "The Analects of Confucius, Dao De Jing, The Book of Zhuangzi, The Classic of Poetry",
       "Romance of the Three Kingdoms, Water Margin, Journey to the West, Dream of the Red Chamber",
-      "Art of War, Records of the Grand Historian, Strange Tales, Golden Lotus",
-      "Peony Pavilion, Peach Blossom Fan, Western Chamber, Orphan of Zhao"
+      "The Art of War, Records of the Grand Historian, Strange Tales from a Studio, The Golden Lotus",
+      "The Peony Pavilion, The Peach Blossom Fan, Romance of the Western Chamber, The Orphan of Zhao"
     ],
     "correct_index": 1,
     "fact": "Written between the Ming and Qing dynasties, these four epics remain pillars of Chinese storytelling across theater, film, and television."
@@ -539,7 +539,7 @@
     "options": [
       "Guan Yu",
       "Zhuge Liang",
-      "Sun Wukong (the Monkey King)",
+      "Sun Wukong",
       "Nezha"
     ],
     "correct_index": 2,
@@ -579,10 +579,10 @@
     "category": "Culture",
     "question": "What famous opening line begins the 14th-century historical novel 'Romance of the Three Kingdoms' (三国演义)?",
     "options": [
-      "All happy families are alike",
+      "All happy families are alike, yet each unhappy family suffers alone",
       "The empire, long divided, must unite; long united, must divide",
-      "Call me a wanderer of the river",
-      "In the beginning was the Dao"
+      "Call me a wanderer of the river, drifting wherever the current leads",
+      "In the beginning was the Dao, nameless and silent before heaven"
     ],
     "correct_index": 1,
     "fact": "Luo Guanzhong's opening line frames Chinese history as an endless cycle of fragmentation and reunification."
@@ -607,10 +607,10 @@
     "category": "Culture",
     "question": "What is Pu Songling's Qing dynasty masterpiece 'Strange Tales from a Chinese Studio' (聊斋志异) famous for?",
     "options": [
-      "Instructions on bronze casting",
-      "Tang imperial tax records",
-      "Botanical drawings of medicinal roots",
-      "Short supernatural stories of fox spirits, ghosts, and scholars"
+      "Detailed instructions on ancient bronze casting",
+      "Official Tang dynasty imperial tax records",
+      "Botanical drawings of rare medicinal roots",
+      "Supernatural tales of fox spirits and ghosts"
     ],
     "correct_index": 3,
     "fact": "Pu Songling used eerie tales of fox spirits, ghosts, and marvels to satirize corruption and explore human longing."
@@ -621,7 +621,7 @@
     "category": "Culture",
     "question": "Who is credited with writing the ancient military treatise 'The Art of War' (孙子兵法)?",
     "options": [
-      "Sun Tzu (Sun Wu)",
+      "Sun Tzu",
       "Cao Cao",
       "Sima Qian",
       "Yue Fei"
@@ -722,7 +722,7 @@
       "Shadow puppetry behind silk curtains",
       "Acrobatic stilt-walking duets",
       "Throat singing with bronze bells",
-      "Bian Lian (instantaneous face-changing of painted masks)"
+      "Instantaneous silk mask face-changing"
     ],
     "correct_index": 3,
     "fact": "Sichuan Opera performers master Bian Lian ('face-changing'), swapping brightly painted silk masks in a split second with a flick of a fan or head."
@@ -733,7 +733,7 @@
     "category": "Culture",
     "question": "In Peking Opera facial makeup (脸谱), what character traits does a red painted face—like that of General Guan Yu—represent?",
     "options": [
-      "Loyalty, courage, and uprightness",
+      "Loyalty and upright courage",
       "Cunning and treachery",
       "Buffoonery and comic relief",
       "Ghostly or supernatural deceit"
@@ -789,10 +789,10 @@
     "category": "Culture",
     "question": "What does the Chinese martial arts proverb 'Southern Fists, Northern Legs' (南拳北腿) describe?",
     "options": [
-      "Regional differences: southern styles stress rapid handwork and low stances, while northern styles favor high kicks and sweeping range",
-      "A rule prohibiting punches below the belt in northern tournaments",
-      "Two rival dynasties that outlawed swords",
-      "A conditioning exercise performed only in winter"
+      "Southern styles favor handwork; northern styles favor kicks",
+      "A rule banning low punches in northern martial tournaments",
+      "Two rival southern and northern dynasties that banned swords",
+      "A seasonal conditioning exercise performed only in winter"
     ],
     "correct_index": 0,
     "fact": "Southern styles like Wing Chun and Hung Gar developed close-range hand techniques, while northern styles like Changquan emphasize extended kicks and leaps."
@@ -803,10 +803,10 @@
     "category": "Culture",
     "question": "Why is Taijiquan (太极拳, Tai Chi) classified as an 'internal' (neijia) martial art?",
     "options": [
-      "It can only be practiced indoors at night",
-      "It emphasizes breath, relaxation, balance, and redirecting an opponent's force rather than brute strength",
-      "It forbids any contact between training partners",
-      "It uses only hidden throwing needles"
+      "It can only be practiced indoors behind closed doors",
+      "It relies on breath, balance, and yielding over brute force",
+      "It strictly forbids physical contact between partners",
+      "It uses concealed weapons rather than open-hand strikes"
     ],
     "correct_index": 1,
     "fact": "Taijiquan applies Daoist principles of yielding and circular momentum so softness can neutralize and overcome rigid force."
@@ -834,7 +834,7 @@
       "The broadsword (dao)",
       "The spear (qiang)",
       "The halberd (ji)",
-      "The straight sword"
+      "The straight sword (jian)"
     ],
     "correct_index": 3,
     "fact": "Favored by scholars and Daoist practitioners for precision and grace, the double-edged jian holds a prestigious place in Chinese martial lore."
@@ -860,8 +860,8 @@
     "question": "What is a 'siheyuan' (四合院), traditionally found lining Beijing's historic hutong alleyways?",
     "options": [
       "A four-tiered pagoda built on river islands",
-      "A residential courtyard enclosed by buildings on all four sides",
-      "An imperial grain silo with four gates",
+      "A courtyard home enclosed on all four sides",
+      "An imperial grain storehouse with four gates",
       "A thatched tea pavilion in mountain bamboo groves"
     ],
     "correct_index": 1,
@@ -873,9 +873,9 @@
     "category": "Culture",
     "question": "How does the traditional wooden bracket system called 'dougong' (斗拱) protect ancient Chinese buildings?",
     "options": [
-      "It seals roof tiles underwater to prevent fires",
-      "It heats stone floors from an underground kiln",
-      "Interlocking wooden brackets support wide eaves and flex to absorb earthquake shocks without nails",
+      "It seals clay roof tiles tightly to prevent fires",
+      "It heats stone floors from an underground brick kiln",
+      "Interlocking wooden brackets flex to absorb quakes",
       "It funnels rainwater into bronze guardian statues"
     ],
     "correct_index": 2,
@@ -888,9 +888,9 @@
     "question": "Why are most palace rooftops in Beijing's Forbidden City (紫禁城) covered in bright yellow glazed tiles?",
     "options": [
       "Yellow clay was the cheapest local material in Hebei",
-      "Yellow tiles kept snow from sticking in winter",
-      "Yellow was chosen to attract migrating birds",
-      "Yellow was reserved as the imperial color symbolizing the emperor and the Earth center"
+      "Yellow tiles kept heavy snow from sticking in winter",
+      "Yellow glaze was chosen to attract migrating birds",
+      "Yellow was the imperial color reserved for the emperor"
     ],
     "correct_index": 3,
     "fact": "In Ming and Qing sumptuary codes, imperial yellow roof tiles were strictly reserved for the emperor's palaces and select temples."
@@ -901,10 +901,10 @@
     "category": "Culture",
     "question": "What are Fujian 'tulou' (福建土楼), built primarily by Hakka and Minnan communities?",
     "options": [
-      "Large multi-story communal earthen dwellings—often circular—built for clan living and defense",
+      "Multi-story communal earthen dwellings built for clan defense",
       "Floating wooden boat-houses anchored along the Pearl River",
       "Underground loess cave temples carved along the Silk Road",
-      "Brick bell towers used to announce market hours"
+      "Tall brick bell towers used to announce daily market hours"
     ],
     "correct_index": 0,
     "fact": "Constructed from rammed earth reinforced with bamboo strips, Fujian tulou house entire extended clans around a shared inner courtyard with only one heavily fortified gate."
@@ -916,9 +916,9 @@
     "question": "In classical Suzhou gardens (苏州园林), what does the design technique 'jiejing' (借景, 'borrowing scenery') accomplish?",
     "options": [
       "Painting mural landscapes directly onto interior walls",
-      "Framing distant outside elements—such as pagodas or hills—so they appear part of the garden view",
+      "Framing distant hills or pagodas as part of the view",
       "Renting potted bonsai trees only during spring festivals",
-      "Replacing natural rocks with carved marble statues"
+      "Replacing natural rocks with carved white marble statues"
     ],
     "correct_index": 1,
     "fact": "By aligning windows, moon gates, and sightlines toward distant hills or pagodas, garden designers make compact urban courtyards feel boundless."
@@ -946,7 +946,7 @@
       "A spiral stone staircase inside a drum tower",
       "A sunken brick courtyard used for rainwater storage",
       "A rotating wooden bookcase in Buddhist monasteries",
-      "An ornamental freestanding archway erected to honor virtues, scholars, or mark entrances"
+      "An ornamental freestanding commemorative archway"
     ],
     "correct_index": 3,
     "fact": "Adorned with upturned eaves and carved inscriptions, paifang archways mark historic streets, temples, ancestral halls, and imperial tombs."
@@ -972,7 +972,7 @@
     "question": "According to popular folklore about the Jade Emperor's Great Race, how did the Rat secure first place in the Chinese zodiac?",
     "options": [
       "It dug an underground tunnel beneath the river",
-      "It hitched a ride on the Ox's back and leaped ahead just before the finish",
+      "It rode the Ox's back and leaped off first",
       "It bribed the Dragon with sweet rice cakes",
       "It swam across on a lotus leaf during a storm"
     ],
@@ -986,8 +986,8 @@
     "question": "What is a person's 'benmingnian' (本命年) in Chinese tradition?",
     "options": [
       "The year a person turns 100 years old",
-      "The lunar month of one's wedding",
-      "Every 12th year when one's birth zodiac animal returns",
+      "The auspicious lunar month of one's wedding",
+      "Every 12th year, matching one's birth zodiac",
       "The first year after moving into a new home"
     ],
     "correct_index": 2,
@@ -1027,8 +1027,8 @@
     "category": "Culture",
     "question": "What does the Chinese idiom 'hua she tian zu' (画蛇添足, 'draw a snake and add feet') warn against?",
     "options": [
-      "Giving up halfway through a long journey",
-      "Ruining a finished job by adding unnecessary extra work",
+      "Giving up halfway through a journey",
+      "Ruining a job with unnecessary additions",
       "Trusting strangers with family secrets",
       "Boasting before a contest begins"
     ],
@@ -1041,10 +1041,10 @@
     "category": "Culture",
     "question": "What philosophical lesson is expressed by the idiom 'Sai weng shi ma' (塞翁失马, 'the old frontiersman loses his horse')?",
     "options": [
-      "A good horse is worth more than gold",
-      "Never travel north without a guide",
-      "An apparent misfortune may turn out to be a blessing in disguise, and vice versa",
-      "Speed always triumphs over patience"
+      "A fine warhorse is worth more than gold",
+      "Never travel north without a local guide",
+      "Misfortune may be a blessing in disguise",
+      "Bold speed always triumphs over patience"
     ],
     "correct_index": 2,
     "fact": "In the Huainanzi parable, losing a horse leads to gaining fine steeds, while a broken leg spares a son from war—showing how fortune shifts unexpectedly."
@@ -1057,8 +1057,8 @@
     "options": [
       "Clever shortcuts to avoid hard labor",
       "Respecting mountain spirits before mining",
-      "Building bridges across deep gorges",
-      "Unwavering perseverance against seemingly impossible odds"
+      "Building bridges across deep river gorges",
+      "Perseverance against impossible odds"
     ],
     "correct_index": 3,
     "fact": "Though mocked for trying to dig away two massive peaks blocking his village, Yu Gong vowed his descendants would finish the task—a timeless symbol of grit."
@@ -1069,10 +1069,10 @@
     "category": "Culture",
     "question": "What foolish mistake is mocked by the idiom 'ke zhou qiu jian' (刻舟求剑, 'carving a mark on a boat to find a dropped sword')?",
     "options": [
-      "Failing to adapt one's thinking when circumstances have changed",
+      "Failing to adapt when conditions change",
       "Lending weapons to unreliable allies",
       "Sailing into storms without an anchor",
-      "Obsessing over luxury rather than skill"
+      "Obsessing over luxury instead of skill"
     ],
     "correct_index": 0,
     "fact": "A traveler notched the side of his moving boat where his sword fell into the river, forgetting the boat kept moving while the sword stayed behind."
@@ -1083,9 +1083,9 @@
     "category": "Culture",
     "question": "What does the idiom 'wo hu cang long' (卧虎藏龙, 'Crouching Tiger, Hidden Dragon') refer to?",
     "options": [
-      "A secret imperial palace chamber",
-      "Extraordinary people or hidden talents concealed in ordinary places",
-      "A zodiac pairing doomed to quarrel",
+      "A secret imperial palace treasure chamber",
+      "Hidden talents concealed in ordinary places",
+      "A rival zodiac pairing doomed to quarrel",
       "Two ancient constellations visible in winter"
     ],
     "correct_index": 1,
@@ -1099,8 +1099,8 @@
     "options": [
       "Preparing a feast before peace talks",
       "Retreating quietly under cover of fog",
-      "Committing completely to victory with no path of retreat",
-      "Starving out an enemy fortress"
+      "Committing fully with no path of retreat",
+      "Starving out a besieged enemy fortress"
     ],
     "correct_index": 2,
     "fact": "By destroying his army's ferry boats and leaving only three days' rations, Xiang Yu inspired his troops to fight desperately and win."
@@ -1112,9 +1112,9 @@
     "question": "What does 'ban men nong fu' (班门弄斧, 'wielding an axe in front of Master Lu Ban's door') mean?",
     "options": [
       "Challenging a corrupt official in court",
-      "Stealing trade secrets from a guild",
+      "Stealing trade secrets from a craft guild",
       "Working late into the night without rest",
-      "Showing off minor skills in front of a supreme master"
+      "Showing off minor skills before a master"
     ],
     "correct_index": 3,
     "fact": "Lu Ban is revered as the patron saint of Chinese carpenters, so flaunting carpentry skills at his doorstep humorously describes naive overconfidence."
@@ -1125,9 +1125,9 @@
     "category": "Culture",
     "question": "How did warlord Cao Cao inspire the idiom 'wang mei zhi ke' (望梅止渴, 'gazing at plums to quench thirst')?",
     "options": [
-      "He told parched soldiers a sour-plum orchard lay just ahead so their mouths watered and they marched on",
-      "He froze plum wine inside hollow bamboo spears",
-      "He traded plum blossoms for fresh spring water",
+      "He claimed a sour-plum orchard lay ahead to spark thirst",
+      "He froze sweet plum wine inside hollow bamboo spears",
+      "He traded fresh plum blossoms for cool spring water",
       "He painted fruit trees on castle walls to fool besiegers"
     ],
     "correct_index": 0,
@@ -1140,9 +1140,9 @@
     "question": "In Traditional Chinese Medicine, what are 'meridians' (经络, jingluo)?",
     "options": [
       "Stone mortars used to crush dried ginseng",
-      "Pathways through which vital energy (qi) and blood circulate in the body",
+      "Body pathways where vital qi energy circulates",
       "The four seasonal harvests of medicinal herbs",
-      "Diagnostic pulse points found solely on the forehead"
+      "Diagnostic pulse points found on the forehead"
     ],
     "correct_index": 1,
     "fact": "Acupuncture and acupressure stimulate specific points located along the body's meridian network to restore balanced flow of qi."
@@ -1155,7 +1155,7 @@
     "options": [
       "Applying crushed pearl powder to joints",
       "Soaking the feet in salted rice vinegar",
-      "Burning dried mugwort (Artemisia) on or near acupoints to warm them",
+      "Burning dried mugwort near acupoints",
       "Chilling copper needles in mountain snow"
     ],
     "correct_index": 2,
@@ -1196,7 +1196,7 @@
     "question": "What does the traditional Chinese therapy 'gua sha' (刮痧) involve?",
     "options": [
       "Tapping wooden blocks along the spine",
-      "Gently scraping lubricated skin with a smooth-edged tool to improve circulation",
+      "Scraping lubricated skin with a smooth tool",
       "Inhaling steam infused with lotus petals",
       "Listening to pentatonic chimes while fasting"
     ],
@@ -1225,8 +1225,8 @@
     "options": [
       "A bamboo side-blown flute",
       "A bronze chime bell set",
-      "A reed mouth organ",
-      "A four-stringed pear-shaped plucked lute"
+      "A bamboo reed mouth organ",
+      "A pear-shaped plucked lute"
     ],
     "correct_index": 3,
     "fact": "Held upright on the thigh, the pear-shaped pipa has been played in China for over two millennia, famous for both lyrical solos and rapid martial strumming."
@@ -1252,9 +1252,9 @@
     "question": "What famous story is associated with the classical guqin composition 'High Mountains and Flowing Water' (高山流水)?",
     "options": [
       "A general warning his troops of an ambush",
-      "Deep soul-mate friendship between musician Boya and listener Zhong Ziqi",
-      "A fisherman discovering a hidden peach-blossom valley",
-      "An emperor summoning spring rain"
+      "Soul-mate friendship of Boya and Zhong Ziqi",
+      "A fisherman finding a peach-blossom valley",
+      "An emperor summoning rain after a drought"
     ],
     "correct_index": 1,
     "fact": "When Zhong Ziqi understood Boya's heart solely through his guqin playing—and later died—Boya smashed his instrument, giving rise to 'zhiyin' (soul-mate friend)."
@@ -1281,8 +1281,8 @@
     "options": [
       "Clocks are believed to drain household electricity",
       "Only government officials may own chiming clocks",
-      "Clocks symbolize greed in Confucian texts",
-      "Its pronunciation matches 'attending someone's funeral'"
+      "Clocks symbolize greed in classic Confucian texts",
+      "It sounds like 'attending someone's funeral'"
     ],
     "correct_index": 3,
     "fact": "Because 'song zhong' (give a clock) is an exact homophone for 'send off at one's end,' clocks are avoided as gifts—especially for elders."
@@ -1293,10 +1293,10 @@
     "category": "Culture",
     "question": "Why do people in Chinese etiquette tap two bent fingers lightly on the table when someone pours them tea?",
     "options": [
-      "To silently say 'thank you,' symbolizing a bow without interrupting conversation",
-      "To signal that the tea is too hot to drink",
+      "To silently say 'thank you' with a gesture",
+      "To signal that the tea is too hot",
       "To ask the server to refill the kettle",
-      "To ward off bitter flavors from the leaves"
+      "To ward off bitter leaf flavors"
     ],
     "correct_index": 0,
     "fact": "Legend says servants traveling incognito with Emperor Qianlong tapped fingers to mimic kowtowing when he poured their tea, avoiding exposing his royal identity."
@@ -1307,9 +1307,9 @@
     "category": "Culture",
     "question": "Why is sticking chopsticks upright into a bowl of rice considered bad manners at a Chinese meal?",
     "options": [
-      "It dulls the bamboo tips",
-      "It resembles incense sticks offered to the dead",
-      "It signals the diner wants to fight the host",
+      "It splits and dulls the bamboo tips",
+      "It resembles funeral incense sticks",
+      "It signals a challenge to the host",
       "It cools down the rice too quickly"
     ],
     "correct_index": 1,
@@ -1322,9 +1322,9 @@
     "question": "Why is the number 8 (八, ba) widely regarded as the luckiest number in Chinese culture?",
     "options": [
       "It is the number of months in the lunar year",
-      "Confucius had eight favorite disciples",
-      "Its pronunciation resembles 'fa', meaning wealth and prosperity",
-      "It represents the eight gates of the Forbidden City"
+      "Confucius chose eight favorite disciples",
+      "It sounds like 'fa', meaning to prosper",
+      "It marks the eight gates of the Forbidden City"
     ],
     "correct_index": 2,
     "fact": "Because 'ba' rhymes closely with 'fa' (to prosper), license plates, phone numbers, and wedding dates featuring 8s are highly prized."
@@ -1335,10 +1335,10 @@
     "category": "Culture",
     "question": "What does the traditional first-birthday ritual 'Zhuazhou' (抓周) playfully predict?",
     "options": [
-      "The length of the upcoming winter",
-      "Which zodiac animal will protect the family",
-      "How tall the child will grow",
-      "The infant's future interests or career, based on which object they grasp first"
+      "The length and harshness of the winter",
+      "Which zodiac animal protects the family",
+      "How tall and strong the child will grow",
+      "The child's future interests or career"
     ],
     "correct_index": 3,
     "fact": "Parents place symbolic items—such as a brush, book, abacus, or coins—before a one-year-old and delight in seeing which one the baby picks up."
@@ -1349,10 +1349,10 @@
     "category": "Culture",
     "question": "What is 'Jiaguwen' (甲骨文, oracle bone script), dating back to the Shang dynasty?",
     "options": [
-      "The earliest substantial corpus of Chinese writing, carved on turtle plastrons and ox bones for divination",
+      "Early Chinese writing carved on bones for divination",
       "A secret military cipher carved into bronze spears",
       "A Tang dynasty cursive font printed on mulberry bark",
-      "An alphabet borrowed from Sogdian merchants"
+      "A phonetic alphabet borrowed from Sogdian merchants"
     ],
     "correct_index": 0,
     "fact": "Excavated at Anyang starting in the late 19th century, Shang oracle bones recorded royal divinations and already used the structural principles of modern Chinese characters."
@@ -1363,10 +1363,10 @@
     "category": "Culture",
     "question": "Roughly 80–90% of Chinese characters belong to which structural category ('xingshengzi' / 形声字)?",
     "options": [
-      "Pure pictographs resembling stick figures",
-      "Phono-semantic compounds pairing a meaning radical with a sound clue",
-      "Borrowed Sanskrit syllables",
-      "Single-stroke geometric marks"
+      "Pure pictographs of physical objects",
+      "Phono-semantic meaning-sound compounds",
+      "Borrowed Sanskrit phonetic syllables",
+      "Simple single-stroke geometric marks"
     ],
     "correct_index": 1,
     "fact": "In phono-semantic characters, one component hints at the general meaning category (such as water or wood) while the other approximates the pronunciation."
@@ -1391,10 +1391,10 @@
     "category": "Culture",
     "question": "What is 'Hanyu Pinyin' (汉语拼音), officially adopted in 1958?",
     "options": [
-      "A classical poetic rhyme dictionary from the Song dynasty",
+      "A classical poetic rhyme book from the Song",
       "A traditional brush-stroke numbering system",
-      "A regional dialect spoken in Fujian",
-      "The official Roman-alphabet phonetic system used to transcribe Mandarin pronunciation"
+      "A southern regional dialect spoken in Fujian",
+      "The official Romanized phonetic system for Mandarin"
     ],
     "correct_index": 3,
     "fact": "Developed by a committee led by linguist Zhou Youguang, Pinyin uses Latin letters and tone marks to teach Mandarin pronunciation and input Chinese on keyboards."

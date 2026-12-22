@@ -663,7 +663,8 @@ export type GeoGameCategory =
   | "culture"
   | "politics"
   | "pop_culture"
-  | "vocab";
+  | "vocab"
+  | "higher_lower";
 export type GeoGamePhase = "lobby" | "playing" | "reveal" | "finished";
 
 export interface GeoGamePlayer {
@@ -686,7 +687,8 @@ export interface GeoGamePrompt {
     | "beijing_site"
     | "beijing_subway"
     | "trivia"
-    | "vocab";
+    | "vocab"
+    | "higher_lower";
   // Map / Vocab / Subway fields
   zh?: string;
   pinyin?: string;
@@ -698,6 +700,13 @@ export interface GeoGamePrompt {
   category?: string;
   question?: string;
   options?: string[];
+  // Higher or Lower fields
+  emoji?: string;
+  metric?: string;
+  higher_label?: string;
+  lower_label?: string;
+  left?: { name: string; zh?: string; value: number; display: string };
+  right?: { name: string; zh?: string };
 }
 
 export interface GeoGameRevealGuess {
@@ -726,7 +735,8 @@ export interface GeoGameRoundResults {
     | "beijing_site"
     | "beijing_subway"
     | "trivia"
-    | "vocab";
+    | "vocab"
+    | "higher_lower";
   target?: {
     lat: number;
     lng: number;
@@ -740,6 +750,10 @@ export interface GeoGameRoundResults {
   };
   correct_index?: number;
   fact?: string;
+  left_value?: number;
+  left_display?: string;
+  right_value?: number;
+  right_display?: string;
   vocab_answer?: {
     canonical_zh: string;
     pinyin: string;

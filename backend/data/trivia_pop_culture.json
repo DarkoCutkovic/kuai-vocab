@@ -33,8 +33,8 @@
     "category": "Pop Culture",
     "question": "Which 1977 Teresa Teng (邓丽君) ballad is widely considered one of the most iconic Mandarin love songs of all time?",
     "options": [
-      "Nothing to My Name (一无所有)",
-      "Ten Years (十年)",
+      "Descendants of the Dragon (龙的传人)",
+      "Tomorrow Will Be Better (明天会更好)",
       "Boundless Oceans, Vast Skies (海阔天空)",
       "The Moon Represents My Heart (月亮代表我的心)"
     ],
@@ -77,7 +77,7 @@
     "options": [
       "Demon Slayer",
       "Cyberpunk: Edgerunners",
-      "Arcane (League of Legends)",
+      "Arcane",
       "Ne Zha"
     ],
     "correct_index": 2,
@@ -173,10 +173,10 @@
     "category": "Pop Culture",
     "question": "Which Chinese folk-pop duo is famous for square-dancing (广场舞) classics like 'The Most Dazzling Folk Style' (最炫民族风)?",
     "options": [
-      "F.I.R.",
-      "Mayday",
+      "Power Station",
+      "Chopstick Brothers",
       "Phoenix Legend",
-      "TFBOYS"
+      "Sodagreen"
     ],
     "correct_index": 2,
     "fact": "Phoenix Legend blends Mandopop, rap, and Inner Mongolian folk elements into high-energy hits hugely popular in public square dancing."
@@ -260,10 +260,10 @@
       "Wuxia (武侠)",
       "Xianxia (仙侠)",
       "Guoman (国漫)",
-      "Zhongguofeng (中国风 / China Wind)"
+      "Zhongguofeng (中国风)"
     ],
     "correct_index": 3,
-    "fact": "Pioneered in the 2000s by artists like Jay Chou and Leehom Wang, Zhongguofeng weaves guzheng, erhu, and classical lyrics into modern pop."
+    "fact": "Pioneered in the 2000s by artists like Jay Chou and Leehom Wang, Zhongguofeng ('China Wind') weaves guzheng, erhu, and classical lyrics into modern pop."
   },
   {
     "id": "tpc_020",
@@ -327,8 +327,8 @@
     "category": "Pop Culture",
     "question": "Which Ang Lee (李安) martial arts epic won the Academy Award for Best Foreign Language Film in 2001?",
     "options": [
-      "Lust, Caution (色，戒)",
-      "Hero (英雄)",
+      "Eat Drink Man Woman (饮食男女)",
+      "Curse of the Golden Flower (满城尽带黄金甲)",
       "House of Flying Daggers (十面埋伏)",
       "Crouching Tiger, Hidden Dragon (卧虎藏龙)"
     ],
@@ -482,7 +482,7 @@
     "question": "Which 2015 animated film helped spark China's modern donghua boom by reimagining Sun Wukong escaping centuries of imprisonment?",
     "options": [
       "New Gods: Nezha Reborn (新神榜：哪吒重生)",
-      "Jiang Ziya (姜子牙)",
+      "Jiang Ziya: Legend of Deification (姜子牙)",
       "Monkey King: Hero Is Back (西游记之大圣归来)",
       "Big Fish & Begonia (大鱼海棠)"
     ],
@@ -707,7 +707,7 @@
     "options": [
       "Youth With You (青春有你)",
       "Produce 101 China (创造101)",
-      "Singer (歌手)",
+      "Call Me by Fire (披荆斩棘的哥哥)",
       "Sisters Who Make Waves (乘风破浪的姐姐)"
     ],
     "correct_index": 3,
@@ -791,11 +791,11 @@
     "options": [
       "Lilith Games",
       "Hypergryph",
-      "miHoYo (HoYoverse)",
+      "miHoYo",
       "NetEase Games"
     ],
     "correct_index": 2,
-    "fact": "Started by three Shanghai Jiao Tong University students in 2011, miHoYo became one of the world's largest independent game studios."
+    "fact": "Started by three Shanghai Jiao Tong University students in 2011, miHoYo (operating globally as HoYoverse) became one of the world's largest independent game studios."
   },
   {
     "id": "tpc_058",
@@ -845,13 +845,13 @@
     "category": "Pop Culture",
     "question": "Which classic 1995 RPG series by Softstar helped define Chinese xianxia gaming and inspired hit TV dramas?",
     "options": [
-      "Sword and Fairy / Chinese Paladin (仙剑奇侠传)",
+      "Sword and Fairy (仙剑奇侠传)",
       "Justice Online (逆水寒)",
       "Gujian (古剑奇谭)",
       "Xuan-Yuan Sword (轩辕剑)"
     ],
     "correct_index": 0,
-    "fact": "The original Sword and Fairy (1995) told an unforgettable tragic romance and remains a nostalgic cornerstone for Chinese gamers."
+    "fact": "The original Sword and Fairy (1995), also known as Chinese Paladin, told an unforgettable tragic romance and remains a nostalgic cornerstone for Chinese gamers."
   },
   {
     "id": "tpc_062",
@@ -929,13 +929,13 @@
     "category": "Pop Culture",
     "question": "Who is the Tencent executive widely known as the 'Father of WeChat' (微信之父) for leading the creation of China's super-app?",
     "options": [
-      "Robin Li (Li Yanhong / 李彦宏)",
-      "Pony Ma (Ma Huateng / 马化腾)",
+      "Robin Li (李彦宏)",
+      "Pony Ma (马化腾)",
       "Zhang Yiming (张一鸣)",
-      "Allen Zhang (Zhang Xiaolong / 张小龙)"
+      "Allen Zhang (张小龙)"
     ],
     "correct_index": 3,
-    "fact": "Before creating WeChat in 2011, Allen Zhang had already built China's popular Foxmail email client and led QQ Mail."
+    "fact": "Before creating WeChat in 2011, Allen Zhang (Zhang Xiaolong) had already built China's popular Foxmail email client and led QQ Mail."
   },
   {
     "id": "tpc_068",
@@ -1055,10 +1055,10 @@
     "category": "Pop Culture",
     "question": "What does the widely used Chinese internet buzzword 'neijuan' (内卷, 'involution') describe?",
     "options": [
-      "Using artificial intelligence to automate homework",
-      "Moving to the countryside to live off-grid",
-      "Buying luxury goods to impress coworkers",
-      "Exhausting hyper-competition where everyone works harder for the same limited rewards"
+      "Using artificial intelligence to automate schoolwork",
+      "Leaving big cities to live off-grid in the countryside",
+      "Buying designer luxury goods to impress coworkers",
+      "Relentless competition for the same limited rewards"
     ],
     "correct_index": 3,
     "fact": "Borrowed from anthropology, neijuan captures the burnout of escalating competition in Chinese schools and workplaces."
@@ -1070,9 +1070,9 @@
     "question": "What does the Chinese youth counterculture phrase 'tangping' (躺平, 'lying flat') mean?",
     "options": [
       "Starting a tech company from your bedroom",
-      "Rejecting relentless hustle culture in favor of doing just enough to live simply",
-      "Practicing traditional morning tai chi",
-      "Sleeping for 12 hours every Sunday"
+      "Opting out of hustle culture to live simply",
+      "Practicing traditional tai chi every morning",
+      "Sleeping for twelve hours every single Sunday"
     ],
     "correct_index": 1,
     "fact": "Emerging in 2021 as a pushback against neijuan, tangping reflects young people stepping back from intense career and consumer pressures."
@@ -1085,7 +1085,7 @@
     "options": [
       "You yidian suan (有一点酸, 'A Little Jealous')",
       "Yongyuan de shuai (永远的帅, 'Forever Handsome')",
-      "Yongyuan de shen (永远的神, 'Eternal God' / GOAT)",
+      "Yongyuan de shen (永远的神, 'Eternal God')",
       "Yi yan ding sheng (一言定胜, 'One Word Wins')"
     ],
     "correct_index": 2,
@@ -1098,9 +1098,9 @@
     "question": "Why do Chinese gamers and livestream viewers frequently type '666' in chat?",
     "options": [
       "It stands for three consecutive lucky draws",
-      "It references a famous 1996 arcade game",
-      "It is the emergency phone number in China",
-      "Six (liù) sounds like liū, meaning smooth, skilled, or awesome"
+      "It pays tribute to a famous 1996 arcade game",
+      "It is the main emergency hotline in China",
+      "It mimics a slang word for smooth or skilled"
     ],
     "correct_index": 3,
     "fact": "Pronounced liù-liù-liù, the number mimics the slang word 溜 (liū) to applaud an impressive play or clever move."
@@ -1127,7 +1127,7 @@
     "options": [
       "Searching desperately for a lost USB drive",
       "Recruiting a talented rival from another company",
-      "Slacking off or sneaking personal breaks while at work",
+      "Slacking off or taking sneaky breaks at work",
       "Going to a seafood hotpot dinner after overtime"
     ],
     "correct_index": 2,
@@ -1139,9 +1139,9 @@
     "category": "Pop Culture",
     "question": "What does the Chinese internet slang phrase 'chi gua' (吃瓜, 'eating melon') describe?",
     "options": [
-      "Celebrating the first day of summer harvest",
-      "Watching online drama or celebrity gossip unfold from the sidelines",
-      "Paying extra for VIP concert tickets",
+      "Celebrating the start of the summer harvest",
+      "Watching online drama from the sidelines",
+      "Paying extra for front-row concert tickets",
       "Losing a ranked video game match badly"
     ],
     "correct_index": 1,
@@ -1363,10 +1363,10 @@
     "category": "Pop Culture",
     "question": "What does the contemporary Chinese fashion and consumer trend 'Guochao' (国潮, 'China-chic') refer to?",
     "options": [
-      "Blending modern streetwear and product design with traditional Chinese cultural motifs",
+      "Blending modern design with traditional Chinese motifs",
       "Wearing strict Han dynasty robes exclusively at school",
       "Importing vintage European luxury clothing into China",
-      "Replacing all English brand names with numbers"
+      "Replacing all foreign brand names with lucky numbers"
     ],
     "correct_index": 0,
     "fact": "Driven by Gen Z pride, Guochao has seen domestic sportswear, cosmetics, and sneaker brands celebrate Chinese heritage in modern styles."
@@ -1377,7 +1377,7 @@
     "category": "Pop Culture",
     "question": "What is 'Jubensha' (剧本杀), a wildly popular weekend social pastime among young people in Chinese cities?",
     "options": [
-      "An immersive live-action murder mystery and role-playing parlor game",
+      "A live-action murder mystery role-playing game",
       "A late-night smartphone rhythm game tournament",
       "A competitive spicy hotpot eating challenge",
       "A traditional calligraphy speed-writing contest"
@@ -1391,10 +1391,10 @@
     "category": "Pop Culture",
     "question": "What does the youth travel trend 'special forces-style travel' (特种兵式旅游) describe?",
     "options": [
-      "Traveling across China only by bicycle",
+      "Traveling across China exclusively by long-distance bicycle",
       "Hiring retired military guides for extreme desert hikes",
       "Staying exclusively at five-star resort spas for a month",
-      "Whirlwind, ultra-budget weekend trips packing maximum sightseeing into minimal sleep"
+      "Whirlwind budget trips packed with nonstop sightseeing"
     ],
     "correct_index": 3,
     "fact": "Popularized by university students after 2023, special forces travel often involves overnight trains and hitting a dozen landmarks in 48 hours."

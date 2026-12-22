@@ -159,8 +159,8 @@
     "category": "History",
     "question": "Which monumental work of Chinese historiography was written by Sima Qian (司马迁) during the Western Han Dynasty?",
     "options": [
-      "Book of Han (汉书)",
-      "Zizhi Tongjian (资治通鉴)",
+      "History of the Han Dynasty (汉书)",
+      "Comprehensive Mirror of Governance (资治通鉴)",
       "Spring and Autumn Annals (春秋)",
       "Records of the Grand Historian (史记)"
     ],
@@ -454,9 +454,9 @@
     "question": "What period of fragmentation (907–960 CE) separated the fall of the Tang Dynasty from the founding of the Song Dynasty?",
     "options": [
       "Five Dynasties and Ten Kingdoms",
-      "Sixteen Kingdoms",
+      "Northern and Southern Dynasties",
       "Spring and Autumn Period",
-      "Warring States Period"
+      "Five Barbarians and Sixteen Kingdoms"
     ],
     "correct_index": 0,
     "fact": "Five short-lived dynasties succeeded one another in northern China while ten regional kingdoms emerged mostly in the south."
@@ -636,7 +636,7 @@
     "question": "What humble background did Ming Dynasty founder Zhu Yuanzhang (朱元璋) rise from before becoming the Hongwu Emperor?",
     "options": [
       "Imperial scholar-official",
-      "Impoverished peasant and Buddhist novice",
+      "Peasant and Buddhist novice",
       "Maritime silk merchant",
       "Hereditary cavalry commander"
     ],
@@ -778,10 +778,10 @@
       "Shi Lang",
       "Qi Jiguang",
       "Lin Zexu",
-      "Zheng Chenggong / Koxinga"
+      "Zheng Chenggong"
     ],
     "correct_index": 3,
-    "fact": "Zheng Chenggong captured Fort Zeelandia after a nine-month siege and established the Kingdom of Tungning on Taiwan."
+    "fact": "Zheng Chenggong (also known as Koxinga) captured Fort Zeelandia after a nine-month siege and established the Kingdom of Tungning on Taiwan."
   },
   {
     "id": "th_057",
@@ -932,7 +932,7 @@
       "Hundred Days' Reform",
       "New Culture Movement",
       "Self-Strengthening Movement",
-      "Five-Year Plan"
+      "Late Qing Constitutional Reform"
     ],
     "correct_index": 2,
     "fact": "Led by figures like Zeng Guofan, Li Hongzhang, and Zhang Zhidong, the Self-Strengthening Movement built modern shipyards, mines, and telegraphs."
@@ -958,9 +958,9 @@
     "question": "Who halted the 1898 Hundred Days' Reform (戊戌变法) by staging a palace coup and placing the Guangxu Emperor under house arrest?",
     "options": [
       "Empress Dowager Cixi",
-      "Yuan Shikai",
-      "Prince Chun",
-      "Ronglu"
+      "General Yuan Shikai",
+      "Viceroy Li Hongzhang",
+      "Grand Councilor Ronglu"
     ],
     "correct_index": 0,
     "fact": "Empress Dowager Cixi annulled nearly all reform edicts and ordered the execution of six prominent reformers known as the Six Gentlemen."
@@ -1029,8 +1029,8 @@
     "options": [
       "Five-Power Constitutionalism",
       "Three Principles of the People",
-      "New Democracy",
-      "Great Harmony"
+      "Theory of New Democracy",
+      "Constitutional Monarchy Movement"
     ],
     "correct_index": 1,
     "fact": "Sun Yat-sen's Sanmin Zhuyi served as the guiding ideology of the Tongmenghui and later the Kuomintang."
@@ -1058,7 +1058,7 @@
       "The Japanese invasion of Manchuria",
       "Yuan Shikai's imperial restoration",
       "The death of Sun Yat-sen",
-      "Transfer of German rights in Shandong to Japan at Versailles"
+      "The Versailles ruling on Shandong"
     ],
     "correct_index": 3,
     "fact": "Outraged that the Treaty of Versailles awarded former German concessions in Shandong to Japan, Chinese students and workers mobilized nationwide."
@@ -1153,10 +1153,10 @@
     "category": "History",
     "question": "Which July 7, 1937 clash southwest of Beijing marked the outbreak of full-scale war between China and Japan?",
     "options": [
-      "Mukden Incident",
-      "Shanghai Incident",
+      "Mukden Railway Incident",
+      "First Shanghai Incident",
       "Marco Polo Bridge Incident",
-      "Tientsin Incident"
+      "Tientsin Concession Incident"
     ],
     "correct_index": 2,
     "fact": "Fighting at Lugouqiao (Marco Polo Bridge) quickly escalated into the Second Sino-Japanese War, lasting until 1945."
@@ -1279,13 +1279,13 @@
     "category": "History",
     "question": "Which sport famously served as an informal diplomatic icebreaker between China and the United States in April 1971?",
     "options": [
-      "Badminton",
+      "Weightlifting",
       "Volleyball",
       "Gymnastics",
-      "Table tennis (Ping-Pong Diplomacy)"
+      "Table tennis"
     ],
     "correct_index": 3,
-    "fact": "Invited after the World Championships in Nagoya, the U.S. table tennis team visited Beijing, paving the way for Henry Kissinger's secret trip."
+    "fact": "Known as 'Ping-Pong Diplomacy,' the U.S. table tennis team's 1971 visit to Beijing after the Nagoya World Championships paved the way for Henry Kissinger's secret trip."
   },
   {
     "id": "th_093",
@@ -1293,7 +1293,7 @@
     "category": "History",
     "question": "In October 1971, UN General Assembly Resolution 2758 restored the People's Republic of China's seat at the United Nations, replacing which government?",
     "options": [
-      "Republic of China (Taipei)",
+      "Republic of China",
       "Manchukuo",
       "Hong Kong Colonial Government",
       "Tibetan Kashag"
@@ -1321,10 +1321,10 @@
     "category": "History",
     "question": "Which 1978 party meeting officially pivoted China away from class struggle toward economic modernization and Reform and Opening-up?",
     "options": [
-      "Ninth Party Congress",
-      "Twelfth Party Congress",
+      "First Plenum of the 9th Central Committee",
+      "Second Plenum of the 12th Central Committee",
       "Third Plenum of the 11th Central Committee",
-      "Lushan Plenum"
+      "Eighth Plenum of the 8th Central Committee"
     ],
     "correct_index": 2,
     "fact": "Under Deng Xiaoping's ascendancy in December 1978, the Third Plenum launched China's market-oriented reforms and opening to foreign investment."

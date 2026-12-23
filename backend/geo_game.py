@@ -464,25 +464,6 @@ def _load_pin_the_dish_bank() -> List[Dict[str, Any]]:
     return []
 
 
-def _load_video_geoguess_bank() -> List[Dict[str, Any]]:
-    data_path = os.path.join(os.path.dirname(__file__), "data", "geo_youtube_videos.json")
-    if os.path.exists(data_path):
-        try:
-            with open(data_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if isinstance(data, list) and data:
-                out = []
-                for row in data:
-                    if isinstance(row, dict) and row.get("youtube_id") and row.get("lat") is not None and row.get("lng") is not None:
-                        item = dict(row)
-                        item["type"] = "video_geoguess"
-                        out.append(item)
-                return out
-        except Exception:
-            pass
-    return []
-
-
 def _load_real_or_bs_bank() -> List[Dict[str, Any]]:
     data_path = os.path.join(os.path.dirname(__file__), "data", "real_or_bs.json")
     if os.path.exists(data_path):
@@ -613,7 +594,6 @@ VALID_CATEGORIES = (
     "beijing_map",
     "beijing_subway",
     "pin_the_dish",
-    "video_geoguess",
     "history",
     "culture",
     "politics",
@@ -920,11 +900,6 @@ def _pick_rounds(
         if dishes:
             random.shuffle(dishes)
             pools["pin_the_dish"] = dishes
-    if "video_geoguess" in cats:
-        vids = list(_load_video_geoguess_bank())
-        if vids:
-            random.shuffle(vids)
-            pools["video_geoguess"] = vids
     if "rank_it" in cats:
         rk_raw = list(_load_rank_it_bank())
         if rk_raw:
@@ -1091,7 +1066,7 @@ def _evaluate_performance_roast(
     by_id = {p["id"]: p for p in active_players}
 
     # 1. Map disaster: way further away than everybody else
-    if itype in ("city", "province", "beijing_district", "beijing_site", "pin_the_dish", "video_geoguess"):
+    if itype in ("city", "province", "beijing_district", "beijing_site", "pin_the_dish"):
         dist_rows = [
             (float(guesses_map[p["id"]]["distance_km"]), p)
             for p in active_players
@@ -1708,21 +1683,16 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                     "guesses": player_guesses,
                 }
         else:
-            is_video_round = item["type"] == "video_geoguess"
             current_prompt = {
                 "round_number": round_idx + 1,
                 "total_rounds": total_rounds,
                 "id": item["id"],
                 "type": item["type"],
-                "zh": "" if is_video_round else item["zh"],
-                "pinyin": "" if is_video_round else item["pinyin"],
-                "en": "" if is_video_round else item["en"],
-                "region": "" if (item["type"] == "pin_the_dish" or is_video_round) else (item.get("region") or item.get("province") or ""),
+                "zh": item["zh"],
+                "pinyin": item["pinyin"],
+                "en": item["en"],
+                "region": "" if item["type"] == "pin_the_dish" else (item.get("region") or item.get("province") or ""),
             }
-            if is_video_round:
-                current_prompt["youtube_id"] = item["youtube_id"]
-                current_prompt["start_sec"] = int(item.get("start_sec") or 60)
-                current_prompt["duration_sec"] = int(item.get("duration_sec") or 600)
             if phase == "reveal":
                 guesses_map = sess["guesses"].get(round_idx, {})
                 player_guesses = []
@@ -2411,8 +2381,7 @@ async def submit_game_guess(
             else:
                 inside = False
                 dist = round(haversine_km(float(lat), float(lng), item["lat"], item["lng"]), 1)
-                score_type = "city" if item["type"] == "video_geoguess" else item["type"]
-                pts = compute_map_score(dist, score_type, inside_province=False)
+                pts = compute_map_score(dist, item["type"], inside_province=False)
             round_guesses[player_id] = {
                 "lat": round(float(lat), 4),
                 "lng": round(float(lng), 4),

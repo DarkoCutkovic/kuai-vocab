@@ -660,7 +660,6 @@ export type GeoGameCategory =
   | "beijing_map"
   | "beijing_subway"
   | "pin_the_dish"
-  | "video_geoguess"
   | "history"
   | "culture"
   | "politics"
@@ -706,7 +705,6 @@ export interface GeoGamePrompt {
     | "beijing_site"
     | "beijing_subway"
     | "pin_the_dish"
-    | "video_geoguess"
     | "trivia"
     | "vocab"
     | "higher_lower"
@@ -721,10 +719,6 @@ export interface GeoGamePrompt {
   name?: string;
   region?: string;
   hsk_level?: number;
-  // Street Video (YouTube GeoGuessr) fields
-  youtube_id?: string;
-  start_sec?: number;
-  duration_sec?: number;
   // Trivia fields
   category?: string;
   question?: string;
@@ -807,7 +801,6 @@ export interface GeoGameRoundResults {
     | "beijing_site"
     | "beijing_subway"
     | "pin_the_dish"
-    | "video_geoguess"
     | "trivia"
     | "vocab"
     | "higher_lower"
@@ -821,7 +814,7 @@ export interface GeoGameRoundResults {
     zh: string;
     pinyin: string;
     en: string;
-    type: "city" | "province" | "beijing_district" | "beijing_site" | "pin_the_dish" | "video_geoguess";
+    type: "city" | "province" | "beijing_district" | "beijing_site" | "pin_the_dish";
     region: string;
     fact: string;
     map_name?: string;

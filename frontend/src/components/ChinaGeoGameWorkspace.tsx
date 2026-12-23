@@ -31,7 +31,6 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { YouTubeGeoPlayer } from "./YouTubeGeoPlayer";
 import {
   advanceGeoRoundApi,
   createGeoGameApi,
@@ -284,12 +283,6 @@ const CATEGORY_OPTIONS: Array<{
     desc: "Given a famous regional Chinese dish, pin its home province on the China map.",
   },
   {
-    value: "video_geoguess",
-    label: "Street Video",
-    emoji: "🎥",
-    desc: "Watch a real 4K YouTube walking tour in China and pin where it was filmed on the map.",
-  },
-  {
     value: "history",
     label: "History",
     emoji: "📜",
@@ -356,7 +349,6 @@ const CATEGORY_LABEL_MAP: Record<GeoGameCategory, string> = {
   beijing_map: "Beijing Map",
   beijing_subway: "Beijing Subway",
   pin_the_dish: "Pin the Dish",
-  video_geoguess: "Street Video",
   history: "History",
   culture: "Culture",
   politics: "Politics",
@@ -1862,7 +1854,6 @@ export function ChinaGeoGameWorkspace({
   const isSubway = prompt?.type === "beijing_subway";
   const isBeijingMap =
     prompt?.type === "beijing_district" || prompt?.type === "beijing_site";
-  const isVideoGeoguess = prompt?.type === "video_geoguess";
   const isMapRound =
     !isTrivia &&
     !isVocab &&
@@ -2063,8 +2054,6 @@ export function ChinaGeoGameWorkspace({
               ? "Beijing Subway"
               : prompt?.type === "pin_the_dish"
               ? "🍜 Pin the Dish"
-              : prompt?.type === "video_geoguess"
-              ? "🎥 Street Video"
               : prompt?.type === "beijing_district"
               ? "Beijing District"
               : prompt?.type === "beijing_site"
@@ -2073,28 +2062,12 @@ export function ChinaGeoGameWorkspace({
               ? "Province"
               : "City"}
           </span>
-          {isMapRound && prompt && !isVideoGeoguess && (
+          {isMapRound && prompt && (
             <div className="geo-target-prompt">
               <span className="geo-target-zh">{prompt.zh}</span>
               {!chineseOnly && (
                 <span className="geo-target-sub">
                   {prompt.pinyin} · {prompt.en}
-                </span>
-              )}
-            </div>
-          )}
-          {isVideoGeoguess && prompt && (
-            <div className="geo-target-prompt">
-              {gameState.phase === "reveal" && reveal?.target ? (
-                <>
-                  <span className="geo-target-zh">{reveal.target.zh}</span>
-                  <span className="geo-target-sub">
-                    {reveal.target.pinyin} · {reveal.target.en}
-                  </span>
-                </>
-              ) : (
-                <span className="geo-target-sub" style={{ fontWeight: 620 }}>
-                  Watch the street walk & drop your pin on the China map
                 </span>
               )}
             </div>
@@ -2999,20 +2972,6 @@ export function ChinaGeoGameWorkspace({
         ) : (
           <div className="geo-map-card">
             <div className="geo-map-viewport">
-              {isVideoGeoguess && prompt?.youtube_id && (
-                <YouTubeGeoPlayer
-                  key={`${prompt.id}-${prompt.youtube_id}`}
-                  youtubeId={prompt.youtube_id}
-                  startSec={prompt.start_sec ?? 60}
-                  durationSec={prompt.duration_sec ?? 600}
-                  isReveal={gameState.phase === "reveal"}
-                  revealedLabel={
-                    reveal?.target
-                      ? `${reveal.target.zh} · ${reveal.target.en}`
-                      : undefined
-                  }
-                />
-              )}
               {/* Floating Apple-glass Zoom Controls */}
               <div className="geo-zoom-controls" aria-label="Map zoom controls">
                 <button

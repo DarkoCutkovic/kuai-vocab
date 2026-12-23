@@ -265,65 +265,86 @@ export function GameSocialPanel({
         </div>
       </div>
 
-      {/* Live Room Chat */}
+      {/* Live Room Chat (Apple iMessage-inspired bubbles + integrated pill composer) */}
       <div className="geo-side-section">
         <div className="discover-section-label">
           <MessageSquare size={13} />
           <span>Room Chat</span>
         </div>
-        <div className="geo-chat-feed">
-          {chatMessages.length === 0 ? (
-            <span className="geo-chat-empty">
-              Say hi to the room…
-            </span>
-          ) : (
-            chatMessages.map((m) => (
-              <div
-                key={m.id}
-                className={`geo-chat-msg${m.is_private ? " is-private" : ""}`}
-              >
-                <div className="geo-chat-msg-head">
-                  <span
-                    className="geo-player-dot"
-                    style={{ background: m.from_color }}
-                  />
-                  <strong>{m.from_name}</strong>
-                  {m.is_private && (
-                    <span className="geo-chat-priv-tag">
-                      <Lock size={9} />
-                      {m.target_names.join(", ") || "private"}
-                    </span>
-                  )}
-                </div>
-                <p className="geo-chat-msg-text">{m.text}</p>
-              </div>
-            ))
-          )}
-          <div ref={chatEndRef} />
-        </div>
+        <div className="geo-chat-shell">
+          <div className="geo-chat-feed">
+            {chatMessages.length === 0 ? (
+              <span className="geo-chat-empty">
+                No messages yet — say hi!
+              </span>
+            ) : (
+              chatMessages.map((m) => {
+                const isMine = myPlayerId !== null && m.from_id === myPlayerId;
+                return (
+                  <div
+                    key={m.id}
+                    className={`geo-chat-row${isMine ? " is-mine" : " is-other"}`}
+                  >
+                    {!isMine && (
+                      <div className="geo-chat-sender">
+                        <span
+                          className="geo-player-dot"
+                          style={{ background: m.from_color }}
+                        />
+                        <span>{m.from_name}</span>
+                        {m.is_private && (
+                          <span className="geo-chat-priv-tag">
+                            <Lock size={9} />
+                            whisper
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    {isMine && m.is_private && (
+                      <div className="geo-chat-sender is-mine">
+                        <span className="geo-chat-priv-tag">
+                          <Lock size={9} />
+                          to {m.target_names.join(", ") || "private"}
+                        </span>
+                      </div>
+                    )}
+                    <div
+                      className={`geo-chat-bubble${isMine ? " is-mine" : ""}${
+                        m.is_private ? " is-private" : ""
+                      }`}
+                    >
+                      {m.text}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+            <div ref={chatEndRef} />
+          </div>
 
-        <form className="geo-chat-form" onSubmit={handleSubmitChat}>
-          <input
-            type="text"
-            className="geo-chat-input"
-            value={chatInput}
-            onChange={(e) => setChatInput(e.target.value)}
-            placeholder={
-              selectedTargets.length > 0
-                ? "Whisper to selected…"
-                : "Message everyone…"
-            }
-            maxLength={240}
-          />
-          <button
-            type="submit"
-            className="geo-chat-send pressable"
-            disabled={!chatInput.trim()}
-            aria-label="Send chat message"
-          >
-            <Send size={13} />
-          </button>
-        </form>
+          <form className="geo-chat-composer" onSubmit={handleSubmitChat}>
+            <input
+              type="text"
+              className="geo-chat-input"
+              value={chatInput}
+              onChange={(e) => setChatInput(e.target.value)}
+              placeholder={
+                selectedTargets.length > 0
+                  ? "Whisper to selected…"
+                  : "Message room…"
+              }
+              maxLength={240}
+            />
+            <button
+              type="submit"
+              className="geo-chat-send pressable"
+              disabled={!chatInput.trim()}
+              aria-label="Send chat message"
+            >
+              <Send size={13} strokeWidth={2.3} />
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

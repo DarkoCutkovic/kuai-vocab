@@ -262,6 +262,7 @@ class GameCreateRequest(BaseModel):
     host_name: str = "Player 1"
     rounds: int = 10
     categories: List[str] = ["provinces", "cities", "history", "culture"]
+    category_weights: Dict[str, int] = {}
     timer_seconds: int = 0
     vocab_max_hsk: int = 4
     provider: str = "deepseek"
@@ -313,6 +314,19 @@ class GameEmoteRequest(BaseModel):
 @app.get("/api/health")
 def health():
     return {"status": "ok", "deck": DAILY_DECK_NAME}
+
+
+@app.get("/api/config")
+def api_public_config():
+    raw_url = (os.environ.get("SUPABASE_URL") or "").strip().rstrip("/")
+    for suffix in ("/rest/v1", "/auth/v1"):
+        if raw_url.endswith(suffix):
+            raw_url = raw_url[: -len(suffix)]
+    anon_key = (os.environ.get("SUPABASE_ANON_KEY") or "").strip()
+    return {
+        "supabase_url": raw_url,
+        "supabase_anon_key": anon_key,
+    }
 
 
 @app.get("/api/grammar/summary")
@@ -723,6 +737,7 @@ def api_game_create(req: GameCreateRequest):
             categories=req.categories,
             timer_seconds=req.timer_seconds,
             vocab_max_hsk=req.vocab_max_hsk,
+            category_weights=req.category_weights,
             ai_config={
                 "provider": req.provider,
                 "api_key": req.api_key,

@@ -14,9 +14,11 @@ import {
   Pencil,
   Plus,
   Settings,
+  User as UserIcon,
   Wand2,
   X,
 } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
 import { AnimatePresence, motion } from "motion/react";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -28,6 +30,8 @@ import {
   triggerGeoEarthquakeApi,
   type MindmapSynthesizeResponse,
 } from "./api";
+import { KuaiLogo } from "./components/KuaiLogo";
+import { AccountModal } from "./components/AccountModal";
 import { CardInspectorSheet } from "./components/CardInspectorSheet";
 import { CardRow } from "./components/CardRow";
 import { ChinaGeoGameWorkspace } from "./components/ChinaGeoGameWorkspace";
@@ -37,6 +41,13 @@ import { HowToUseModal } from "./components/HowToUseModal";
 import { MyMindmapWorkspace } from "./components/MyMindmapWorkspace";
 import { PracticeWorkspace } from "./components/PracticeWorkspace";
 import { SettingsModal } from "./components/SettingsModal";
+import {
+  collectLocalSnapshot,
+  getDisplayNameFromUser,
+  getSupabaseClient,
+  pullUserStateFromCloud,
+  pushUserStateToCloud,
+} from "./supabaseSync";
 import { isFsrsCardDue, type FsrsRating } from "./fsrs";
 import {
   loadMyMindmap,
@@ -228,6 +239,14 @@ export default function App() {
   const [focusPracticeId, setFocusPracticeId] = useState<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [supabaseReady, setSupabaseReady] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<
+    "idle" | "syncing" | "synced" | "error"
+  >("idle");
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const lastUploadedHashRef = useRef<string>("");
   const [activeGameSession, setActiveGameSession] = useState<{
     code: string;
     playerId: string;
@@ -309,6 +328,130 @@ export default function App() {
   useEffect(() => {
     saveMyMindmap(myMindmap);
   }, [myMindmap]);
+
+  // Supabase Auth & Automatic Cloud Sync (FSRS, My Mindmap, Anki Deck, Play & Learn stats)
+  const syncPushNow = useCallback(
+    async (userOverride?: User | null) => {
+      const targetUser = userOverride ?? authUser;
+      if (!targetUser) return;
+      const client = await getSupabaseClient();
+      if (!client) return;
+      const snapStr = JSON.stringify(collectLocalSnapshot());
+      if (snapStr === lastUploadedHashRef.current && syncStatus === "synced") {
+        return;
+      }
+      setSyncStatus("syncing");
+      const res = await pushUserStateToCloud(client, targetUser);
+      if (res.ok) {
+        lastUploadedHashRef.current = snapStr;
+        setSyncStatus("synced");
+        if (res.updatedAt) setLastSyncedAt(res.updatedAt);
+      } else {
+        setSyncStatus("error");
+      }
+    },
+    [authUser, syncStatus]
+  );
+
+  useEffect(() => {
+    let mounted = true;
+    let unsubscribe: (() => void) | null = null;
+
+    const handleUserSession = async (
+      client: NonNullable<Awaited<ReturnType<typeof getSupabaseClient>>>,
+      user: User | null
+    ) => {
+      if (!mounted) return;
+      setAuthUser(user);
+      if (!user) {
+        setSyncStatus("idle");
+        setLastSyncedAt(null);
+        lastUploadedHashRef.current = "";
+        return;
+      }
+      setSyncStatus("syncing");
+      const res = await pullUserStateFromCloud(client, user);
+      if (!mounted) return;
+      if (!res.error) {
+        lastUploadedHashRef.current = JSON.stringify(collectLocalSnapshot());
+        setSyncStatus("synced");
+        if (res.updatedAt) setLastSyncedAt(res.updatedAt);
+        if (res.hydrated) {
+          setPracticeDeck(loadPracticeDeck());
+          setMyMindmap(loadMyMindmap());
+          setDeckName(loadSavedDeckName());
+          setDirection(loadSavedDirection());
+        }
+      } else {
+        setSyncStatus("error");
+      }
+    };
+
+    void (async () => {
+      const client = await getSupabaseClient();
+      if (!mounted) return;
+      if (!client) {
+        setSupabaseReady(false);
+        return;
+      }
+      setSupabaseReady(true);
+      const { data } = await client.auth.getSession();
+      await handleUserSession(client, data.session?.user ?? null);
+      const { data: sub } = client.auth.onAuthStateChange((_ev, session) => {
+        void handleUserSession(client, session?.user ?? null);
+      });
+      unsubscribe = () => sub.subscription.unsubscribe();
+    })();
+
+    return () => {
+      mounted = false;
+      unsubscribe?.();
+    };
+  }, []);
+
+  // Periodic & event-driven background cloud sync when signed in
+  useEffect(() => {
+    if (!authUser) return;
+    let debounceTimer: number | null = null;
+
+    const schedulePush = () => {
+      if (debounceTimer !== null) window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(() => {
+        void syncPushNow(authUser);
+      }, 2000);
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        void syncPushNow(authUser);
+      }
+    };
+
+    window.addEventListener("kuai:sync-dirty", schedulePush);
+    document.addEventListener("visibilitychange", onVisibility);
+    const interval = window.setInterval(() => {
+      const curHash = JSON.stringify(collectLocalSnapshot());
+      if (curHash !== lastUploadedHashRef.current) {
+        void syncPushNow(authUser);
+      }
+    }, 15000);
+
+    return () => {
+      if (debounceTimer !== null) window.clearTimeout(debounceTimer);
+      window.removeEventListener("kuai:sync-dirty", schedulePush);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.clearInterval(interval);
+    };
+  }, [authUser, syncPushNow]);
+
+  const handleSignOut = async () => {
+    const client = await getSupabaseClient();
+    if (client) {
+      await client.auth.signOut();
+    }
+    setAuthUser(null);
+    setAccountOpen(false);
+  };
 
   const handleGuideButtonClick = useCallback(() => {
     if (
@@ -692,7 +835,9 @@ export default function App() {
       {/* Translucent Structural Sidebar (§12 Materials & §16 Wayfinding) */}
       <aside className="app-sidebar" aria-label="Workspace navigation">
         <div className="sidebar-brand">
-          <span className="sidebar-logo-mark">快</span>
+          <span className="sidebar-logo-mark">
+            <KuaiLogo size={32} />
+          </span>
           <div>
             <div className="sidebar-brand-title">Kuai Vocab</div>
             <div className="sidebar-brand-sub">HSK Study Studio</div>
@@ -765,6 +910,17 @@ export default function App() {
           <button
             type="button"
             className="sidebar-settings-row pressable"
+            onClick={() => setAccountOpen(true)}
+          >
+            <UserIcon size={15} strokeWidth={2} />
+            <span>
+              {authUser ? getDisplayNameFromUser(authUser) : "Sign In"}
+            </span>
+            {authUser && <span className="sidebar-dot-live" />}
+          </button>
+          <button
+            type="button"
+            className="sidebar-settings-row pressable"
             onClick={handleGuideButtonClick}
           >
             <HelpCircle size={15} strokeWidth={2} />
@@ -803,7 +959,9 @@ export default function App() {
             >
               <div className="mobile-nav-top">
                 <div className="sidebar-brand">
-                  <span className="sidebar-logo-mark">快</span>
+                  <span className="sidebar-logo-mark">
+                    <KuaiLogo size={32} />
+                  </span>
                   <div>
                     <div className="sidebar-brand-title">Kuai Vocab</div>
                     <div className="sidebar-brand-sub">HSK Study Studio</div>
@@ -893,6 +1051,20 @@ export default function App() {
                 </button>
               </nav>
               <div className="sidebar-footer">
+                <button
+                  type="button"
+                  className="sidebar-settings-row pressable"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    setAccountOpen(true);
+                  }}
+                >
+                  <UserIcon size={15} strokeWidth={2} />
+                  <span>
+                    {authUser ? getDisplayNameFromUser(authUser) : "Sign In"}
+                  </span>
+                  {authUser && <span className="sidebar-dot-live" />}
+                </button>
                 <button
                   type="button"
                   className="sidebar-settings-row pressable"
@@ -1486,6 +1658,17 @@ export default function App() {
           />
         )}
       </AnimatePresence>
+
+      <AccountModal
+        open={accountOpen}
+        onClose={() => setAccountOpen(false)}
+        user={authUser}
+        supabaseReady={supabaseReady}
+        syncStatus={syncStatus}
+        lastSyncedAt={lastSyncedAt}
+        onSyncNow={() => syncPushNow(authUser)}
+        onSignOut={handleSignOut}
+      />
 
       {/* Forgiving Undo Toast (§16 Principle #2 Agency) */}
       <div className="toast-container" aria-live="polite">

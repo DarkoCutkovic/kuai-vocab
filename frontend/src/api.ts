@@ -660,6 +660,7 @@ export type GeoGameCategory =
   | "beijing_map"
   | "beijing_subway"
   | "pin_the_dish"
+  | "video_geoguess"
   | "history"
   | "culture"
   | "politics"
@@ -705,6 +706,7 @@ export interface GeoGamePrompt {
     | "beijing_site"
     | "beijing_subway"
     | "pin_the_dish"
+    | "video_geoguess"
     | "trivia"
     | "vocab"
     | "higher_lower"
@@ -719,6 +721,10 @@ export interface GeoGamePrompt {
   name?: string;
   region?: string;
   hsk_level?: number;
+  // Street Video (YouTube GeoGuessr) fields
+  youtube_id?: string;
+  start_sec?: number;
+  duration_sec?: number;
   // Trivia fields
   category?: string;
   question?: string;
@@ -801,6 +807,7 @@ export interface GeoGameRoundResults {
     | "beijing_site"
     | "beijing_subway"
     | "pin_the_dish"
+    | "video_geoguess"
     | "trivia"
     | "vocab"
     | "higher_lower"
@@ -814,7 +821,7 @@ export interface GeoGameRoundResults {
     zh: string;
     pinyin: string;
     en: string;
-    type: "city" | "province" | "beijing_district" | "beijing_site" | "pin_the_dish";
+    type: "city" | "province" | "beijing_district" | "beijing_site" | "pin_the_dish" | "video_geoguess";
     region: string;
     fact: string;
     map_name?: string;
@@ -966,6 +973,7 @@ export interface GeoGameState {
     reason?: string;
     ts: number;
   }>;
+  updated_at?: number;
 }
 
 export async function createGeoGameApi(
@@ -974,7 +982,8 @@ export async function createGeoGameApi(
   categories: GeoGameCategory[],
   timerSeconds: number = 0,
   vocabMaxHsk: number = 4,
-  aiSettings?: AiSettings
+  aiSettings?: AiSettings,
+  categoryWeights?: Partial<Record<GeoGameCategory, number>>
 ): Promise<{ code: string; player_id: string; state: GeoGameState }> {
   const res = await fetch("/api/game/sessions", {
     method: "POST",
@@ -983,6 +992,7 @@ export async function createGeoGameApi(
       host_name: hostName,
       rounds,
       categories,
+      category_weights: categoryWeights || {},
       timer_seconds: timerSeconds,
       vocab_max_hsk: vocabMaxHsk,
       provider: aiSettings?.provider || "deepseek",

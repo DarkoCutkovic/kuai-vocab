@@ -29,8 +29,9 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { AnimatePresence, Reorder, motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { YouTubeGeoPlayer } from "./YouTubeGeoPlayer";
 import {
   advanceGeoRoundApi,
   createGeoGameApi,
@@ -52,9 +53,9 @@ import beijingSubwayRaw from "../data/beijingSubway.json";
 import chinaMapRaw from "../data/chinaMap.json";
 import {
   playGlitchPartyFanfare,
-  playRoastSting,
   playWinnerRevealChime,
 } from "../gameAudio";
+import { recordGameResult } from "../supabaseSync";
 import { useGameRoomRealtime } from "../useGameRoomRealtime";
 import {
   GameEmoteStage,
@@ -250,22 +251,104 @@ const CATEGORY_OPTIONS: Array<{
   value: GeoGameCategory;
   label: string;
   emoji: string;
+  desc: string;
 }> = [
-  { value: "provinces", label: "Provinces", emoji: "🗺️" },
-  { value: "cities", label: "Cities", emoji: "📍" },
-  { value: "beijing_map", label: "Beijing Map", emoji: "🏯" },
-  { value: "beijing_subway", label: "Beijing Subway", emoji: "🚇" },
-  { value: "pin_the_dish", label: "Pin the Dish", emoji: "🍜" },
-  { value: "history", label: "History", emoji: "📜" },
-  { value: "culture", label: "Culture", emoji: "🏮" },
-  { value: "politics", label: "Politics", emoji: "🏛️" },
-  { value: "pop_culture", label: "Pop Culture", emoji: "🎬" },
-  { value: "vocab", label: "Vocab (EN → 汉字)", emoji: "✍️" },
-  { value: "higher_lower", label: "Higher or Lower", emoji: "⚖️" },
-  { value: "estimating", label: "Estimating", emoji: "📏" },
-  { value: "rank_it", label: "Rank It!", emoji: "📊" },
-  { value: "double_or_nothing", label: "Double or Nothing", emoji: "🎲" },
-  { value: "real_or_bs", label: "Real or BS?", emoji: "🤯" },
+  {
+    value: "provinces",
+    label: "Provinces",
+    emoji: "🗺️",
+    desc: "Drop a pin inside the Chinese province. 5,000 pts anywhere inside, border distance outside.",
+  },
+  {
+    value: "cities",
+    label: "Cities",
+    emoji: "📍",
+    desc: "Pin China's 100 biggest cities on the map. Closer to the city scores up to 5,000 pts.",
+  },
+  {
+    value: "beijing_map",
+    label: "Beijing Map",
+    emoji: "🏯",
+    desc: "Locate Beijing's 16 districts and 30 famous landmarks on a satellite map.",
+  },
+  {
+    value: "beijing_subway",
+    label: "Beijing Subway",
+    emoji: "🚇",
+    desc: "Identify Beijing's 16 subway lines by clicking the right colored line on the map.",
+  },
+  {
+    value: "pin_the_dish",
+    label: "Pin the Dish",
+    emoji: "🍜",
+    desc: "Given a famous regional Chinese dish, pin its home province on the China map.",
+  },
+  {
+    value: "video_geoguess",
+    label: "Street Video",
+    emoji: "🎥",
+    desc: "Watch a real 4K YouTube walking tour in China and pin where it was filmed on the map.",
+  },
+  {
+    value: "history",
+    label: "History",
+    emoji: "📜",
+    desc: "100 multiple-choice questions on Chinese dynasties, wars, and modern milestones.",
+  },
+  {
+    value: "culture",
+    label: "Culture",
+    emoji: "🏮",
+    desc: "100 questions on Chinese traditions, cuisine, festivals, martial arts, and literature.",
+  },
+  {
+    value: "politics",
+    label: "Politics",
+    emoji: "🏛️",
+    desc: "100 questions on Chinese governance, diplomacy, institutions, and modern policy.",
+  },
+  {
+    value: "pop_culture",
+    label: "Pop Culture",
+    emoji: "🎬",
+    desc: "100 questions on Mandopop, Chinese cinema, gaming, internet slang, and viral trends.",
+  },
+  {
+    value: "vocab",
+    label: "Vocab",
+    emoji: "✍️",
+    desc: "Translate English words into Chinese characters (汉字), judged hit-or-miss by AI.",
+  },
+  {
+    value: "higher_lower",
+    label: "Higher or Lower",
+    emoji: "⚖️",
+    desc: "4-step connected survival streak (10s each). Guess higher or lower — one miss ends your run.",
+  },
+  {
+    value: "estimating",
+    label: "Estimating",
+    emoji: "📏",
+    desc: "100 China & Mandarin number challenges on a slider. Closer to the exact number wins more pts.",
+  },
+  {
+    value: "rank_it",
+    label: "Rank It!",
+    emoji: "📊",
+    desc: "100 sorting challenges — arrange 4 items in the right order (1,250 pts per exact slot).",
+  },
+  {
+    value: "double_or_nothing",
+    label: "Double or Nothing",
+    emoji: "🎲",
+    desc: "Bet 500–5,000 pts before seeing the question. Right wins your bet; wrong loses it!",
+  },
+  {
+    value: "real_or_bs",
+    label: "Real or BS?",
+    emoji: "🤯",
+    desc: "4-step 10s survival streak: call out whether wild China statements are Real or Total BS.",
+  },
 ];
 const CATEGORY_LABEL_MAP: Record<GeoGameCategory, string> = {
   provinces: "Provinces",
@@ -273,6 +356,7 @@ const CATEGORY_LABEL_MAP: Record<GeoGameCategory, string> = {
   beijing_map: "Beijing Map",
   beijing_subway: "Beijing Subway",
   pin_the_dish: "Pin the Dish",
+  video_geoguess: "Street Video",
   history: "History",
   culture: "Culture",
   politics: "Politics",
@@ -324,12 +408,17 @@ export function ChinaGeoGameWorkspace({
     }
   });
   const [rounds, setRounds] = useState<number>(10);
+  const [customRoundsInput, setCustomRoundsInput] = useState("");
   const [categories, setCategories] = useState<GeoGameCategory[]>([
     "provinces",
     "cities",
     "history",
     "culture",
   ]);
+  const [categoryWeights, setCategoryWeights] = useState<
+    Partial<Record<GeoGameCategory, number>>
+  >({});
+  const [showModeDetails, setShowModeDetails] = useState(false);
   const [vocabMaxHsk, setVocabMaxHsk] = useState<number>(4);
   const [timerSeconds, setTimerSeconds] = useState<number>(0);
   const [customTimerInput, setCustomTimerInput] = useState<string>("");
@@ -389,12 +478,17 @@ export function ChinaGeoGameWorkspace({
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const lastRoundRef = useRef<number>(0);
-  const [roastToast, setRoastToast] = useState<{
+  const [chatToast, setChatToast] = useState<{
     id: string;
-    emoji: string;
+    fromName: string;
+    fromColor: string;
     text: string;
+    isPrivate: boolean;
   } | null>(null);
-  const seenRoastIdRef = useRef<string | null>(null);
+  const seenChatIdsRef = useRef<Set<string>>(new Set());
+  const chatSeededRef = useRef(false);
+  const chatToastTimerRef = useRef<number | null>(null);
+  const recordedFinishKeyRef = useRef<string | null>(null);
 
   const chinaPaths = useMemo(
     () =>
@@ -518,21 +612,74 @@ export function ChinaGeoGameWorkspace({
     return () => window.clearTimeout(timer);
   }, [gameState?.phase, gameState?.current_round, gameState?.code, gameState?.round_results?.glitch_event, soundMuted]);
 
-  // Trigger brief, subtle performance roast toast for ALL players when present
+  // Briefly flash incoming chat messages from other players for ~1.8s
   useEffect(() => {
-    const roast = gameState?.round_results?.roast;
-    if (gameState?.phase !== "reveal" || !roast || !roast.id) return;
-    if (seenRoastIdRef.current === roast.id) return;
-    seenRoastIdRef.current = roast.id;
-    setRoastToast({ id: roast.id, emoji: roast.emoji, text: roast.text });
-    if (!soundMuted) {
-      playRoastSting();
+    const msgs = realtime.chatMessages;
+    if (!sessionCode) {
+      seenChatIdsRef.current.clear();
+      chatSeededRef.current = false;
+      if (chatToastTimerRef.current !== null) {
+        window.clearTimeout(chatToastTimerRef.current);
+        chatToastTimerRef.current = null;
+      }
+      setChatToast(null);
+      return;
     }
-    const timer = window.setTimeout(() => {
-      setRoastToast((cur) => (cur?.id === roast.id ? null : cur));
-    }, 2000);
-    return () => window.clearTimeout(timer);
-  }, [gameState?.phase, gameState?.round_results?.roast, soundMuted]);
+    if (!chatSeededRef.current) {
+      msgs.forEach((m) => seenChatIdsRef.current.add(m.id));
+      chatSeededRef.current = true;
+      return;
+    }
+    const fresh = msgs.filter((m) => !seenChatIdsRef.current.has(m.id));
+    if (fresh.length === 0) return;
+    fresh.forEach((m) => seenChatIdsRef.current.add(m.id));
+    const latestOther = [...fresh]
+      .reverse()
+      .find((m) => m.from_id !== playerId);
+    if (!latestOther) return;
+    setChatToast({
+      id: latestOther.id,
+      fromName: latestOther.from_name,
+      fromColor: latestOther.from_color,
+      text: latestOther.text,
+      isPrivate: latestOther.is_private,
+    });
+    if (chatToastTimerRef.current !== null) {
+      window.clearTimeout(chatToastTimerRef.current);
+    }
+    chatToastTimerRef.current = window.setTimeout(() => {
+      setChatToast((cur) => (cur?.id === latestOther.id ? null : cur));
+      chatToastTimerRef.current = null;
+    }, 1800);
+  }, [realtime.chatMessages, playerId, sessionCode]);
+
+  useEffect(() => {
+    return () => {
+      if (chatToastTimerRef.current !== null) {
+        window.clearTimeout(chatToastTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Record Play & Learn match stats once per finished game (auto-synced to Supabase if signed in)
+  useEffect(() => {
+    if (
+      gameState?.phase !== "finished" ||
+      !gameState.final_summary ||
+      !playerId ||
+      !sessionCode
+    ) {
+      return;
+    }
+    const finishKey = `${sessionCode}_${gameState.total_rounds}_${gameState.updated_at ?? ""}`;
+    if (recordedFinishKeyRef.current === finishKey) return;
+    const standings = gameState.final_summary.standings || [];
+    const me = standings.find((s) => s.id === playerId);
+    if (!me) return;
+    recordedFinishKeyRef.current = finishKey;
+    const won = standings.length > 0 && standings[0].id === playerId;
+    recordGameResult(me.score, won);
+  }, [gameState?.phase, gameState?.final_summary, gameState?.total_rounds, gameState?.updated_at, playerId, sessionCode]);
 
   // Report active match session to App shell
   useEffect(() => {
@@ -565,11 +712,19 @@ export function ChinaGeoGameWorkspace({
     realtime.syncFromPolledState,
   ]);
 
-  // Live multiplayer sync polling (1.2s interval)
+  const lastUpdatedAtRef = useRef<number>(0);
+
+  // Live multiplayer sync polling (1.2s interval) with stale-response guard
   useEffect(() => {
-    if (!sessionCode || !playerId) return;
+    if (!sessionCode || !playerId) {
+      lastUpdatedAtRef.current = 0;
+      return;
+    }
     let active = true;
+    let inFlight = false;
     const poll = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
         const next = await getGeoGameStateApi(sessionCode, playerId);
         if (!active) return;
@@ -585,9 +740,16 @@ export function ChinaGeoGameWorkspace({
           setError("You were removed from the room by the host.");
           return;
         }
+        const ts = next.updated_at ?? 0;
+        if (ts > 0 && ts < lastUpdatedAtRef.current) {
+          return; // Ignore out-of-order stale poll response
+        }
+        if (ts > 0) lastUpdatedAtRef.current = ts;
         setGameState(next);
       } catch {
         // ignore transient network blips
+      } finally {
+        inFlight = false;
       }
     };
     const timer = window.setInterval(poll, 1200);
@@ -615,6 +777,14 @@ export function ChinaGeoGameWorkspace({
     }
   };
 
+  const effectiveRounds = useMemo(() => {
+    const customNum = Number(customRoundsInput);
+    if (customRoundsInput.trim() && Number.isFinite(customNum) && customNum > 0) {
+      return Math.max(1, Math.min(100, Math.round(customNum)));
+    }
+    return rounds;
+  }, [customRoundsInput, rounds]);
+
   const effectiveTimerSeconds = useMemo(() => {
     const customNum = Number(customTimerInput);
     if (customTimerInput.trim() && Number.isFinite(customNum) && customNum > 0) {
@@ -623,13 +793,37 @@ export function ChinaGeoGameWorkspace({
     return timerSeconds;
   }, [customTimerInput, timerSeconds]);
 
-  const toggleCategory = (cat: GeoGameCategory) => {
-    setCategories((prev) => {
-      if (prev.includes(cat)) {
-        // Keep at least 1 category active
-        return prev.length > 1 ? prev.filter((c) => c !== cat) : prev;
+  // Live ongoing games count on landing screen (refreshes every 10s while not in a room)
+  useEffect(() => {
+    if (gameState) return;
+    let mounted = true;
+    const load = async () => {
+      try {
+        const res = await listActiveGeoGamesApi();
+        if (mounted) setActiveRooms(res.sessions || []);
+      } catch {
+        // ignore
       }
-      return [...prev, cat];
+    };
+    void load();
+    const timer = window.setInterval(load, 10000);
+    return () => {
+      mounted = false;
+      window.clearInterval(timer);
+    };
+  }, [gameState]);
+
+  const toggleCategory = (cat: GeoGameCategory) => {
+    setCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+    );
+  };
+
+  const cycleCategoryWeight = (cat: GeoGameCategory) => {
+    setCategoryWeights((prev) => {
+      const cur = prev[cat] ?? 1;
+      const next = cur >= 3 ? 1 : cur + 1;
+      return { ...prev, [cat]: next };
     });
   };
 
@@ -641,11 +835,12 @@ export function ChinaGeoGameWorkspace({
     try {
       const res = await createGeoGameApi(
         playerName.trim() || "Host",
-        rounds,
+        effectiveRounds,
         categories,
         effectiveTimerSeconds,
         vocabMaxHsk,
-        aiSettings
+        aiSettings,
+        categoryWeights
       );
       setSessionCode(res.code);
       setPlayerId(res.player_id);
@@ -1075,34 +1270,116 @@ export function ChinaGeoGameWorkspace({
                   <button
                     key={n}
                     type="button"
-                    className={`geo-choice-pill pressable${rounds === n ? " active" : ""}`}
-                    onClick={() => setRounds(n)}
+                    className={`geo-choice-pill pressable${
+                      !customRoundsInput && rounds === n ? " active" : ""
+                    }`}
+                    onClick={() => {
+                      setRounds(n);
+                      setCustomRoundsInput("");
+                    }}
                   >
                     {n}
                   </button>
                 ))}
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  className="geo-timer-custom-input"
+                  value={customRoundsInput}
+                  onChange={(e) => setCustomRoundsInput(e.target.value)}
+                  placeholder="Custom"
+                  aria-label="Custom number of rounds"
+                />
               </div>
             </div>
 
             <div className="conv-field-label">
-              <span>Round Types (toggle any mix)</span>
-              <div className="geo-pill-row">
+              <div className="geo-modes-header-row">
+                <span>
+                  Game Modes ({categories.length}/{CATEGORY_OPTIONS.length})
+                </span>
+                <div className="geo-modes-presets">
+                  <button
+                    type="button"
+                    className="geo-preset-chip pressable"
+                    onClick={() =>
+                      setCategories(
+                        categories.length === CATEGORY_OPTIONS.length
+                          ? []
+                          : CATEGORY_OPTIONS.map((c) => c.value)
+                      )
+                    }
+                  >
+                    {categories.length === CATEGORY_OPTIONS.length
+                      ? "Unselect All"
+                      : "Select All"}
+                  </button>
+                  {categories.length > 0 &&
+                    categories.length < CATEGORY_OPTIONS.length && (
+                      <button
+                        type="button"
+                        className="geo-preset-chip pressable"
+                        onClick={() => setCategories([])}
+                      >
+                        Unselect All
+                      </button>
+                    )}
+                  <button
+                    type="button"
+                    className={`geo-preset-chip pressable${
+                      showModeDetails ? " is-open" : ""
+                    }`}
+                    onClick={() => setShowModeDetails((v) => !v)}
+                  >
+                    {showModeDetails ? "Hide Options" : "Options"}
+                  </button>
+                </div>
+              </div>
+
+              {showModeDetails && (
+                <span className="geo-modes-hint">
+                  Tap <strong>1×</strong> on any active mode to boost how often it
+                  appears (<strong>2×</strong> or <strong>3×</strong>)
+                </span>
+              )}
+
+              <div className="geo-mode-uniform-grid">
                 {CATEGORY_OPTIONS.map((c) => {
                   const active = categories.includes(c.value);
+                  const wt = categoryWeights[c.value] ?? 1;
                   return (
-                    <button
+                    <div
                       key={c.value}
-                      type="button"
-                      className={`geo-choice-pill geo-cat-pill pressable${
-                        active ? " active" : ""
-                      }`}
-                      onClick={() => toggleCategory(c.value)}
-                      aria-pressed={active}
+                      className={`geo-mode-cell${active ? " active" : ""}`}
                     >
-                      <span>{c.emoji}</span>
-                      <span>{c.label}</span>
-                      {active && <Check size={12} strokeWidth={3} />}
-                    </button>
+                      <button
+                        type="button"
+                        className="geo-mode-cell-btn pressable"
+                        onClick={() => toggleCategory(c.value)}
+                        aria-pressed={active}
+                        title={c.desc}
+                      >
+                        <span className="geo-cat-emoji">{c.emoji}</span>
+                        <span className="geo-mode-cell-label">{c.label}</span>
+                      </button>
+                      {showModeDetails && active && (
+                        <button
+                          type="button"
+                          className={`geo-cat-weight-btn pressable${
+                            wt === 2 ? " is-w2" : wt >= 3 ? " is-w3" : ""
+                          }`}
+                          onClick={() => cycleCategoryWeight(c.value)}
+                          title={`Weight: ${wt}× (click to boost)`}
+                          aria-label={`Change ${c.label} weight, currently ${wt}x`}
+                        >
+                          {wt}×
+                        </button>
+                      )}
+                      <div className="geo-mode-tooltip" role="tooltip">
+                        {c.desc}
+                      </div>
+                    </div>
                   );
                 })}
               </div>
@@ -1167,7 +1444,7 @@ export function ChinaGeoGameWorkspace({
             <button
               type="submit"
               className="practice-hero-btn pressable"
-              disabled={busy}
+              disabled={busy || categories.length === 0}
               style={{ marginTop: "0.3rem" }}
             >
               {busy ? (
@@ -1179,61 +1456,84 @@ export function ChinaGeoGameWorkspace({
             </button>
           </form>
 
-          {/* Join Session Card */}
-          <form className="geo-panel-card" onSubmit={handleJoin}>
-            <div className="geo-panel-head">
-              <Link2 size={18} style={{ color: "var(--accent)" }} />
-              <h2>Join a Friend</h2>
-            </div>
-
-            <label className="conv-field-label">
-              <span>Your Name</span>
-              <input
-                type="text"
-                className="field-input-sm"
-                value={playerName}
-                onChange={(e) => setPlayerName(e.target.value)}
-                placeholder="e.g. Alex"
-                maxLength={24}
-              />
-            </label>
-
-            <label className="conv-field-label">
-              <span>Room Code</span>
-              <input
-                type="text"
-                className="field-input-sm geo-code-input"
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                placeholder="6-LETTER CODE"
-                maxLength={8}
-              />
-            </label>
-
-            <button
-              type="submit"
-              className="deck-save-btn pressable"
-              disabled={!joinCode.trim() || busy}
-              style={{ height: 44, marginTop: "auto", justifyContent: "center" }}
-            >
-              {busy ? <Loader2 size={15} className="spin" /> : <Users size={15} />}
-              <span>Join Room</span>
-            </button>
-
-            <div className="geo-join-divider">
-              <span>or</span>
-            </div>
-
+          {/* Right Column: Prominent Ongoing Games Banner ABOVE Join a Friend */}
+          <div className="geo-join-column">
             <button
               type="button"
-              className="geo-browse-btn pressable"
+              className={`geo-live-banner pressable${
+                activeRooms.length > 0 ? " has-live" : ""
+              }`}
               onClick={openBrowseRooms}
               disabled={busy}
             >
-              <Radio size={15} />
-              <span>Browse Ongoing Games</span>
+              <div className="geo-live-banner-left">
+                <span
+                  className={`geo-live-dot${
+                    activeRooms.length > 0 ? " is-pulsing" : ""
+                  }`}
+                />
+                <div className="geo-live-copy">
+                  <strong>
+                    {activeRooms.length === 0
+                      ? "No Ongoing Games"
+                      : activeRooms.length === 1
+                      ? "1 Ongoing Game Live"
+                      : `${activeRooms.length} Ongoing Games Live`}
+                  </strong>
+                  <span>
+                    {activeRooms.length > 0
+                      ? "Tap to browse & join without a room code"
+                      : "Tap to refresh or create a room on the left"}
+                  </span>
+                </div>
+              </div>
+              <span className="geo-live-cta">
+                <Radio size={14} />
+                <span>Browse</span>
+              </span>
             </button>
-          </form>
+
+            <form className="geo-panel-card" onSubmit={handleJoin}>
+              <div className="geo-panel-head">
+                <Link2 size={18} style={{ color: "var(--accent)" }} />
+                <h2>Join by Code</h2>
+              </div>
+
+              <label className="conv-field-label">
+                <span>Your Name</span>
+                <input
+                  type="text"
+                  className="field-input-sm"
+                  value={playerName}
+                  onChange={(e) => setPlayerName(e.target.value)}
+                  placeholder="e.g. Alex"
+                  maxLength={24}
+                />
+              </label>
+
+              <label className="conv-field-label">
+                <span>Room Code</span>
+                <input
+                  type="text"
+                  className="field-input-sm geo-code-input"
+                  value={joinCode}
+                  onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                  placeholder="6-LETTER CODE"
+                  maxLength={8}
+                />
+              </label>
+
+              <button
+                type="submit"
+                className="deck-save-btn pressable"
+                disabled={!joinCode.trim() || busy}
+                style={{ height: 44, marginTop: "auto", justifyContent: "center" }}
+              >
+                {busy ? <Loader2 size={15} className="spin" /> : <Users size={15} />}
+                <span>Join Room</span>
+              </button>
+            </form>
+          </div>
         </div>
 
         {/* Browse Ongoing Games Modal */}
@@ -1493,23 +1793,30 @@ export function ChinaGeoGameWorkspace({
       <div className="geo-workspace">
         <GameEmoteStage emotes={realtime.activeEmotes} myPlayerId={playerId} />
 
-      {/* Subtle Rare Performance Roast Toast (visible briefly to ALL players) */}
+      {/* Brief Incoming Chat Notification (~1.8s) */}
       <div className="geo-roast-stage">
         <AnimatePresence>
-          {roastToast && (
+          {chatToast && (
             <motion.div
-              key={roastToast.id}
-              className="geo-roast-toast"
-              initial={{ opacity: 0, y: -18, scale: 0.94 }}
+              key={chatToast.id}
+              className="geo-chat-toast"
+              initial={{ opacity: 0, y: -16, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.96 }}
-              transition={{ type: "spring", stiffness: 360, damping: 26 }}
-              onClick={() => setRoastToast(null)}
+              exit={{ opacity: 0, y: -10, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 400, damping: 28 }}
+              onClick={() => setChatToast(null)}
               role="status"
               aria-live="polite"
             >
-              <span className="geo-roast-emoji">{roastToast.emoji}</span>
-              <span className="geo-roast-text">{roastToast.text}</span>
+              <span
+                className="geo-player-dot"
+                style={{ background: chatToast.fromColor }}
+              />
+              <strong className="geo-chat-toast-name">
+                {chatToast.fromName}
+                {chatToast.isPrivate ? " (whisper)" : ""}:
+              </strong>
+              <span className="geo-chat-toast-text">{chatToast.text}</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -1555,6 +1862,7 @@ export function ChinaGeoGameWorkspace({
   const isSubway = prompt?.type === "beijing_subway";
   const isBeijingMap =
     prompt?.type === "beijing_district" || prompt?.type === "beijing_site";
+  const isVideoGeoguess = prompt?.type === "video_geoguess";
   const isMapRound =
     !isTrivia &&
     !isVocab &&
@@ -1581,23 +1889,30 @@ export function ChinaGeoGameWorkspace({
     >
       <GameEmoteStage emotes={realtime.activeEmotes} myPlayerId={playerId} />
 
-      {/* Subtle Rare Performance Roast Toast (visible briefly to ALL players) */}
+      {/* Brief Incoming Chat Notification (~1.8s) */}
       <div className="geo-roast-stage">
         <AnimatePresence>
-          {roastToast && (
+          {chatToast && (
             <motion.div
-              key={roastToast.id}
-              className="geo-roast-toast"
-              initial={{ opacity: 0, y: -18, scale: 0.94 }}
+              key={chatToast.id}
+              className="geo-chat-toast"
+              initial={{ opacity: 0, y: -16, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.96 }}
-              transition={{ type: "spring", stiffness: 360, damping: 26 }}
-              onClick={() => setRoastToast(null)}
+              exit={{ opacity: 0, y: -10, scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 400, damping: 28 }}
+              onClick={() => setChatToast(null)}
               role="status"
               aria-live="polite"
             >
-              <span className="geo-roast-emoji">{roastToast.emoji}</span>
-              <span className="geo-roast-text">{roastToast.text}</span>
+              <span
+                className="geo-player-dot"
+                style={{ background: chatToast.fromColor }}
+              />
+              <strong className="geo-chat-toast-name">
+                {chatToast.fromName}
+                {chatToast.isPrivate ? " (whisper)" : ""}:
+              </strong>
+              <span className="geo-chat-toast-text">{chatToast.text}</span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -1748,6 +2063,8 @@ export function ChinaGeoGameWorkspace({
               ? "Beijing Subway"
               : prompt?.type === "pin_the_dish"
               ? "🍜 Pin the Dish"
+              : prompt?.type === "video_geoguess"
+              ? "🎥 Street Video"
               : prompt?.type === "beijing_district"
               ? "Beijing District"
               : prompt?.type === "beijing_site"
@@ -1756,12 +2073,28 @@ export function ChinaGeoGameWorkspace({
               ? "Province"
               : "City"}
           </span>
-          {isMapRound && prompt && (
+          {isMapRound && prompt && !isVideoGeoguess && (
             <div className="geo-target-prompt">
               <span className="geo-target-zh">{prompt.zh}</span>
               {!chineseOnly && (
                 <span className="geo-target-sub">
                   {prompt.pinyin} · {prompt.en}
+                </span>
+              )}
+            </div>
+          )}
+          {isVideoGeoguess && prompt && (
+            <div className="geo-target-prompt">
+              {gameState.phase === "reveal" && reveal?.target ? (
+                <>
+                  <span className="geo-target-zh">{reveal.target.zh}</span>
+                  <span className="geo-target-sub">
+                    {reveal.target.pinyin} · {reveal.target.en}
+                  </span>
+                </>
+              ) : (
+                <span className="geo-target-sub" style={{ fontWeight: 620 }}>
+                  Watch the street walk & drop your pin on the China map
                 </span>
               )}
             </div>
@@ -2414,6 +2747,7 @@ export function ChinaGeoGameWorkspace({
           />
         ) : isRankIt && prompt ? (
           <RankItCard
+            key={prompt.id}
             prompt={prompt}
             phase={gameState.phase}
             myOrder={gameState.my_guess?.order}
@@ -2445,6 +2779,7 @@ export function ChinaGeoGameWorkspace({
           />
         ) : isDoubleOrNothing && prompt ? (
           <DoubleOrNothingCard
+            key={prompt.id}
             prompt={prompt}
             phase={gameState.phase}
             myGuess={gameState.my_guess}
@@ -2664,6 +2999,20 @@ export function ChinaGeoGameWorkspace({
         ) : (
           <div className="geo-map-card">
             <div className="geo-map-viewport">
+              {isVideoGeoguess && prompt?.youtube_id && (
+                <YouTubeGeoPlayer
+                  key={`${prompt.id}-${prompt.youtube_id}`}
+                  youtubeId={prompt.youtube_id}
+                  startSec={prompt.start_sec ?? 60}
+                  durationSec={prompt.duration_sec ?? 600}
+                  isReveal={gameState.phase === "reveal"}
+                  revealedLabel={
+                    reveal?.target
+                      ? `${reveal.target.zh} · ${reveal.target.en}`
+                      : undefined
+                  }
+                />
+              )}
               {/* Floating Apple-glass Zoom Controls */}
               <div className="geo-zoom-controls" aria-label="Map zoom controls">
                 <button
@@ -3014,12 +3363,7 @@ export function ChinaGeoGameWorkspace({
                         className="geo-player-dot"
                         style={{ background: g.color }}
                       />
-                      <span className="geo-rr-name">
-                        {g.name}
-                        {g.roast_tag && (
-                          <span className="geo-rr-roast-pill">{g.roast_tag}</span>
-                        )}
-                      </span>
+                      <span className="geo-rr-name">{g.name}</span>
                       <span className="geo-rr-dist">
                         {reveal.type === "trivia"
                           ? g.is_correct
@@ -4028,29 +4372,32 @@ function RankItCard({
   onAdvance: () => void;
 }) {
   const initialItems = prompt.items || [];
-  const [items, setItems] = useState(initialItems);
+  const [orderIds, setOrderIds] = useState<string[]>(() =>
+    initialItems.map((it) => it.id)
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
 
   useEffect(() => {
-    setItems(prompt.items || []);
+    setOrderIds((prompt.items || []).map((it) => it.id));
     setSelectedId(null);
+    setDraggingId(null);
   }, [prompt.id]);
 
   const locked = Boolean(myOrder && myOrder.length > 0);
   const isReveal = phase === "reveal" && reveal && reveal.type === "rank_it";
 
   const displayItems = useMemo(() => {
-    if (locked && myOrder) {
-      const byId = Object.fromEntries(initialItems.map((it) => [it.id, it]));
-      return myOrder.map((id) => byId[id]).filter(Boolean);
-    }
-    return items;
-  }, [locked, myOrder, initialItems, items]);
+    const byId = Object.fromEntries(initialItems.map((it) => [it.id, it]));
+    const activeIds = locked && myOrder ? myOrder : orderIds;
+    const resolved = activeIds.map((id) => byId[id]).filter(Boolean);
+    return resolved.length === initialItems.length ? resolved : initialItems;
+  }, [locked, myOrder, initialItems, orderIds]);
 
   const moveIndex = (fromIdx: number, toIdx: number) => {
     if (locked || phase !== "playing") return;
-    if (toIdx < 0 || toIdx >= items.length) return;
-    setItems((prev) => {
+    if (toIdx < 0 || toIdx >= orderIds.length) return;
+    setOrderIds((prev) => {
       const next = [...prev];
       const [moved] = next.splice(fromIdx, 1);
       next.splice(toIdx, 0, moved);
@@ -4069,15 +4416,34 @@ function RankItCard({
       setSelectedId(null);
       return;
     }
-    setItems((prev) => {
+    setOrderIds((prev) => {
       const next = [...prev];
-      const i1 = next.findIndex((x) => x.id === selectedId);
-      const i2 = next.findIndex((x) => x.id === id);
+      const i1 = next.indexOf(selectedId);
+      const i2 = next.indexOf(id);
       if (i1 >= 0 && i2 >= 0) {
         [next[i1], next[i2]] = [next[i2], next[i1]];
       }
       return next;
     });
+    setSelectedId(null);
+  };
+
+  const handleDropOn = (targetId: string) => {
+    if (!draggingId || draggingId === targetId || locked || phase !== "playing") {
+      setDraggingId(null);
+      return;
+    }
+    setOrderIds((prev) => {
+      const next = [...prev];
+      const fromIdx = next.indexOf(draggingId);
+      const toIdx = next.indexOf(targetId);
+      if (fromIdx >= 0 && toIdx >= 0) {
+        const [moved] = next.splice(fromIdx, 1);
+        next.splice(toIdx, 0, moved);
+      }
+      return next;
+    });
+    setDraggingId(null);
     setSelectedId(null);
   };
 
@@ -4099,24 +4465,24 @@ function RankItCard({
         </div>
 
         {!isReveal ? (
-          <Reorder.Group
-            axis="y"
-            values={displayItems}
-            onReorder={(next) => {
-              if (!locked && phase === "playing") {
-                setItems(next);
-                setSelectedId(null);
-              }
-            }}
-            className="geo-rank-list"
-          >
+          <div className="geo-rank-list">
             {displayItems.map((it, idx) => {
               const isPicked = selectedId === it.id;
               return (
-                <Reorder.Item
+                <motion.div
                   key={it.id}
-                  value={it}
-                  dragListener={!locked && phase === "playing"}
+                  layout
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  draggable={!locked && phase === "playing"}
+                  onDragStart={() => setDraggingId(it.id)}
+                  onDragOver={(e) => {
+                    if (!locked && phase === "playing") e.preventDefault();
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleDropOn(it.id);
+                  }}
+                  onDragEnd={() => setDraggingId(null)}
                   className={`geo-rank-item${isPicked ? " is-selected" : ""}${
                     locked ? " is-locked" : ""
                   }`}
@@ -4159,10 +4525,10 @@ function RankItCard({
                       </button>
                     </div>
                   )}
-                </Reorder.Item>
+                </motion.div>
               );
             })}
-          </Reorder.Group>
+          </div>
         ) : (
           <div className="geo-rank-list">
             {(reveal.correct_items || []).map((it, idx) => {
@@ -4237,8 +4603,8 @@ function RankItCard({
               <button
                 type="button"
                 className="deck-save-btn pressable"
-                disabled={submittingGuess || items.length < 4}
-                onClick={() => void onSubmitOrder(items.map((x) => x.id))}
+                disabled={submittingGuess || displayItems.length < 4}
+                onClick={() => void onSubmitOrder(displayItems.map((x) => x.id))}
               >
                 {submittingGuess ? (
                   <Loader2 size={14} className="spin" />

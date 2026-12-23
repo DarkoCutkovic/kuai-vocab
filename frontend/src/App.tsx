@@ -836,7 +836,7 @@ export default function App() {
       <aside className="app-sidebar" aria-label="Workspace navigation">
         <div className="sidebar-brand">
           <span className="sidebar-logo-mark">
-            <KuaiLogo size={32} />
+            <KuaiLogo size={34} />
           </span>
           <div>
             <div className="sidebar-brand-title">Kuai Vocab</div>
@@ -960,7 +960,7 @@ export default function App() {
               <div className="mobile-nav-top">
                 <div className="sidebar-brand">
                   <span className="sidebar-logo-mark">
-                    <KuaiLogo size={32} />
+                    <KuaiLogo size={34} />
                   </span>
                   <div>
                     <div className="sidebar-brand-title">Kuai Vocab</div>

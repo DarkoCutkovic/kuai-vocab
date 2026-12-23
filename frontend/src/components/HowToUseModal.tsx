@@ -3,23 +3,37 @@ import {
   ArrowRight,
   Check,
   ChevronRight,
+  Cloud,
+  Gamepad2,
   HelpCircle,
   KeyRound,
+  UserCircle,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { HoverVocabSentence } from "./HoverVocabSentence";
 
+export type GuideNavigateTarget =
+  | "cards"
+  | "conversation"
+  | "mymap"
+  | "grammar"
+  | "practice"
+  | "game"
+  | "settings"
+  | "account";
+
 interface HowToUseModalProps {
-  onNavigate: (target: "cards" | "grammar" | "practice" | "settings") => void;
+  onNavigate: (target: GuideNavigateTarget) => void;
   onClose: () => void;
 }
 
 const STEPS = [
   { id: "why", label: "Why" },
-  { id: "learn", label: "Cards & Map" },
+  { id: "learn", label: "Study" },
   { id: "practice", label: "Practice" },
+  { id: "play", label: "Play" },
   { id: "setup", label: "Setup" },
 ] as const;
 
@@ -34,7 +48,7 @@ export function HowToUseModal({ onNavigate, onClose }: HowToUseModalProps) {
   // Step 1 interactive state
   const [compareMode, setCompareMode] = useState<"old" | "kuai">("kuai");
   // Step 2 interactive state
-  const [demoTab, setDemoTab] = useState<"anki" | "grammar">("anki");
+  const [demoTab, setDemoTab] = useState<"anki" | "grammar" | "mindmap" | "conv">("anki");
   const [showRelated, setShowRelated] = useState(false);
   // Step 3 interactive state
   const [demoRated, setDemoRated] = useState<string | null>(null);
@@ -52,7 +66,7 @@ export function HowToUseModal({ onNavigate, onClose }: HowToUseModalProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const jumpTo = (target: "cards" | "grammar" | "practice" | "settings") => {
+  const jumpTo = (target: GuideNavigateTarget) => {
     onClose();
     onNavigate(target);
   };
@@ -178,27 +192,41 @@ export function HowToUseModal({ onNavigate, onClose }: HowToUseModalProps) {
                 transition={{ type: "spring", bounce: 0, duration: 0.22 }}
                 className="guide-step-content"
               >
-                <h3 className="guide-title">Anki Vocab + 593 HSK Grammar Cards</h3>
+                <h3 className="guide-title">Build decks, grammar &amp; conversations</h3>
 
                 <div className="guide-demo-box">
-                  <div className="guide-demo-toggle">
+                  <div className="guide-demo-toggle" style={{ flexWrap: "wrap" }}>
                     <button
                       type="button"
                       className={`guide-mini-pill pressable${demoTab === "anki" ? " active" : ""}`}
                       onClick={() => setDemoTab("anki")}
                     >
-                      Anki Card Creator
+                      Anki Cards
                     </button>
                     <button
                       type="button"
                       className={`guide-mini-pill pressable${demoTab === "grammar" ? " active" : ""}`}
                       onClick={() => setDemoTab("grammar")}
                     >
-                      HSK Grammar Map
+                      HSK Grammar
+                    </button>
+                    <button
+                      type="button"
+                      className={`guide-mini-pill pressable${demoTab === "mindmap" ? " active" : ""}`}
+                      onClick={() => setDemoTab("mindmap")}
+                    >
+                      My Mindmap
+                    </button>
+                    <button
+                      type="button"
+                      className={`guide-mini-pill pressable${demoTab === "conv" ? " active" : ""}`}
+                      onClick={() => setDemoTab("conv")}
+                    >
+                      Conversation
                     </button>
                   </div>
 
-                  {demoTab === "anki" ? (
+                  {demoTab === "anki" && (
                     <div className="guide-demo-card">
                       <div className="guide-kv">
                         <span>Type</span>
@@ -221,7 +249,9 @@ export function HowToUseModal({ onNavigate, onClose }: HowToUseModalProps) {
                         <ChevronRight size={14} />
                       </button>
                     </div>
-                  ) : (
+                  )}
+
+                  {demoTab === "grammar" && (
                     <div className="guide-demo-card">
                       <div className="guide-demo-line">
                         <span className="hsk-level-pill small">HSK4</span>{" "}
@@ -249,6 +279,56 @@ export function HowToUseModal({ onNavigate, onClose }: HowToUseModalProps) {
                         onClick={() => jumpTo("grammar")}
                       >
                         <span>Open HSK Grammar</span>
+                        <ChevronRight size={14} />
+                      </button>
+                    </div>
+                  )}
+
+                  {demoTab === "mindmap" && (
+                    <div className="guide-demo-card">
+                      <div className="guide-kv">
+                        <span>Organize</span>
+                        Group your own words, phrases, and grammar notes into linked nodes
+                      </div>
+                      <div className="guide-kv">
+                        <span>Connect</span>
+                        Add nodes directly from Practice or AI Conversation
+                      </div>
+                      <div className="guide-kv">
+                        <span>Sync</span>
+                        Saved locally and automatically backed up to your account
+                      </div>
+                      <button
+                        type="button"
+                        className="guide-try-btn pressable"
+                        onClick={() => jumpTo("mymap")}
+                      >
+                        <span>Open My Mindmap</span>
+                        <ChevronRight size={14} />
+                      </button>
+                    </div>
+                  )}
+
+                  {demoTab === "conv" && (
+                    <div className="guide-demo-card">
+                      <div className="guide-kv">
+                        <span>Chat</span>
+                        Practice natural Mandarin with an AI partner tailored to your level
+                      </div>
+                      <div className="guide-kv">
+                        <span>Save</span>
+                        Turn useful words or corrections straight into Practice or Mindmap
+                      </div>
+                      <div className="guide-kv">
+                        <span>Requires</span>
+                        Your AI key in Settings (bottom left)
+                      </div>
+                      <button
+                        type="button"
+                        className="guide-try-btn pressable"
+                        onClick={() => jumpTo("conversation")}
+                      >
+                        <span>Open AI Conversation</span>
                         <ChevronRight size={14} />
                       </button>
                     </div>
@@ -329,6 +409,54 @@ export function HowToUseModal({ onNavigate, onClose }: HowToUseModalProps) {
 
             {stepIdx === 3 && (
               <motion.div
+                key="play"
+                initial={{ opacity: 0, x: 8 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -8 }}
+                transition={{ type: "spring", bounce: 0, duration: 0.22 }}
+                className="guide-step-content"
+              >
+                <h3 className="guide-title">Play &amp; Learn — Solo or Multiplayer</h3>
+                <p className="guide-lead">
+                  Challenge yourself or host a live room with friends using a shareable room
+                  code or invite link.
+                </p>
+
+                <div className="guide-demo-box">
+                  <div className="guide-demo-card">
+                    <div className="guide-kv">
+                      <span>Map &amp; Food</span>
+                      Provinces · Cities · Beijing Map · Beijing Subway · Pin the Dish
+                    </div>
+                    <div className="guide-kv">
+                      <span>Trivia</span>
+                      Vocab · History · Culture · Politics · Pop Culture
+                    </div>
+                    <div className="guide-kv">
+                      <span>Party Modes</span>
+                      Higher/Lower · Estimating · Rank It · Double or Nothing · Real or BS
+                    </div>
+                    <div className="guide-kv">
+                      <span>Customize</span>
+                      Round count, timer, mode weights, Chinese-only toggle, chat &amp; emotes
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="guide-try-btn pressable"
+                  onClick={() => jumpTo("game")}
+                >
+                  <Gamepad2 size={14} />
+                  <span>Open Play &amp; Learn</span>
+                  <ChevronRight size={14} />
+                </button>
+              </motion.div>
+            )}
+
+            {stepIdx === 4 && (
+              <motion.div
                 key="setup"
                 initial={{ opacity: 0, x: 8 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -336,7 +464,7 @@ export function HowToUseModal({ onNavigate, onClose }: HowToUseModalProps) {
                 transition={{ type: "spring", bounce: 0, duration: 0.22 }}
                 className="guide-step-content"
               >
-                <h3 className="guide-title">2 things to know</h3>
+                <h3 className="guide-title">3 things to know</h3>
 
                 <div className="guide-bullets">
                   <div className="guide-bullet-card">
@@ -347,31 +475,52 @@ export function HowToUseModal({ onNavigate, onClose }: HowToUseModalProps) {
                     <p>
                       DeepSeek, OpenAI, Gemini, or custom. Stored only in your browser.
                       Unlocks <strong>AI Fix</strong>, <strong>Ask Tutor</strong>,{" "}
-                      <strong>Add Grammar</strong>, and <strong>Practice Mode</strong>.
+                      <strong>AI Conversation</strong>, and <strong>Practice Mode</strong>.
                     </p>
                   </div>
 
                   <div className="guide-bullet-card">
                     <div className="guide-bullet-head">
-                      <Check size={14} className="guide-bullet-icon" />
-                      <strong>Your FSRS progress is saved locally</strong>
+                      <Cloud size={14} className="guide-bullet-icon" />
+                      <strong>Sign in for automatic cloud sync</strong>
                     </div>
                     <p>
-                      Survives server restarts &amp; deploys. Use{" "}
-                      <strong>Backup / Restore</strong> in Practice Mode to move devices.
+                      Your FSRS progress, My Mindmap, grammar edits, deck settings, and game
+                      stats automatically pull on sign-in and sync in the background.
+                    </p>
+                  </div>
+
+                  <div className="guide-bullet-card">
+                    <div className="guide-bullet-head">
+                      <UserCircle size={14} className="guide-bullet-icon" />
+                      <strong>Profile name &amp; local backup</strong>
+                    </div>
+                    <p>
+                      Your profile name autofills when opening <strong>Play &amp; Learn</strong>.
+                      Without an account, progress stays local—use <strong>Backup / Restore</strong>{" "}
+                      in Practice Mode to move devices.
                     </p>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="deck-save-btn pressable"
-                  style={{ alignSelf: "flex-start" }}
-                  onClick={() => jumpTo("settings")}
-                >
-                  <KeyRound size={14} />
-                  <span>Open AI Settings</span>
-                </button>
+                <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="deck-save-btn pressable"
+                    onClick={() => jumpTo("settings")}
+                  >
+                    <KeyRound size={14} />
+                    <span>Open AI Settings</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="practice-tool-btn pressable"
+                    onClick={() => jumpTo("account")}
+                  >
+                    <UserCircle size={14} />
+                    <span>Account &amp; Sync</span>
+                  </button>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

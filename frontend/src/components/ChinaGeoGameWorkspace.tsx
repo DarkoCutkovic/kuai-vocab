@@ -380,6 +380,7 @@ const NAME_STORAGE_KEY = "kuai-vocab:geo-player-name";
 interface ChinaGeoGameWorkspaceProps {
   aiSettings: AiSettings;
   initialRoomCode?: string | null;
+  profileDisplayName?: string;
   onClearInitialRoomCode?: () => void;
   onActiveSessionChange?: (
     info: { code: string; playerId: string; isHost: boolean; inMatch: boolean } | null
@@ -389,14 +390,15 @@ interface ChinaGeoGameWorkspaceProps {
 export function ChinaGeoGameWorkspace({
   aiSettings,
   initialRoomCode = null,
+  profileDisplayName = "",
   onClearInitialRoomCode,
   onActiveSessionChange,
 }: ChinaGeoGameWorkspaceProps) {
   const [playerName, setPlayerName] = useState<string>(() => {
     try {
-      return window.localStorage.getItem(NAME_STORAGE_KEY) || "";
+      return window.localStorage.getItem(NAME_STORAGE_KEY) || profileDisplayName || "";
     } catch {
-      return "";
+      return profileDisplayName || "";
     }
   });
   const [rounds, setRounds] = useState<number>(10);
@@ -536,6 +538,12 @@ export function ChinaGeoGameWorkspace({
       setInviteOnlyMode(true);
     }
   }, [initialRoomCode]);
+
+  useEffect(() => {
+    const next = profileDisplayName.trim();
+    if (!next) return;
+    setPlayerName((prev) => (prev.trim() ? prev : next));
+  }, [profileDisplayName]);
 
   useEffect(() => {
     try {

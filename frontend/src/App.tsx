@@ -1260,6 +1260,7 @@ export default function App() {
           <ChinaGeoGameWorkspace
             aiSettings={aiSettings}
             initialRoomCode={initialGameCode}
+            profileDisplayName={authUser ? getDisplayNameFromUser(authUser) : ""}
             onClearInitialRoomCode={() => setInitialGameCode(null)}
             onActiveSessionChange={setActiveGameSession}
           />
@@ -1628,6 +1629,7 @@ export default function App() {
           <HowToUseModal
             onNavigate={(target) => {
               if (target === "settings") setSettingsOpen(true);
+              else if (target === "account") setAccountOpen(true);
               else setActiveTab(target);
             }}
             onClose={() => setGuideOpen(false)}

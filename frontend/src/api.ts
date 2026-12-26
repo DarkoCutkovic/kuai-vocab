@@ -892,6 +892,16 @@ export interface GeoGameFinalStanding {
     distance_km: number;
     points: number;
   } | null;
+  multiplayer_rounds?: number;
+  multiplayer_score?: number;
+  category_stats?: Record<
+    string,
+    {
+      rounds: number;
+      points: number;
+      max_points: number;
+    }
+  >;
 }
 
 export interface GeoGameState {
@@ -931,6 +941,7 @@ export interface GeoGameState {
   final_summary: {
     max_possible_score: number;
     total_rounds: number;
+    player_count?: number;
     standings: GeoGameFinalStanding[];
   } | null;
   chat_messages?: Array<{

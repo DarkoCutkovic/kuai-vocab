@@ -2,11 +2,40 @@ import { createClient, type SupabaseClient, type User } from "@supabase/supabase
 
 export const GAME_STATS_STORAGE_KEY = "kuai-vocab:game-stats-v1";
 
+export interface CategoryStat {
+  rounds: number;
+  points: number;
+  maxPoints: number;
+}
+
+export interface RoundBucketBest {
+  rounds: number;
+  bestScore: number;
+  bestPct: number;
+  games: number;
+}
+
 export interface GameStats {
   gamesPlayed: number;
   wins: number;
   totalPoints: number;
+  totalRounds: number;
   bestScore: number;
+  bestAvgPerRound: number;
+  bestPct: number;
+  bestByRounds: Record<string, RoundBucketBest>;
+  categories: Record<string, CategoryStat>;
+}
+
+export interface RecordGameResultInput {
+  score: number;
+  won: boolean;
+  rounds: number;
+  playerCount: number;
+  categoryStats?: Record<
+    string,
+    { rounds: number; points: number; max_points: number }
+  >;
 }
 
 export const SYNCED_STORAGE_KEYS = [
@@ -70,29 +99,134 @@ export async function getSupabaseClient(): Promise<SupabaseClient | null> {
   return clientPromise;
 }
 
+function emptyGameStats(): GameStats {
+  return {
+    gamesPlayed: 0,
+    wins: 0,
+    totalPoints: 0,
+    totalRounds: 0,
+    bestScore: 0,
+    bestAvgPerRound: 0,
+    bestPct: 0,
+    bestByRounds: {},
+    categories: {},
+  };
+}
+
 export function loadGameStats(): GameStats {
   try {
     const raw = window.localStorage.getItem(GAME_STATS_STORAGE_KEY);
-    if (!raw) return { gamesPlayed: 0, wins: 0, totalPoints: 0, bestScore: 0 };
+    if (!raw) return emptyGameStats();
     const parsed = JSON.parse(raw);
+    const bestByRounds: Record<string, RoundBucketBest> = {};
+    if (parsed.bestByRounds && typeof parsed.bestByRounds === "object") {
+      for (const [k, v] of Object.entries(parsed.bestByRounds)) {
+        if (v && typeof v === "object") {
+          const item = v as Record<string, unknown>;
+          const rds = Math.max(1, Number(item.rounds) || Number(k) || 1);
+          bestByRounds[String(rds)] = {
+            rounds: rds,
+            bestScore: Number(item.bestScore) || 0,
+            bestPct: Number(item.bestPct) || 0,
+            games: Math.max(1, Number(item.games) || 1),
+          };
+        }
+      }
+    }
+    const categories: Record<string, CategoryStat> = {};
+    if (parsed.categories && typeof parsed.categories === "object") {
+      for (const [k, v] of Object.entries(parsed.categories)) {
+        if (v && typeof v === "object") {
+          const item = v as Record<string, unknown>;
+          const rds = Number(item.rounds) || 0;
+          if (rds > 0) {
+            categories[k] = {
+              rounds: rds,
+              points: Number(item.points) || 0,
+              maxPoints: Number(item.maxPoints) || rds * 5000,
+            };
+          }
+        }
+      }
+    }
     return {
       gamesPlayed: Number(parsed.gamesPlayed) || 0,
       wins: Number(parsed.wins) || 0,
       totalPoints: Number(parsed.totalPoints) || 0,
+      totalRounds: Number(parsed.totalRounds) || 0,
       bestScore: Number(parsed.bestScore) || 0,
+      bestAvgPerRound: Number(parsed.bestAvgPerRound) || 0,
+      bestPct: Number(parsed.bestPct) || 0,
+      bestByRounds,
+      categories,
     };
   } catch {
-    return { gamesPlayed: 0, wins: 0, totalPoints: 0, bestScore: 0 };
+    return emptyGameStats();
   }
 }
 
-export function recordGameResult(score: number, won: boolean): GameStats {
+export function recordGameResult(input: RecordGameResultInput): GameStats {
   const cur = loadGameStats();
+  const rounds = Math.max(0, Math.round(input.rounds));
+  // Only multiplayer rounds (2+ players) count toward statistics
+  if (input.playerCount <= 1 || rounds <= 0) {
+    return cur;
+  }
+
+  const cleanScore = Math.round(input.score);
+  const maxPossible = rounds * 5000;
+  const avgPerRound = Math.round(cleanScore / rounds);
+  const pct = maxPossible > 0 ? Math.round((cleanScore / maxPossible) * 100) : 0;
+
+  const nextBestByRounds: Record<string, RoundBucketBest> = {
+    ...cur.bestByRounds,
+  };
+  const bucketKey = String(rounds);
+  const prevBucket = nextBestByRounds[bucketKey];
+  if (!prevBucket) {
+    nextBestByRounds[bucketKey] = {
+      rounds,
+      bestScore: cleanScore,
+      bestPct: pct,
+      games: 1,
+    };
+  } else {
+    nextBestByRounds[bucketKey] = {
+      rounds,
+      bestScore: Math.max(prevBucket.bestScore, cleanScore),
+      bestPct: Math.max(prevBucket.bestPct, pct),
+      games: prevBucket.games + 1,
+    };
+  }
+
+  const nextCategories: Record<string, CategoryStat> = { ...cur.categories };
+  if (input.categoryStats) {
+    for (const [catKey, cs] of Object.entries(input.categoryStats)) {
+      const addRounds = Math.max(0, Math.round(cs.rounds || 0));
+      if (addRounds <= 0) continue;
+      const prev = nextCategories[catKey] || {
+        rounds: 0,
+        points: 0,
+        maxPoints: 0,
+      };
+      nextCategories[catKey] = {
+        rounds: prev.rounds + addRounds,
+        points: prev.points + Math.round(cs.points || 0),
+        maxPoints: prev.maxPoints + Math.max(addRounds * 5000, Math.round(cs.max_points || 0)),
+      };
+    }
+  }
+
   const next: GameStats = {
     gamesPlayed: cur.gamesPlayed + 1,
-    wins: cur.wins + (won ? 1 : 0),
-    totalPoints: cur.totalPoints + Math.max(0, Math.round(score)),
-    bestScore: Math.max(cur.bestScore, Math.round(score)),
+    wins: cur.wins + (input.won ? 1 : 0),
+    totalPoints: cur.totalPoints + Math.max(0, cleanScore),
+    totalRounds: cur.totalRounds + rounds,
+    bestScore: Math.max(cur.bestScore, cleanScore),
+    bestAvgPerRound: Math.max(cur.bestAvgPerRound, avgPerRound),
+    bestPct: Math.max(cur.bestPct, pct),
+    bestByRounds: nextBestByRounds,
+    categories: nextCategories,
   };
   try {
     window.localStorage.setItem(GAME_STATS_STORAGE_KEY, JSON.stringify(next));

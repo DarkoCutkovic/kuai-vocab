@@ -1,10 +1,12 @@
 import type { User } from "@supabase/supabase-js";
 import {
+  BarChart3,
   Check,
   Cloud,
   Loader2,
   LogOut,
   RefreshCw,
+  Target,
   Trophy,
   User as UserIcon,
   X,
@@ -17,6 +19,24 @@ import {
   loadGameStats,
   type GameStats,
 } from "../supabaseSync";
+
+const CATEGORY_LABELS: Record<string, string> = {
+  provinces: "Provinces",
+  cities: "Cities",
+  beijing_map: "Beijing Map",
+  beijing_subway: "Beijing Subway",
+  pin_the_dish: "Pin the Dish",
+  history: "History",
+  culture: "Culture",
+  politics: "Politics",
+  pop_culture: "Pop Culture",
+  vocab: "Vocab",
+  higher_lower: "Higher or Lower",
+  estimating: "Estimating",
+  rank_it: "Rank It!",
+  double_or_nothing: "Double or Nothing",
+  real_or_bs: "Real or BS?",
+};
 
 interface AccountModalProps {
   open: boolean;
@@ -192,26 +212,171 @@ export function AccountModal({
                   </span>
                 </div>
 
-                <div className="account-stats-grid">
-                  <div className="account-stat-box">
-                    <span className="account-stat-label">
-                      <Trophy size={12} /> Games
-                    </span>
-                    <strong>{stats.gamesPlayed}</strong>
-                  </div>
-                  <div className="account-stat-box">
-                    <span className="account-stat-label">Wins</span>
-                    <strong>{stats.wins}</strong>
-                  </div>
-                  <div className="account-stat-box">
-                    <span className="account-stat-label">Best Score</span>
-                    <strong>{stats.bestScore.toLocaleString()}</strong>
-                  </div>
-                  <div className="account-stat-box">
-                    <span className="account-stat-label">Total Pts</span>
-                    <strong>{stats.totalPoints.toLocaleString()}</strong>
-                  </div>
-                </div>
+                {(() => {
+                  const winRate =
+                    stats.gamesPlayed > 0
+                      ? Math.round((stats.wins / stats.gamesPlayed) * 100)
+                      : 0;
+                  const overallAvgPerRound =
+                    stats.totalRounds > 0
+                      ? Math.round(stats.totalPoints / stats.totalRounds)
+                      : 0;
+                  const overallPct =
+                    stats.totalRounds > 0
+                      ? Math.round(
+                          (stats.totalPoints / (stats.totalRounds * 5000)) * 100
+                        )
+                      : 0;
+                  const roundBuckets = Object.values(stats.bestByRounds).sort(
+                    (a, b) => a.rounds - b.rounds
+                  );
+                  const categoryRows = Object.entries(stats.categories)
+                    .map(([key, cs]) => {
+                      const avgPts =
+                        cs.rounds > 0 ? Math.round(cs.points / cs.rounds) : 0;
+                      const pct =
+                        cs.maxPoints > 0
+                          ? Math.round((cs.points / cs.maxPoints) * 100)
+                          : 0;
+                      return {
+                        key,
+                        label: CATEGORY_LABELS[key] || key,
+                        rounds: cs.rounds,
+                        avgPts,
+                        pct,
+                      };
+                    })
+                    .sort((a, b) => b.pct - a.pct || b.rounds - a.rounds);
+
+                  return (
+                    <>
+                      <div className="account-stats-grid">
+                        <div className="account-stat-box">
+                          <span className="account-stat-label">
+                            <Trophy size={12} /> Multiplayer
+                          </span>
+                          <strong>{stats.gamesPlayed}</strong>
+                          <span className="account-stat-sub">
+                            {stats.wins} {stats.wins === 1 ? "win" : "wins"} ·{" "}
+                            {winRate}% win rate
+                          </span>
+                        </div>
+                        <div className="account-stat-box">
+                          <span className="account-stat-label">
+                            <Target size={12} /> Best Pace
+                          </span>
+                          <strong>
+                            {stats.bestAvgPerRound > 0
+                              ? `${stats.bestAvgPerRound.toLocaleString()}`
+                              : "—"}
+                          </strong>
+                          <span className="account-stat-sub">
+                            {stats.bestAvgPerRound > 0
+                              ? `pts/rd · ${stats.bestPct}% best`
+                              : "No multiplayer games yet"}
+                          </span>
+                        </div>
+                        <div className="account-stat-box">
+                          <span className="account-stat-label">
+                            <BarChart3 size={12} /> Overall Avg
+                          </span>
+                          <strong>
+                            {stats.totalRounds > 0
+                              ? overallAvgPerRound.toLocaleString()
+                              : "—"}
+                          </strong>
+                          <span className="account-stat-sub">
+                            {stats.totalRounds > 0
+                              ? `pts/rd (${overallPct}%) · ${stats.totalRounds} rds`
+                              : "Play 2+ player rounds"}
+                          </span>
+                        </div>
+                        <div className="account-stat-box">
+                          <span className="account-stat-label">Total Pts</span>
+                          <strong>{stats.totalPoints.toLocaleString()}</strong>
+                          <span className="account-stat-sub">
+                            2+ player matches only
+                          </span>
+                        </div>
+                      </div>
+
+                      {roundBuckets.length > 0 && (
+                        <div className="account-section-card">
+                          <div className="account-section-head">
+                            <span>Best Score by Match Length</span>
+                            <span className="account-section-hint">
+                              Normalized by rounds
+                            </span>
+                          </div>
+                          <div className="account-rounds-list">
+                            {roundBuckets.map((b) => (
+                              <div key={b.rounds} className="account-round-pill">
+                                <span className="account-round-tag">
+                                  {b.rounds} {b.rounds === 1 ? "rd" : "rds"}
+                                </span>
+                                <strong>{b.bestScore.toLocaleString()}</strong>
+                                <span className="account-round-pct">
+                                  {b.bestPct}%
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="account-section-card">
+                        <div className="account-section-head">
+                          <span>Category Mastery</span>
+                          <span className="account-section-hint">
+                            Avg score per round
+                          </span>
+                        </div>
+                        {categoryRows.length > 0 ? (
+                          <div className="account-cat-list">
+                            {categoryRows.map((cat) => {
+                              const barWidth = Math.max(
+                                0,
+                                Math.min(100, cat.pct)
+                              );
+                              const tierClass =
+                                cat.pct >= 75
+                                  ? "is-strong"
+                                  : cat.pct >= 45
+                                  ? "is-mid"
+                                  : "is-weak";
+                              return (
+                                <div key={cat.key} className="account-cat-row">
+                                  <div className="account-cat-top">
+                                    <span className="account-cat-name">
+                                      {cat.label}
+                                    </span>
+                                    <span className="account-cat-meta">
+                                      <strong>{cat.pct}%</strong> ·{" "}
+                                      {cat.avgPts.toLocaleString()}/rd ·{" "}
+                                      {cat.rounds}{" "}
+                                      {cat.rounds === 1 ? "rd" : "rds"}
+                                    </span>
+                                  </div>
+                                  <div className="account-cat-bar">
+                                    <div
+                                      className={`account-cat-fill ${tierClass}`}
+                                      style={{ width: `${barWidth}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <p className="account-empty-hint">
+                            Finish a multiplayer match (2+ players) to unlock
+                            category accuracy and per-round-length high scores.
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  );
+                })()}
 
                 <p className="account-sub">
                   Automatically syncs your FSRS grammar progress, My Mindmap,

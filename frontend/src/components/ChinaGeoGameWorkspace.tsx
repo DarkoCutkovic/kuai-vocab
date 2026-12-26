@@ -677,8 +677,18 @@ export function ChinaGeoGameWorkspace({
     const me = standings.find((s) => s.id === playerId);
     if (!me) return;
     recordedFinishKeyRef.current = finishKey;
+    const playerCount =
+      gameState.final_summary.player_count ?? standings.length;
+    const mpRounds = me.multiplayer_rounds ?? (playerCount > 1 ? gameState.total_rounds : 0);
+    if (playerCount <= 1 || mpRounds <= 0) return;
     const won = standings.length > 0 && standings[0].id === playerId;
-    recordGameResult(me.score, won);
+    recordGameResult({
+      score: me.multiplayer_score ?? me.score,
+      won,
+      rounds: mpRounds,
+      playerCount,
+      categoryStats: me.category_stats,
+    });
   }, [gameState?.phase, gameState?.final_summary, gameState?.total_rounds, gameState?.updated_at, playerId, sessionCode]);
 
   // Report active match session to App shell

@@ -9034,7 +9034,9 @@ textarea:focus-visible {
    --------------------------------------------------------------------------- */
 
 .account-modal-card {
-  max-width: 430px;
+  max-width: 500px;
+  max-height: 88vh;
+  overflow-y: auto;
 }
 
 .account-body {
@@ -9175,6 +9177,151 @@ textarea:focus-visible {
   font-size: 1.25rem;
   font-weight: 780;
   font-variant-numeric: tabular-nums;
+}
+
+.account-stat-sub {
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  line-height: 1.3;
+}
+
+.account-section-card {
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.account-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-secondary);
+}
+
+.account-section-hint {
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-tertiary);
+}
+
+.account-rounds-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.account-round-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.62rem;
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--hairline);
+  font-size: 0.78rem;
+}
+
+.account-round-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  padding: 0.12rem 0.38rem;
+  border-radius: 6px;
+}
+
+.account-round-pill strong {
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.account-round-pct {
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.account-cat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+.account-cat-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.account-cat-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+}
+
+.account-cat-name {
+  font-weight: 650;
+  color: var(--ink-primary);
+}
+
+.account-cat-meta {
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.account-cat-meta strong {
+  color: var(--ink-primary);
+}
+
+.account-cat-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-elevated);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--hairline) 70%, transparent);
+}
+
+.account-cat-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.account-cat-fill.is-strong {
+  background: #22c55e;
+}
+
+.account-cat-fill.is-mid {
+  background: var(--accent);
+}
+
+.account-cat-fill.is-weak {
+  background: #ef4444;
+}
+
+.account-empty-hint {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-tertiary);
 }
 
 .account-actions {

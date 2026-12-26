@@ -959,7 +959,7 @@ def _pick_rounds(
             if chosen is not None:
                 if chosen["type"] in ("province", "city"):
                     seen_map_zh.add(chosen["zh"])
-                picked.append(chosen)
+                picked.append({**chosen, "game_category": k})
 
         active_keys = [k for k in active_keys if pools.get(k)]
 
@@ -1210,6 +1210,7 @@ def _enter_reveal_phase(sess: Dict[str, Any]) -> None:
 
     guesses_map = sess["guesses"].get(r_idx, {})
     active_players = _active_players(sess)
+    sess.setdefault("round_player_counts", {})[r_idx] = len(active_players)
     for p in active_players:
         if p["id"] in guesses_map:
             p["missed_streak"] = 0
@@ -1272,12 +1273,18 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
 
     players_list = []
     kick_suggestions = []
+    hide_current_round_score = phase == "playing" and 0 <= round_idx < total_rounds
     for p in _active_players(sess):
         pid = p["id"]
         cur_guess = (
             sess["guesses"].get(round_idx, {}).get(pid)
             if 0 <= round_idx < total_rounds
             else None
+        )
+        displayed_score = (
+            p["score"] - int(cur_guess.get("points", 0))
+            if hide_current_round_score and cur_guess
+            else p["score"]
         )
         missed = int(p.get("missed_streak", 0))
         players_list.append(
@@ -1286,7 +1293,7 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                 "name": p["name"],
                 "color": p["color"],
                 "is_host": pid == sess["host_id"],
-                "score": p["score"],
+                "score": displayed_score,
                 "has_guessed": _is_player_done_round(cur_round_item, cur_guess),
                 "missed_streak": missed,
             }
@@ -1778,6 +1785,31 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
     final_summary = None
     if phase == "finished":
         max_possible = total_rounds * 5000
+        round_player_counts = sess.get("round_player_counts") or {}
+        total_players = len(sess["players"])
+
+        def _round_cat_key(it: Dict[str, Any]) -> str:
+            gc = it.get("game_category")
+            if gc in VALID_CATEGORIES:
+                return gc
+            t = it.get("type")
+            if t == "province":
+                return "provinces"
+            if t == "city":
+                return "cities"
+            if t in ("beijing_district", "beijing_site"):
+                return "beijing_map"
+            if t == "trivia":
+                c = str(it.get("category") or "").lower()
+                if "history" in c:
+                    return "history"
+                if "politic" in c:
+                    return "politics"
+                if "pop" in c:
+                    return "pop_culture"
+                return "culture"
+            return str(t or "culture")
+
         player_stats = []
         for p in sess["players"]:
             pid = p["id"]
@@ -1787,9 +1819,24 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
             vocab_correct = 0
             vocab_total = 0
             best_round = None
+            mp_rounds = 0
+            mp_score = 0
+            category_stats: Dict[str, Dict[str, int]] = {}
             for r_i in range(total_rounds):
                 item = rounds[r_i]
                 g = sess["guesses"].get(r_i, {}).get(pid)
+                r_players = int(round_player_counts.get(r_i, total_players))
+                if r_players > 1:
+                    mp_rounds += 1
+                    round_pts = int(g.get("points", 0)) if g else 0
+                    mp_score += round_pts
+                    cat_key = _round_cat_key(item)
+                    cs = category_stats.setdefault(
+                        cat_key, {"rounds": 0, "points": 0, "max_points": 0}
+                    )
+                    cs["rounds"] += 1
+                    cs["points"] += round_pts
+                    cs["max_points"] += 5000
                 if item["type"] == "trivia":
                     trivia_total += 1
                     if g and g.get("is_correct"):
@@ -1822,12 +1869,16 @@ def _serialize_session(sess: Dict[str, Any], viewer_id: Optional[str] = None) ->
                     "vocab_correct": vocab_correct,
                     "vocab_total": vocab_total,
                     "best_round": best_round,
+                    "multiplayer_rounds": mp_rounds,
+                    "multiplayer_score": mp_score,
+                    "category_stats": category_stats,
                 }
             )
         player_stats.sort(key=lambda x: (-x["score"], x["avg_distance_km"]))
         final_summary = {
             "max_possible_score": max_possible,
             "total_rounds": total_rounds,
+            "player_count": total_players,
             "standings": player_stats,
         }
 
@@ -1937,6 +1988,7 @@ def create_game_session(
             }
         ],
         "guesses": {},
+        "round_player_counts": {},
         "chat_log": [],
         "emote_log": [],
         "earthquake_log": [],
@@ -2115,6 +2167,7 @@ def start_game_session(code: str, player_id: str) -> Dict[str, Any]:
     sess["phase"] = "playing"
     sess["current_round"] = 0
     sess["guesses"] = {}
+    sess["round_player_counts"] = {}
     sess["glitch_checked_rounds"] = set()
     sess["glitch_events"] = {}
     sess["roast_events"] = {}
@@ -2466,6 +2519,7 @@ def restart_game_session(
     sess["phase"] = "playing"
     sess["current_round"] = 0
     sess["guesses"] = {}
+    sess["round_player_counts"] = {}
     sess["glitch_checked_rounds"] = set()
     sess["glitch_events"] = {}
     sess["roast_events"] = {}

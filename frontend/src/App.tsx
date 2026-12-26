@@ -1,4 +1,5 @@
 import {
+  ArrowUpRight,
   Check,
   ChevronRight,
   Compass,
@@ -1487,6 +1488,30 @@ export default function App() {
             </form>
           )}
         </section>
+
+        {/* Sleek Apple-style companion link for the full HSK 3.0 Anki deck */}
+        <a
+          href="https://ankiweb.net/shared/info/1145295418"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hsk-deck-callout pressable"
+        >
+          <span className="hsk-deck-callout-icon" aria-hidden="true">
+            <Layers size={17} strokeWidth={2} />
+          </span>
+          <span className="hsk-deck-callout-body">
+            <span className="hsk-deck-callout-title">
+              Full HSK 3.0 Anki Decks
+            </span>
+            <span className="hsk-deck-callout-sub">
+              Download the complete HSK 3.0 shared deck on AnkiWeb — cards exported here match its exact note type.
+            </span>
+          </span>
+          <span className="hsk-deck-callout-cta">
+            <span>AnkiWeb</span>
+            <ArrowUpRight size={14} strokeWidth={2.2} className="hsk-deck-callout-arrow" />
+          </span>
+        </a>
 
         {exportError && (
           <div

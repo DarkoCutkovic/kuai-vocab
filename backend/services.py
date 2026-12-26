@@ -3283,6 +3283,37 @@ def _clean_short_gloss(meaning: str) -> str:
     return short
 
 
+_shared_ai_client: Optional[httpx.AsyncClient] = None
+
+
+def get_shared_ai_client() -> httpx.AsyncClient:
+    """Return a persistent pooled AsyncClient so AI calls reuse TCP/TLS connections."""
+    global _shared_ai_client
+    if _shared_ai_client is None or _shared_ai_client.is_closed:
+        _shared_ai_client = httpx.AsyncClient(
+            limits=httpx.Limits(
+                max_keepalive_connections=20,
+                max_connections=50,
+                keepalive_expiry=60.0,
+            ),
+            timeout=httpx.Timeout(60.0, connect=15.0),
+        )
+    return _shared_ai_client
+
+
+async def close_shared_ai_client() -> None:
+    global _shared_ai_client
+    if _shared_ai_client is not None and not _shared_ai_client.is_closed:
+        await _shared_ai_client.aclose()
+        _shared_ai_client = None
+
+
+def warmup_chinese_nlp() -> None:
+    """Pre-load CC-CEDICT and jieba dictionary at startup to avoid first-message stall."""
+    cedict.load()
+    jieba.initialize()
+
+
 def segment_chinese_with_glosses(text: str) -> List[Dict[str, Any]]:
     """Tokenize Simplified Chinese with jieba and attach local CEDICT pinyin + English glosses."""
     if not text:
@@ -3296,14 +3327,15 @@ def segment_chinese_with_glosses(text: str) -> List[Dict[str, Any]]:
             tokens.append({"text": tok, "is_zh": False, "pinyin": "", "meaning": ""})
             continue
 
-        entry = cedict.lookup_chinese(tok)
-        if entry:
+        gloss = cedict.lookup_gloss(tok)
+        if gloss is not None:
+            py_marked, raw_meaning = gloss
             tokens.append(
                 {
                     "text": tok,
                     "is_zh": True,
-                    "pinyin": entry.get("pinyin_marked") or chinese_word_pinyin(tok)[0],
-                    "meaning": _clean_short_gloss(entry.get("meaning") or ""),
+                    "pinyin": py_marked or chinese_word_pinyin(tok)[0],
+                    "meaning": _clean_short_gloss(raw_meaning or ""),
                 }
             )
             continue
@@ -3313,9 +3345,9 @@ def segment_chinese_with_glosses(text: str) -> List[Dict[str, Any]]:
         char_glosses: List[str] = []
         for ch in tok:
             if CJK_RE.match(ch):
-                ce = cedict.lookup_chinese(ch)
-                if ce and ce.get("meaning"):
-                    g = _clean_short_gloss(ce["meaning"]).split(";")[0].strip()
+                cg = cedict.lookup_gloss(ch)
+                if cg and cg[1]:
+                    g = _clean_short_gloss(cg[1]).split(";")[0].strip()
                     if g:
                         char_glosses.append(g)
         tokens.append(
@@ -3487,53 +3519,371 @@ async def conversation_turn(
     turn_meta = f"[user_has_zh={str(user_has_zh).lower()}, flashcard_mode={str(bool(flashcard_mode)).lower()}]"
     msgs.append({"role": "user", "content": f"{msg}\n\n{turn_meta}"})
 
-    async with httpx.AsyncClient() as client:
-        parsed = await _call_chat_json_messages(
-            client, endpoint, key, chosen_model, msgs, temperature=0.45
+    client = get_shared_ai_client()
+    parsed = await _call_chat_json_messages(
+        client, endpoint, key, chosen_model, msgs, temperature=0.45
+    )
+
+    # Preserve exact Chinese if user wrote Chinese and LLM accidentally returned empty
+    user_parts = _normalize_bilingual_parts(
+        parsed.get("user_parts"),
+        fallback_zh=msg if user_has_zh else "",
+        fallback_en="" if user_has_zh else msg,
+    )
+    reply_parts = _normalize_bilingual_parts(parsed.get("reply_parts"))
+
+    should_flashcard = bool(flashcard_mode) or bool(parsed.get("trigger_flashcard"))
+    card_proposal: Optional[Dict[str, Any]] = None
+
+    if should_flashcard:
+        focus = str(parsed.get("flashcard_focus") or msg).strip()
+        # Build conversation summary for catalog matching
+        convo_history_for_match: List[Dict[str, str]] = []
+        for turn in history[-12:]:
+            role = turn.get("role")
+            zh = str(turn.get("zh") or "").strip()
+            en = str(turn.get("en") or "").strip()
+            if role in ("user", "assistant") and (zh or en):
+                convo_history_for_match.append(
+                    {"role": role, "content": f"{zh} — {en}" if zh and en else (zh or en)}
+                )
+        disc = await discover_mindmap_topic(
+            message=f"{msg} (Focus: {focus})" if focus and focus != msg else msg,
+            history=convo_history_for_match,
+            existing_nodes=existing_nodes,
+            all_points=all_points,
+            provider=provider,
+            api_key=key,
+            model=model,
+            base_url=base_url,
+            force_search=True,
+        )
+        card_proposal = {
+            "reply": disc.get("reply") or "",
+            "no_hsk_match": bool(disc.get("no_hsk_match")),
+            "suggested_topic": disc.get("suggested_topic") or {"title": "", "intent": ""},
+            "suggested_cards": disc.get("suggested_cards") or [],
+        }
+
+    return {
+        "user_has_zh": user_has_zh,
+        "user_parts": user_parts,
+        "reply_parts": reply_parts,
+        "card_proposal": card_proposal,
+    }
+
+
+CONVERSATION_STREAM_SYSTEM = """You are a warm, sharp bilingual Mandarin Chinese conversation partner with deep intrinsic knowledge of Chinese linguistics.
+Talk naturally like an intelligent friend (do not lecture unless asked).
+
+OUTPUT FORMAT — CRITICAL (follow this exact line-based format, NO JSON, NO markdown fences, NO extra prose):
+Emit 1-4 `U:` lines FIRST (mirroring/translating the user's message), then 1-3 `R:` lines (your conversational reply).
+Each line MUST have the exact separator ` ||| ` between Simplified Chinese and English:
+U: <Chinese part> ||| <matching English part>
+R: <your natural Simplified Chinese reply part> ||| <matching English part>
+
+RULES FOR `U:` LINES (ALWAYS OUTPUT THESE FIRST):
+- If `user_has_zh` is true: keep the user's EXACT Chinese text on the left of ` ||| ` (do NOT silently correct mistakes!), and put a natural English translation on the right.
+- If `user_has_zh` is false: put a natural, idiomatic Simplified Chinese translation on the left of ` ||| `, and their English meaning on the right.
+- Longer messages can be split into 2-4 aligned `U:` lines.
+
+RULES FOR `R:` LINES:
+- Always natural, idiomatic Simplified Chinese on the left of ` ||| ` and matching English on the right.
+- Keep replies engaging, concise, and natural (1-3 lines).
+
+OPTIONAL FLASHCARD LINE (only at the very end if `flashcard_mode` is true OR the user explicitly asks to make/find a flashcard, grammar card, or Mindmap card):
+F: <crisp linguistic focus / Chinese pattern to search in the HSK 2025 database>"""
+
+
+def _parse_stream_bilingual_line(raw_line: str) -> Optional[tuple[str, str, str]]:
+    """Parse a tagged streaming line (`U:`, `R:`, or `F:`)."""
+    line = raw_line.strip()
+    if not line:
+        return None
+    if line.startswith(("U:", "u:")):
+        body = line[2:].strip()
+        if "|||" in body:
+            zh, en = body.split("|||", 1)
+            return ("U", zh.strip(), en.strip())
+        return ("U", body, "")
+    if line.startswith(("R:", "r:")):
+        body = line[2:].strip()
+        if "|||" in body:
+            zh, en = body.split("|||", 1)
+            return ("R", zh.strip(), en.strip())
+        return ("R", body, "")
+    if line.startswith(("F:", "f:")):
+        return ("F", line[2:].strip(), "")
+    return None
+
+
+async def conversation_turn_stream(
+    message: str,
+    history: List[Dict[str, str]],
+    flashcard_mode: bool,
+    existing_nodes: List[Dict[str, Any]],
+    all_points: List[Dict[str, Any]],
+    provider: str,
+    api_key: str,
+    model: str = "",
+    base_url: str = "",
+    partner_personality: str = "",
+    custom_system_prompt: str = "",
+):
+    """Stream bilingual conversation turn via SSE events so user translations render immediately."""
+    msg = (message or "").strip()
+    if not msg:
+        raise ValueError("Please type a message.")
+    key = (api_key or "").strip()
+    if not key:
+        raise ValueError("Please add an API key in AI Settings first.")
+
+    endpoint, chosen_model = _resolve_ai_endpoint(provider, model=model, base_url=base_url)
+    user_has_zh = _is_primarily_chinese(msg)
+
+    sys_prompt = CONVERSATION_STREAM_SYSTEM
+    extra_persona: List[str] = []
+    if (partner_personality or "").strip():
+        extra_persona.append(f"Partner personality / tone: {partner_personality.strip()}")
+    if (custom_system_prompt or "").strip():
+        extra_persona.append(f"Custom user instructions: {custom_system_prompt.strip()}")
+    if extra_persona:
+        sys_prompt += (
+            "\n\nPARTNER CUSTOMIZATION (honor this persona while keeping the exact U:/R: line format):\n"
+            + "\n".join(extra_persona)
         )
 
-        # Preserve exact Chinese if user wrote Chinese and LLM accidentally returned empty
+    msgs: List[Dict[str, str]] = [{"role": "system", "content": sys_prompt}]
+    for turn in history[-10:]:
+        role = turn.get("role")
+        zh = str(turn.get("zh") or "").strip()
+        en = str(turn.get("en") or "").strip()
+        if not zh and not en:
+            continue
+        if role == "user":
+            msgs.append({"role": "user", "content": f"{zh} ||| {en}" if zh and en else (zh or en)})
+        elif role == "assistant":
+            msgs.append({"role": "assistant", "content": f"R: {zh} ||| {en}"})
+
+    turn_meta = f"[user_has_zh={str(user_has_zh).lower()}, flashcard_mode={str(bool(flashcard_mode)).lower()}]"
+    msgs.append({"role": "user", "content": f"{msg}\n\n{turn_meta}"})
+
+    client = get_shared_ai_client()
+    body: Dict[str, Any] = {
+        "model": chosen_model,
+        "temperature": 0.45,
+        "messages": msgs,
+        "stream": True,
+    }
+
+    user_parts: List[Dict[str, Any]] = []
+    reply_parts: List[Dict[str, Any]] = []
+    flashcard_focus = ""
+    line_buf = ""
+    last_delta_emitted = ""
+    stream_failed = False
+
+    try:
+        async with client.stream(
+            "POST",
+            endpoint,
+            headers={
+                "Authorization": f"Bearer {key}",
+                "Content-Type": "application/json",
+            },
+            json=body,
+            timeout=httpx.Timeout(60.0, connect=15.0),
+        ) as resp:
+            if resp.status_code == 401:
+                raise ValueError("Invalid API key. Check your key in AI Settings.")
+            if resp.status_code == 402:
+                raise ValueError("Insufficient API balance on your provider account.")
+            if resp.status_code == 429:
+                raise RuntimeError("AI provider rate limit reached. Please wait a moment and retry.")
+            if resp.status_code >= 400:
+                err_txt = (await resp.aread()).decode("utf-8", errors="ignore")[:220]
+                raise RuntimeError(f"AI provider error ({resp.status_code}): {err_txt}")
+
+            async for raw_sse in resp.aiter_lines():
+                if not raw_sse or not raw_sse.startswith("data:"):
+                    continue
+                payload_str = raw_sse[5:].strip()
+                if not payload_str or payload_str == "[DONE]":
+                    continue
+                try:
+                    chunk = json.loads(payload_str)
+                except Exception:
+                    continue
+                delta_text = (
+                    ((chunk.get("choices") or [{}])[0].get("delta") or {}).get("content")
+                    or ""
+                )
+                if not delta_text:
+                    continue
+
+                line_buf += delta_text
+
+                # Flush any completed lines immediately
+                while "\n" in line_buf:
+                    complete_line, line_buf = line_buf.split("\n", 1)
+                    last_delta_emitted = ""
+                    parsed_line = _parse_stream_bilingual_line(complete_line)
+                    if not parsed_line:
+                        continue
+                    tag, p_zh, p_en = parsed_line
+                    if tag == "U" and (p_zh or p_en):
+                        part = {
+                            "zh": p_zh,
+                            "en": p_en,
+                            "tokens": segment_chinese_with_glosses(p_zh),
+                        }
+                        user_parts.append(part)
+                        yield {
+                            "event": "user_part",
+                            "user_has_zh": user_has_zh,
+                            "parts": list(user_parts),
+                        }
+                    elif tag == "R" and (p_zh or p_en):
+                        part = {
+                            "zh": p_zh,
+                            "en": p_en,
+                            "tokens": segment_chinese_with_glosses(p_zh),
+                        }
+                        reply_parts.append(part)
+                        yield {
+                            "event": "reply_part",
+                            "parts": list(reply_parts),
+                        }
+                    elif tag == "F" and p_zh:
+                        flashcard_focus = p_zh
+
+                # Also emit live partial text for the active in-progress line
+                cur = line_buf.lstrip()
+                if cur != last_delta_emitted and cur.startswith(("U:", "u:", "R:", "r:")):
+                    tag = cur[0].upper()
+                    body_partial = cur[2:].lstrip()
+                    if "|||" in body_partial:
+                        p_zh, p_en = body_partial.split("|||", 1)
+                    else:
+                        p_zh, p_en = body_partial, ""
+                    p_zh = p_zh.strip()
+                    p_en = p_en.strip()
+                    if p_zh or p_en:
+                        last_delta_emitted = cur
+                        if tag == "U":
+                            yield {
+                                "event": "user_delta",
+                                "user_has_zh": user_has_zh,
+                                "parts": user_parts + [{"zh": p_zh, "en": p_en, "tokens": []}],
+                            }
+                        else:
+                            yield {
+                                "event": "reply_delta",
+                                "parts": reply_parts + [{"zh": p_zh, "en": p_en, "tokens": []}],
+                            }
+
+        # Flush any trailing final line without trailing newline
+        if line_buf.strip():
+            parsed_line = _parse_stream_bilingual_line(line_buf)
+            if parsed_line:
+                tag, p_zh, p_en = parsed_line
+                if tag == "U" and (p_zh or p_en):
+                    user_parts.append(
+                        {
+                            "zh": p_zh,
+                            "en": p_en,
+                            "tokens": segment_chinese_with_glosses(p_zh),
+                        }
+                    )
+                    yield {
+                        "event": "user_part",
+                        "user_has_zh": user_has_zh,
+                        "parts": list(user_parts),
+                    }
+                elif tag == "R" and (p_zh or p_en):
+                    reply_parts.append(
+                        {
+                            "zh": p_zh,
+                            "en": p_en,
+                            "tokens": segment_chinese_with_glosses(p_zh),
+                        }
+                    )
+                    yield {
+                        "event": "reply_part",
+                        "parts": list(reply_parts),
+                    }
+                elif tag == "F" and p_zh:
+                    flashcard_focus = p_zh
+
+    except (ValueError, RuntimeError):
+        raise
+    except Exception:
+        stream_failed = True
+
+    # Fallback to standard JSON call if provider didn't obey U:/R: or streaming failed
+    if stream_failed or (not user_parts and not reply_parts):
+        fallback = await conversation_turn(
+            message=msg,
+            history=history,
+            flashcard_mode=flashcard_mode,
+            existing_nodes=existing_nodes,
+            all_points=all_points,
+            provider=provider,
+            api_key=key,
+            model=model,
+            base_url=base_url,
+            partner_personality=partner_personality,
+            custom_system_prompt=custom_system_prompt,
+        )
+        yield {"event": "done", **fallback}
+        return
+
+    if not user_parts:
         user_parts = _normalize_bilingual_parts(
-            parsed.get("user_parts"),
+            [],
             fallback_zh=msg if user_has_zh else "",
             fallback_en="" if user_has_zh else msg,
         )
-        reply_parts = _normalize_bilingual_parts(parsed.get("reply_parts"))
+        yield {
+            "event": "user_part",
+            "user_has_zh": user_has_zh,
+            "parts": list(user_parts),
+        }
 
-        should_flashcard = bool(flashcard_mode) or bool(parsed.get("trigger_flashcard"))
-        card_proposal: Optional[Dict[str, Any]] = None
+    should_flashcard = bool(flashcard_mode) or bool(flashcard_focus)
+    card_proposal: Optional[Dict[str, Any]] = None
+    if should_flashcard:
+        yield {"event": "flashcard_loading"}
+        focus = (flashcard_focus or msg).strip()
+        convo_history_for_match: List[Dict[str, str]] = []
+        for turn in history[-12:]:
+            role = turn.get("role")
+            zh = str(turn.get("zh") or "").strip()
+            en = str(turn.get("en") or "").strip()
+            if role in ("user", "assistant") and (zh or en):
+                convo_history_for_match.append(
+                    {"role": role, "content": f"{zh} — {en}" if zh and en else (zh or en)}
+                )
+        disc = await discover_mindmap_topic(
+            message=f"{msg} (Focus: {focus})" if focus and focus != msg else msg,
+            history=convo_history_for_match,
+            existing_nodes=existing_nodes,
+            all_points=all_points,
+            provider=provider,
+            api_key=key,
+            model=model,
+            base_url=base_url,
+            force_search=True,
+        )
+        card_proposal = {
+            "reply": disc.get("reply") or "",
+            "no_hsk_match": bool(disc.get("no_hsk_match")),
+            "suggested_topic": disc.get("suggested_topic") or {"title": "", "intent": ""},
+            "suggested_cards": disc.get("suggested_cards") or [],
+        }
 
-        if should_flashcard:
-            focus = str(parsed.get("flashcard_focus") or msg).strip()
-            # Build conversation summary for catalog matching
-            convo_history_for_match: List[Dict[str, str]] = []
-            for turn in history[-12:]:
-                role = turn.get("role")
-                zh = str(turn.get("zh") or "").strip()
-                en = str(turn.get("en") or "").strip()
-                if role in ("user", "assistant") and (zh or en):
-                    convo_history_for_match.append(
-                        {"role": role, "content": f"{zh} — {en}" if zh and en else (zh or en)}
-                    )
-            disc = await discover_mindmap_topic(
-                message=f"{msg} (Focus: {focus})" if focus and focus != msg else msg,
-                history=convo_history_for_match,
-                existing_nodes=existing_nodes,
-                all_points=all_points,
-                provider=provider,
-                api_key=key,
-                model=model,
-                base_url=base_url,
-                force_search=True,
-            )
-            card_proposal = {
-                "reply": disc.get("reply") or "",
-                "no_hsk_match": bool(disc.get("no_hsk_match")),
-                "suggested_topic": disc.get("suggested_topic") or {"title": "", "intent": ""},
-                "suggested_cards": disc.get("suggested_cards") or [],
-            }
-
-    return {
+    yield {
+        "event": "done",
         "user_has_zh": user_has_zh,
         "user_parts": user_parts,
         "reply_parts": reply_parts,
@@ -3573,10 +3923,10 @@ async def conversation_correct(
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
     ]
 
-    async with httpx.AsyncClient() as client:
-        parsed = await _call_chat_json_messages(
-            client, endpoint, key, chosen_model, msgs, temperature=0.25
-        )
+    client = get_shared_ai_client()
+    parsed = await _call_chat_json_messages(
+        client, endpoint, key, chosen_model, msgs, temperature=0.25
+    )
 
     corrected_parts = _normalize_bilingual_parts(
         parsed.get("corrected_parts"),

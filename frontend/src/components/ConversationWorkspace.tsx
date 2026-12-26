@@ -23,9 +23,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   aiAdjustGrammarPoint,
   conversationCorrectApi,
-  conversationTurnApi,
+  conversationTurnStreamApi,
   discoverMindmapTopicApi,
   fetchGrammarPoints,
+  glossChineseApi,
   synthesizeMindmapNodeApi,
   type BilingualPart,
   type ConversationCardProposal,
@@ -217,6 +218,8 @@ export function ConversationWorkspace({
   const [input, setInput] = useState("");
   const [flashcardMode, setFlashcardMode] = useState(false);
   const [sending, setSending] = useState(false);
+  const [replyStarted, setReplyStarted] = useState(false);
+  const [flashcardLoading, setFlashcardLoading] = useState(false);
   const [sendError, setSendError] = useState("");
   const [inspectHskCard, setInspectHskCard] = useState<GrammarPoint | null>(null);
   const [hskMap, setHskMap] = useState<Map<number, GrammarPoint>>(new Map());
@@ -284,12 +287,15 @@ export function ConversationWorkspace({
 
     const useFlashcard = flashcardMode;
     setSending(true);
+    setReplyStarted(false);
+    setFlashcardLoading(false);
     setSendError("");
     setInput("");
     if (useFlashcard) setFlashcardMode(false);
 
     // Show optimistic pending user row respecting dominant language
     const tempUserId = makeMsgId();
+    const tempAiId = makeMsgId();
     const isZh = isPrimarilyChinese(raw);
     const optimisticUser: ChatMessage = {
       id: tempUserId,
@@ -307,8 +313,30 @@ export function ConversationWorkspace({
     const prevMessages = messages;
     setMessages((prev) => [...prev, optimisticUser]);
 
+    // Instant local glossing (<5 ms) when user writes in Chinese
+    let localUserTokens: BilingualPart["tokens"] = [];
+    if (isZh) {
+      void glossChineseApi(raw).then((tokens) => {
+        if (!tokens.length) return;
+        localUserTokens = tokens;
+        setMessages((prev) =>
+          prev.map((m) => {
+            if (m.id !== tempUserId) return m;
+            // Only inject local tokens if server hasn't already attached finalized tokens
+            const hasTokens = m.parts.some((p) => p.tokens && p.tokens.length > 0);
+            if (hasTokens) return m;
+            return {
+              ...m,
+              parts: m.parts.map((p, i) => (i === 0 ? { ...p, tokens } : p)),
+            };
+          })
+        );
+      });
+    }
+
+    let aiAdded = false;
     try {
-      const res = await conversationTurnApi(
+      const res = await conversationTurnStreamApi(
         raw,
         buildHistoryPayload(prevMessages),
         useFlashcard,
@@ -316,7 +344,47 @@ export function ConversationWorkspace({
         aiSettings,
         customPoints,
         partner.personality,
-        partner.systemPrompt
+        partner.systemPrompt,
+        {
+          onUserUpdate: (userHasZh, parts, isFinalPart) => {
+            if (!parts.length) return;
+            const mergedParts =
+              !isFinalPart && isZh && localUserTokens.length > 0
+                ? parts.map((p, i) =>
+                    i === 0 && (!p.tokens || p.tokens.length === 0)
+                      ? { ...p, tokens: localUserTokens }
+                      : p
+                  )
+                : parts;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === tempUserId ? { ...m, userHasZh, parts: mergedParts } : m
+              )
+            );
+          },
+          onReplyUpdate: (parts) => {
+            if (!parts.length) return;
+            setReplyStarted(true);
+            setMessages((prev) => {
+              if (!aiAdded) {
+                aiAdded = true;
+                return [
+                  ...prev,
+                  {
+                    id: tempAiId,
+                    role: "assistant",
+                    parts,
+                    proposal: null,
+                  },
+                ];
+              }
+              return prev.map((m) => (m.id === tempAiId ? { ...m, parts } : m));
+            });
+          },
+          onFlashcardLoading: () => {
+            setFlashcardLoading(true);
+          },
+        }
       );
 
       const finalizedUser: ChatMessage = {
@@ -327,15 +395,21 @@ export function ConversationWorkspace({
       };
 
       const aiMsg: ChatMessage = {
-        id: makeMsgId(),
+        id: tempAiId,
         role: "assistant",
         parts: res.reply_parts,
         proposal: res.card_proposal ? proposalFromApi(res.card_proposal) : null,
       };
 
-      setMessages((prev) =>
-        prev.map((m) => (m.id === tempUserId ? finalizedUser : m)).concat(aiMsg)
-      );
+      setMessages((prev) => {
+        const hasAi = prev.some((m) => m.id === tempAiId);
+        const updated = prev.map((m) => {
+          if (m.id === tempUserId) return finalizedUser;
+          if (m.id === tempAiId) return aiMsg;
+          return m;
+        });
+        return hasAi ? updated : updated.concat(aiMsg);
+      });
     } catch (err) {
       setSendError(err instanceof Error ? err.message : "Could not send message.");
       setMessages(prevMessages);
@@ -343,6 +417,8 @@ export function ConversationWorkspace({
       if (useFlashcard) setFlashcardMode(true);
     } finally {
       setSending(false);
+      setReplyStarted(false);
+      setFlashcardLoading(false);
     }
   };
 
@@ -1269,11 +1345,13 @@ export function ConversationWorkspace({
               );
             })}
 
-            {sending && (
+            {sending && (!replyStarted || flashcardLoading) && (
               <div className="discover-loading-pill">
                 <Loader2 size={14} className="spin" />
                 <span>
-                  {flashcardMode ? "Searching HSK cards…" : "Thinking…"}
+                  {flashcardLoading || flashcardMode
+                    ? "Searching HSK cards…"
+                    : "Translating…"}
                 </span>
               </div>
             )}

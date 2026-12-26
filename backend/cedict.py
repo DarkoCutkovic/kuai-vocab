@@ -124,6 +124,8 @@ class CedictIndex:
         self.gz_path = gz_path
         self.db_path = db_path
         self._conn: Optional[sqlite3.Connection] = None
+        self._gloss_cache: dict = {}
+        self._zh_cache: dict = {}
 
     def _ensure_db(self) -> None:
         if os.path.isfile(self.db_path) and os.path.getsize(self.db_path) > 100_000:
@@ -226,7 +228,47 @@ class CedictIndex:
         self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
 
+    def lookup_gloss(self, text: str) -> Optional[tuple[str, str]]:
+        """Fast cached lookup returning only (pinyin_marked, meaning) for hover glosses."""
+        if not text:
+            return None
+        cached = self._gloss_cache.get(text, ...)
+        if cached is not ...:
+            return cached
+        self.load()
+        assert self._conn is not None
+        cur = self._conn.cursor()
+        rows = cur.execute(
+            "SELECT py_raw, py_marked, meaning, is_surname FROM entries WHERE simp = ?",
+            (text,),
+        ).fetchall()
+        if not rows:
+            rows = cur.execute(
+                "SELECT py_raw, py_marked, meaning, is_surname FROM entries WHERE trad = ?",
+                (text,),
+            ).fetchall()
+        result: Optional[tuple[str, str]] = None
+        if rows:
+            best = min(
+                rows,
+                key=lambda r: (
+                    r["is_surname"],
+                    1 if not r["meaning"] else 0,
+                    1 if r["py_raw"][0].isupper() else 0,
+                ),
+            )
+            result = (best["py_marked"], best["meaning"])
+        if len(self._gloss_cache) >= 16384:
+            self._gloss_cache.clear()
+        self._gloss_cache[text] = result
+        return result
+
     def lookup_chinese(self, text: str) -> Optional[dict]:
+        if not text:
+            return None
+        cached = self._zh_cache.get(text, ...)
+        if cached is not ...:
+            return cached
         self.load()
         assert self._conn is not None
         cur = self._conn.cursor()
@@ -238,6 +280,9 @@ class CedictIndex:
                 "SELECT * FROM entries WHERE trad = ?", (text,)
             ).fetchall()
         if not rows:
+            if len(self._zh_cache) >= 8192:
+                self._zh_cache.clear()
+            self._zh_cache[text] = None
             return None
 
         ranked = sorted(
@@ -262,7 +307,7 @@ class CedictIndex:
         ).fetchall()
         homophones = [r["simp"] for r in same_py_rows]
 
-        return {
+        out = {
             "simplified": best["simp"],
             "traditional": best["trad"],
             "pinyin_marked": best["py_marked"],
@@ -272,6 +317,10 @@ class CedictIndex:
             "homophone": "，".join(homophones),
             "homograph": homographs,
         }
+        if len(self._zh_cache) >= 8192:
+            self._zh_cache.clear()
+        self._zh_cache[text] = out
+        return out
 
     def lookup_english(self, query: str) -> List[dict]:
         self.load()

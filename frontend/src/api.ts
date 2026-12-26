@@ -593,6 +593,134 @@ export interface ConversationCorrectResponse {
   corrected_parts: BilingualPart[];
 }
 
+export async function glossChineseApi(text: string): Promise<ChineseGlossToken[]> {
+  const res = await fetch("/api/chinese/gloss", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  if (!res.ok) return [];
+  const data = await res.json().catch(() => ({}));
+  return Array.isArray(data.tokens) ? data.tokens : [];
+}
+
+export interface ConversationStreamCallbacks {
+  onUserUpdate?: (userHasZh: boolean, parts: BilingualPart[], isFinalPart: boolean) => void;
+  onReplyUpdate?: (parts: BilingualPart[], isFinalPart: boolean) => void;
+  onFlashcardLoading?: () => void;
+}
+
+export async function conversationTurnStreamApi(
+  message: string,
+  history: Array<{ role: "user" | "assistant"; zh: string; en: string }>,
+  flashcardMode: boolean,
+  existingNodes: Array<{ id: number; title: string; intent: string }>,
+  settings: AiSettings,
+  customPoints: GrammarPoint[] = [],
+  partnerPersonality: string = "",
+  customSystemPrompt: string = "",
+  callbacks: ConversationStreamCallbacks = {}
+): Promise<ConversationTurnResponse> {
+  const res = await fetch("/api/conversation/turn/stream", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: settings.provider,
+      api_key: settings.apiKey,
+      model: settings.model,
+      base_url: settings.baseUrl,
+      message,
+      history,
+      flashcard_mode: flashcardMode,
+      existing_nodes: existingNodes,
+      custom_points: customPoints,
+      partner_personality: partnerPersonality,
+      custom_system_prompt: customSystemPrompt,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Conversation failed (${res.status})`);
+  }
+  if (!res.body) {
+    return conversationTurnApi(
+      message,
+      history,
+      flashcardMode,
+      existingNodes,
+      settings,
+      customPoints,
+      partnerPersonality,
+      customSystemPrompt
+    );
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finalResponse: ConversationTurnResponse | null = null;
+
+  const processBlock = (block: string) => {
+    for (const rawLine of block.split("\n")) {
+      const line = rawLine.trim();
+      if (!line.startsWith("data:")) continue;
+      const jsonStr = line.slice(5).trim();
+      if (!jsonStr) continue;
+      let ev: Record<string, unknown>;
+      try {
+        ev = JSON.parse(jsonStr);
+      } catch {
+        continue;
+      }
+      const evType = ev.event;
+      if (evType === "error") {
+        throw new Error(String(ev.detail || "Conversation failed."));
+      } else if (evType === "user_delta" || evType === "user_part") {
+        callbacks.onUserUpdate?.(
+          Boolean(ev.user_has_zh),
+          (ev.parts as BilingualPart[]) || [],
+          evType === "user_part"
+        );
+      } else if (evType === "reply_delta" || evType === "reply_part") {
+        callbacks.onReplyUpdate?.(
+          (ev.parts as BilingualPart[]) || [],
+          evType === "reply_part"
+        );
+      } else if (evType === "flashcard_loading") {
+        callbacks.onFlashcardLoading?.();
+      } else if (evType === "done") {
+        finalResponse = {
+          user_has_zh: Boolean(ev.user_has_zh),
+          user_parts: (ev.user_parts as BilingualPart[]) || [],
+          reply_parts: (ev.reply_parts as BilingualPart[]) || [],
+          card_proposal: (ev.card_proposal as ConversationCardProposal | null) ?? null,
+        };
+      }
+    }
+  };
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let sepIdx = buffer.indexOf("\n\n");
+    while (sepIdx !== -1) {
+      const block = buffer.slice(0, sepIdx);
+      buffer = buffer.slice(sepIdx + 2);
+      processBlock(block);
+      sepIdx = buffer.indexOf("\n\n");
+    }
+  }
+  if (buffer.trim()) {
+    processBlock(buffer);
+  }
+
+  if (!finalResponse) {
+    throw new Error("Stream ended unexpectedly. Please try again.");
+  }
+  return finalResponse;
+}
+
 export async function conversationTurnApi(
   message: string,
   history: Array<{ role: "user" | "assistant"; zh: string; en: string }>,

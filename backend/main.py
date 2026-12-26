@@ -1,5 +1,6 @@
 import base64
 import io
+import json
 import os
 import re
 import time
@@ -8,7 +9,7 @@ from typing import Any, Dict, List, Optional
 import httpx
 from fastapi import FastAPI, File, HTTPException, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from pydantic import BaseModel
@@ -34,8 +35,10 @@ from services import (
     adjust_grammar_point_with_ai,
     adjust_vocab_card_with_ai,
     autofill_card,
+    close_shared_ai_client,
     conversation_correct,
     conversation_turn,
+    conversation_turn_stream,
     discover_mindmap_topic,
     ensure_card_media_on_disk,
     evaluate_practice_answer,
@@ -48,8 +51,10 @@ from services import (
     organize_mindmap_graph,
     practice_followup_chat,
     review_and_fix_cards,
+    segment_chinese_with_glosses,
     short_hash,
     synthesize_mindmap_node,
+    warmup_chinese_nlp,
 )
 
 app = FastAPI(title="Kuai Vocab — Anki Chinese Deck Builder")
@@ -89,7 +94,12 @@ def sweep_media_cache(force: bool = False) -> None:
 @app.on_event("startup")
 def startup_load_dictionary():
     sweep_media_cache(force=True)
-    cedict.load()
+    warmup_chinese_nlp()
+
+
+@app.on_event("shutdown")
+async def shutdown_http_clients():
+    await close_shared_ai_client()
 
 
 class AutofillRequest(BaseModel):
@@ -681,6 +691,53 @@ async def api_mindmap_organize(req: MindmapOrganizeRequest):
         raise HTTPException(status_code=502, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Mindmap organize failed: {e}")
+
+
+class GlossChineseRequest(BaseModel):
+    text: str
+
+
+@app.post("/api/chinese/gloss")
+def api_chinese_gloss(req: GlossChineseRequest):
+    return {"tokens": segment_chinese_with_glosses((req.text or "")[:1000])}
+
+
+@app.post("/api/conversation/turn/stream")
+async def api_conversation_turn_stream(req: ConversationTurnRequest):
+    all_points = list(req.custom_points or []) + query_grammar_points()
+
+    async def event_generator():
+        try:
+            async for ev in conversation_turn_stream(
+                message=req.message,
+                history=req.history,
+                flashcard_mode=req.flashcard_mode,
+                existing_nodes=req.existing_nodes,
+                all_points=all_points,
+                provider=req.provider,
+                api_key=req.api_key,
+                model=req.model,
+                base_url=req.base_url,
+                partner_personality=req.partner_personality,
+                custom_system_prompt=req.custom_system_prompt,
+            ):
+                yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+        except ValueError as e:
+            yield f"data: {json.dumps({'event': 'error', 'detail': str(e)}, ensure_ascii=False)}\n\n"
+        except RuntimeError as e:
+            yield f"data: {json.dumps({'event': 'error', 'detail': str(e)}, ensure_ascii=False)}\n\n"
+        except Exception as e:
+            yield f"data: {json.dumps({'event': 'error', 'detail': f'Conversation failed: {e}'}, ensure_ascii=False)}\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @app.post("/api/conversation/turn")

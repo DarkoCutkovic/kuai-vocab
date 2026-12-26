@@ -239,6 +239,46 @@ export function removeGrammarFromPractice(
   };
 }
 
+export function resetGrammarProgress(
+  state: PracticeDeckState,
+  grammarId: number,
+  now: Date = new Date()
+): PracticeDeckState {
+  const existing = state.cards[grammarId];
+  if (!existing) return state;
+  return {
+    ...state,
+    updatedAt: now.toISOString(),
+    cards: {
+      ...state.cards,
+      [grammarId]: {
+        ...existing,
+        fsrs: createNewFsrsCard(now),
+      },
+    },
+    reviewLog: state.reviewLog.filter((log) => log.grammarId !== grammarId),
+  };
+}
+
+export function resetAllPracticeProgress(
+  state: PracticeDeckState,
+  now: Date = new Date()
+): PracticeDeckState {
+  const nextCards: Record<number, PracticeCardEntry> = {};
+  for (const [k, entry] of Object.entries(state.cards)) {
+    nextCards[Number(k)] = {
+      ...entry,
+      fsrs: createNewFsrsCard(now),
+    };
+  }
+  return {
+    ...state,
+    updatedAt: now.toISOString(),
+    cards: nextCards,
+    reviewLog: [],
+  };
+}
+
 export function recordFsrsReview(
   state: PracticeDeckState,
   grammarId: number,

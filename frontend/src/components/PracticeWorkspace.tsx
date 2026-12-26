@@ -10,9 +10,11 @@ import {
   Play,
   RefreshCw,
   RotateCcw,
+  Search,
   Send,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   Upload,
   Volume2,
   Wand2,
@@ -72,6 +74,8 @@ interface PracticeWorkspaceProps {
   onRateCard: (grammarId: number, rating: FsrsRating) => void;
   onAddCard: (grammarId: number) => void;
   onRemoveCard: (grammarId: number) => void;
+  onResetCard: (grammarId: number) => void;
+  onResetAllProgress: () => void;
   onSetDailyLimit: (limit: number) => void;
   onSetRetention: (retention: number) => void;
   onApplyOptimizedWeights: (weights: number[], reviewCount: number) => void;
@@ -104,6 +108,8 @@ export function PracticeWorkspace({
   onRateCard,
   onAddCard,
   onRemoveCard,
+  onResetCard,
+  onResetAllProgress,
   onSetDailyLimit,
   onSetRetention,
   onApplyOptimizedWeights,
@@ -139,6 +145,10 @@ export function PracticeWorkspace({
   const [followupTurns, setFollowupTurns] = useState<FollowupTurn[]>([]);
 
   const [inspectPoint, setInspectPoint] = useState<GrammarPoint | null>(null);
+  const [deckSearch, setDeckSearch] = useState("");
+  const [deckFilter, setDeckFilter] = useState<"all" | "due" | "new" | "active">("all");
+  const [confirmResetAll, setConfirmResetAll] = useState(false);
+  const [recentlyResetId, setRecentlyResetId] = useState<number | null>(null);
   const [backupNotice, setBackupNotice] = useState<{ kind: "ok" | "err"; text: string } | null>(
     null
   );
@@ -1217,6 +1227,249 @@ export function PracticeWorkspace({
           </div>
         </div>
       </section>
+
+      {deckEntries.length > 0 && (() => {
+        const now = new Date();
+        const q = deckSearch.trim().toLowerCase();
+        const filteredCards = deckEntries
+          .map((entry) => {
+            const point = pointsMap.get(entry.grammarId) || null;
+            const due = isFsrsCardDue(entry.fsrs, now);
+            const state = entry.fsrs.state;
+            return { entry, point, due, state };
+          })
+          .filter(({ entry, point, due, state }) => {
+            if (deckFilter === "due" && !due) return false;
+            if (deckFilter === "new" && state !== "New") return false;
+            if (deckFilter === "active" && state === "New") return false;
+            if (!q) return true;
+            if (!point) return String(entry.grammarId).includes(q);
+            return (
+              point.pattern.toLowerCase().includes(q) ||
+              point.short_title.toLowerCase().includes(q) ||
+              point.hsk_level.toLowerCase().includes(q) ||
+              (point.subcategory || "").toLowerCase().includes(q)
+            );
+          })
+          .sort((a, b) => {
+            if (a.due !== b.due) return a.due ? -1 : 1;
+            return (
+              new Date(a.entry.fsrs.due).getTime() -
+              new Date(b.entry.fsrs.due).getTime()
+            );
+          });
+
+        const formatDueLabel = (dueIso: string, state: string, isDue: boolean) => {
+          if (state === "New") return "New";
+          if (isDue) return "Due now";
+          const diffMs = new Date(dueIso).getTime() - now.getTime();
+          const diffHours = Math.max(1, Math.round(diffMs / (1000 * 60 * 60)));
+          if (diffHours < 24) return `In ${diffHours}h`;
+          const diffDays = Math.max(1, Math.round(diffMs / (1000 * 60 * 60 * 24)));
+          return `In ${diffDays}d`;
+        };
+
+        return (
+          <section className="practice-deck-list-card">
+            <div className="practice-deck-list-head">
+              <div>
+                <h3 className="practice-deck-list-title">
+                  Cards in Practice ({deckEntries.length})
+                </h3>
+                <p className="practice-deck-list-sub">
+                  Click any card to inspect it, reset its FSRS progress, or remove it from practice.
+                </p>
+              </div>
+              <div className="practice-deck-list-head-actions">
+                {confirmResetAll ? (
+                  <>
+                    <button
+                      type="button"
+                      className="practice-tool-btn is-danger pressable"
+                      onClick={() => {
+                        onResetAllProgress();
+                        setConfirmResetAll(false);
+                        setBackupNotice({
+                          kind: "ok",
+                          text: `Reset progress for all ${deckEntries.length} cards.`,
+                        });
+                      }}
+                    >
+                      <RotateCcw size={13} />
+                      <span>Confirm Reset All</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="practice-tool-btn pressable"
+                      onClick={() => setConfirmResetAll(false)}
+                    >
+                      <span>Cancel</span>
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="practice-tool-btn pressable"
+                    onClick={() => setConfirmResetAll(true)}
+                    title="Reset FSRS progress for every card in this deck"
+                  >
+                    <RotateCcw size={13} />
+                    <span>Reset All Progress</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="practice-deck-toolbar">
+              <div className="practice-deck-search">
+                <Search size={14} className="practice-deck-search-icon" />
+                <input
+                  type="text"
+                  value={deckSearch}
+                  onChange={(e) => setDeckSearch(e.target.value)}
+                  placeholder="Filter by pattern, title, or HSK level…"
+                />
+              </div>
+              <div className="practice-deck-filters" role="tablist" aria-label="Filter deck cards">
+                {(
+                  [
+                    { id: "all", label: `All (${deckEntries.length})` },
+                    { id: "due", label: `Due (${allDueEntries.length})` },
+                    { id: "new", label: `New (${newCount})` },
+                    { id: "active", label: `Active (${learningCount + reviewCount})` },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={deckFilter === tab.id}
+                    className={`practice-filter-pill pressable${
+                      deckFilter === tab.id ? " active" : ""
+                    }`}
+                    onClick={() => setDeckFilter(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredCards.length === 0 ? (
+              <div className="practice-deck-empty-filter">
+                No cards match your current filter.
+              </div>
+            ) : (
+              <div className="practice-card-list">
+                {filteredCards.map(({ entry, point, due, state }) => {
+                  const dueLabel = formatDueLabel(entry.fsrs.due, state, due);
+                  const isJustReset = recentlyResetId === entry.grammarId;
+                  const canReset =
+                    entry.fsrs.state !== "New" ||
+                    entry.fsrs.reps > 0 ||
+                    entry.fsrs.lapses > 0;
+
+                  return (
+                    <div key={entry.grammarId} className="practice-card-item">
+                      <button
+                        type="button"
+                        className="practice-card-main"
+                        onClick={() => {
+                          if (point) setInspectPoint(point);
+                        }}
+                        disabled={!point}
+                        title={point ? "Inspect grammar card" : "Card details unavailable"}
+                      >
+                        <div className="practice-card-top">
+                          <span className="practice-card-pattern">
+                            {point ? point.pattern : `Card #${entry.grammarId}`}
+                          </span>
+                          {point && (
+                            <span className="practice-card-level">
+                              {point.hsk_level}
+                            </span>
+                          )}
+                          <span
+                            className={`practice-card-status${
+                              state === "New"
+                                ? " is-new"
+                                : due
+                                ? " is-due"
+                                : " is-scheduled"
+                            }`}
+                          >
+                            {dueLabel}
+                          </span>
+                        </div>
+                        <div className="practice-card-meta">
+                          <span className="practice-card-title">
+                            {point ? point.short_title : "Custom / deleted grammar point"}
+                          </span>
+                          <span className="practice-card-reps">
+                            {entry.fsrs.reps} {entry.fsrs.reps === 1 ? "rep" : "reps"}
+                            {entry.fsrs.lapses > 0
+                              ? ` · ${entry.fsrs.lapses} ${
+                                  entry.fsrs.lapses === 1 ? "lapse" : "lapses"
+                                }`
+                              : ""}
+                          </span>
+                        </div>
+                      </button>
+
+                      <div className="practice-card-actions">
+                        {point && (
+                          <button
+                            type="button"
+                            className="practice-card-icon-btn pressable"
+                            onClick={() => setInspectPoint(point)}
+                            title="Inspect card details"
+                            aria-label={`Inspect ${point.pattern}`}
+                          >
+                            <BookOpen size={14} />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className={`practice-card-icon-btn pressable${
+                            isJustReset ? " is-ok" : ""
+                          }`}
+                          disabled={!canReset}
+                          onClick={() => {
+                            onResetCard(entry.grammarId);
+                            setRecentlyResetId(entry.grammarId);
+                            window.setTimeout(() => {
+                              setRecentlyResetId((cur) =>
+                                cur === entry.grammarId ? null : cur
+                              );
+                            }, 1200);
+                          }}
+                          title={
+                            canReset
+                              ? "Reset card progress back to New"
+                              : "Card is already at New"
+                          }
+                          aria-label={`Reset progress for ${point?.pattern || entry.grammarId}`}
+                        >
+                          <RotateCcw size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="practice-card-icon-btn is-danger pressable"
+                          onClick={() => onRemoveCard(entry.grammarId)}
+                          title="Remove card from Practice Mode"
+                          aria-label={`Remove ${point?.pattern || entry.grammarId} from practice`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      })()}
 
       {deckEntries.length === 0 && (
         <div className="empty-state">

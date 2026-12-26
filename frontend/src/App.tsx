@@ -63,7 +63,9 @@ import {
   loadPracticeDeck,
   recordFsrsReview,
   removeGrammarFromPractice,
+  resetAllPracticeProgress,
   resetFsrsWeights,
+  resetGrammarProgress,
   savePracticeDeck,
   setDailyPracticeLimit,
   setFsrsRetention,
@@ -597,6 +599,14 @@ export default function App() {
 
   const handleRemovePracticeCard = useCallback((grammarId: number) => {
     setPracticeDeck((prev) => removeGrammarFromPractice(prev, grammarId));
+  }, []);
+
+  const handleResetPracticeCard = useCallback((grammarId: number) => {
+    setPracticeDeck((prev) => resetGrammarProgress(prev, grammarId));
+  }, []);
+
+  const handleResetAllPracticeProgress = useCallback(() => {
+    setPracticeDeck((prev) => resetAllPracticeProgress(prev));
   }, []);
 
   useEffect(() => {
@@ -1305,6 +1315,8 @@ export default function App() {
             onRateCard={handleRatePracticeCard}
             onAddCard={handleAddPracticeCard}
             onRemoveCard={handleRemovePracticeCard}
+            onResetCard={handleResetPracticeCard}
+            onResetAllProgress={handleResetAllPracticeProgress}
             onSetDailyLimit={handleSetDailyLimit}
             onSetRetention={handleSetRetention}
             onApplyOptimizedWeights={handleApplyOptimizedWeights}

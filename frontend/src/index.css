@@ -4893,11 +4893,13 @@ textarea:focus-visible {
   font-style: italic;
 }
 
-/* Right-side Correction Wand tool */
+/* Right-side Correction Wand tool (fixed width keeps all bubbles & center dividers aligned) */
 .conv-row-tools {
   display: flex;
   flex-direction: column;
   padding-top: 0.42rem;
+  width: 32px;
+  min-width: 32px;
   flex-shrink: 0;
 }
 
@@ -4924,6 +4926,23 @@ textarea:focus-visible {
   color: var(--ink-secondary);
   background: var(--bg-surface);
   border-color: var(--hairline-strong);
+}
+
+.conv-wand-btn.conv-history-btn.has-changes {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--hairline-strong));
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-surface));
+}
+
+.conv-wand-btn.is-checking {
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.conv-new-btn.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .conv-wand-btn.conv-history-btn:hover,

@@ -58,6 +58,7 @@ interface ConversationWorkspaceProps {
 interface PartnerPersona {
   personality: string;
   systemPrompt: string;
+  autoCorrect?: boolean;
 }
 
 interface AppliedCorrectionHistory {
@@ -157,14 +158,15 @@ function renderSubtleTags(tags: CorrectionTag[], isNatural: boolean) {
 function loadPartnerPersona(): PartnerPersona {
   try {
     const raw = window.localStorage.getItem(PARTNER_STORAGE_KEY);
-    if (!raw) return { personality: "", systemPrompt: "" };
+    if (!raw) return { personality: "", systemPrompt: "", autoCorrect: false };
     const parsed = JSON.parse(raw);
     return {
       personality: typeof parsed?.personality === "string" ? parsed.personality : "",
       systemPrompt: typeof parsed?.systemPrompt === "string" ? parsed.systemPrompt : "",
+      autoCorrect: Boolean(parsed?.autoCorrect),
     };
   } catch {
-    return { personality: "", systemPrompt: "" };
+    return { personality: "", systemPrompt: "", autoCorrect: false };
   }
 }
 
@@ -387,11 +389,13 @@ export function ConversationWorkspace({
         }
       );
 
+      const shouldAutoCorrect = Boolean(partner.autoCorrect && res.user_has_zh);
       const finalizedUser: ChatMessage = {
         id: tempUserId,
         role: "user",
         userHasZh: res.user_has_zh,
         parts: res.user_parts,
+        correctionLoading: shouldAutoCorrect,
       };
 
       const aiMsg: ChatMessage = {
@@ -410,6 +414,56 @@ export function ConversationWorkspace({
         });
         return hasAi ? updated : updated.concat(aiMsg);
       });
+
+      if (shouldAutoCorrect) {
+        const priorHistory = buildHistoryPayload(prevMessages);
+        const originalParts = res.user_parts;
+        void conversationCorrectApi(
+          joinPartsZh(originalParts),
+          joinPartsEn(originalParts),
+          priorHistory,
+          aiSettings
+        )
+          .then((cRes) => {
+            setMessages((prev) =>
+              prev.map((m) => {
+                if (m.id !== tempUserId) return m;
+                const finalParts =
+                  !cRes.is_natural && cRes.corrected_parts.length > 0
+                    ? cRes.corrected_parts
+                    : originalParts;
+                return {
+                  ...m,
+                  parts: finalParts,
+                  correctionLoading: false,
+                  correction: null,
+                  correctionError: "",
+                  appliedHistory: {
+                    originalParts,
+                    correctedParts: finalParts,
+                    explanation: cRes.explanation,
+                    tags: cRes.is_natural ? [] : cRes.tags,
+                  },
+                  showHistory: false,
+                };
+              })
+            );
+          })
+          .catch((err) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === tempUserId
+                  ? {
+                      ...m,
+                      correctionLoading: false,
+                      correctionError:
+                        err instanceof Error ? err.message : "Could not auto-correct.",
+                    }
+                  : m
+              )
+            );
+          });
+      }
     } catch (err) {
       setSendError(err instanceof Error ? err.message : "Could not send message.");
       setMessages(prevMessages);
@@ -713,6 +767,28 @@ export function ConversationWorkspace({
         <div className="conv-topbar-actions">
           <button
             type="button"
+            className={`conv-new-btn pressable${partner.autoCorrect ? " is-active" : ""}`}
+            onClick={() => {
+              const next: PartnerPersona = {
+                ...partner,
+                autoCorrect: !partner.autoCorrect,
+              };
+              setPartner(next);
+              try {
+                window.localStorage.setItem(PARTNER_STORAGE_KEY, JSON.stringify(next));
+                window.dispatchEvent(new CustomEvent("kuai:sync-dirty"));
+              } catch {
+                // ignore storage errors
+              }
+            }}
+            title="Automatically correct your Chinese messages after sending and show changes via the clock icon"
+          >
+            <Wand2 size={14} />
+            <span>Auto-Correct</span>
+            {partner.autoCorrect && <span className="conv-active-dot" />}
+          </button>
+          <button
+            type="button"
             className={`conv-new-btn pressable${hasCustomPartner ? " has-dot" : ""}`}
             onClick={() => {
               setPartnerDraft(partner);
@@ -790,7 +866,16 @@ export function ConversationWorkspace({
             {messages.map((msg) => {
               const isUser = msg.role === "user";
               const hasAppliedHistory = Boolean(msg.appliedHistory);
-              const showWand = isUser && Boolean(msg.userHasZh) && !hasAppliedHistory;
+              const showWand =
+                isUser &&
+                Boolean(msg.userHasZh) &&
+                !hasAppliedHistory &&
+                !partner.autoCorrect;
+              const showAutoSpinner =
+                isUser && Boolean(msg.correctionLoading) && !hasAppliedHistory;
+              const hadActualChanges = Boolean(
+                msg.appliedHistory && msg.appliedHistory.tags.length > 0
+              );
 
               return (
                 <motion.div
@@ -829,41 +914,51 @@ export function ConversationWorkspace({
                       ))}
                     </div>
 
-                    {/* Right-side tool: Wand before correction, History/Clock marker after applying */}
-                    {(showWand || hasAppliedHistory) && (
-                      <div className="conv-row-tools">
-                        {hasAppliedHistory ? (
-                          <button
-                            type="button"
-                            className={`conv-wand-btn conv-history-btn pressable${
-                              msg.showHistory ? " active" : ""
-                            }`}
-                            onClick={() => handleToggleHistory(msg.id)}
-                            title="View correction history"
-                            aria-label="View correction history"
-                          >
-                            <History size={15} />
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className={`conv-wand-btn pressable${
-                              msg.correction ? " active" : ""
-                            }`}
-                            onClick={() => void handleWandCorrect(msg.id)}
-                            disabled={msg.correctionLoading || sending}
-                            title="Check & correct your Chinese"
-                            aria-label="Check and correct Chinese"
-                          >
-                            {msg.correctionLoading ? (
-                              <Loader2 size={15} className="spin" />
-                            ) : (
-                              <Wand2 size={15} />
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    )}
+                    {/* Fixed-width right-side tool slot so all rows & center dividers stay perfectly aligned */}
+                    <div className="conv-row-tools">
+                      {hasAppliedHistory ? (
+                        <button
+                          type="button"
+                          className={`conv-wand-btn conv-history-btn pressable${
+                            msg.showHistory ? " active" : ""
+                          }${hadActualChanges ? " has-changes" : ""}`}
+                          onClick={() => handleToggleHistory(msg.id)}
+                          title={
+                            hadActualChanges
+                              ? "View auto-corrected changes"
+                              : "View correction check (Natural)"
+                          }
+                          aria-label="View correction history"
+                        >
+                          <History size={15} />
+                        </button>
+                      ) : showAutoSpinner ? (
+                        <span
+                          className="conv-wand-btn is-checking"
+                          title="Checking & correcting your Chinese…"
+                          aria-label="Checking Chinese"
+                        >
+                          <Loader2 size={15} className="spin" />
+                        </span>
+                      ) : showWand ? (
+                        <button
+                          type="button"
+                          className={`conv-wand-btn pressable${
+                            msg.correction ? " active" : ""
+                          }`}
+                          onClick={() => void handleWandCorrect(msg.id)}
+                          disabled={msg.correctionLoading || sending}
+                          title="Check & correct your Chinese"
+                          aria-label="Check and correct Chinese"
+                        >
+                          {msg.correctionLoading ? (
+                            <Loader2 size={15} className="spin" />
+                          ) : (
+                            <Wand2 size={15} />
+                          )}
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
 
                   {/* Correction Error */}

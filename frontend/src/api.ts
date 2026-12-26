@@ -1372,3 +1372,92 @@ export async function kickGeoPlayerApi(
   }
   return res.json();
 }
+
+export type LearnCategory = "provinces" | "cities" | "history";
+
+export interface LearnProvince {
+  id: string;
+  zh: string;
+  pinyin: string;
+  en: string;
+  lat: number;
+  lng: number;
+  region: string;
+  fact: string;
+  map_name: string;
+  abbr: string;
+  admin_type: string;
+  capital_zh: string;
+  capital_pinyin: string;
+  capital_en: string;
+  highlights: string[];
+}
+
+export interface LearnCity {
+  id: string;
+  zh: string;
+  pinyin: string;
+  en: string;
+  province: string;
+  province_id: string;
+  region: string;
+  lat: number;
+  lng: number;
+  fact: string;
+}
+
+export interface LearnHistoryEvent {
+  id: string;
+  year_sort: number;
+  year_label: string;
+  era: string;
+  era_color: string;
+  dynasty: string;
+  title: string;
+  zh: string;
+  pinyin: string;
+  summary: string;
+  details: string[];
+  key_figures: string[];
+  significance: string;
+}
+
+export async function fetchLearnProvinces(): Promise<LearnProvince[]> {
+  const res = await fetch("/api/learn/provinces");
+  if (!res.ok) throw new Error(`Failed to load provinces (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+export async function fetchLearnCities(): Promise<LearnCity[]> {
+  const res = await fetch("/api/learn/cities");
+  if (!res.ok) throw new Error(`Failed to load cities (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+export async function fetchLearnHistory(): Promise<LearnHistoryEvent[]> {
+  const res = await fetch("/api/learn/history");
+  if (!res.ok) throw new Error(`Failed to load history (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+export async function exportLearnApkg(
+  category: LearnCategory,
+  itemIds?: string[]
+): Promise<Blob> {
+  const res = await fetch("/api/learn/export", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      category,
+      item_ids: itemIds && itemIds.length > 0 ? itemIds : undefined,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Could not export deck (${res.status})`);
+  }
+  return res.blob();
+}

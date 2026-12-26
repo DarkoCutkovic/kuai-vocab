@@ -5,6 +5,7 @@ import {
   Compass,
   Download,
   Flame,
+  GraduationCap,
   HelpCircle,
   Layers,
   Loader2,
@@ -39,6 +40,7 @@ import { ChinaGeoGameWorkspace } from "./components/ChinaGeoGameWorkspace";
 import { ConversationWorkspace } from "./components/ConversationWorkspace";
 import { GrammarWorkspace } from "./components/GrammarWorkspace";
 import { HowToUseModal } from "./components/HowToUseModal";
+import { LearnWorkspace } from "./components/LearnWorkspace";
 import { MyMindmapWorkspace } from "./components/MyMindmapWorkspace";
 import { PracticeWorkspace } from "./components/PracticeWorkspace";
 import { SettingsModal } from "./components/SettingsModal";
@@ -74,7 +76,7 @@ import {
 } from "./practiceStore";
 import type { AiSettings, CardDirection, VocabCard } from "./types";
 
-type ActiveTab = "cards" | "conversation" | "mymap" | "grammar" | "practice" | "game";
+type ActiveTab = "cards" | "conversation" | "mymap" | "grammar" | "practice" | "learn" | "game";
 
 const CJK_RE = /[\u4e00-\u9fff]/;
 const DECK_STORAGE_KEY = "kuai-vocab:deck-name";
@@ -909,6 +911,16 @@ export default function App() {
 
           <button
             type="button"
+            className={`sidebar-item pressable${activeTab === "learn" ? " active" : ""}`}
+            onClick={() => setActiveTab("learn")}
+          >
+            <GraduationCap size={16} strokeWidth={2} />
+            <span>Learn China</span>
+            <span className="sidebar-badge sidebar-badge-beta">Beta</span>
+          </button>
+
+          <button
+            type="button"
             className={`sidebar-item pressable${activeTab === "game" ? " active" : ""}`}
             onClick={() => setActiveTab("game")}
           >
@@ -1051,6 +1063,18 @@ export default function App() {
                 </button>
                 <button
                   type="button"
+                  className={`sidebar-item pressable${activeTab === "learn" ? " active" : ""}`}
+                  onClick={() => {
+                    setActiveTab("learn");
+                    setMobileNavOpen(false);
+                  }}
+                >
+                  <GraduationCap size={16} strokeWidth={2} />
+                  <span>Learn China</span>
+                  <span className="sidebar-badge sidebar-badge-beta">Beta</span>
+                </button>
+                <button
+                  type="button"
                   className={`sidebar-item pressable${activeTab === "game" ? " active" : ""}`}
                   onClick={() => {
                     setActiveTab("game");
@@ -1108,7 +1132,7 @@ export default function App() {
       <div className="app-content">
       {/* Translucent Floating Header (§12 Materials & depth) */}
       <header className="floating-header">
-        <div className={`header-inner${activeTab === "grammar" || activeTab === "mymap" || activeTab === "game" ? " wide" : ""}`}>
+        <div className={`header-inner${activeTab === "grammar" || activeTab === "mymap" || activeTab === "learn" || activeTab === "game" ? " wide" : ""}`}>
           <div className="header-left">
             <button
               type="button"
@@ -1207,6 +1231,14 @@ export default function App() {
               <ChevronRight size={13} style={{ opacity: 0.45 }} />
               <strong>Grammar Reference</strong>
             </div>
+          ) : activeTab === "learn" ? (
+            <div className="grammar-header-crumb">
+              <span className="deck-dot" />
+              <span>Atlas &amp; Timeline</span>
+              <ChevronRight size={13} style={{ opacity: 0.45 }} />
+              <strong>Learn China</strong>
+              <span className="sidebar-badge sidebar-badge-beta">Beta</span>
+            </div>
           ) : activeTab === "game" ? (
             <div className="grammar-header-crumb">
               <span className="deck-dot" />
@@ -1275,6 +1307,10 @@ export default function App() {
             onClearInitialRoomCode={() => setInitialGameCode(null)}
             onActiveSessionChange={setActiveGameSession}
           />
+        </main>
+      ) : activeTab === "learn" ? (
+        <main className="workspace-stage wide">
+          <LearnWorkspace />
         </main>
       ) : activeTab === "conversation" ? (
         <ConversationWorkspace

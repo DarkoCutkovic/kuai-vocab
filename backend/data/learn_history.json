@@ -1,0 +1,800 @@
+[
+  {
+    "id": "h_xia",
+    "year_sort": -2070,
+    "year_label": "c. 2070 BCE",
+    "era": "Ancient",
+    "era_color": "#d97706",
+    "dynasty": "Xia Dynasty (夏朝)",
+    "title": "Xia Dynasty & Early Bronze Age",
+    "zh": "夏朝建立",
+    "pinyin": "Xiàcháo jiànlì",
+    "summary": "China's first dynasty in traditional historiography, associated with flood control by Yu the Great and early Bronze Age settlements along the Yellow River.",
+    "details": [
+      "Traditional accounts credit Yu the Great (大禹) with taming devastating Yellow River floods through dredging rather than damming.",
+      "Archaeologists frequently associate the Erlitou culture (二里头遗址) in Henan with the Xia period's palace foundations and bronze vessels.",
+      "Marked the transition from Neolithic farming villages toward hereditary state organization."
+    ],
+    "key_figures": ["Yu the Great (大禹)"],
+    "significance": "Establishes the foundational story of statehood and hydraulic engineering in Chinese civilization."
+  },
+  {
+    "id": "h_shang",
+    "year_sort": -1600,
+    "year_label": "c. 1600 BCE",
+    "era": "Ancient",
+    "era_color": "#d97706",
+    "dynasty": "Shang Dynasty (商朝)",
+    "title": "Shang Dynasty & Oracle Bone Script",
+    "zh": "商朝与甲骨文",
+    "pinyin": "Shāngcháo yǔ jiǎgǔwén",
+    "summary": "The earliest archaeologically confirmed Chinese dynasty, celebrated for monumental bronze craftsmanship and the earliest known Chinese writing.",
+    "details": [
+      "Oracle bone script (甲骨文) inscribed on ox bones and turtle shells recorded royal divinations, weather, harvests, and astronomy.",
+      "Ruins of Yin (殷墟) near Anyang yielded exquisite ritual bronzes such as the Houmuwu ding (后母戊鼎).",
+      "Over 1,500 oracle bone characters can already be connected directly to modern Chinese Hanzi."
+    ],
+    "key_figures": ["King Tang of Shang (商汤)", "Fu Hao (妇好)"],
+    "significance": "Gives Chinese writing a continuous documented lineage stretching back more than 3,000 years."
+  },
+  {
+    "id": "h_zhou",
+    "year_sort": -1046,
+    "year_label": "1046 BCE",
+    "era": "Ancient",
+    "era_color": "#d97706",
+    "dynasty": "Zhou Dynasty (周朝)",
+    "title": "Zhou Dynasty & Mandate of Heaven",
+    "zh": "周朝建立与天命观",
+    "pinyin": "Zhōucháo jiànlì yǔ tiānmìngguān",
+    "summary": "China's longest-lasting dynasty, which introduced the Mandate of Heaven (天命) as a moral framework for legitimate governance.",
+    "details": [
+      "The Duke of Zhou helped codify rituals, music, and governance institutions that influenced later dynasties for millennia.",
+      "Under the Mandate of Heaven, virtuous leadership sustained stability while poor governance justified dynastic renewal.",
+      "Spanned the Western Zhou, Spring and Autumn, and Warring States periods."
+    ],
+    "key_figures": ["King Wu of Zhou (周武王)", "Duke of Zhou (周公)"],
+    "significance": "Defined the political ethics and ritual culture at the core of classical Chinese society."
+  },
+  {
+    "id": "h_confucius",
+    "year_sort": -551,
+    "year_label": "551 BCE",
+    "era": "Ancient",
+    "era_color": "#d97706",
+    "dynasty": "Spring & Autumn Period (春秋时期)",
+    "title": "Confucius & Hundred Schools of Thought",
+    "zh": "孔子与百家争鸣",
+    "pinyin": "Kǒngzǐ yǔ bǎijiā zhēngmíng",
+    "summary": "A golden era of philosophy in which Confucius, Laozi, Mencius, and other thinkers debated ethics, harmony, law, and education.",
+    "details": [
+      "Confucius (孔子) emphasized benevolence (仁), ritual propriety (礼), lifelong learning, and filial piety (孝).",
+      "Daoism, championed by Laozi (老子) in the Dao De Jing, explored living in harmony with nature.",
+      "Recorded in texts like the Analects (论语), these schools shaped East Asian education, literature, and family values."
+    ],
+    "key_figures": ["Confucius (孔子)", "Laozi (老子)", "Mencius (孟子)"],
+    "significance": "Created the philosophical bedrock of Chinese culture, morality, and scholarly tradition."
+  },
+  {
+    "id": "h_suntzu",
+    "year_sort": -500,
+    "year_label": "c. 500 BCE",
+    "era": "Ancient",
+    "era_color": "#d97706",
+    "dynasty": "Spring & Autumn Period (春秋时期)",
+    "title": "Sun Tzu & The Art of War",
+    "zh": "孙子兵法",
+    "pinyin": "Sūnzǐ Bīngfǎ",
+    "summary": "Sun Tzu composed the world's most enduring treatise on strategy, emphasizing wisdom, preparation, and winning without needless conflict.",
+    "details": [
+      "Composed in 13 concise chapters written on bamboo slips during the late Spring and Autumn period.",
+      "Famous maxim: 'Know yourself and know your counterpart, and you will not be defeated in a hundred battles' (知己知彼，百战不殆).",
+      "Studied worldwide in leadership, diplomacy, sports, and business strategy."
+    ],
+    "key_figures": ["Sun Tzu (孙武)"],
+    "significance": "Remains one of the most widely read and translated works of classical Chinese thought."
+  },
+  {
+    "id": "h_dujiangyan",
+    "year_sort": -256,
+    "year_label": "256 BCE",
+    "era": "Ancient",
+    "era_color": "#d97706",
+    "dynasty": "Warring States Period (战国时期)",
+    "title": "Dujiangyan Irrigation System",
+    "zh": "都江堰水利工程",
+    "pinyin": "Dūjiāngyàn shuǐlì gōngchéng",
+    "summary": "Governor Li Bing built an ingenious dam-free irrigation system in Sichuan that turned the Chengdu Plain into the 'Land of Abundance.'",
+    "details": [
+      "Uses natural topography and a fish-mouth levee (鱼嘴) to split the Min River into flood-control and irrigation channels.",
+      "Still irrigates hundreds of thousands of hectares of farmland over 2,200 years after construction.",
+      "Designated a UNESCO World Heritage Site in 2000."
+    ],
+    "key_figures": ["Li Bing (李冰)"],
+    "significance": "Stands as a masterpiece of sustainable ancient engineering still in active use today."
+  },
+  {
+    "id": "h_qin",
+    "year_sort": -221,
+    "year_label": "221 BCE",
+    "era": "Early Imperial",
+    "era_color": "#4f46e5",
+    "dynasty": "Qin Dynasty (秦朝)",
+    "title": "Qin Shi Huang Unifies China & Terracotta Army",
+    "zh": "秦始皇统一中国",
+    "pinyin": "Qín Shǐhuáng tǒngyī Zhōngguó",
+    "summary": "Qin Shi Huang unified the seven Warring States into China's first centralized empire, standardizing script, weights, measures, and currency.",
+    "details": [
+      "Unified the written script into small seal script (小篆), allowing people across diverse regions to read the same texts.",
+      "Standardized axle widths, coinage (ban liang), and measurement systems across the empire.",
+      "Commissioned early connected sections of the Great Wall and the vast Terracotta Army (兵马俑) near Xi'an."
+    ],
+    "key_figures": ["Qin Shi Huang (秦始皇)", "Li Si (李斯)"],
+    "significance": "Laid the institutional, linguistic, and geographic blueprint for unified imperial China."
+  },
+  {
+    "id": "h_han",
+    "year_sort": -202,
+    "year_label": "202 BCE",
+    "era": "Early Imperial",
+    "era_color": "#4f46e5",
+    "dynasty": "Han Dynasty (汉朝)",
+    "title": "Founding of the Han Dynasty",
+    "zh": "汉朝建立",
+    "pinyin": "Hàncháo jiànlì",
+    "summary": "Following the short-lived Qin, Liu Bang founded the Han Dynasty, initiating four centuries of cultural consolidation, scholarship, and prosperity.",
+    "details": [
+      "Emperor Wu of Han established Confucian learning as the cornerstone of state education and early meritocratic selection.",
+      "Han culture left such a lasting legacy that China's majority ethnic group, characters (汉字), and language (汉语) bear its name.",
+      "Advances flourished in astronomy, medicine, lacquerware, and agricultural tools."
+    ],
+    "key_figures": ["Emperor Gaozu / Liu Bang (汉高祖刘邦)", "Emperor Wu of Han (汉武帝)"],
+    "significance": "Forged the enduring cultural identity, script name, and governance traditions of China."
+  },
+  {
+    "id": "h_silkroad",
+    "year_sort": -138,
+    "year_label": "138 BCE",
+    "era": "Early Imperial",
+    "era_color": "#4f46e5",
+    "dynasty": "Western Han Dynasty (西汉)",
+    "title": "Zhang Qian & The Silk Road",
+    "zh": "张骞出使西域与丝绸之路",
+    "pinyin": "Zhāng Qiān chūshǐ Xīyù yǔ Sīchóu zhī Lù",
+    "summary": "Envoy Zhang Qian traveled westward from Chang'an across Central Asia, opening overland trade and cultural exchange linking China to the Mediterranean.",
+    "details": [
+      "Chinese silk, porcelain, tea, and papermaking traveled west, while grapes, walnuts, music, and astronomy traveled east.",
+      "Dunhuang and the Hexi Corridor became vibrant crossroads of art, trade, and scholarship.",
+      "Buddhism gradually entered China along these oasis routes in the centuries that followed."
+    ],
+    "key_figures": ["Zhang Qian (张骞)", "Emperor Wu of Han (汉武帝)"],
+    "significance": "Connected East and West in one of history's greatest corridors of peaceful exchange."
+  },
+  {
+    "id": "h_shiji",
+    "year_sort": -94,
+    "year_label": "94 BCE",
+    "era": "Early Imperial",
+    "era_color": "#4f46e5",
+    "dynasty": "Western Han Dynasty (西汉)",
+    "title": "Sima Qian's Records of the Grand Historian",
+    "zh": "司马迁《史记》",
+    "pinyin": "Sīmǎ Qiān «Shǐjì»",
+    "summary": "Historian Sima Qian completed the Shiji, China's first comprehensive history covering over 2,000 years from legendary antiquity to his own lifetime.",
+    "details": [
+      "Contains 130 chapters combining annals, chronological tables, treatises, and vivid biographical portraits.",
+      "Set the literary and structural template for China's Twenty-Four Histories (二十四史).",
+      "Praised centuries later by Lu Xun as 'the greatest song of historians, a Li Sao without rhyme.'"
+    ],
+    "key_figures": ["Sima Qian (司马迁)"],
+    "significance": "Established rigorous, human-centered historical writing in East Asia."
+  },
+  {
+    "id": "h_paper",
+    "year_sort": 105,
+    "year_label": "105 CE",
+    "era": "Early Imperial",
+    "era_color": "#4f46e5",
+    "dynasty": "Eastern Han Dynasty (东汉)",
+    "title": "Cai Lun Improves Papermaking",
+    "zh": "蔡伦改进造纸术",
+    "pinyin": "Cài Lún gǎijìn zàozhǐshù",
+    "summary": "Court official Cai Lun refined papermaking using tree bark, hemp, rags, and fishing nets, creating an affordable, durable alternative to bamboo slips and silk.",
+    "details": [
+      "Earlier forms of hemp paper existed, but Cai Lun's standardized process made high-quality writing paper widely producible.",
+      "Dramatically lowered the cost of copying books, preserving poetry, science, and administrative records.",
+      "Celebrated as one of China's Four Great Inventions (四大发明)."
+    ],
+    "key_figures": ["Cai Lun (蔡伦)"],
+    "significance": "Transformed the spread of knowledge and literacy across China and eventually the world."
+  },
+  {
+    "id": "h_threekingdoms",
+    "year_sort": 220,
+    "year_label": "220 CE",
+    "era": "Early Imperial",
+    "era_color": "#4f46e5",
+    "dynasty": "Three Kingdoms (三国时代)",
+    "title": "Three Kingdoms Era",
+    "zh": "三国鼎立",
+    "pinyin": "Sānguó dǐnglì",
+    "summary": "The heroic, dramatic period of Wei, Shu, and Wu inspired centuries of Chinese opera, idioms, strategy lore, and classic literature.",
+    "details": [
+      "Marked by legendary strategists and generals such as Zhuge Liang, Cao Cao, Liu Bei, and Sun Quan.",
+      "Gave rise to dozens of everyday Chinese idioms (成语), including 'empty fort strategy' (空城计) and 'three visits to the thatched cottage' (三顾茅庐).",
+      "Immortalized in the Ming-era novel Romance of the Three Kingdoms (三国演义)."
+    ],
+    "key_figures": ["Zhuge Liang (诸葛亮)", "Cao Cao (曹操)", "Liu Bei (刘备)", "Sun Quan (孙权)"],
+    "significance": "One of the most deeply loved cultural and storytelling eras in Chinese history."
+  },
+  {
+    "id": "h_grottoes",
+    "year_sort": 460,
+    "year_label": "c. 460 CE",
+    "era": "Early Imperial",
+    "era_color": "#4f46e5",
+    "dynasty": "Northern & Southern Dynasties (南北朝)",
+    "title": "Yungang & Longmen Grottoes",
+    "zh": "云冈与龙门石窟",
+    "pinyin": "Yúngāng yǔ Lóngmén Shíkū",
+    "summary": "Skilled artisans carved tens of thousands of monumental stone sculptures into cliffs in Shanxi and Henan, blending Silk Road and Chinese aesthetics.",
+    "details": [
+      "The Yungang Grottoes near Datong feature 45 major caves and more than 51,000 statues.",
+      "The Longmen Grottoes near Luoyang span the Northern Wei through Tang dynasties, famed for serene stone carvings.",
+      "Both sites are recognized as UNESCO World Heritage Sites."
+    ],
+    "key_figures": ["Emperor Xiaowen of Northern Wei (北魏孝文帝)"],
+    "significance": "Captures the artistic synthesis and craftsmanship of the Silk Road era."
+  },
+  {
+    "id": "h_grandcanal",
+    "year_sort": 605,
+    "year_label": "605 CE",
+    "era": "Golden Ages",
+    "era_color": "#059669",
+    "dynasty": "Sui Dynasty (隋朝)",
+    "title": "Construction of the Grand Canal",
+    "zh": "京杭大运河开通",
+    "pinyin": "Jīng-Háng Dà Yùnhé kāitōng",
+    "summary": "The Sui Dynasty linked earlier regional waterways into a massive north–south canal network stretching between the Yangtze and Yellow River basins.",
+    "details": [
+      "Eventually extended from Hangzhou all the way to Beijing, spanning over 1,700 km as the world's longest ancient canal.",
+      "Enabled grain, silk, tea, and scholars to move efficiently between southern agricultural hubs and northern capitals.",
+      "Became a UNESCO World Heritage Site in 2014."
+    ],
+    "key_figures": ["Emperor Yang of Sui (隋炀帝)"],
+    "significance": "Economically united northern and southern China for over a thousand years."
+  },
+  {
+    "id": "h_tang",
+    "year_sort": 618,
+    "year_label": "618 CE",
+    "era": "Golden Ages",
+    "era_color": "#059669",
+    "dynasty": "Tang Dynasty (唐朝)",
+    "title": "Tang Dynasty Golden Age & Chang'an",
+    "zh": "盛唐长安",
+    "pinyin": "Shèng Táng Cháng'ān",
+    "summary": "Widely regarded as a pinnacle of cosmopolitan Chinese civilization, with Chang'an (modern Xi'an) flourishing as one of the world's largest cities.",
+    "details": [
+      "Merchants, students, and diplomats from Central Asia, Japan, Korea, Persia, and beyond gathered in Chang'an's bustling markets.",
+      "The Zhenguan Reign (贞观之治) under Emperor Taizong became a benchmark for open governance and economic prosperity.",
+      "Overseas Chinese neighborhoods worldwide are still called 'Tang People's Street' (唐人街)."
+    ],
+    "key_figures": ["Emperor Taizong (唐太宗)", "Empress Wu Zetian (武则天)"],
+    "significance": "Showcased an era of openness, cultural confidence, and international exchange."
+  },
+  {
+    "id": "h_xuanzang",
+    "year_sort": 629,
+    "year_label": "629 CE",
+    "era": "Golden Ages",
+    "era_color": "#059669",
+    "dynasty": "Tang Dynasty (唐朝)",
+    "title": "Xuanzang's Journey to the West",
+    "zh": "玄奘西行取经",
+    "pinyin": "Xuánzàng xīxíng qǔjīng",
+    "summary": "Scholar-monk Xuanzang undertook a 16-year overland journey across Central Asia and India, returning with hundreds of manuscripts to translate in Chang'an.",
+    "details": [
+      "Giant Wild Goose Pagoda (大雁塔) in Xi'an was built to preserve the scriptures Xuanzang brought back.",
+      "His travelogue, Great Tang Records on the Western Regions (大唐西域记), remains an invaluable historical geography source.",
+      "Inspired the beloved classic novel Journey to the West (西游记)."
+    ],
+    "key_figures": ["Xuanzang (玄奘)"],
+    "significance": "Symbolizes scholarly dedication and cross-cultural dialogue along the Silk Road."
+  },
+  {
+    "id": "h_tangpoetry",
+    "year_sort": 740,
+    "year_label": "c. 740 CE",
+    "era": "Golden Ages",
+    "era_color": "#059669",
+    "dynasty": "Tang Dynasty (唐朝)",
+    "title": "Peak of Tang Poetry — Li Bai & Du Fu",
+    "zh": "唐诗巅峰：李白与杜甫",
+    "pinyin": "Tángshī diānfēng: Lǐ Bái yǔ Dù Fǔ",
+    "summary": "The High Tang produced an unmatched flowering of poetry, with nearly 50,000 surviving poems memorized by students in China to this day.",
+    "details": [
+      "Li Bai (李白, 'Poet Immortal') celebrated nature, moonlight, friendship, and freedom in vivid, imaginative verse.",
+      "Du Fu (杜甫, 'Poet Sage') wrote deeply empathetic poems reflecting everyday life and historical events.",
+      "Wang Wei (王维) pioneered poetic landscapes fusing painting and verse."
+    ],
+    "key_figures": ["Li Bai (李白)", "Du Fu (杜甫)", "Wang Wei (王维)"],
+    "significance": "Defines the emotional elegance and rhythm of classical Chinese literature."
+  },
+  {
+    "id": "h_song",
+    "year_sort": 960,
+    "year_label": "960 CE",
+    "era": "Golden Ages",
+    "era_color": "#059669",
+    "dynasty": "Song Dynasty (宋朝)",
+    "title": "Song Dynasty & Urban Renaissance",
+    "zh": "宋朝建立与商业繁荣",
+    "pinyin": "Sòngcháo jiànlì yǔ shāngyè fánróng",
+    "summary": "The Song Dynasty ushered in extraordinary achievements in fine porcelain, landscape painting, literature, urban nightlife, and science.",
+    "details": [
+      "The famous scroll Along the River During the Qingming Festival (清明上河图) captures bustling Song urban life in Kaifeng.",
+      "Celadon and blue-and-white ceramic traditions matured alongside refined tea culture and calligraphy.",
+      "Civil service examinations broadened educational mobility across society."
+    ],
+    "key_figures": ["Emperor Taizu of Song (宋太祖)", "Su Shi (苏轼)"],
+    "significance": "Represented one of pre-modern world history's highest peaks in technology and refined culture."
+  },
+  {
+    "id": "h_printing",
+    "year_sort": 1040,
+    "year_label": "c. 1040 CE",
+    "era": "Golden Ages",
+    "era_color": "#059669",
+    "dynasty": "Northern Song Dynasty (北宋)",
+    "title": "Bi Sheng's Movable Type Printing",
+    "zh": "毕昇发明活字印刷术",
+    "pinyin": "Bì Shēng fāmíng huózì yìnshuāshù",
+    "summary": "Artisan Bi Sheng invented movable clay type, allowing individual Chinese characters to be arranged, printed, and reused for new pages.",
+    "details": [
+      "Documented in detail by polymath Shen Kuo in his Dream Pool Essays (梦溪笔谈).",
+      "Complemented earlier woodblock printing to accelerate book production across encyclopedias, poetry, and farming manuals.",
+      "Recognized as one of China's Four Great Inventions (四大发明)."
+    ],
+    "key_figures": ["Bi Sheng (毕昇)", "Shen Kuo (沈括)"],
+    "significance": "Pioneered reusable printing technology centuries before Gutenberg in Europe."
+  },
+  {
+    "id": "h_compass",
+    "year_sort": 1080,
+    "year_label": "c. 1080 CE",
+    "era": "Golden Ages",
+    "era_color": "#059669",
+    "dynasty": "Northern Song Dynasty (北宋)",
+    "title": "Maritime Compass & Jiaozi Paper Money",
+    "zh": "指南针航海与交子纸币",
+    "pinyin": "Zhǐnánzhēn hánghǎi yǔ jiāozǐ zhǐbì",
+    "summary": "Song merchants in Sichuan introduced the world's first government-issued paper money (交子), while navigators adopted the magnetic compass at sea.",
+    "details": [
+      "Jiaozi (交子) freed long-distance merchants from carrying heavy strings of iron and copper coins.",
+      "Magnetic compass needles allowed ocean-going vessels to sail reliably beyond sight of land.",
+      "Paired with gunpowder and printing, these breakthroughs transformed global trade and exploration."
+    ],
+    "key_figures": ["Shen Kuo (沈括)"],
+    "significance": "Revolutionized both global maritime navigation and modern financial systems."
+  },
+  {
+    "id": "h_yuan",
+    "year_sort": 1271,
+    "year_label": "1271 CE",
+    "era": "Golden Ages",
+    "era_color": "#059669",
+    "dynasty": "Yuan Dynasty (元朝)",
+    "title": "Yuan Dynasty & Maritime Trade",
+    "zh": "元朝与海上丝路繁荣",
+    "pinyin": "Yuáncháo yǔ hǎishàng sīlù fánróng",
+    "summary": "Establishing its capital at Dadu (modern Beijing), the Yuan Dynasty fostered sweeping Eurasian overland and maritime trade alongside Yuan drama (元曲).",
+    "details": [
+      "Dadu laid much of the central-axis urban footprint that evolved into modern Beijing.",
+      "Quanzhou in Fujian flourished as a major international harbor welcoming traders from Arabia, India, and Southeast Asia.",
+      "Guan Hanqing and other playwrights created beloved classical dramas, while Marco Polo documented the empire for Europe."
+    ],
+    "key_figures": ["Kublai Khan (忽必烈)", "Guan Hanqing (关汉卿)", "Guo Shoujing (郭守敬)"],
+    "significance": "Connected China's cities, science, and theater deeply with the wider Eurasian world."
+  },
+  {
+    "id": "h_ming",
+    "year_sort": 1368,
+    "year_label": "1368",
+    "era": "Late Imperial",
+    "era_color": "#e11d48",
+    "dynasty": "Ming Dynasty (明朝)",
+    "title": "Founding of the Ming Dynasty",
+    "zh": "明朝建立",
+    "pinyin": "Míngcháo jiànlì",
+    "summary": "Zhu Yuanzhang established the Ming Dynasty, ushering in nearly three centuries of iconic architecture, blue-and-white porcelain, and literary creativity.",
+    "details": [
+      "Initially based in Nanjing, the capital was later moved north to Beijing under the Yongle Emperor.",
+      "Jingdezhen became the undisputed porcelain capital of the world, exporting blue-and-white wares globally.",
+      "Scholars compiled the monumental Yongle Encyclopedia (永乐大典)."
+    ],
+    "key_figures": ["Hongwu Emperor / Zhu Yuanzhang (朱元璋)", "Yongle Emperor (朱棣)"],
+    "significance": "Shaped much of the iconic visual architecture and decorative arts associated with China today."
+  },
+  {
+    "id": "h_zhenghe",
+    "year_sort": 1405,
+    "year_label": "1405",
+    "era": "Late Imperial",
+    "era_color": "#e11d48",
+    "dynasty": "Ming Dynasty (明朝)",
+    "title": "Zheng He's Maritime Voyages",
+    "zh": "郑和下西洋",
+    "pinyin": "Zhèng Hé xià Xīyáng",
+    "summary": "Admiral Zheng He commanded seven extraordinary diplomatic and trade expeditions across Southeast Asia, the Indian Ocean, Arabia, and East Africa.",
+    "details": [
+      "Included enormous multi-masted treasure ships decades before European Age of Discovery voyages.",
+      "Fostered peaceful diplomatic ties, cultural gifts, and maritime charts spanning over 30 regions.",
+      "Still commemorated across Southeast Asia with temples, museums, and China's Maritime Day (July 11)."
+    ],
+    "key_figures": ["Zheng He (郑和)"],
+    "significance": "Demonstrated the unmatched scale and peaceful ambition of Ming maritime engineering."
+  },
+  {
+    "id": "h_forbidden",
+    "year_sort": 1420,
+    "year_label": "1420",
+    "era": "Late Imperial",
+    "era_color": "#e11d48",
+    "dynasty": "Ming Dynasty (明朝)",
+    "title": "Completion of the Forbidden City",
+    "zh": "紫禁城建成",
+    "pinyin": "Zǐjìnchéng jiànchéng",
+    "summary": "Completed in Beijing along a grand central axis, the Forbidden City (故宫) served as the imperial palace for both Ming and Qing dynasties.",
+    "details": [
+      "Contains over 8,700 surviving bays/rooms built using interlocking wooden mortise-and-tenon joinery (榫卯) without nails.",
+      "Anchored the symmetrical Beijing Central Axis, inscribed on the UNESCO World Heritage list in 2024.",
+      "Now the Palace Museum, housing over 1.8 million cultural relics."
+    ],
+    "key_figures": ["Yongle Emperor (朱棣)", "Kuai Xiang (蒯祥)"],
+    "significance": "Represents the pinnacle of traditional Chinese wooden palace architecture."
+  },
+  {
+    "id": "h_greatwall",
+    "year_sort": 1474,
+    "year_label": "c. 1474",
+    "era": "Late Imperial",
+    "era_color": "#e11d48",
+    "dynasty": "Ming Dynasty (明朝)",
+    "title": "Ming Great Wall Reconstruction",
+    "zh": "明长城修筑",
+    "pinyin": "Míng Chángchéng xiūzhù",
+    "summary": "The Ming Dynasty rebuilt and reinforced the Great Wall in stone and kiln-fired brick, creating iconic mountain ridges like Badaling and Mutianyu.",
+    "details": [
+      "Combined watchtowers, beacon signals, and mountain passes such as Shanhaiguan (山海关) and Jiayuguan (嘉峪关).",
+      "Engineered to follow steep natural crests using durable lime-and-sticky-rice mortar.",
+      "Today stands as one of humanity's most recognizable architectural wonders."
+    ],
+    "key_figures": ["Qi Jiguang (戚继光)"],
+    "significance": "Preserved the dramatic stone Great Wall sections visited by millions around the world."
+  },
+  {
+    "id": "h_novels",
+    "year_sort": 1592,
+    "year_label": "c. 1592",
+    "era": "Late Imperial",
+    "era_color": "#e11d48",
+    "dynasty": "Ming & Qing Dynasties (明清)",
+    "title": "Four Great Classical Novels",
+    "zh": "中国四大名著",
+    "pinyin": "Zhōngguó Sì Dà Míngzhù",
+    "summary": "Ming and Qing authors elevated vernacular fiction into timeless masterpieces beloved across Chinese cinema, games, TV, and everyday idioms.",
+    "details": [
+      "Romance of the Three Kingdoms (三国演义), Water Margin (水浒传), and Journey to the West (西游记) took shape in the Ming era.",
+      "Cao Xueqin's Dream of the Red Chamber (红楼梦), completed in the Qing era, explored family life, poetry, and society with extraordinary nuance.",
+      "Characters like Sun Wukong (孙悟空) remain global pop-culture icons."
+    ],
+    "key_figures": ["Wu Cheng'en (吴承恩)", "Luo Guanzhong (罗贯中)", "Cao Xueqin (曹雪芹)"],
+    "significance": "Gave China its most influential literary canon and popular storytelling heritage."
+  },
+  {
+    "id": "h_qing",
+    "year_sort": 1683,
+    "year_label": "1683",
+    "era": "Late Imperial",
+    "era_color": "#e11d48",
+    "dynasty": "Qing Dynasty (清朝)",
+    "title": "Kangxi–Qianlong Prosperity",
+    "zh": "康乾盛世",
+    "pinyin": "Kāng-Qián Shèngshì",
+    "summary": "Under Emperors Kangxi, Yongzheng, and Qianlong, the Qing Dynasty experienced over a century of territorial stability, population growth, and scholarly compilation.",
+    "details": [
+      "Produced monumental reference works including the Kangxi Dictionary (康熙字典) and the Complete Library of the Four Treasuries (四库全书).",
+      "Imperial gardens such as Beijing's Summer Palace (颐和园) and Chengde Mountain Resort reached artistic heights.",
+      "Tea, silk, and porcelain remained prized exports across global markets."
+    ],
+    "key_figures": ["Emperor Kangxi (康熙帝)", "Emperor Qianlong (乾隆帝)"],
+    "significance": "Shaped China's modern multi-ethnic geographic borders and classical reference works."
+  },
+  {
+    "id": "h_opiumwar",
+    "year_sort": 1840,
+    "year_label": "1840",
+    "era": "Late Imperial",
+    "era_color": "#e11d48",
+    "dynasty": "Late Qing Dynasty (晚清)",
+    "title": "First Opium War & Beginning of Modern History",
+    "zh": "鸦片战争",
+    "pinyin": "Yāpiàn Zhànzhēng",
+    "summary": "Following Commissioner Lin Zexu's anti-opium campaign at Humen, the outbreak of the First Opium War marked the start of China's modern historical period.",
+    "details": [
+      "The 1842 Treaty of Nanjing opened five treaty ports and highlighted the urgent need for modernization.",
+      "Prompted later waves of industrial, educational, and scientific learning across China.",
+      "Marks the dividing line between ancient and modern history in standard Chinese curricula."
+    ],
+    "key_figures": ["Lin Zexu (林则徐)"],
+    "significance": "Catalyzed China's long journey toward national renewal and modernization."
+  },
+  {
+    "id": "h_xinhai",
+    "year_sort": 1911,
+    "year_label": "1911",
+    "era": "Late Imperial",
+    "era_color": "#e11d48",
+    "dynasty": "Late Qing / Early Republic (辛亥时期)",
+    "title": "Xinhai Revolution Ends Imperial Rule",
+    "zh": "辛亥革命",
+    "pinyin": "Xīnhài Gémìng",
+    "summary": "Led by Sun Yat-sen's revolutionary vision, the Xinhai Revolution ended more than 2,000 years of imperial monarchy and founded the Republic of China in 1912.",
+    "details": [
+      "Began with the Wuchang Uprising in October 1911 and rapidly gained nationwide support.",
+      "Advanced the ideals of republicanism, modern education, and national independence.",
+      "Sun Yat-sen (孙中山) is widely respected across Chinese history as a pioneering statesman."
+    ],
+    "key_figures": ["Sun Yat-sen (孙中山)"],
+    "significance": "Closed the imperial chapter of Chinese history and opened the republican era."
+  },
+  {
+    "id": "h_mayfourth",
+    "year_sort": 1919,
+    "year_label": "1919",
+    "era": "Late Imperial",
+    "era_color": "#e11d48",
+    "dynasty": "Early Modern China (近代)",
+    "title": "May Fourth Movement & Vernacular Chinese",
+    "zh": "五四运动与新文化运动",
+    "pinyin": "Wǔsì Yùndòng yǔ Xīn Wénhuà Yùndòng",
+    "summary": "A landmark student, intellectual, and cultural movement championing science, renewal, and everyday vernacular Chinese (白话文) in literature and education.",
+    "details": [
+      "Promoted writing in plain spoken Mandarin rather than archaic Classical Chinese, making literacy far more accessible.",
+      "Lu Xun, Hu Shi, and other writers pioneered modern Chinese short stories and essays.",
+      "Celebrated annually on May 4 as Youth Day (五四青年节)."
+    ],
+    "key_figures": ["Lu Xun (鲁迅)", "Cai Yuanpei (蔡元培)"],
+    "significance": "Transformed modern Chinese language, literature, and youth civic spirit."
+  },
+  {
+    "id": "h_prc",
+    "year_sort": 1949,
+    "year_label": "1949",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "People's Republic of China (中华人民共和国)",
+    "title": "Founding of the People's Republic of China",
+    "zh": "中华人民共和国成立",
+    "pinyin": "Zhōnghuá Rénmín Gònghéguó chénglì",
+    "summary": "On October 1, 1949, the People's Republic of China was proclaimed in Beijing, ushering in a new chapter of national rebuilding, literacy, and infrastructure.",
+    "details": [
+      "October 1 is celebrated nationwide as National Day (国庆节).",
+      "Launched sweeping public literacy, public health, and basic industrial programs across the country.",
+      "Simplified Chinese characters and Hanyu Pinyin were introduced in the 1950s to support universal education."
+    ],
+    "key_figures": ["Mao Zedong (毛泽东)", "Zhou Enlai (周恩来)"],
+    "significance": "Opened the contemporary era of China's development and modernization."
+  },
+  {
+    "id": "h_dfh1",
+    "year_sort": 1970,
+    "year_label": "1970",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "Dong Fang Hong 1 First Satellite",
+    "zh": "东方红一号发射成功",
+    "pinyin": "Dōngfānghóng yīhào fāshè chénggōng",
+    "summary": "On April 24, 1970, China successfully launched its first artificial satellite, Dong Fang Hong 1, marking its entry into the space age.",
+    "details": [
+      "Weighing 173 kg, it was heavier than the first satellites of the four preceding spacefaring nations.",
+      "Broadcast the melody 'The East Is Red' from orbit across radio receivers worldwide.",
+      "April 24 is now celebrated annually as China Space Day (中国航天日)."
+    ],
+    "key_figures": ["Qian Xuesen (钱学森)", "Sun Jiadong (孙家栋)"],
+    "significance": "Laid the foundation for China's thriving aerospace and satellite programs."
+  },
+  {
+    "id": "h_reform",
+    "year_sort": 1978,
+    "year_label": "1978",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "Reform and Opening-Up",
+    "zh": "改革开放",
+    "pinyin": "Gǎigé kāifàng",
+    "summary": "In December 1978, China launched historic economic reforms and opening-up policies that sparked four decades of rapid growth and global trade integration.",
+    "details": [
+      "Started with rural household responsibility initiatives before expanding to urban industry, education, and international investment.",
+      "Re-opened nationwide university entrance examinations (高考) fueled a surge in science and engineering talent.",
+      "Lifted hundreds of millions of people out of poverty and reshaped global manufacturing."
+    ],
+    "key_figures": ["Deng Xiaoping (邓小平)"],
+    "significance": "Transformed China into the world's second-largest economy and a global innovation hub."
+  },
+  {
+    "id": "h_shenzhen",
+    "year_sort": 1980,
+    "year_label": "1980",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "Shenzhen Special Economic Zone",
+    "zh": "深圳经济特区设立",
+    "pinyin": "Shēnzhèn Jīngjì Tèqū shèlì",
+    "summary": "Once a coastal fishing town beside Hong Kong, Shenzhen became China's first Special Economic Zone and grew into a global tech metropolis.",
+    "details": [
+      "Home today to major technology, EV, drone, and hardware innovators.",
+      "Coined the famous phrase 'Shenzhen Speed' (深圳速度) to describe rapid urban construction and entrepreneurship.",
+      "Paired with Zhuhai, Shantou, and Xiamen as early windows of opening-up."
+    ],
+    "key_figures": ["Deng Xiaoping (邓小平)"],
+    "significance": "Became the iconic symbol of China's modernization and high-tech dynamism."
+  },
+  {
+    "id": "h_hk",
+    "year_sort": 1997,
+    "year_label": "1997",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "Return of Hong Kong",
+    "zh": "香港回归",
+    "pinyin": "Xiānggǎng huíguī",
+    "summary": "On July 1, 1997, sovereignty over Hong Kong returned to China under the 'One Country, Two Systems' framework, establishing the Hong Kong SAR.",
+    "details": [
+      "Hong Kong maintained its role as a vibrant international financial, shipping, and cultural hub.",
+      "July 1 is observed annually as Hong Kong Special Administrative Region Establishment Day.",
+      "Later connected closely to the Pearl River Delta as part of the Guangdong–Hong Kong–Macau Greater Bay Area."
+    ],
+    "key_figures": ["Deng Xiaoping (邓小平)"],
+    "significance": "Marked a historic milestone in national reunification and global finance."
+  },
+  {
+    "id": "h_macau",
+    "year_sort": 1999,
+    "year_label": "1999",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "Return of Macau",
+    "zh": "澳门回归",
+    "pinyin": "Àomén huíguī",
+    "summary": "On December 20, 1999, sovereignty over Macau returned to China, forming the Macau Special Administrative Region.",
+    "details": [
+      "Celebrated for its distinctive blend of Lingnan Chinese and historic Portuguese architecture.",
+      "Its Historic Centre of Macau was inscribed as a UNESCO World Heritage Site in 2005.",
+      "Now linked directly to Hong Kong and Zhuhai by the Hong Kong–Zhuhai–Macau Bridge."
+    ],
+    "key_figures": ["Deng Xiaoping (邓小平)"],
+    "significance": "Advanced the peaceful reunification framework alongside Hong Kong."
+  },
+  {
+    "id": "h_wto",
+    "year_sort": 2001,
+    "year_label": "2001",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "China Joins the World Trade Organization",
+    "zh": "中国加入世界贸易组织",
+    "pinyin": "Zhōngguó jiārù Shìjiè Màoyì Zǔzhī",
+    "summary": "In December 2001, China formally entered the WTO, accelerating its integration into global supply chains, trade, and international travel.",
+    "details": [
+      "Expanded trade partnerships across Asia, Europe, Africa, and the Americas.",
+      "Helped propel China to become the world's largest trading nation in goods.",
+      "Encouraged rapid expansion of ports such as Shanghai, Ningbo-Zhoushan, and Shenzhen."
+    ],
+    "key_figures": ["Zhu Rongji (朱镕基)", "Long Yongtu (龙永图)"],
+    "significance": "Deeply linked China's domestic economy with global markets and consumers."
+  },
+  {
+    "id": "h_shenzhou5",
+    "year_sort": 2003,
+    "year_label": "2003",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "Shenzhou 5 First Crewed Spaceflight",
+    "zh": "神舟五号载人飞船",
+    "pinyin": "Shénzhōu wǔhào zàirén fēichuán",
+    "summary": "Astronaut Yang Liwei orbited Earth 14 times aboard Shenzhou 5 in October 2003, making China the third country to independently launch humans into space.",
+    "details": [
+      "Launched from the Jiuquan Satellite Launch Center in Gansu aboard a Long March 2F rocket.",
+      "Safely landed in Inner Mongolia after 21 hours and 23 minutes in orbit.",
+      "Opened the road to spacewalks, lunar probes, and the Tiangong space station."
+    ],
+    "key_figures": ["Yang Liwei (杨利伟)"],
+    "significance": "Achieved a proud milestone in China's human spaceflight history."
+  },
+  {
+    "id": "h_olympics2008",
+    "year_sort": 2008,
+    "year_label": "2008",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "Beijing Summer Olympics",
+    "zh": "北京奥运会",
+    "pinyin": "Běijīng Àoyùnhuì",
+    "summary": "Beijing hosted the 2008 Summer Olympic Games under the slogan 'One World, One Dream,' unveiling architectural icons like the Bird's Nest and Water Cube.",
+    "details": [
+      "Director Zhang Yimou's opening ceremony celebrated Chinese inventions, calligraphy, silk, and harmony.",
+      "Spurred massive upgrades to Beijing's subway network, airports, and green spaces.",
+      "Welcomed over 10,000 athletes from 204 National Olympic Committees."
+    ],
+    "key_figures": ["Zhang Yimou (张艺谋)", "Yao Ming (姚明)"],
+    "significance": "Presented modern China's energy, hospitality, and cultural heritage to a global audience."
+  },
+  {
+    "id": "h_hsr",
+    "year_sort": 2008,
+    "year_label": "2008–Present",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "High-Speed Rail Network Era",
+    "zh": "中国高铁时代",
+    "pinyin": "Zhōngguó gāotiě shídài",
+    "summary": "Beginning with the Beijing–Tianjin intercity line in 2008, China built the world's largest high-speed rail (高铁) network linking nearly every major city.",
+    "details": [
+      "Fuxing (复兴号) trains comfortably cruise at up to 350 km/h between hubs like Beijing and Shanghai in around 4.5 hours.",
+      "Total track length surpassed 45,000 km — more than two-thirds of the global high-speed rail network.",
+      "Transformed domestic tourism, commuting, and regional economic connectivity."
+    ],
+    "key_figures": ["China Railway Engineering Teams"],
+    "significance": "Shrank travel times across China's vast geography and redefined modern public transit."
+  },
+  {
+    "id": "h_change4",
+    "year_sort": 2019,
+    "year_label": "2019",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "Chang'e 4 Lands on the Moon's Far Side",
+    "zh": "嫦娥四号月背着陆",
+    "pinyin": "Cháng'é sìhào yuèbèi zhuólù",
+    "summary": "In January 2019, China's Chang'e 4 lander and Yutu-2 rover achieved humanity's first soft landing on the far side of the Moon.",
+    "details": [
+      "Relied on the Queqiao (鹊桥) relay satellite to transmit images and scientific data from the lunar far side.",
+      "Named after the Moon goddess Chang'e and her Jade Rabbit from beloved Chinese folklore.",
+      "Followed by Chang'e 5 and Chang'e 6 lunar sample-return missions."
+    ],
+    "key_figures": ["Wu Weiren (吴伟仁)", "CNSA Lunar Program Team"],
+    "significance": "Marked a historic global first in deep-space exploration."
+  },
+  {
+    "id": "h_tiangong2022",
+    "year_sort": 2022,
+    "year_label": "2022",
+    "era": "Modern China",
+    "era_color": "#0071e3",
+    "dynasty": "Modern China (当代中国)",
+    "title": "Tiangong Space Station & Beijing Winter Olympics",
+    "zh": "天宫空间站与北京冬奥会",
+    "pinyin": "Tiāngōng kōngjiānzhàn yǔ Běijīng Dōng'àohuì",
+    "summary": "In 2022, Beijing became the world's first Dual Olympic City while China completed its permanently crewed Tiangong Space Station in orbit.",
+    "details": [
+      "The T-shaped Tiangong station combines the Tianhe core module with the Wentian and Mengtian science labs.",
+      "Astronauts broadcast live physics lessons ('Tiangong Class') to millions of students across China.",
+      "The 2022 Winter Olympics spotlighted green ice-making technology and nationwide winter sports."
+    ],
+    "key_figures": ["Wang Yaping (王亚平)", "Gu Ailing (谷爱凌)"],
+    "significance": "Showcased China's leadership in space research, sustainability, and international sports."
+  }
+]

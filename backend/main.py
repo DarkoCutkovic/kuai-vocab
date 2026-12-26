@@ -30,6 +30,12 @@ from geo_game import (
     submit_game_guess,
 )
 from grammar_db import get_grammar_point, get_grammar_summary, query_grammar_points
+from learn import (
+    build_learn_apkg,
+    get_learn_cities,
+    get_learn_history,
+    get_learn_provinces,
+)
 from services import (
     MEDIA_DIR,
     adjust_grammar_point_with_ai,
@@ -695,6 +701,47 @@ async def api_mindmap_organize(req: MindmapOrganizeRequest):
 
 class GlossChineseRequest(BaseModel):
     text: str
+
+
+class LearnExportRequest(BaseModel):
+    category: str
+    item_ids: Optional[List[str]] = None
+
+
+@app.get("/api/learn/provinces")
+def api_learn_provinces():
+    return {"items": get_learn_provinces()}
+
+
+@app.get("/api/learn/cities")
+def api_learn_cities():
+    return {"items": get_learn_cities()}
+
+
+@app.get("/api/learn/history")
+def api_learn_history():
+    return {"items": get_learn_history()}
+
+
+@app.post("/api/learn/export")
+def api_learn_export(req: LearnExportRequest):
+    cat = (req.category or "").strip().lower()
+    if cat not in ("provinces", "cities", "history"):
+        raise HTTPException(status_code=400, detail="Invalid learn category.")
+    try:
+        apkg_bytes = build_learn_apkg(cat, item_ids=req.item_ids)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Learn export failed: {e}")
+    return Response(
+        content=apkg_bytes,
+        media_type="application/octet-stream",
+        headers={
+            "Content-Disposition": f'attachment; filename="kuai_learn_{cat}.apkg"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @app.post("/api/chinese/gloss")

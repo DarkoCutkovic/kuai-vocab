@@ -1384,6 +1384,8 @@ export default function App() {
               });
               setActiveTab("conversation");
             }}
+            onQueueAnkiCard={handleQueueAnkiCard}
+            queuedAnkiWords={queuedAnkiWords}
           />
         </main>
       ) : activeTab === "conversation" ? (

@@ -1,0 +1,212 @@
+[
+  {
+    "id": "menu_sichuan",
+    "name_en": "Sichuan Bistro & Hotpot",
+    "name_zh": "川菜馆 · 巴蜀风味",
+    "pinyin": "Chuāncàiguǎn · Bā-Shǔ Fēngwèi",
+    "region": "Southwest China",
+    "vibe": "Bold, numbing Sichuan peppercorn (麻) & fragrant chili (辣) classics.",
+    "accent": "#dc2626",
+    "sections": [
+      {
+        "title_zh": "开胃凉菜",
+        "title_en": "Cold Appetizers",
+        "dishes": [
+          {"zh": "口水鸡", "pinyin": "kǒushuǐjī", "en": "Mouthwatering Chicken", "desc": "Chilled poached chicken drenched in chili oil, peanuts, and sesame.", "price": "¥38", "tags": ["Spicy", "Signature"]},
+          {"zh": "拍黄瓜", "pinyin": "pāi huángguā", "en": "Smashed Cucumber Salad", "desc": "Crisp garlic-vinegar cucumbers — the ultimate palate cooler.", "price": "¥16", "tags": ["Mild", "Vegetarian"]},
+          {"zh": "夫妻肺片", "pinyin": "fūqī fèipiàn", "en": "Sliced Beef & Offal in Chili Oil", "desc": "Thinly sliced braised beef tossed in aromatic Sichuan chili sauce.", "price": "¥42", "tags": ["Mala"]}
+        ]
+      },
+      {
+        "title_zh": "招牌热菜",
+        "title_en": "Signature Hot Dishes",
+        "dishes": [
+          {"zh": "麻婆豆腐", "pinyin": "mápó dòufu", "en": "Mapo Tofu", "desc": "Silky tofu simmered with fermented bean paste, minced pork, and Sichuan peppercorn.", "price": "¥28", "tags": ["Mala", "Classic"]},
+          {"zh": "宫保鸡丁", "pinyin": "gōngbǎo jīdīng", "en": "Kung Pao Chicken", "desc": "Wok-tossed chicken cubes with crispy peanuts, dried chilies, and tangy glaze.", "price": "¥46", "tags": ["Medium"]},
+          {"zh": "鱼香肉丝", "pinyin": "yúxiāng ròusī", "en": "Yuxiang Shredded Pork", "desc": "Sweet-tangy garlic-chili stir-fry with wood ear mushrooms (contains no fish!).", "price": "¥38", "tags": ["Sweet-Spicy"]},
+          {"zh": "水煮牛肉", "pinyin": "shuǐzhǔ niúròu", "en": "Sichuan Boiled Beef in Chili Broth", "desc": "Tender beef slices poached over crisp greens with sizzling chili oil.", "price": "¥68", "tags": ["Very Spicy"]}
+        ]
+      },
+      {
+        "title_zh": "主食与饮品",
+        "title_en": "Mains & Drinks",
+        "dishes": [
+          {"zh": "担担面", "pinyin": "dàndànmiàn", "en": "Dan Dan Noodles", "desc": "Savory sesame-chili noodles topped with crispy minced pork.", "price": "¥18", "tags": ["Spicy"]},
+          {"zh": "冰粉", "pinyin": "bīngfěn", "en": "Brown Sugar Ice Jelly", "desc": "Chilled jelly with brown sugar syrup, hawthorn flakes, and peanuts.", "price": "¥12", "tags": ["Sweet", "Cooling"]},
+          {"zh": "酸梅汤", "pinyin": "suānméitāng", "en": "Smoked Plum Drink", "desc": "Refreshing sweet-tart iced plum beverage that tames spice.", "price": "¥10", "tags": ["Drink"]}
+        ]
+      }
+    ],
+    "ordering_phrases": [
+      {"zh": "微辣，谢谢。", "pinyin": "Wēilà, xièxie.", "en": "Mildly spicy, please."},
+      {"zh": "不要香菜。", "pinyin": "Bú yào xiāngcài.", "en": "No cilantro, please."},
+      {"zh": "来两碗米饭。", "pinyin": "Lái liǎng wǎn mǐfàn.", "en": "Two bowls of steamed rice, please."}
+    ]
+  },
+  {
+    "id": "menu_cantonese",
+    "name_en": "Cantonese Dim Sum & Tea House",
+    "name_zh": "广式早茶 · 粤菜茶楼",
+    "pinyin": "Guǎngshì Zǎochá · Yuècài Chálóu",
+    "region": "South China",
+    "vibe": "Delicate steamed bamboo baskets, crispy roasts, and endless pots of hot tea.",
+    "accent": "#d97706",
+    "sections": [
+      {
+        "title_zh": "经典蒸点",
+        "title_en": "Steamed Dim Sum",
+        "dishes": [
+          {"zh": "水晶虾饺", "pinyin": "shuǐjīng xiājiǎo", "en": "Crystal Shrimp Dumplings (Har Gow)", "desc": "Translucent pleated wrappers filled with juicy whole shrimp.", "price": "¥32", "tags": ["Signature"]},
+          {"zh": "干蒸烧卖", "pinyin": "gānzhēng shāomài", "en": "Pork & Shrimp Siu Mai", "desc": "Open-topped steamed dumplings crowned with bright orange crab roe.", "price": "¥28", "tags": ["Classic"]},
+          {"zh": "叉烧包", "pinyin": "chāshāobāo", "en": "BBQ Pork Buns", "desc": "Fluffy split-top buns bursting with sweet Cantonese roast pork.", "price": "¥24", "tags": ["Mild"]},
+          {"zh": "豉汁凤爪", "pinyin": "chǐzhī fèngzhuǎ", "en": "Black Bean Steamed Chicken Feet", "desc": "Melt-in-the-mouth braised chicken feet in savory fermented black bean sauce.", "price": "¥26", "tags": ["Local Favorite"]}
+        ]
+      },
+      {
+        "title_zh": "肠粉与烧腊",
+        "title_en": "Rice Rolls & Roast Meats",
+        "dishes": [
+          {"zh": "鲜虾肠粉", "pinyin": "xiānxiā chángfěn", "en": "Steamed Shrimp Rice Noodle Roll", "desc": "Silky steamed rice sheets drizzled with sweet soy sauce.", "price": "¥28", "tags": ["Mild"]},
+          {"zh": "广式烧鹅", "pinyin": "Guǎngshì shāo'é", "en": "Cantonese Roast Goose", "desc": "Crackling mahogany skin served with sweet plum dipping sauce.", "price": "¥78", "tags": ["Signature"]},
+          {"zh": "白切鸡", "pinyin": "báiqiējī", "en": "Poached White-Cut Chicken", "desc": "Tender chilled chicken paired with fragrant ginger-scallion oil.", "price": "¥58", "tags": ["Light"]}
+        ]
+      },
+      {
+        "title_zh": "粥品与甜点",
+        "title_en": "Congee & Sweets",
+        "dishes": [
+          {"zh": "皮蛋瘦肉粥", "pinyin": "pídàn shòuròuzhōu", "en": "Century Egg & Lean Pork Congee", "desc": "Velvety slow-simmered rice porridge with ginger strips.", "price": "¥22", "tags": ["Comfort"]},
+          {"zh": "蛋挞", "pinyin": "dàntǎ", "en": "Flaky Egg Tarts", "desc": "Warm custard tarts in crisp puff pastry.", "price": "¥18", "tags": ["Sweet"]},
+          {"zh": "杨枝甘露", "pinyin": "yángzhī gānlù", "en": "Mango Pomelo Sago", "desc": "Chilled mango cream with pomelo pearls and sago.", "price": "¥24", "tags": ["Dessert"]}
+        ]
+      }
+    ],
+    "ordering_phrases": [
+      {"zh": "来一壶普洱茶。", "pinyin": "Lái yì hú Pǔ'ěrchá.", "en": "A pot of Pu'er tea, please."},
+      {"zh": "麻烦加点热水。", "pinyin": "Máfan jiā diǎn rèshuǐ.", "en": "Could you top up our teapot with hot water?"},
+      {"zh": "请帮我们打包。", "pinyin": "Qǐng bāng wǒmen dǎbāo.", "en": "Could we get the leftovers to go?"}
+    ]
+  },
+  {
+    "id": "menu_northern",
+    "name_en": "Beijing & Northern Comfort Kitchen",
+    "name_zh": "老北京 · 北方家常菜",
+    "pinyin": "Lǎo Běijīng · Běifāng Jiāchángcài",
+    "region": "North China",
+    "vibe": "Savory wheat noodles, sizzling roasts, hearty dumplings, and comforting homestyle stir-fries.",
+    "accent": "#0071e3",
+    "sections": [
+      {
+        "title_zh": "京味招牌",
+        "title_en": "Beijing Specialties",
+        "dishes": [
+          {"zh": "北京烤鸭", "pinyin": "Běijīng kǎoyā", "en": "Peking Roast Duck", "desc": "Crisp lacquered duck carved tableside with thin pancakes, sweet bean sauce, and scallion.", "price": "¥198", "tags": ["Signature"]},
+          {"zh": "京酱肉丝", "pinyin": "jīngjiàng ròusī", "en": "Shredded Pork in Sweet Bean Sauce", "desc": "Glossy savory pork wrapped inside thin tofu skin with fresh scallions.", "price": "¥42", "tags": ["Classic"]},
+          {"zh": "老北京炸酱面", "pinyin": "lǎo Běijīng zhájiàngmiàn", "en": "Beijing Zhajiangmian Noodles", "desc": "Hand-pulled noodles topped with rich fermented soybean pork sauce and crisp veggies.", "price": "¥26", "tags": ["Must-Try"]}
+        ]
+      },
+      {
+        "title_zh": "家常下饭菜",
+        "title_en": "Homestyle Favorites",
+        "dishes": [
+          {"zh": "番茄炒蛋", "pinyin": "fānqié chǎodàn", "en": "Stir-Fried Tomato & Eggs", "desc": "China's #1 beloved comfort dish — juicy tomatoes folded with fluffy eggs.", "price": "¥24", "tags": ["Mild", "Classic"]},
+          {"zh": "地三鲜", "pinyin": "dìsānxiān", "en": "Three Earthly Delicacies", "desc": "Dongbei classic of glossy caramelized eggplant, potato, and green pepper.", "price": "¥32", "tags": ["Vegetarian"]},
+          {"zh": "锅包肉", "pinyin": "guōbāoròu", "en": "Crispy Sweet-and-Sour Pork", "desc": "Paper-thin golden fried pork slices tossed in tangy amber vinegar glaze.", "price": "¥48", "tags": ["Sweet-Sour"]},
+          {"zh": "酸辣土豆丝", "pinyin": "suānlà tǔdòusī", "en": "Hot & Sour Shredded Potatoes", "desc": "Crunchy julienned potatoes flash-fried with vinegar and dried chilies.", "price": "¥20", "tags": ["Vegetarian"]}
+        ]
+      },
+      {
+        "title_zh": "饺子与汤",
+        "title_en": "Dumplings & Soups",
+        "dishes": [
+          {"zh": "猪肉白菜水饺", "pinyin": "zhūròu báicài shuǐjiǎo", "en": "Pork & Napa Cabbage Boiled Dumplings", "desc": "Plump handmade dumplings served with aged vinegar and garlic.", "price": "¥28", "tags": ["Classic"]},
+          {"zh": "紫菜蛋花汤", "pinyin": "zǐcài dànhuātāng", "en": "Seaweed Egg Drop Soup", "desc": "Light, comforting soup with roasted seaweed and wispy egg ribbons.", "price": "¥16", "tags": ["Light"]}
+        ]
+      }
+    ],
+    "ordering_phrases": [
+      {"zh": "服务员，点菜！", "pinyin": "Fúwùyuán, diǎncài!", "en": "Waiter, we're ready to order!"},
+      {"zh": "请问可以扫码点单吗？", "pinyin": "Qǐngwèn kěyǐ sǎomǎ diǎndān ma?", "en": "Can we order by scanning the QR code?"},
+      {"zh": "买单，谢谢！", "pinyin": "Mǎidān, xièxie!", "en": "Check, please!"}
+    ]
+  },
+  {
+    "id": "menu_jiangnan",
+    "name_en": "Shanghai & Jiangnan Dining",
+    "name_zh": "江南小馆 · 本帮菜",
+    "pinyin": "Jiāngnán Xiǎoguǎn · Běnbāngcài",
+    "region": "East China",
+    "vibe": "Refined, subtly sweet-savory glazes, soup dumplings, and seasonal river delicacies.",
+    "accent": "#059669",
+    "sections": [
+      {
+        "title_zh": "江南点心",
+        "title_en": "Dim Sum & Buns",
+        "dishes": [
+          {"zh": "小笼包", "pinyin": "xiǎolóngbāo", "en": "Steamed Soup Dumplings", "desc": "Paper-thin wrappers holding hot savory pork broth — bite a tiny hole first!", "price": "¥28", "tags": ["Signature"]},
+          {"zh": "生煎包", "pinyin": "shēngjiānbāo", "en": "Pan-Fried Pork Buns", "desc": "Crispy golden bottom, fluffy top, sesame seeds, and hot soup inside.", "price": "¥20", "tags": ["Classic"]},
+          {"zh": "葱油拌面", "pinyin": "cōngyóu bànmiàn", "en": "Scallion Oil Noodles", "desc": "Springy noodles glossy with caramelized scallion-infused soy oil.", "price": "¥18", "tags": ["Simple", "Beloved"]}
+        ]
+      },
+      {
+        "title_zh": "本帮热菜",
+        "title_en": "Classic Jiangnan Mains",
+        "dishes": [
+          {"zh": "东坡肉", "pinyin": "Dōngpōròu", "en": "Dongpo Braised Pork Belly", "desc": "Slow-braised square of pork belly in Shaoxing wine and soy until spoon-tender.", "price": "¥58", "tags": ["Signature"]},
+          {"zh": "龙井虾仁", "pinyin": "Lóngjǐng xiārén", "en": "Longjing Tea Shrimp", "desc": "Delicate river shrimp stir-fried with fragrant Hangzhou green tea leaves.", "price": "¥76", "tags": ["Delicate"]},
+          {"zh": "糖醋小排", "pinyin": "tángcù xiǎopái", "en": "Sweet & Sour Pork Ribs", "desc": "Bite-sized glazed ribs served cool or warm as a Shanghai staple.", "price": "¥46", "tags": ["Sweet-Savory"]},
+          {"zh": "清炒时蔬", "pinyin": "qīngchǎo shíshū", "en": "Garlic Stir-Fried Seasonal Greens", "desc": "Crisp seasonal Chinese greens flash-wokked with garlic.", "price": "¥24", "tags": ["Vegetarian"]}
+        ]
+      }
+    ],
+    "ordering_phrases": [
+      {"zh": "这个菜辣不辣？", "pinyin": "Zhège cài là bu là?", "en": "Is this dish spicy?"},
+      {"zh": "有不辣的招牌菜吗？", "pinyin": "Yǒu bú là de zhāopáicài ma?", "en": "Do you have non-spicy signature dishes?"},
+      {"zh": "少放一点糖和油。", "pinyin": "Shǎo fàng yìdiǎn táng hé yóu.", "en": "Less sugar and oil, please."}
+    ]
+  },
+  {
+    "id": "menu_street",
+    "name_en": "Noodle Shop, Street Food & Milk Tea",
+    "name_zh": "街头小吃 · 面馆与奶茶",
+    "pinyin": "Jiētóu Xiǎochī · Miànguǎn yǔ Nǎichá",
+    "region": "All China",
+    "vibe": "Everyday campus-life staples: hand-pulled noodles, crispy wraps, night-market skewers, and milk tea.",
+    "accent": "#7c3aed",
+    "sections": [
+      {
+        "title_zh": "人气面食与粉",
+        "title_en": "Popular Noodles & Rice Noodles",
+        "dishes": [
+          {"zh": "兰州牛肉面", "pinyin": "Lánzhōu niúròumiàn", "en": "Lanzhou Hand-Pulled Beef Noodles", "desc": "Clear aromatic beef broth, radish slices, chili oil, cilantro, and custom noodle thickness.", "price": "¥22", "tags": ["Everyday"]},
+          {"zh": "热干面", "pinyin": "règānmiàn", "en": "Wuhan Hot Dry Noodles", "desc": "Alkaline noodles coated in thick toasted sesame paste and pickled radish.", "price": "¥14", "tags": ["Breakfast"]},
+          {"zh": "螺蛳粉", "pinyin": "luósīfěn", "en": "Liuzhou River Snail Rice Noodles", "desc": "Tangy, fiery Guangxi rice noodles with pickled bamboo shoots and crispy tofu skin.", "price": "¥20", "tags": ["Bold"]}
+        ]
+      },
+      {
+        "title_zh": "街头小吃",
+        "title_en": "Street Classics",
+        "dishes": [
+          {"zh": "煎饼果子", "pinyin": "jiānbing guǒzi", "en": "Savory Breakfast Crepe", "desc": "Mung-bean batter griddled with egg, crispy cracker, scallion, and savory sauce.", "price": "¥12", "tags": ["Breakfast"]},
+          {"zh": "肉夹馍", "pinyin": "ròujiāmó", "en": "Xi'an Braised Pork Flatbread", "desc": "Warm crisp baked flatbread stuffed with spiced slow-braised meat.", "price": "¥16", "tags": ["Classic"]},
+          {"zh": "羊肉串", "pinyin": "yángròuchuàn", "en": "Cumin Lamb Skewers", "desc": "Charcoal-grilled lamb dusted with toasted cumin and chili flakes.", "price": "¥6/串", "tags": ["Night Market"]},
+          {"zh": "糖葫芦", "pinyin": "tánghúlu", "en": "Candied Hawthorn Skewers", "desc": "Tart hawthorn berries or strawberries dipped in crackly glass-sugar glaze.", "price": "¥10", "tags": ["Sweet"]}
+        ]
+      },
+      {
+        "title_zh": "奶茶定制",
+        "title_en": "Milk Tea & Drinks",
+        "dishes": [
+          {"zh": "珍珠奶茶", "pinyin": "zhēnzhū nǎichá", "en": "Bubble Milk Tea", "desc": "Classic black tea with milk and chewy brown-sugar tapioca pearls.", "price": "¥15", "tags": ["Sweet"]},
+          {"zh": "冰美式", "pinyin": "bīng Měishì", "en": "Iced Americano", "desc": "China's ubiquitous study fuel at Luckin, Manner, and campus cafés.", "price": "¥13", "tags": ["Coffee"]},
+          {"zh": "多肉葡萄", "pinyin": "duōròu pútáo", "en": "Crushed Grape Tea with Cheese Foam", "desc": "Chilled jasmine green tea loaded with fresh grape pulp.", "price": "¥19", "tags": ["Fruit Tea"]}
+        ]
+      }
+    ],
+    "ordering_phrases": [
+      {"zh": "少冰，三分糖。", "pinyin": "Shǎo bīng, sānfēn táng.", "en": "Less ice, 30% sweetness."},
+      {"zh": "去冰，不另外加糖。", "pinyin": "Qù bīng, bú lìngwài jiātáng.", "en": "No ice, no added sugar."},
+      {"zh": "在这里吃还是打包？", "pinyin": "Zài zhèlǐ chī háishi dǎbāo?", "en": "For here or to go?"}
+    ]
+  }
+]

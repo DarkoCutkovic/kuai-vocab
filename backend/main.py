@@ -32,8 +32,11 @@ from geo_game import (
 from grammar_db import get_grammar_point, get_grammar_summary, query_grammar_points
 from learn import (
     build_learn_apkg,
+    get_learn_chengyu,
     get_learn_cities,
     get_learn_history,
+    get_learn_holidays,
+    get_learn_menus,
     get_learn_provinces,
 )
 from services import (
@@ -740,10 +743,25 @@ def api_learn_history():
     return {"items": get_learn_history()}
 
 
+@app.get("/api/learn/chengyu")
+def api_learn_chengyu():
+    return {"items": get_learn_chengyu()}
+
+
+@app.get("/api/learn/holidays")
+def api_learn_holidays():
+    return {"items": get_learn_holidays()}
+
+
+@app.get("/api/learn/menus")
+def api_learn_menus():
+    return {"items": get_learn_menus()}
+
+
 @app.post("/api/learn/export")
 def api_learn_export(req: LearnExportRequest):
     cat = (req.category or "").strip().lower()
-    if cat not in ("provinces", "cities", "history"):
+    if cat not in ("provinces", "cities", "history", "chengyu", "holidays", "menus"):
         raise HTTPException(status_code=400, detail="Invalid learn category.")
     try:
         apkg_bytes = build_learn_apkg(cat, item_ids=req.item_ids)

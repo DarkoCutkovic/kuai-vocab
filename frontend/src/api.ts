@@ -1426,7 +1426,13 @@ export async function kickGeoPlayerApi(
   return res.json();
 }
 
-export type LearnCategory = "provinces" | "cities" | "history";
+export type LearnCategory =
+  | "provinces"
+  | "cities"
+  | "history"
+  | "chengyu"
+  | "holidays"
+  | "menus";
 
 export interface LearnCitySummary {
   id: string;
@@ -1511,6 +1517,99 @@ export async function fetchLearnCities(): Promise<LearnCity[]> {
 export async function fetchLearnHistory(): Promise<LearnHistoryEvent[]> {
   const res = await fetch("/api/learn/history");
   if (!res.ok) throw new Error(`Failed to load history (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+export interface LearnChengyu {
+  id: string;
+  zh: string;
+  pinyin: string;
+  theme: string;
+  frequency: string;
+  literal: string;
+  meaning: string;
+  chars: Array<{ ch: string; py: string; gloss: string }>;
+  origin: string;
+  example_zh: string;
+  example_pinyin: string;
+  example_en: string;
+  zh_tokens: ChineseGlossToken[];
+  example_tokens: ChineseGlossToken[];
+}
+
+export interface LearnHoliday {
+  id: string;
+  month_order: number;
+  season: string;
+  kind: string;
+  public_holiday: boolean;
+  days_off: string;
+  date_label: string;
+  dates_by_year?: Record<string, { month: number; day: number; span: number }>;
+  zh: string;
+  pinyin: string;
+  en: string;
+  summary: string;
+  customs: string[];
+  foods: Array<{ zh: string; en: string; tokens: ChineseGlossToken[] }>;
+  greeting_zh: string;
+  greeting_pinyin: string;
+  greeting_en: string;
+  zh_tokens: ChineseGlossToken[];
+  greeting_tokens: ChineseGlossToken[];
+}
+
+export interface LearnMenuDish {
+  zh: string;
+  pinyin: string;
+  en: string;
+  desc: string;
+  price: string;
+  tags: string[];
+  zh_tokens: ChineseGlossToken[];
+}
+
+export interface LearnMenu {
+  id: string;
+  name_en: string;
+  name_zh: string;
+  pinyin: string;
+  region: string;
+  vibe: string;
+  accent: string;
+  name_tokens: ChineseGlossToken[];
+  sections: Array<{
+    title_zh: string;
+    title_en: string;
+    title_tokens: ChineseGlossToken[];
+    dishes: LearnMenuDish[];
+  }>;
+  ordering_phrases: Array<{
+    zh: string;
+    pinyin: string;
+    en: string;
+    zh_tokens: ChineseGlossToken[];
+  }>;
+}
+
+export async function fetchLearnChengyu(): Promise<LearnChengyu[]> {
+  const res = await fetch("/api/learn/chengyu");
+  if (!res.ok) throw new Error(`Failed to load chengyu (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+export async function fetchLearnHolidays(): Promise<LearnHoliday[]> {
+  const res = await fetch("/api/learn/holidays");
+  if (!res.ok) throw new Error(`Failed to load holidays (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+export async function fetchLearnMenus(): Promise<LearnMenu[]> {
+  const res = await fetch("/api/learn/menus");
+  if (!res.ok) throw new Error(`Failed to load menus (${res.status})`);
   const data = await res.json();
   return Array.isArray(data.items) ? data.items : [];
 }

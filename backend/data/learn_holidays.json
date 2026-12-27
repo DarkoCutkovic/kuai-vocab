@@ -1,0 +1,483 @@
+[
+  {
+    "id": "hol_newyear",
+    "month_order": 1,
+    "season": "Winter",
+    "kind": "Public & Modern",
+    "public_holiday": true,
+    "days_off": "1–3 days",
+    "date_label": "January 1",
+    "dates_by_year": {
+      "2026": {"month": 1, "day": 1, "span": 1},
+      "2027": {"month": 1, "day": 1, "span": 1}
+    },
+    "zh": "元旦",
+    "pinyin": "Yuándàn",
+    "en": "New Year's Day",
+    "summary": "China's official Gregorian New Year holiday, celebrated with countdown concerts, city light shows, and winter getaways.",
+    "customs": [
+      "Young people gather for countdown light shows in major cities like Beijing, Shanghai, and Guangzhou.",
+      "Universities and workplaces often hold New Year's Eve galas (跨年晚会).",
+      "A relaxed 1-to-3 day break before the much bigger Lunar New Year a few weeks later."
+    ],
+    "foods": [
+      {"zh": "饺子", "en": "Dumplings"},
+      {"zh": "火锅", "en": "Hotpot with friends"}
+    ],
+    "greeting_zh": "元旦快乐！",
+    "greeting_pinyin": "Yuándàn kuàilè!",
+    "greeting_en": "Happy New Year!"
+  },
+  {
+    "id": "hol_laba",
+    "month_order": 1.5,
+    "season": "Winter",
+    "kind": "Traditional",
+    "public_holiday": false,
+    "days_off": "Cultural day",
+    "date_label": "12th Lunar Month, Day 8 (Jan)",
+    "dates_by_year": {
+      "2026": {"month": 1, "day": 26, "span": 1},
+      "2027": {"month": 1, "day": 15, "span": 1}
+    },
+    "zh": "腊八节",
+    "pinyin": "Làbājié",
+    "en": "Laba Festival",
+    "summary": "The warm prelude to Chinese New Year — famous for simmering rich eight-treasure porridge and pickling bright green Laba garlic.",
+    "customs": [
+      "Marks the official start of preparations for Spring Festival ('过了腊八就是年').",
+      "Families in northern China soak garlic cloves in rice vinegar so they turn emerald green by New Year's Eve.",
+      "Temples and communities often hand out hot bowls of Laba congee for good fortune."
+    ],
+    "foods": [
+      {"zh": "腊八粥", "en": "Eight-treasure Laba porridge"},
+      {"zh": "腊八蒜", "en": "Vinegar-pickled green Laba garlic"}
+    ],
+    "greeting_zh": "腊八节快乐，记得喝腊八粥！",
+    "greeting_pinyin": "Làbājié kuàilè, jìde hē Làbāzhōu!",
+    "greeting_en": "Happy Laba Festival — don't forget to have Laba porridge!"
+  },
+  {
+    "id": "hol_spring",
+    "month_order": 2,
+    "season": "Winter",
+    "kind": "Traditional",
+    "public_holiday": true,
+    "days_off": "7–8 days",
+    "date_label": "1st Lunar Month, Day 1 (Jan–Feb)",
+    "dates_by_year": {
+      "2026": {"month": 2, "day": 17, "span": 7},
+      "2027": {"month": 2, "day": 6, "span": 7}
+    },
+    "zh": "春节",
+    "pinyin": "Chūnjié",
+    "en": "Spring Festival (Chinese New Year)",
+    "summary": "China's biggest, most joyful holiday of the year — centered on family reunion dinners, red envelopes, spring couplets, and welcoming the new zodiac year.",
+    "customs": [
+      "Triggers Chunyun (春运), the world's largest annual human migration as millions travel home.",
+      "Homes are decorated with red couplets (春联) and upside-down 福 (fortune) characters.",
+      "Families watch the CCTV Spring Festival Gala (春晚) on New Year's Eve and exchange red envelopes (红包)."
+    ],
+    "foods": [
+      {"zh": "年夜饭", "en": "New Year's Eve reunion feast"},
+      {"zh": "饺子", "en": "Dumplings (North China)"},
+      {"zh": "年糕", "en": "Rice cake (symbolizing rising prosperity)"}
+    ],
+    "greeting_zh": "新年快乐，万事如意！",
+    "greeting_pinyin": "Xīnnián kuàilè, wànshì rúyì!",
+    "greeting_en": "Happy New Year, may all your wishes come true!"
+  },
+  {
+    "id": "hol_lantern",
+    "month_order": 2.5,
+    "season": "Winter",
+    "kind": "Traditional",
+    "public_holiday": false,
+    "days_off": "Cultural day",
+    "date_label": "1st Lunar Month, Day 15 (Feb–Mar)",
+    "dates_by_year": {
+      "2026": {"month": 3, "day": 3, "span": 1},
+      "2027": {"month": 2, "day": 20, "span": 1}
+    },
+    "zh": "元宵节",
+    "pinyin": "Yuánxiāojié",
+    "en": "Lantern Festival",
+    "summary": "The grand finale of the 15-day Spring Festival season, celebrated under the first full moon with glowing lantern displays and sweet glutinous rice balls.",
+    "customs": [
+      "Parks and ancient towns light up with elaborate lantern exhibitions (灯会).",
+      "Visitors solve wordplay riddles hung from lanterns (猜灯谜).",
+      "Lion and dragon dances fill temple fairs across China."
+    ],
+    "foods": [
+      {"zh": "汤圆", "en": "Sweet filled rice balls (South)"},
+      {"zh": "元宵", "en": "Rolled sweet rice balls (North)"}
+    ],
+    "greeting_zh": "元宵节快乐，团团圆圆！",
+    "greeting_pinyin": "Yuánxiāojié kuàilè, tuántuányuányuán!",
+    "greeting_en": "Happy Lantern Festival, wishing you reunion and harmony!"
+  },
+  {
+    "id": "hol_womens",
+    "month_order": 3,
+    "season": "Spring",
+    "kind": "Public & Modern",
+    "public_holiday": false,
+    "days_off": "Half-day for women",
+    "date_label": "March 8",
+    "dates_by_year": {
+      "2026": {"month": 3, "day": 8, "span": 1},
+      "2027": {"month": 3, "day": 8, "span": 1}
+    },
+    "zh": "国际妇女节",
+    "pinyin": "Guójì Fùnǚjié",
+    "en": "International Women's Day",
+    "summary": "Widely celebrated across China with a half-day afternoon off for women, flower gifts, and workplace appreciation events.",
+    "customs": [
+      "Companies and universities commonly give women a half-day holiday or small gifts.",
+      "Scenic parks and museums often offer discounted or free entry for women.",
+      "Also affectionately called 女神节 (Goddess Day) in casual shopping promotions."
+    ],
+    "foods": [
+      {"zh": "鲜花与甜点", "en": "Flowers & celebratory desserts"}
+    ],
+    "greeting_zh": "妇女节快乐！",
+    "greeting_pinyin": "Fùnǚjié kuàilè!",
+    "greeting_en": "Happy Women's Day!"
+  },
+  {
+    "id": "hol_qingming",
+    "month_order": 4,
+    "season": "Spring",
+    "kind": "Traditional",
+    "public_holiday": true,
+    "days_off": "3 days",
+    "date_label": "April 4 or 5",
+    "dates_by_year": {
+      "2026": {"month": 4, "day": 5, "span": 3},
+      "2027": {"month": 4, "day": 5, "span": 3}
+    },
+    "zh": "清明节",
+    "pinyin": "Qīngmíngjié",
+    "en": "Qingming (Tomb-Sweeping) Festival",
+    "summary": "A serene springtime holiday honoring ancestors while also celebrating the arrival of warm, green weather with outdoor outings (踏青).",
+    "customs": [
+      "Families visit ancestral graves to tidy them, offer flowers, and pay quiet respects.",
+      "People head to parks and hills for spring outings (踏青) and kite flying.",
+      "One of the 24 Solar Terms (二十四节气) marking clear and bright spring weather."
+    ],
+    "foods": [
+      {"zh": "青团", "en": "Mugwort green glutinous rice dumplings"}
+    ],
+    "greeting_zh": "清明安康。",
+    "greeting_pinyin": "Qīngmíng ānkāng.",
+    "greeting_en": "Wishing you peace and health at Qingming. (Note: say 安康, not 快乐!)"
+  },
+  {
+    "id": "hol_labor",
+    "month_order": 5,
+    "season": "Spring",
+    "kind": "Public & Modern",
+    "public_holiday": true,
+    "days_off": "5 days",
+    "date_label": "May 1",
+    "dates_by_year": {
+      "2026": {"month": 5, "day": 1, "span": 5},
+      "2027": {"month": 5, "day": 1, "span": 5}
+    },
+    "zh": "劳动节",
+    "pinyin": "Láodòngjié",
+    "en": "Labor Day (May Day)",
+    "summary": "One of China's two major national travel weeks, when spring weather is ideal for domestic road trips, music festivals, and sightseeing.",
+    "customs": [
+      "Major high-speed rail and scenic spots book out weeks in advance — plan early!",
+      "Outdoor music festivals and food markets pop up across cities.",
+      "Celebrates working people across every profession."
+    ],
+    "foods": [
+      {"zh": "烧烤", "en": "Outdoor BBQ & regional travel snacks"}
+    ],
+    "greeting_zh": "五一快乐！",
+    "greeting_pinyin": "Wǔyī kuàilè!",
+    "greeting_en": "Happy May Day!"
+  },
+  {
+    "id": "hol_youth",
+    "month_order": 5.2,
+    "season": "Spring",
+    "kind": "Public & Modern",
+    "public_holiday": false,
+    "days_off": "Campus events",
+    "date_label": "May 4",
+    "dates_by_year": {
+      "2026": {"month": 5, "day": 4, "span": 1},
+      "2027": {"month": 5, "day": 4, "span": 1}
+    },
+    "zh": "五四青年节",
+    "pinyin": "Wǔsì Qīngniánjié",
+    "en": "Youth Day",
+    "summary": "Commemorates the 1919 May Fourth cultural movement and celebrates students, creativity, and youthful energy on university campuses.",
+    "customs": [
+      "Universities host cultural shows, volunteer projects, and student award ceremonies.",
+      "Young people aged 14–28 may receive a half-day break at some organizations."
+    ],
+    "foods": [
+      {"zh": "校园聚餐", "en": "Campus get-togethers"}
+    ],
+    "greeting_zh": "青年节快乐！",
+    "greeting_pinyin": "Qīngniánjié kuàilè!",
+    "greeting_en": "Happy Youth Day!"
+  },
+  {
+    "id": "hol_children",
+    "month_order": 6,
+    "season": "Summer",
+    "kind": "Public & Modern",
+    "public_holiday": false,
+    "days_off": "Schools off (under 14)",
+    "date_label": "June 1",
+    "dates_by_year": {
+      "2026": {"month": 6, "day": 1, "span": 1},
+      "2027": {"month": 6, "day": 1, "span": 1}
+    },
+    "zh": "六一儿童节",
+    "pinyin": "Liùyī Értóngjié",
+    "en": "Children's Day",
+    "summary": "A playful holiday for children — and playfully embraced by Chinese university students and young adults who call themselves 'big kids' (大儿童).",
+    "customs": [
+      "Elementary schools organize talent shows, games, and gift exchanges.",
+      "College students jokingly gift each other snacks and plushies on WeChat."
+    ],
+    "foods": [
+      {"zh": "糖果与零食", "en": "Childhood snacks & treats"}
+    ],
+    "greeting_zh": "六一儿童节快乐！",
+    "greeting_pinyin": "Liùyī Értóngjié kuàilè!",
+    "greeting_en": "Happy Children's Day!"
+  },
+  {
+    "id": "hol_dragonboat",
+    "month_order": 6.5,
+    "season": "Summer",
+    "kind": "Traditional",
+    "public_holiday": true,
+    "days_off": "3 days",
+    "date_label": "5th Lunar Month, Day 5 (May–Jun)",
+    "dates_by_year": {
+      "2026": {"month": 6, "day": 19, "span": 3},
+      "2027": {"month": 6, "day": 9, "span": 3}
+    },
+    "zh": "端午节",
+    "pinyin": "Duānwǔjié",
+    "en": "Dragon Boat Festival",
+    "summary": "Honors ancient poet Qu Yuan with thrilling dragon boat races on rivers and pyramid-shaped sticky rice dumplings wrapped in bamboo leaves.",
+    "customs": [
+      "Drum-beating dragon boat races (赛龙舟) draw huge crowds in southern cities.",
+      "Families hang fragrant mugwort (艾草) on doors and wear woven five-color threads for summer health.",
+      "Sweet red-bean zongzi are popular in the North, while savory pork & egg yolk zongzi rule the South."
+    ],
+    "foods": [
+      {"zh": "粽子", "en": "Bamboo-wrapped sticky rice dumplings"},
+      {"zh": "咸鸭蛋", "en": "Salted duck eggs"}
+    ],
+    "greeting_zh": "端午安康！",
+    "greeting_pinyin": "Duānwǔ ānkāng!",
+    "greeting_en": "Wishing you peace and health on Dragon Boat Festival!"
+  },
+  {
+    "id": "hol_qixi",
+    "month_order": 8,
+    "season": "Summer",
+    "kind": "Traditional",
+    "public_holiday": false,
+    "days_off": "Cultural day",
+    "date_label": "7th Lunar Month, Day 7 (Aug)",
+    "dates_by_year": {
+      "2026": {"month": 8, "day": 19, "span": 1},
+      "2027": {"month": 8, "day": 8, "span": 1}
+    },
+    "zh": "七夕节",
+    "pinyin": "Qīxījié",
+    "en": "Qixi Festival (Chinese Valentine's Day)",
+    "summary": "Inspired by the romantic legend of the Cowherd and the Weaver Girl (牛郎织女) reuniting once a year across a bridge of magpies in the Milky Way.",
+    "customs": [
+      "Couples exchange flowers, dinners, and thoughtful gifts.",
+      "Historically a festival where young women prayed for cleverness and craft skills (乞巧)."
+    ],
+    "foods": [
+      {"zh": "巧果", "en": "Crispy sweet Qixi pastries"}
+    ],
+    "greeting_zh": "七夕快乐！",
+    "greeting_pinyin": "Qīxī kuàilè!",
+    "greeting_en": "Happy Qixi Festival!"
+  },
+  {
+    "id": "hol_teachers",
+    "month_order": 9,
+    "season": "Autumn",
+    "kind": "Public & Modern",
+    "public_holiday": false,
+    "days_off": "School appreciation",
+    "date_label": "September 10",
+    "dates_by_year": {
+      "2026": {"month": 9, "day": 10, "span": 1},
+      "2027": {"month": 9, "day": 10, "span": 1}
+    },
+    "zh": "教师节",
+    "pinyin": "Jiàoshījié",
+    "en": "Teachers' Day",
+    "summary": "A heartfelt day across Chinese schools and universities to thank teachers and professors with cards, flowers, and warm messages.",
+    "customs": [
+      "Students send thank-you messages on WeChat or bring flowers to their Chinese language teachers.",
+      "Reflects China's deep Confucian respect for educators (尊师重教)."
+    ],
+    "foods": [
+      {"zh": "茶与贺卡", "en": "Tea & thank-you cards"}
+    ],
+    "greeting_zh": "老师，教师节快乐！辛苦了！",
+    "greeting_pinyin": "Lǎoshī, Jiàoshījié kuàilè! Xīnkǔ le!",
+    "greeting_en": "Happy Teachers' Day, teacher! Thank you for your hard work!"
+  },
+  {
+    "id": "hol_midautumn",
+    "month_order": 9.5,
+    "season": "Autumn",
+    "kind": "Traditional",
+    "public_holiday": true,
+    "days_off": "3 days",
+    "date_label": "8th Lunar Month, Day 15 (Sep–Oct)",
+    "dates_by_year": {
+      "2026": {"month": 9, "day": 25, "span": 3},
+      "2027": {"month": 9, "day": 15, "span": 3}
+    },
+    "zh": "中秋节",
+    "pinyin": "Zhōngqiūjié",
+    "en": "Mid-Autumn Festival",
+    "summary": "China's second most cherished traditional festival, celebrating autumn harvest and family reunion beneath the brightest full moon of the year.",
+    "customs": [
+      "Families and friends gather outdoors to admire the full moon (赏月) and share sliced mooncakes.",
+      "Associated with the folklore of Chang'e (嫦娥) and the Jade Rabbit on the Moon.",
+      "Exchanging beautifully boxed mooncakes is a beloved tradition among friends and colleagues."
+    ],
+    "foods": [
+      {"zh": "月饼", "en": "Mooncakes (lotus paste, salted yolk, red bean, snow-skin)"},
+      {"zh": "大闸蟹", "en": "Autumn hairy crab"},
+      {"zh": "桂花茶", "en": "Osmanthus flower tea"}
+    ],
+    "greeting_zh": "中秋快乐，花好月圆！",
+    "greeting_pinyin": "Zhōngqiū kuàilè, huā hǎo yuè yuán!",
+    "greeting_en": "Happy Mid-Autumn Festival, wishing you blooming flowers and a full moon!"
+  },
+  {
+    "id": "hol_national",
+    "month_order": 10,
+    "season": "Autumn",
+    "kind": "Public & Modern",
+    "public_holiday": true,
+    "days_off": "7 days (Golden Week)",
+    "date_label": "October 1–7",
+    "dates_by_year": {
+      "2026": {"month": 10, "day": 1, "span": 7},
+      "2027": {"month": 10, "day": 1, "span": 7}
+    },
+    "zh": "国庆节",
+    "pinyin": "Guóqìngjié",
+    "en": "National Day (Golden Week)",
+    "summary": "Celebrates the founding of the People's Republic of China on October 1 with a full 7-day Golden Week holiday, festive street banners, and nationwide autumn travel.",
+    "customs": [
+      "Streets and campuses display national flags and massive floral installations.",
+      "Peak autumn travel season across China — book high-speed rail tickets early!",
+      "Many students use Golden Week to visit new provinces like Yunnan, Sichuan, or Xi'an."
+    ],
+    "foods": [
+      {"zh": "国庆面", "en": "Festive longevity noodles & autumn feasts"}
+    ],
+    "greeting_zh": "国庆节快乐！",
+    "greeting_pinyin": "Guóqìngjié kuàilè!",
+    "greeting_en": "Happy National Day!"
+  },
+  {
+    "id": "hol_chongyang",
+    "month_order": 10.5,
+    "season": "Autumn",
+    "kind": "Traditional",
+    "public_holiday": false,
+    "days_off": "Cultural day",
+    "date_label": "9th Lunar Month, Day 9 (Oct)",
+    "dates_by_year": {
+      "2026": {"month": 10, "day": 18, "span": 1},
+      "2027": {"month": 10, "day": 8, "span": 1}
+    },
+    "zh": "重阳节",
+    "pinyin": "Chóngyángjié",
+    "en": "Double Ninth Festival",
+    "summary": "An autumn festival dedicated to hiking mountains, admiring chrysanthemums, and honoring elders (敬老节).",
+    "customs": [
+      "Because 'nine' (九) sounds like 'longevity' (久), it is China's Seniors' Day.",
+      "People hike autumn hills (登高) to enjoy crisp air and red maple leaves.",
+      "Traditional drink is chrysanthemum tea or wine."
+    ],
+    "foods": [
+      {"zh": "重阳糕", "en": "Steamed Double Ninth cake"},
+      {"zh": "菊花茶", "en": "Chrysanthemum tea"}
+    ],
+    "greeting_zh": "重阳安康！",
+    "greeting_pinyin": "Chóngyáng ānkāng!",
+    "greeting_en": "Wishing you health and longevity on Double Ninth!"
+  },
+  {
+    "id": "hol_singles",
+    "month_order": 11,
+    "season": "Autumn",
+    "kind": "Public & Modern",
+    "public_holiday": false,
+    "days_off": "Shopping festival",
+    "date_label": "November 11",
+    "dates_by_year": {
+      "2026": {"month": 11, "day": 11, "span": 1},
+      "2027": {"month": 11, "day": 11, "span": 1}
+    },
+    "zh": "双十一",
+    "pinyin": "Shuāng Shíyī",
+    "en": "Singles' Day (Double 11)",
+    "summary": "Started by university students in the 1990s for the four bare '1's in 11/11, now the world's biggest online shopping festival.",
+    "customs": [
+      "Taobao, JD, and Pinduoduo run huge discounts — campus parcel stations overflow with packages!",
+      "Friends joke about 'chopping off their hands' (剁手) to stop impulse shopping."
+    ],
+    "foods": [
+      {"zh": "外卖与零食囤货", "en": "Stocked-up snacks & coffee"}
+    ],
+    "greeting_zh": "双十一买到什么好东西了吗？",
+    "greeting_pinyin": "Shuāng Shíyī mǎidào shénme hǎo dōngxi le ma?",
+    "greeting_en": "Did you score any good deals on Double 11?"
+  },
+  {
+    "id": "hol_dongzhi",
+    "month_order": 12,
+    "season": "Winter",
+    "kind": "Traditional",
+    "public_holiday": false,
+    "days_off": "Cultural day",
+    "date_label": "December 21 or 22",
+    "dates_by_year": {
+      "2026": {"month": 12, "day": 22, "span": 1},
+      "2027": {"month": 12, "day": 22, "span": 1}
+    },
+    "zh": "冬至",
+    "pinyin": "Dōngzhì",
+    "en": "Winter Solstice",
+    "summary": "The shortest day of the year — celebrated with the famous North–South food debate: dumplings in the North vs. sweet tangyuan in the South.",
+    "customs": [
+      "Northern saying: 'If you don't eat dumplings on Winter Solstice, your ears will freeze off!'",
+      "Southern families eat warm bowls of tangyuan symbolizing adding another year of warmth and unity.",
+      "Traditionally considered almost as important as New Year ('冬至大如年')."
+    ],
+    "foods": [
+      {"zh": "饺子", "en": "Dumplings (North China)"},
+      {"zh": "汤圆", "en": "Sweet glutinous rice balls (South China)"}
+    ],
+    "greeting_zh": "冬至快乐，记得吃饺子！",
+    "greeting_pinyin": "Dōngzhì kuàilè, jìde chī jiǎozi!",
+    "greeting_en": "Happy Winter Solstice — don't forget to eat dumplings!"
+  }
+]

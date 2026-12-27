@@ -1,0 +1,610 @@
+[
+  {
+    "id": "cy_mahu",
+    "zh": "马马虎虎",
+    "pinyin": "mǎmǎhūhū",
+    "theme": "Daily Life",
+    "frequency": "Everyday",
+    "literal": "horse-horse tiger-tiger",
+    "meaning": "so-so; careless; just passable",
+    "chars": [
+      {"ch": "马", "py": "mǎ", "gloss": "horse"},
+      {"ch": "马", "py": "mǎ", "gloss": "horse"},
+      {"ch": "虎", "py": "hǔ", "gloss": "tiger"},
+      {"ch": "虎", "py": "hǔ", "gloss": "tiger"}
+    ],
+    "origin": "Folk story about a careless painter who painted a tiger's head on a horse's body and couldn't tell which animal it was.",
+    "example_zh": "我的中文水平还马马虎虎，正在努力提高。",
+    "example_pinyin": "Wǒ de Zhōngwén shuǐpíng hái mǎmǎhūhū, zhèngzài nǔlì tígāo.",
+    "example_en": "My Chinese level is still just so-so; I'm working hard to improve."
+  },
+  {
+    "id": "cy_ruxiang",
+    "zh": "入乡随俗",
+    "pinyin": "rù xiāng suí sú",
+    "theme": "Daily Life",
+    "frequency": "Everyday",
+    "literal": "enter village, follow customs",
+    "meaning": "When in Rome, do as the Romans do",
+    "chars": [
+      {"ch": "入", "py": "rù", "gloss": "enter"},
+      {"ch": "乡", "py": "xiāng", "gloss": "village / place"},
+      {"ch": "随", "py": "suí", "gloss": "follow"},
+      {"ch": "俗", "py": "sú", "gloss": "custom"}
+    ],
+    "origin": "From the classical Book of Rites (礼记), advising travelers to respect local habits wherever they go.",
+    "example_zh": "来中国留学一年，当然要入乡随俗，习惯用微信支付。",
+    "example_pinyin": "Lái Zhōngguó liúxué yì nián, dāngrán yào rù xiāng suí sú, xíguàn yòng Wēixìn Zhīfù.",
+    "example_en": "Studying in China for a year, of course you do as the locals do and get used to WeChat Pay."
+  },
+  {
+    "id": "cy_yiju",
+    "zh": "一举两得",
+    "pinyin": "yì jǔ liǎng dé",
+    "theme": "Daily Life",
+    "frequency": "Everyday",
+    "literal": "one action, two gains",
+    "meaning": "kill two birds with one stone",
+    "chars": [
+      {"ch": "一", "py": "yì", "gloss": "one"},
+      {"ch": "举", "py": "jǔ", "gloss": "action / move"},
+      {"ch": "两", "py": "liǎng", "gloss": "two"},
+      {"ch": "得", "py": "dé", "gloss": "gain"}
+    ],
+    "origin": "Recorded in the Book of Jin (晋书) to describe achieving two goals with a single well-chosen step.",
+    "example_zh": "骑自行车去上课既能省钱又能锻炼身体，真是一举两得。",
+    "example_pinyin": "Qí zìxíngchē qù shàngkè jì néng shěngqián yòu néng duànliàn shēntǐ, zhēn shì yì jǔ liǎng dé.",
+    "example_en": "Biking to class saves money and gives you exercise — truly two birds with one stone."
+  },
+  {
+    "id": "cy_renshan",
+    "zh": "人山人海",
+    "pinyin": "rén shān rén hǎi",
+    "theme": "Daily Life",
+    "frequency": "Everyday",
+    "literal": "people mountain, people sea",
+    "meaning": "huge crowds of people; packed",
+    "chars": [
+      {"ch": "人", "py": "rén", "gloss": "people"},
+      {"ch": "山", "py": "shān", "gloss": "mountain"},
+      {"ch": "人", "py": "rén", "gloss": "people"},
+      {"ch": "海", "py": "hǎi", "gloss": "sea"}
+    ],
+    "origin": "Vivid Song-era imagery comparing dense festival crowds to endless mountains and oceans.",
+    "example_zh": "国庆节期间，长城上到处都是人山人海。",
+    "example_pinyin": "Guóqìngjié qījiān, Chángchéng shàng dàochù dōu shì rén shān rén hǎi.",
+    "example_en": "During National Day holiday, the Great Wall is completely packed with people."
+  },
+  {
+    "id": "cy_huashe",
+    "zh": "画蛇添足",
+    "pinyin": "huà shé tiān zú",
+    "theme": "Wisdom & Strategy",
+    "frequency": "Everyday",
+    "literal": "draw a snake and add feet",
+    "meaning": "ruin something by overdoing it; gild the lily",
+    "chars": [
+      {"ch": "画", "py": "huà", "gloss": "draw"},
+      {"ch": "蛇", "py": "shé", "gloss": "snake"},
+      {"ch": "添", "py": "tiān", "gloss": "add"},
+      {"ch": "足", "py": "zú", "gloss": "feet"}
+    ],
+    "origin": "From Strategies of the Warring States: a man finished drawing a snake first to win wine, then added feet to show off — and lost because snakes have no feet.",
+    "example_zh": "这篇文章已经写得很清楚了，再加说明就画蛇添足了。",
+    "example_pinyin": "Zhè piān wénzhāng yǐjīng xiě de hěn qīngchu le, zài jiā shuōmíng jiù huà shé tiān zú le.",
+    "example_en": "This essay is already very clear; adding more explanation would just be overdoing it."
+  },
+  {
+    "id": "cy_bantu",
+    "zh": "半途而废",
+    "pinyin": "bàn tú ér fèi",
+    "theme": "Learning & Effort",
+    "frequency": "Everyday",
+    "literal": "halfway on the road and abandon",
+    "meaning": "give up halfway; leave something unfinished",
+    "chars": [
+      {"ch": "半", "py": "bàn", "gloss": "half"},
+      {"ch": "途", "py": "tú", "gloss": "road / journey"},
+      {"ch": "而", "py": "ér", "gloss": "and / yet"},
+      {"ch": "废", "py": "fèi", "gloss": "abandon"}
+    ],
+    "origin": "From the Book of Rites (礼记·中庸): the wise persist to the end rather than stopping halfway.",
+    "example_zh": "学外语最重要的是坚持，千万不要半途而废。",
+    "example_pinyin": "Xué wàiyǔ zuì zhòngyào de shì jiānchí, qiānwàn bú yào bàn tú ér fèi.",
+    "example_en": "The most important thing in learning a language is consistency — never give up halfway."
+  },
+  {
+    "id": "cy_xunxu",
+    "zh": "循序渐进",
+    "pinyin": "xún xù jiàn jìn",
+    "theme": "Learning & Effort",
+    "frequency": "Common",
+    "literal": "follow order, gradually advance",
+    "meaning": "make steady progress step by step",
+    "chars": [
+      {"ch": "循", "py": "xún", "gloss": "follow"},
+      {"ch": "序", "py": "xù", "gloss": "sequence"},
+      {"ch": "渐", "py": "jiàn", "gloss": "gradually"},
+      {"ch": "进", "py": "jìn", "gloss": "advance"}
+    ],
+    "origin": "Coined by Song Dynasty philosopher Zhu Xi to describe the best way to study classical texts.",
+    "example_zh": "背汉字不能着急，每天复习一点，循序渐进效果最好。",
+    "example_pinyin": "Bèi Hànzì bù néng zháojí, měitiān fùxí yìdiǎn, xún xù jiàn jìn xiàoguǒ zuì hǎo.",
+    "example_en": "Don't rush memorizing characters; reviewing a little each day step by step works best."
+  },
+  {
+    "id": "cy_wengu",
+    "zh": "温故知新",
+    "pinyin": "wēn gù zhī xīn",
+    "theme": "Learning & Effort",
+    "frequency": "Common",
+    "literal": "review old, discover new",
+    "meaning": "gain new insights by reviewing what you already learned",
+    "chars": [
+      {"ch": "温", "py": "wēn", "gloss": "review / warm up"},
+      {"ch": "故", "py": "gù", "gloss": "old / past"},
+      {"ch": "知", "py": "zhī", "gloss": "know"},
+      {"ch": "新", "py": "xīn", "gloss": "new"}
+    ],
+    "origin": "Directly from Confucius in the Analects (论语): one who reviews the old and understands the new can be a teacher.",
+    "example_zh": "用闪卡复习旧单词常常能温故知新。",
+    "example_pinyin": "Yòng shǎnkǎ fùxí jiù dāncí chángcháng néng wēn gù zhī xīn.",
+    "example_en": "Reviewing old vocabulary with flashcards often gives you fresh understanding."
+  },
+  {
+    "id": "cy_shunqi",
+    "zh": "顺其自然",
+    "pinyin": "shùn qí zì rán",
+    "theme": "Nature & Feelings",
+    "frequency": "Everyday",
+    "literal": "follow its natural course",
+    "meaning": "let nature take its course; go with the flow",
+    "chars": [
+      {"ch": "顺", "py": "shùn", "gloss": "follow / go with"},
+      {"ch": "其", "py": "qí", "gloss": "its"},
+      {"ch": "自", "py": "zì", "gloss": "self"},
+      {"ch": "然", "py": "rán", "gloss": "natural"}
+    ],
+    "origin": "Rooted in Daoist philosophy of effortless harmony rather than forcing outcomes.",
+    "example_zh": "考试前别太紧张，尽力之后就顺其自然吧。",
+    "example_pinyin": "Kǎoshì qián bié tài jǐnzhāng, jìnlì zhīhòu jiù shùn qí zì rán ba.",
+    "example_en": "Don't stress too much before the exam — once you've done your best, let things flow naturally."
+  },
+  {
+    "id": "cy_yijian",
+    "zh": "一见钟情",
+    "pinyin": "yí jiàn zhōng qíng",
+    "theme": "People & Social",
+    "frequency": "Everyday",
+    "literal": "one glance, pour affection",
+    "meaning": "love at first sight",
+    "chars": [
+      {"ch": "一", "py": "yí", "gloss": "one"},
+      {"ch": "见", "py": "jiàn", "gloss": "see / meet"},
+      {"ch": "钟", "py": "zhōng", "gloss": "concentrate"},
+      {"ch": "情", "py": "qíng", "gloss": "affection / love"}
+    ],
+    "origin": "Popularized in Qing-era romantic tales and still used constantly in movies and casual conversation.",
+    "example_zh": "我一到成都就对这里的火锅一见钟情了。",
+    "example_pinyin": "Wǒ yí dào Chéngdū jiù duì zhèlǐ de huǒguō yí jiàn zhōng qíng le.",
+    "example_en": "The moment I arrived in Chengdu, it was love at first sight with the hotpot here."
+  },
+  {
+    "id": "cy_buhaoyisi_alt",
+    "zh": "莫名其妙",
+    "pinyin": "mò míng qí miào",
+    "theme": "Nature & Feelings",
+    "frequency": "Everyday",
+    "literal": "cannot name its mystery",
+    "meaning": "baffling; out of nowhere; inexplicable",
+    "chars": [
+      {"ch": "莫", "py": "mò", "gloss": "not / none"},
+      {"ch": "名", "py": "míng", "gloss": "describe / name"},
+      {"ch": "其", "py": "qí", "gloss": "its"},
+      {"ch": "妙", "py": "miào", "gloss": "subtlety / reason"}
+    ],
+    "origin": "Originally praised beauty too subtle for words, then shifted in modern Chinese to mean 'weird / inexplicable.'",
+    "example_zh": "手机刚才莫名其妙地重启了一次。",
+    "example_pinyin": "Shǒujī gāngcái mò míng qí miào de chóngqǐ le yí cì.",
+    "example_en": "My phone just restarted out of nowhere a moment ago."
+  },
+  {
+    "id": "cy_lianda",
+    "zh": "大吃一惊",
+    "pinyin": "dà chī yì jīng",
+    "theme": "Nature & Feelings",
+    "frequency": "Everyday",
+    "literal": "greatly suffer one startle",
+    "meaning": "be greatly surprised; taken aback",
+    "chars": [
+      {"ch": "大", "py": "dà", "gloss": "greatly"},
+      {"ch": "吃", "py": "chī", "gloss": "experience"},
+      {"ch": "一", "py": "yì", "gloss": "one"},
+      {"ch": "惊", "py": "jīng", "gloss": "shock / surprise"}
+    ],
+    "origin": "Common vernacular idiom from Ming–Qing novels such as Water Margin and Journey to the West.",
+    "example_zh": "看到中国高铁的速度，我大吃一惊。",
+    "example_pinyin": "Kàndào Zhōngguó gāotiě de sùdù, wǒ dà chī yì jīng.",
+    "example_en": "I was amazed when I saw how fast China's high-speed trains are."
+  },
+  {
+    "id": "cy_kuaile",
+    "zh": "乐此不疲",
+    "pinyin": "lè cǐ bù pí",
+    "theme": "Nature & Feelings",
+    "frequency": "Common",
+    "literal": "delight in this, never tired",
+    "meaning": "never get tired of doing something you love",
+    "chars": [
+      {"ch": "乐", "py": "lè", "gloss": "enjoy"},
+      {"ch": "此", "py": "cǐ", "gloss": "this"},
+      {"ch": "不", "py": "bù", "gloss": "not"},
+      {"ch": "疲", "py": "pí", "gloss": "tired"}
+    ],
+    "origin": "From the Book of the Later Han (后汉书), describing Emperor Guangwu's tireless enthusiasm for evening discussions.",
+    "example_zh": "他每个周末都去探索不同的咖啡馆，乐此不疲。",
+    "example_pinyin": "Tā měi gè zhōumò dōu qù tànsuǒ bùtóng de kāfēiguǎn, lè cǐ bù pí.",
+    "example_en": "He explores a different café every weekend and never gets tired of it."
+  },
+  {
+    "id": "cy_yimu",
+    "zh": "一目了然",
+    "pinyin": "yí mù liǎo rán",
+    "theme": "Daily Life",
+    "frequency": "Everyday",
+    "literal": "one eye, completely clear",
+    "meaning": "clear at a glance",
+    "chars": [
+      {"ch": "一", "py": "yí", "gloss": "one"},
+      {"ch": "目", "py": "mù", "gloss": "eye / glance"},
+      {"ch": "了", "py": "liǎo", "gloss": "understand"},
+      {"ch": "然", "py": "rán", "gloss": "clearly"}
+    ],
+    "origin": "Used by Song Dynasty scholar Zhu Xi to praise clear explanations and well-organized charts.",
+    "example_zh": "这张北京地铁图设计得很干净，换乘站一目了然。",
+    "example_pinyin": "Zhè zhāng Běijīng dìtiětú shèjì de hěn gānjìng, huànchéngzhàn yí mù liǎo rán.",
+    "example_en": "This Beijing subway map is so cleanly designed that transfer stations are clear at a glance."
+  },
+  {
+    "id": "cy_buqier",
+    "zh": "不期而遇",
+    "pinyin": "bù qī ér yù",
+    "theme": "People & Social",
+    "frequency": "Common",
+    "literal": "not scheduled, yet meet",
+    "meaning": "meet by chance; bump into unexpectedly",
+    "chars": [
+      {"ch": "不", "py": "bù", "gloss": "not"},
+      {"ch": "期", "py": "qī", "gloss": "expect / schedule"},
+      {"ch": "而", "py": "ér", "gloss": "yet"},
+      {"ch": "遇", "py": "yù", "gloss": "meet"}
+    ],
+    "origin": "From the classical Book of Rites (礼记), describing unplanned serendipitous encounters.",
+    "example_zh": "没想到在三里屯竟然和老同学不期而遇。",
+    "example_pinyin": "Méi xiǎngdào zài Sānlǐtún jìngrán hé lǎo tóngxué bù qī ér yù.",
+    "example_en": "I never expected to bump into an old classmate by chance in Sanlitun."
+  },
+  {
+    "id": "cy_zhibi",
+    "zh": "知己知彼",
+    "pinyin": "zhī jǐ zhī bǐ",
+    "theme": "Wisdom & Strategy",
+    "frequency": "Everyday",
+    "literal": "know self, know the other",
+    "meaning": "know yourself and your counterpart",
+    "chars": [
+      {"ch": "知", "py": "zhī", "gloss": "know"},
+      {"ch": "己", "py": "jǐ", "gloss": "oneself"},
+      {"ch": "知", "py": "zhī", "gloss": "know"},
+      {"ch": "彼", "py": "bǐ", "gloss": "the other side"}
+    ],
+    "origin": "From Sun Tzu's Art of War (孙子兵法): 知己知彼，百战不殆 ('you will never be in peril in a hundred battles').",
+    "example_zh": "面试之前多了解公司背景，做到知己知彼。",
+    "example_pinyin": "Miànshì zhīqián duō liǎojiě gōngsī bèijǐng, zuòdào zhī jǐ zhī bǐ.",
+    "example_en": "Research the company well before your interview so you know both sides."
+  },
+  {
+    "id": "cy_duoniu",
+    "zh": "对牛弹琴",
+    "pinyin": "duì niú tán qín",
+    "theme": "People & Social",
+    "frequency": "Common",
+    "literal": "play the lute to a cow",
+    "meaning": "talk to someone who doesn't appreciate or understand it",
+    "chars": [
+      {"ch": "对", "py": "duì", "gloss": "toward"},
+      {"ch": "牛", "py": "niú", "gloss": "cow"},
+      {"ch": "弹", "py": "tán", "gloss": "pluck / play"},
+      {"ch": "琴", "py": "qín", "gloss": "guqin lute"}
+    ],
+    "origin": "Master musician Gongming Yi played sublime classical music for a cow, which ignored it until he mimicked buzzing flies and calves.",
+    "example_zh": "跟他解释古代诗歌的意境，简直是对牛弹琴。",
+    "example_pinyin": "Gēn tā jiěshì gǔdài shīgē de yìjìng, jiǎnzhí shì duì niú tán qín.",
+    "example_en": "Explaining the imagery of classical poetry to him is like playing the lute to a cow."
+  },
+  {
+    "id": "cy_saiweng",
+    "zh": "塞翁失马",
+    "pinyin": "sài wēng shī mǎ",
+    "theme": "Wisdom & Strategy",
+    "frequency": "Everyday",
+    "literal": "old frontier man loses a horse",
+    "meaning": "a blessing in disguise (hard to tell good luck from bad)",
+    "chars": [
+      {"ch": "塞", "py": "sài", "gloss": "frontier"},
+      {"ch": "翁", "py": "wēng", "gloss": "old man"},
+      {"ch": "失", "py": "shī", "gloss": "lose"},
+      {"ch": "马", "py": "mǎ", "gloss": "horse"}
+    ],
+    "origin": "From Huainanzi (淮南子): an old man's lost horse returned with a fine wild steed; when his son broke a leg riding it, the injury spared him from going to war.",
+    "example_zh": "没抢到那趟车票别难过，塞翁失马，焉知非福。",
+    "example_pinyin": "Méi qiǎngdào nà tàng chēpiào bié nánguò, sài wēng shī mǎ, yān zhī fēi fú.",
+    "example_en": "Don't be upset you missed that train ticket — it might turn out to be a blessing in disguise."
+  },
+  {
+    "id": "cy_yixin",
+    "zh": "一心一意",
+    "pinyin": "yì xīn yí yì",
+    "theme": "Learning & Effort",
+    "frequency": "Everyday",
+    "literal": "one heart, one mind",
+    "meaning": "wholeheartedly; with complete focus",
+    "chars": [
+      {"ch": "一", "py": "yì", "gloss": "one"},
+      {"ch": "心", "py": "xīn", "gloss": "heart"},
+      {"ch": "一", "py": "yí", "gloss": "one"},
+      {"ch": "意", "py": "yì", "gloss": "intention / mind"}
+    ],
+    "origin": "Used since the Eastern Han to describe undivided devotion to a person or craft.",
+    "example_zh": "写论文的时候把手机静音，一心一意工作。",
+    "example_pinyin": "Xiě lùnwén de shíhou bǎ shǒujī jìngyīn, yì xīn yí yì gōngzuò.",
+    "example_en": "Silence your phone while writing your paper and work wholeheartedly."
+  },
+  {
+    "id": "cy_zixi",
+    "zh": "自言自语",
+    "pinyin": "zì yán zì yǔ",
+    "theme": "Daily Life",
+    "frequency": "Everyday",
+    "literal": "self speak, self talk",
+    "meaning": "talk to oneself; mutter aloud",
+    "chars": [
+      {"ch": "自", "py": "zì", "gloss": "self"},
+      {"ch": "言", "py": "yán", "gloss": "speak"},
+      {"ch": "自", "py": "zì", "gloss": "self"},
+      {"ch": "语", "py": "yǔ", "gloss": "talk"}
+    ],
+    "origin": "Classic vernacular expression from Yuan–Ming theater.",
+    "example_zh": "练习中文口语的时候，在房间里自言自语其实很有用。",
+    "example_pinyin": "Liànxí Zhōngwén kǒuyǔ de shíhou, zài fángjiān lǐ zì yán zì yǔ qíshí hěn yǒuyòng.",
+    "example_en": "Talking to yourself in your room is actually super helpful when practicing spoken Chinese."
+  },
+  {
+    "id": "cy_buping",
+    "zh": "雪中送炭",
+    "pinyin": "xuě zhōng sòng tàn",
+    "theme": "People & Social",
+    "frequency": "Common",
+    "literal": "deliver charcoal in the snow",
+    "meaning": "offer timely help when someone needs it most",
+    "chars": [
+      {"ch": "雪", "py": "xuě", "gloss": "snow"},
+      {"ch": "中", "py": "zhōng", "gloss": "in the middle of"},
+      {"ch": "送", "py": "sòng", "gloss": "deliver / give"},
+      {"ch": "炭", "py": "tàn", "gloss": "charcoal"}
+    ],
+    "origin": "From a Song Dynasty poem by Fan Chengda praising generosity during harsh winter cold.",
+    "example_zh": "我手机没电的时候你借我充电宝，真是雪中送炭！",
+    "example_pinyin": "Wǒ shǒujī méi diàn de shíhou nǐ jiè wǒ chōngdiànbǎo, zhēn shì xuě zhōng sòng tàn!",
+    "example_en": "Lending me your power bank when my phone died was truly a lifesaver!"
+  },
+  {
+    "id": "cy_shui_luo",
+    "zh": "水落石出",
+    "pinyin": "shuǐ luò shí chū",
+    "theme": "Wisdom & Strategy",
+    "frequency": "Common",
+    "literal": "water recedes, stones appear",
+    "meaning": "the whole truth comes to light",
+    "chars": [
+      {"ch": "水", "py": "shuǐ", "gloss": "water"},
+      {"ch": "落", "py": "luò", "gloss": "fall / recede"},
+      {"ch": "石", "py": "shí", "gloss": "stone"},
+      {"ch": "出", "py": "chū", "gloss": "emerge"}
+    ],
+    "origin": "From Song essayist Ouyang Xiu's Pavilion of the Old Drunkard (醉翁亭记), describing winter streams revealing riverbeds.",
+    "example_zh": "别急着下结论，等调查结束，事情自然会水落石出。",
+    "example_pinyin": "Bié jí zhe xià jiélùn, děng diàochá jiéshù, shìqing zìrán huì shuǐ luò shí chū.",
+    "example_en": "Don't jump to conclusions; once we check it out, the truth will naturally come out."
+  },
+  {
+    "id": "cy_yanzhi",
+    "zh": "言而有信",
+    "pinyin": "yán ér yǒu xìn",
+    "theme": "People & Social",
+    "frequency": "Common",
+    "literal": "speak and have trustworthiness",
+    "meaning": "keep one's word; be true to one's promise",
+    "chars": [
+      {"ch": "言", "py": "yán", "gloss": "word / speech"},
+      {"ch": "而", "py": "ér", "gloss": "and"},
+      {"ch": "有", "py": "yǒu", "gloss": "have"},
+      {"ch": "信", "py": "xìn", "gloss": "trust / credibility"}
+    ],
+    "origin": "From the Analects (论语·学而): in dealing with friends, one should always keep one's word.",
+    "example_zh": "他一直言而有信，答应的事一定会做到。",
+    "example_pinyin": "Tā yìzhí yán ér yǒu xìn, dāying de shì yídìng huì zuòdào.",
+    "example_en": "He always keeps his word — whatever he promises, he follows through."
+  },
+  {
+    "id": "cy_jingdi",
+    "zh": "井底之蛙",
+    "pinyin": "jǐng dǐ zhī wā",
+    "theme": "Wisdom & Strategy",
+    "frequency": "Everyday",
+    "literal": "frog at the bottom of a well",
+    "meaning": "a person with a very narrow worldview",
+    "chars": [
+      {"ch": "井", "py": "jǐng", "gloss": "well"},
+      {"ch": "底", "py": "dǐ", "gloss": "bottom"},
+      {"ch": "之", "py": "zhī", "gloss": "of"},
+      {"ch": "蛙", "py": "wā", "gloss": "frog"}
+    ],
+    "origin": "From Zhuangzi (庄子·秋水): a frog living in a collapsed well thinks the tiny circle of sky above is the whole world.",
+    "example_zh": "多出国旅行、看看世界，才不会变成井底之蛙。",
+    "example_pinyin": "Duō chūguó lǚxíng, kànkan shìjiè, cái bú huì biànchéng jǐng dǐ zhī wā.",
+    "example_en": "Travel abroad and see the world so you don't become a frog at the bottom of a well."
+  },
+  {
+    "id": "cy_qimao",
+    "zh": "实事求是",
+    "pinyin": "shí shì qiú shì",
+    "theme": "Wisdom & Strategy",
+    "frequency": "Common",
+    "literal": "from real facts seek truth",
+    "meaning": "be practical and realistic; seek truth from facts",
+    "chars": [
+      {"ch": "实", "py": "shí", "gloss": "real / solid"},
+      {"ch": "事", "py": "shì", "gloss": "facts / matters"},
+      {"ch": "求", "py": "qiú", "gloss": "seek"},
+      {"ch": "是", "py": "shì", "gloss": "truth / right"}
+    ],
+    "origin": "Originally from the Book of Han (汉书) praising rigorous scholarship grounded in evidence.",
+    "example_zh": "做实验一定要实事求是，尊重真实的数据。",
+    "example_pinyin": "Zuò shíyàn yídìng yào shí shì qiú shì, zūnzhòng zhēnshí de shùjù.",
+    "example_en": "When running experiments, always be grounded in facts and respect real data."
+  },
+  {
+    "id": "cy_shouxia",
+    "zh": "熟能生巧",
+    "pinyin": "shú néng shēng qiǎo",
+    "theme": "Learning & Effort",
+    "frequency": "Everyday",
+    "literal": "familiarity can generate skill",
+    "meaning": "practice makes perfect",
+    "chars": [
+      {"ch": "熟", "py": "shú", "gloss": "familiar / practiced"},
+      {"ch": "能", "py": "néng", "gloss": "can"},
+      {"ch": "生", "py": "shēng", "gloss": "produce"},
+      {"ch": "巧", "py": "qiǎo", "gloss": "skill / mastery"}
+    ],
+    "origin": "From Ouyang Xiu's story of the Oil Seller (卖油翁), who poured oil through a tiny coin hole without spilling a drop simply through daily practice.",
+    "example_zh": "刚开始用筷子夹花生很难，但熟能生巧。",
+    "example_pinyin": "Gāng kāishǐ yòng kuàizi jiā huāshēng hěn nán, dàn shú néng shēng qiǎo.",
+    "example_en": "Picking up peanuts with chopsticks is hard at first, but practice makes perfect."
+  },
+  {
+    "id": "cy_buxu",
+    "zh": "不虚此行",
+    "pinyin": "bù xū cǐ xíng",
+    "theme": "Daily Life",
+    "frequency": "Common",
+    "literal": "not in vain, this trip",
+    "meaning": "a trip well worth making",
+    "chars": [
+      {"ch": "不", "py": "bù", "gloss": "not"},
+      {"ch": "虚", "py": "xū", "gloss": "empty / in vain"},
+      {"ch": "此", "py": "cǐ", "gloss": "this"},
+      {"ch": "行", "py": "xíng", "gloss": "trip / journey"}
+    ],
+    "origin": "Classic expression for returning home from a journey with rich memories and experiences.",
+    "example_zh": "清晨在黄山看到了云海日出，真是不虚此行！",
+    "example_pinyin": "Qīngchén zài Huángshān kàndào le yúnhǎi rìchū, zhēn shì bù xū cǐ xíng!",
+    "example_en": "Seeing the sunrise over the sea of clouds at Huangshan made the whole trip completely worth it!"
+  },
+  {
+    "id": "cy_huoran",
+    "zh": "豁然开朗",
+    "pinyin": "huò rán kāi lǎng",
+    "theme": "Nature & Feelings",
+    "frequency": "Common",
+    "literal": "suddenly open and bright",
+    "meaning": "suddenly see the light; feel a wave of clarity",
+    "chars": [
+      {"ch": "豁", "py": "huò", "gloss": "open wide"},
+      {"ch": "然", "py": "rán", "gloss": "suddenly"},
+      {"ch": "开", "py": "kāi", "gloss": "open"},
+      {"ch": "朗", "py": "lǎng", "gloss": "bright / clear"}
+    ],
+    "origin": "From Tao Yuanming's Peach Blossom Spring (桃花源记): emerging from a narrow cave into a bright sunlit valley.",
+    "example_zh": "听了老师的解释，我对“把”字句一下子豁然开朗。",
+    "example_pinyin": "Tīng le lǎoshī de jiěshì, wǒ duì “bǎ” zìjù yíxiàzi huò rán kāi lǎng.",
+    "example_en": "After hearing the teacher's explanation, the 'bǎ' sentence structure suddenly clicked for me."
+  },
+  {
+    "id": "cy_shibang",
+    "zh": "事半功倍",
+    "pinyin": "shì bàn gōng bèi",
+    "theme": "Learning & Effort",
+    "frequency": "Common",
+    "literal": "work half, results double",
+    "meaning": "get twice the result with half the effort",
+    "chars": [
+      {"ch": "事", "py": "shì", "gloss": "effort / work"},
+      {"ch": "半", "py": "bàn", "gloss": "half"},
+      {"ch": "功", "py": "gōng", "gloss": "result / achievement"},
+      {"ch": "倍", "py": "bèi", "gloss": "double"}
+    ],
+    "origin": "From Mencius (孟子·公孙丑上), emphasizing smart methods over brute force.",
+    "example_zh": "找到适合自己的学习方法，就能事半功倍。",
+    "example_pinyin": "Zhǎodào shìhé zìjǐ de xuéxí fāngfǎ, jiù néng shì bàn gōng bèi.",
+    "example_en": "Find a study method that fits you, and you'll get twice the results with half the effort."
+  },
+  {
+    "id": "cy_shuangying",
+    "zh": "得心应手",
+    "pinyin": "dé xīn yìng shǒu",
+    "theme": "Learning & Effort",
+    "frequency": "Common",
+    "literal": "gain in mind, respond in hand",
+    "meaning": "handle effortlessly; have complete command of a skill",
+    "chars": [
+      {"ch": "得", "py": "dé", "gloss": "grasp"},
+      {"ch": "心", "py": "xīn", "gloss": "mind"},
+      {"ch": "应", "py": "yìng", "gloss": "respond"},
+      {"ch": "手", "py": "shǒu", "gloss": "hand"}
+    ],
+    "origin": "From Zhuangzi (庄子·天道): a master wheelwright whose hands instinctively follow his mind.",
+    "example_zh": "住了一段时间后，用中文点外卖已经非常得心应手了。",
+    "example_pinyin": "Zhù le yí duàn shíjiān hòu, yòng Zhōngwén diǎn wàimài yǐjīng fēicháng dé xīn yìng shǒu le.",
+    "example_en": "After living here a while, ordering takeout in Chinese feels completely effortless."
+  },
+  {
+    "id": "cy_renzhen",
+    "zh": "全力以赴",
+    "pinyin": "quán lì yǐ fù",
+    "theme": "Learning & Effort",
+    "frequency": "Everyday",
+    "literal": "full strength to go forth",
+    "meaning": "give it your all; go all out",
+    "chars": [
+      {"ch": "全", "py": "quán", "gloss": "all / full"},
+      {"ch": "力", "py": "lì", "gloss": "strength"},
+      {"ch": "以", "py": "yǐ", "gloss": "with"},
+      {"ch": "赴", "py": "fù", "gloss": "go toward"}
+    ],
+    "origin": "Modern high-frequency idiom used in sports, exams, and work projects.",
+    "example_zh": "既然决定参加汉语桥比赛，我就要全力以赴。",
+    "example_pinyin": "Jìrán juédìng cānjiā Hànyǔqiáo bǐsài, wǒ jiù yào quán lì yǐ fù.",
+    "example_en": "Since I decided to join the Chinese Bridge competition, I'm going to give it my all."
+  },
+  {
+    "id": "cy_buxiang",
+    "zh": "志同道合",
+    "pinyin": "zhì tóng dào hé",
+    "theme": "People & Social",
+    "frequency": "Common",
+    "literal": "ambitions same, paths align",
+    "meaning": "like-minded; sharing the same ideals and interests",
+    "chars": [
+      {"ch": "志", "py": "zhì", "gloss": "aspiration"},
+      {"ch": "同", "py": "tóng", "gloss": "same"},
+      {"ch": "道", "py": "dào", "gloss": "path / way"},
+      {"ch": "合", "py": "hé", "gloss": "align"}
+    ],
+    "origin": "From Records of the Three Kingdoms (三国志), describing friends united by shared purpose.",
+    "example_zh": "在大学社团里，我认识了很多志同道合的朋友。",
+    "example_pinyin": "Zài dàxué shètuán lǐ, wǒ rènshi le hěn duō zhì tóng dào hé de péngyou.",
+    "example_en": "I met so many like-minded friends in university clubs."
+  }
+]

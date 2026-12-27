@@ -7,9 +7,13 @@ from typing import Any, Dict, List, Optional
 import genanki
 
 from geo_game import CITIES, PROVINCES, _PROVINCE_MAP_NAME
+from services import segment_chinese_with_glosses
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 HISTORY_PATH = os.path.join(DATA_DIR, "learn_history.json")
+CHENGYU_PATH = os.path.join(DATA_DIR, "learn_chengyu.json")
+HOLIDAYS_PATH = os.path.join(DATA_DIR, "learn_holidays.json")
+MENUS_PATH = os.path.join(DATA_DIR, "learn_menus.json")
 CHINA_MAP_PATH = os.path.normpath(
     os.path.join(os.path.dirname(__file__), "..", "frontend", "src", "data", "chinaMap.json")
 )
@@ -18,10 +22,16 @@ CHINA_MAP_PATH = os.path.normpath(
 LEARN_PROVINCE_MODEL_ID = 1393816262001
 LEARN_CITY_MODEL_ID = 1393816262002
 LEARN_HISTORY_MODEL_ID = 1393816262003
+LEARN_CHENGYU_MODEL_ID = 1393816262004
+LEARN_HOLIDAY_MODEL_ID = 1393816262005
+LEARN_MENU_MODEL_ID = 1393816262006
 
 LEARN_PROVINCE_DECK_ID = 1796500001001
 LEARN_CITY_DECK_ID = 1796500001002
 LEARN_HISTORY_DECK_ID = 1796500001003
+LEARN_CHENGYU_DECK_ID = 1796500001004
+LEARN_HOLIDAY_DECK_ID = 1796500001005
+LEARN_MENU_DECK_ID = 1796500001006
 
 # Complete metadata for all 34 provincial-level administrative divisions in China
 _PROVINCE_META: Dict[str, Dict[str, Any]] = {
@@ -436,6 +446,9 @@ _PROVINCE_META: Dict[str, Dict[str, Any]] = {
 }
 
 _HISTORY_CACHE: Optional[List[Dict[str, Any]]] = None
+_CHENGYU_CACHE: Optional[List[Dict[str, Any]]] = None
+_HOLIDAYS_CACHE: Optional[List[Dict[str, Any]]] = None
+_MENUS_CACHE: Optional[List[Dict[str, Any]]] = None
 _SVG_CACHE: Optional[Dict[str, Any]] = None
 
 
@@ -631,6 +644,82 @@ def get_learn_history() -> List[Dict[str, Any]]:
     )
     _HISTORY_CACHE = items
     return _HISTORY_CACHE
+
+
+def get_learn_chengyu() -> List[Dict[str, Any]]:
+    global _CHENGYU_CACHE
+    if _CHENGYU_CACHE is not None:
+        return _CHENGYU_CACHE
+    with open(CHENGYU_PATH, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    out: List[Dict[str, Any]] = []
+    for item in raw:
+        enriched = dict(item)
+        enriched["zh_tokens"] = segment_chinese_with_glosses(item.get("zh", ""))
+        enriched["example_tokens"] = segment_chinese_with_glosses(
+            item.get("example_zh", "")
+        )
+        out.append(enriched)
+    _CHENGYU_CACHE = out
+    return _CHENGYU_CACHE
+
+
+def get_learn_holidays() -> List[Dict[str, Any]]:
+    global _HOLIDAYS_CACHE
+    if _HOLIDAYS_CACHE is not None:
+        return _HOLIDAYS_CACHE
+    with open(HOLIDAYS_PATH, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    raw.sort(key=lambda x: x.get("month_order", 0))
+    out: List[Dict[str, Any]] = []
+    for item in raw:
+        enriched = dict(item)
+        enriched["zh_tokens"] = segment_chinese_with_glosses(item.get("zh", ""))
+        enriched["greeting_tokens"] = segment_chinese_with_glosses(
+            item.get("greeting_zh", "")
+        )
+        foods = []
+        for fd in item.get("foods") or []:
+            fcopy = dict(fd)
+            fcopy["tokens"] = segment_chinese_with_glosses(fd.get("zh", ""))
+            foods.append(fcopy)
+        enriched["foods"] = foods
+        out.append(enriched)
+    _HOLIDAYS_CACHE = out
+    return _HOLIDAYS_CACHE
+
+
+def get_learn_menus() -> List[Dict[str, Any]]:
+    global _MENUS_CACHE
+    if _MENUS_CACHE is not None:
+        return _MENUS_CACHE
+    with open(MENUS_PATH, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    out: List[Dict[str, Any]] = []
+    for menu in raw:
+        mcopy = dict(menu)
+        mcopy["name_tokens"] = segment_chinese_with_glosses(menu.get("name_zh", ""))
+        sections = []
+        for sec in menu.get("sections") or []:
+            scopy = dict(sec)
+            scopy["title_tokens"] = segment_chinese_with_glosses(sec.get("title_zh", ""))
+            dishes = []
+            for d in sec.get("dishes") or []:
+                dcopy = dict(d)
+                dcopy["zh_tokens"] = segment_chinese_with_glosses(d.get("zh", ""))
+                dishes.append(dcopy)
+            scopy["dishes"] = dishes
+            sections.append(scopy)
+        mcopy["sections"] = sections
+        phrases = []
+        for ph in menu.get("ordering_phrases") or []:
+            pcopy = dict(ph)
+            pcopy["zh_tokens"] = segment_chinese_with_glosses(ph.get("zh", ""))
+            phrases.append(pcopy)
+        mcopy["ordering_phrases"] = phrases
+        out.append(mcopy)
+    _MENUS_CACHE = out
+    return _MENUS_CACHE
 
 
 # ---------------------------------------------------------------------------
@@ -1074,6 +1163,140 @@ def _history_model() -> genanki.Model:
     )
 
 
+def _chengyu_model() -> genanki.Model:
+    return genanki.Model(
+        LEARN_CHENGYU_MODEL_ID,
+        "Kuai Learn — Everyday Chengyu",
+        fields=[
+            {"name": "Key"},
+            {"name": "Theme"},
+            {"name": "Zh"},
+            {"name": "Pinyin"},
+            {"name": "Literal"},
+            {"name": "Meaning"},
+            {"name": "Breakdown"},
+            {"name": "Origin"},
+            {"name": "ExampleZh"},
+            {"name": "ExamplePy"},
+            {"name": "ExampleEn"},
+        ],
+        templates=[
+            {
+                "name": "Chengyu -> Meaning & Usage",
+                "qfmt": (
+                    '<div class="wrap">'
+                    '<div class="kicker">Everyday Chengyu · {{Theme}}</div>'
+                    '<div class="zh">{{Zh}}</div>'
+                    '<div class="prompt">What does this idiom mean, and how is it used?</div>'
+                    "</div>"
+                ),
+                "afmt": (
+                    '<div class="wrap">'
+                    '<div class="kicker">{{Theme}}</div>'
+                    '<div class="zh">{{Zh}}</div>'
+                    '<div class="py">{{Pinyin}}</div>'
+                    '<div class="en">{{Meaning}}</div>'
+                    '<div class="pill-row"><span class="pill">Literally: {{Literal}}</span></div>'
+                    '<hr class="divider">'
+                    '<div class="meta-grid"><div><span class="meta-label">Breakdown: </span>{{Breakdown}}</div>'
+                    '<div><span class="meta-label">Origin: </span>{{Origin}}</div></div>'
+                    '<div class="sig"><strong>{{ExampleZh}}</strong><br>{{ExamplePy}}<br>{{ExampleEn}}</div>'
+                    "</div>"
+                ),
+            }
+        ],
+        css=_LEARN_CSS,
+    )
+
+
+def _holiday_model() -> genanki.Model:
+    return genanki.Model(
+        LEARN_HOLIDAY_MODEL_ID,
+        "Kuai Learn — Chinese Holidays",
+        fields=[
+            {"name": "Key"},
+            {"name": "Kind"},
+            {"name": "DateLabel"},
+            {"name": "DaysOff"},
+            {"name": "Zh"},
+            {"name": "Pinyin"},
+            {"name": "En"},
+            {"name": "Summary"},
+            {"name": "Foods"},
+            {"name": "Greeting"},
+        ],
+        templates=[
+            {
+                "name": "Holiday -> Date, Foods & Greeting",
+                "qfmt": (
+                    '<div class="wrap">'
+                    '<div class="kicker">Chinese Holidays · {{Kind}}</div>'
+                    '<div class="zh">{{Zh}}</div>'
+                    '<div class="py">{{Pinyin}}</div>'
+                    '<div class="prompt">Which holiday is this, when is it, and how is it celebrated?</div>'
+                    "</div>"
+                ),
+                "afmt": (
+                    '<div class="wrap">'
+                    '<div class="kicker">{{Kind}} · {{DaysOff}}</div>'
+                    '<div class="zh">{{Zh}}</div>'
+                    '<div class="py">{{Pinyin}}</div>'
+                    '<div class="en">{{En}}</div>'
+                    '<div class="pill-row"><span class="pill">{{DateLabel}}</span></div>'
+                    '<hr class="divider">'
+                    '<div class="meta-grid"><div>{{Summary}}</div>'
+                    '<div><span class="meta-label">Traditional Foods: </span>{{Foods}}</div></div>'
+                    '<div class="sig"><strong>Greeting:</strong> {{Greeting}}</div>'
+                    "</div>"
+                ),
+            }
+        ],
+        css=_LEARN_CSS,
+    )
+
+
+def _menu_model() -> genanki.Model:
+    return genanki.Model(
+        LEARN_MENU_MODEL_ID,
+        "Kuai Learn — Chinese Menu Dish",
+        fields=[
+            {"name": "Key"},
+            {"name": "Restaurant"},
+            {"name": "Section"},
+            {"name": "Zh"},
+            {"name": "Pinyin"},
+            {"name": "En"},
+            {"name": "Desc"},
+            {"name": "Price"},
+            {"name": "Tags"},
+        ],
+        templates=[
+            {
+                "name": "Menu Chinese -> Dish Meaning",
+                "qfmt": (
+                    '<div class="wrap">'
+                    '<div class="kicker">{{Restaurant}} · {{Section}}</div>'
+                    '<div class="zh">{{Zh}}</div>'
+                    '<div class="prompt">What dish is this on a Chinese menu?</div>'
+                    "</div>"
+                ),
+                "afmt": (
+                    '<div class="wrap">'
+                    '<div class="kicker">{{Restaurant}} · {{Section}}</div>'
+                    '<div class="zh">{{Zh}}</div>'
+                    '<div class="py">{{Pinyin}}</div>'
+                    '<div class="en">{{En}}</div>'
+                    '<div class="pill-row"><span class="pill">{{Price}}</span><span class="pill">{{Tags}}</span></div>'
+                    '<hr class="divider">'
+                    '<div class="meta-grid">{{Desc}}</div>'
+                    "</div>"
+                ),
+            }
+        ],
+        css=_LEARN_CSS,
+    )
+
+
 def _deck_id_for_learn(name: str, fallback: int) -> int:
     digest = hashlib.sha1(f"kuai-learn-deck:{name}".encode("utf-8")).hexdigest()
     return fallback + (int(digest[:6], 16) % 10000)
@@ -1169,6 +1392,93 @@ def build_learn_apkg(category: str, item_ids: Optional[List[str]] = None) -> byt
                 tags=["kuai_learn", "chinese_history"],
             )
             deck.add_note(note)
+    elif cat == "chengyu":
+        model = _chengyu_model()
+        deck_name = "Kuai Learn::Everyday Chengyu"
+        deck = genanki.Deck(_deck_id_for_learn(deck_name, LEARN_CHENGYU_DECK_ID), deck_name)
+        items = get_learn_chengyu()
+        if filter_set is not None:
+            items = [x for x in items if x["id"] in filter_set]
+        for cy in items:
+            breakdown = " · ".join(
+                f"{c['ch']} ({c['py']}: {c['gloss']})" for c in (cy.get("chars") or [])
+            )
+            note = _LearnNote(
+                model=model,
+                scope="chengyu",
+                fields=[
+                    cy["id"],
+                    cy.get("theme", "Chengyu"),
+                    cy["zh"],
+                    cy["pinyin"],
+                    cy.get("literal", ""),
+                    cy["meaning"],
+                    breakdown,
+                    cy.get("origin", ""),
+                    cy.get("example_zh", ""),
+                    cy.get("example_pinyin", ""),
+                    cy.get("example_en", ""),
+                ],
+                tags=["kuai_learn", "chengyu"],
+            )
+            deck.add_note(note)
+    elif cat == "holidays":
+        model = _holiday_model()
+        deck_name = "Kuai Learn::Chinese Holidays & Festivals"
+        deck = genanki.Deck(_deck_id_for_learn(deck_name, LEARN_HOLIDAY_DECK_ID), deck_name)
+        items = get_learn_holidays()
+        if filter_set is not None:
+            items = [x for x in items if x["id"] in filter_set]
+        for h in items:
+            foods_str = ", ".join(
+                f"{fd['zh']} ({fd['en']})" for fd in (h.get("foods") or [])
+            )
+            greeting_str = f"{h.get('greeting_zh', '')} ({h.get('greeting_pinyin', '')}) — {h.get('greeting_en', '')}"
+            note = _LearnNote(
+                model=model,
+                scope="holiday",
+                fields=[
+                    h["id"],
+                    h.get("kind", "Festival"),
+                    h.get("date_label", ""),
+                    h.get("days_off", ""),
+                    h["zh"],
+                    h["pinyin"],
+                    h["en"],
+                    h.get("summary", ""),
+                    foods_str,
+                    greeting_str,
+                ],
+                tags=["kuai_learn", "chinese_holidays"],
+            )
+            deck.add_note(note)
+    elif cat == "menus":
+        model = _menu_model()
+        deck_name = "Kuai Learn::Chinese Restaurant Menus"
+        deck = genanki.Deck(_deck_id_for_learn(deck_name, LEARN_MENU_DECK_ID), deck_name)
+        menus = get_learn_menus()
+        if filter_set is not None:
+            menus = [m for m in menus if m["id"] in filter_set]
+        for m in menus:
+            for sec in m.get("sections") or []:
+                for d in sec.get("dishes") or []:
+                    note = _LearnNote(
+                        model=model,
+                        scope="menu_dish",
+                        fields=[
+                            f"{m['id']}_{d['zh']}",
+                            m["name_en"],
+                            f"{sec['title_en']} ({sec['title_zh']})",
+                            d["zh"],
+                            d["pinyin"],
+                            d["en"],
+                            d.get("desc", ""),
+                            d.get("price", ""),
+                            " · ".join(d.get("tags") or []),
+                        ],
+                        tags=["kuai_learn", "chinese_menu"],
+                    )
+                    deck.add_note(note)
     else:
         raise ValueError(f"Unknown learn category: {category}")
 

@@ -1,13 +1,17 @@
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Building2,
+  Calendar,
   Check,
   ChevronLeft,
   ChevronRight,
   Clock,
   Compass,
   Download,
+  Eye,
+  EyeOff,
   Landmark,
   Loader2,
   Map as MapIcon,
@@ -17,22 +21,31 @@ import {
   Send,
   Users,
   Utensils,
+  Volume2,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   exportLearnApkg,
+  fetchLearnChengyu,
   fetchLearnCities,
   fetchLearnHistory,
+  fetchLearnHolidays,
+  fetchLearnMenus,
   fetchLearnProvinces,
+  fetchSpeakAudioUrl,
   type LearnCategory,
+  type LearnChengyu,
   type LearnCity,
   type LearnHistoryEvent,
+  type LearnHoliday,
+  type LearnMenu,
   type LearnProvince,
 } from "../api";
 import chinaMapRaw from "../data/chinaMap.json";
+import { HoverChineseTokens } from "./HoverChineseTokens";
 
 interface GeoMapFeature {
   name: string;
@@ -42,6 +55,8 @@ interface GeoMapFeature {
 
 interface LearnWorkspaceProps {
   onTalkWithAi?: (promptText: string) => void;
+  onQueueAnkiCard?: (word: string, sentence: string, origin: string) => void;
+  queuedAnkiWords?: Set<string>;
 }
 
 type LearnView =
@@ -50,7 +65,10 @@ type LearnView =
   | { kind: "province_detail"; provinceId: string }
   | { kind: "cities" }
   | { kind: "city_detail"; cityId: string }
-  | { kind: "history" };
+  | { kind: "history" }
+  | { kind: "chengyu" }
+  | { kind: "holidays" }
+  | { kind: "menus" };
 
 const CHINA_FEATURES = (chinaMapRaw as { features: GeoMapFeature[] }).features;
 
@@ -430,11 +448,18 @@ function LearnAiChatBox({
 // Main Workspace Component
 // ---------------------------------------------------------------------------
 
-export function LearnWorkspace({ onTalkWithAi }: LearnWorkspaceProps) {
+export function LearnWorkspace({
+  onTalkWithAi,
+  onQueueAnkiCard,
+  queuedAnkiWords,
+}: LearnWorkspaceProps) {
   const [view, setView] = useState<LearnView>({ kind: "catalogue" });
   const [provinces, setProvinces] = useState<LearnProvince[]>([]);
   const [cities, setCities] = useState<LearnCity[]>([]);
   const [history, setHistory] = useState<LearnHistoryEvent[]>([]);
+  const [chengyu, setChengyu] = useState<LearnChengyu[]>([]);
+  const [holidays, setHolidays] = useState<LearnHoliday[]>([]);
+  const [menus, setMenus] = useState<LearnMenu[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
@@ -447,6 +472,29 @@ export function LearnWorkspace({ onTalkWithAi }: LearnWorkspaceProps) {
   const [selectedCityId, setSelectedCityId] = useState<string>("c_cd");
   const [cityRegionFilter, setCityRegionFilter] = useState<string>("All");
   const [citySearch, setCitySearch] = useState("");
+
+  // Chengyu filter & selection
+  const [selectedChengyuId, setSelectedChengyuId] = useState<string>("cy_mahu");
+  const [chengyuTheme, setChengyuTheme] = useState<string>("All");
+  const [chengyuSearch, setChengyuSearch] = useState("");
+
+  // Holidays filter & selection
+  const [selectedHolidayId, setSelectedHolidayId] = useState<string>("hol_spring");
+  const [holidayFilter, setHolidayFilter] = useState<string>("All");
+  const [calendarYear, setCalendarYear] = useState<"2026" | "2027">("2026");
+
+  // Menus selection & English visibility
+  const [selectedMenuId, setSelectedMenuId] = useState<string>("menu_sichuan");
+  const [hideMenuEnglish, setHideMenuEnglish] = useState<boolean>(false);
+
+  // Mandarin TTS audio playback for Chengyu / Holidays / Menus
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
+  const [loadingAudioKey, setLoadingAudioKey] = useState<string | null>(null);
+  const learnAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Toast when queuing a hovered Chinese word into Anki Card Creator
+  const [queuedToast, setQueuedToast] = useState<string | null>(null);
+  const queuedToastTimerRef = useRef<number | null>(null);
 
   // History Timeline state
   const [groupMode, setGroupMode] = useState<"era" | "dynasty">("era");
@@ -472,12 +520,22 @@ export function LearnWorkspace({ onTalkWithAi }: LearnWorkspaceProps) {
     let cancelled = false;
     setLoading(true);
     setLoadError("");
-    Promise.all([fetchLearnProvinces(), fetchLearnCities(), fetchLearnHistory()])
-      .then(([provs, cts, hist]) => {
+    Promise.all([
+      fetchLearnProvinces(),
+      fetchLearnCities(),
+      fetchLearnHistory(),
+      fetchLearnChengyu(),
+      fetchLearnHolidays(),
+      fetchLearnMenus(),
+    ])
+      .then(([provs, cts, hist, cys, hols, mns]) => {
         if (cancelled) return;
         setProvinces(provs);
         setCities(cts);
         setHistory(hist);
+        setChengyu(cys);
+        setHolidays(hols);
+        setMenus(mns);
         if (provs.length > 0 && !provs.some((p) => p.id === "p_bj")) {
           setSelectedProvId(provs[0].id);
         }
@@ -486,6 +544,15 @@ export function LearnWorkspace({ onTalkWithAi }: LearnWorkspaceProps) {
         }
         if (hist.length > 0 && !hist.some((h) => h.id === "h_qin")) {
           setSelectedEventId(hist[0].id);
+        }
+        if (cys.length > 0 && !cys.some((c) => c.id === "cy_mahu")) {
+          setSelectedChengyuId(cys[0].id);
+        }
+        if (hols.length > 0 && !hols.some((h) => h.id === "hol_spring")) {
+          setSelectedHolidayId(hols[0].id);
+        }
+        if (mns.length > 0 && !mns.some((m) => m.id === "menu_sichuan")) {
+          setSelectedMenuId(mns[0].id);
         }
       })
       .catch((err) => {
@@ -501,8 +568,62 @@ export function LearnWorkspace({ onTalkWithAi }: LearnWorkspaceProps) {
       if (exportResetTimerRef.current !== null) {
         window.clearTimeout(exportResetTimerRef.current);
       }
+      if (queuedToastTimerRef.current !== null) {
+        window.clearTimeout(queuedToastTimerRef.current);
+      }
+      if (learnAudioRef.current) {
+        learnAudioRef.current.pause();
+        learnAudioRef.current = null;
+      }
     };
   }, []);
+
+  const handleLearnSpeak = useCallback(
+    async (key: string, zhText: string) => {
+      const clean = (zhText || "").trim();
+      if (!clean) return;
+      if (learnAudioRef.current) {
+        learnAudioRef.current.pause();
+        learnAudioRef.current = null;
+      }
+      if (speakingKey === key) {
+        setSpeakingKey(null);
+        return;
+      }
+      setLoadingAudioKey(key);
+      setSpeakingKey(null);
+      try {
+        const url = await fetchSpeakAudioUrl(clean);
+        const audio = new Audio(url);
+        learnAudioRef.current = audio;
+        audio.onended = () => setSpeakingKey((c) => (c === key ? null : c));
+        audio.onerror = () => setSpeakingKey((c) => (c === key ? null : c));
+        setLoadingAudioKey((c) => (c === key ? null : c));
+        setSpeakingKey(key);
+        await audio.play();
+      } catch {
+        setLoadingAudioKey((c) => (c === key ? null : c));
+        setSpeakingKey(null);
+      }
+    },
+    [speakingKey]
+  );
+
+  const handleLearnQueueCard = useCallback(
+    (origin: string) => (word: string, sentenceZh: string) => {
+      if (!onQueueAnkiCard) return;
+      onQueueAnkiCard(word, sentenceZh, origin);
+      setQueuedToast(`Queued “${word}” for Anki Card Creator`);
+      if (queuedToastTimerRef.current !== null) {
+        window.clearTimeout(queuedToastTimerRef.current);
+      }
+      queuedToastTimerRef.current = window.setTimeout(() => {
+        setQueuedToast(null);
+        queuedToastTimerRef.current = null;
+      }, 2000);
+    },
+    [onQueueAnkiCard]
+  );
 
   // Scroll to top when switching between catalogue, category, or dedicated detail page
   useEffect(() => {
@@ -827,6 +948,162 @@ export function LearnWorkspace({ onTalkWithAi }: LearnWorkspaceProps) {
     cityRegionFilter !== "All" || citySearch.trim().length > 0;
   const isHistFiltered = groupFilter !== "All" || timelineZoomed;
 
+  const totalMenuDishes = useMemo(
+    () =>
+      menus.reduce(
+        (sum, m) =>
+          sum + m.sections.reduce((s2, sec) => s2 + sec.dishes.length, 0),
+        0
+      ),
+    [menus]
+  );
+
+  const chengyuThemes = useMemo(() => {
+    const s = new Set<string>();
+    for (const c of chengyu) if (c.theme) s.add(c.theme);
+    return ["All", ...Array.from(s)];
+  }, [chengyu]);
+
+  const filteredChengyu = useMemo(() => {
+    const q = chengyuSearch.trim().toLowerCase();
+    return chengyu.filter((c) => {
+      if (chengyuTheme !== "All" && c.theme !== chengyuTheme) return false;
+      if (!q) return true;
+      return (
+        c.zh.includes(q) ||
+        c.pinyin.toLowerCase().includes(q) ||
+        c.meaning.toLowerCase().includes(q) ||
+        c.literal.toLowerCase().includes(q)
+      );
+    });
+  }, [chengyu, chengyuTheme, chengyuSearch]);
+
+  const selectedChengyu = useMemo(
+    () =>
+      chengyu.find((c) => c.id === selectedChengyuId) ||
+      filteredChengyu[0] ||
+      chengyu[0] ||
+      null,
+    [chengyu, filteredChengyu, selectedChengyuId]
+  );
+
+  const filteredHolidays = useMemo(() => {
+    if (holidayFilter === "All") return holidays;
+    if (holidayFilter === "Public Days Off") {
+      return holidays.filter((h) => h.public_holiday);
+    }
+    if (holidayFilter === "Traditional" || holidayFilter === "Public & Modern") {
+      return holidays.filter((h) => h.kind === holidayFilter);
+    }
+    return holidays.filter((h) => h.season === holidayFilter);
+  }, [holidays, holidayFilter]);
+
+  const filteredHolidayIds = useMemo(
+    () => new Set(filteredHolidays.map((h) => h.id)),
+    [filteredHolidays]
+  );
+
+  const calendarMonths = useMemo(() => {
+    const yearNum = Number(calendarYear);
+    const MONTH_META = [
+      { num: 1, name: "January", zh: "一月" },
+      { num: 2, name: "February", zh: "二月" },
+      { num: 3, name: "March", zh: "三月" },
+      { num: 4, name: "April", zh: "四月" },
+      { num: 5, name: "May", zh: "五月" },
+      { num: 6, name: "June", zh: "六月" },
+      { num: 7, name: "July", zh: "七月" },
+      { num: 8, name: "August", zh: "八月" },
+      { num: 9, name: "September", zh: "九月" },
+      { num: 10, name: "October", zh: "十月" },
+      { num: 11, name: "November", zh: "十一月" },
+      { num: 12, name: "December", zh: "十二月" },
+    ];
+
+    // Map "month-day" -> primary holiday & span holiday
+    const primaryByKey = new Map<string, LearnHoliday>();
+    const spanByKey = new Map<string, LearnHoliday>();
+    const byMonth = new Map<number, Array<{ holiday: LearnHoliday; day: number; span: number }>>();
+
+    for (const h of holidays) {
+      const info = h.dates_by_year?.[calendarYear];
+      if (!info) continue;
+      const list = byMonth.get(info.month) || [];
+      list.push({ holiday: h, day: info.day, span: info.span || 1 });
+      byMonth.set(info.month, list);
+
+      const startKey = `${info.month}-${info.day}`;
+      if (!primaryByKey.has(startKey)) {
+        primaryByKey.set(startKey, h);
+      }
+      if ((info.span || 1) > 1) {
+        const baseDate = new Date(yearNum, info.month - 1, info.day);
+        for (let offset = 0; offset < info.span; offset++) {
+          const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + offset);
+          if (d.getFullYear() === yearNum) {
+            const k = `${d.getMonth() + 1}-${d.getDate()}`;
+            if (!spanByKey.has(k)) spanByKey.set(k, h);
+          }
+        }
+      }
+    }
+
+    return MONTH_META.map((m) => {
+      const firstWeekday = (new Date(yearNum, m.num - 1, 1).getDay() + 6) % 7; // Mon=0..Sun=6
+      const daysInMonth = new Date(yearNum, m.num, 0).getDate();
+      const cells: Array<{
+        day: number | null;
+        primary?: LearnHoliday;
+        span?: LearnHoliday;
+      }> = [];
+      for (let i = 0; i < firstWeekday; i++) {
+        cells.push({ day: null });
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const k = `${m.num}-${day}`;
+        cells.push({
+          day,
+          primary: primaryByKey.get(k),
+          span: spanByKey.get(k),
+        });
+      }
+      const items = (byMonth.get(m.num) || []).sort((a, b) => a.day - b.day);
+      return { ...m, cells, items };
+    });
+  }, [holidays, calendarYear]);
+
+  const selectedHoliday = useMemo(
+    () =>
+      filteredHolidays.find((h) => h.id === selectedHolidayId) ||
+      filteredHolidays[0] ||
+      holidays[0] ||
+      null,
+    [filteredHolidays, holidays, selectedHolidayId]
+  );
+
+  const selectedMenu = useMemo(
+    () => menus.find((m) => m.id === selectedMenuId) || menus[0] || null,
+    [menus, selectedMenuId]
+  );
+
+  const renderQueuedToast = () => (
+    <AnimatePresence>
+      {queuedToast && (
+        <motion.div
+          className="conv-anki-toast"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 8 }}
+          transition={{ type: "spring", bounce: 0, duration: 0.24 }}
+          role="status"
+        >
+          <Check size={14} strokeWidth={2.6} />
+          <span>{queuedToast}</span>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
   if (loading) {
     return (
       <div className="learn-shell">
@@ -928,6 +1205,78 @@ export function LearnWorkspace({ onTalkWithAi }: LearnWorkspaceProps) {
             </p>
             <div className="learn-cat-card-foot">
               <span className="learn-cat-meta-tag">Zoomable · Eras &amp; Dynasties · Anki</span>
+              <span className="learn-cat-go">
+                Explore <ArrowRight size={14} />
+              </span>
+            </div>
+          </button>
+
+          {/* Everyday Chengyu Catalogue Card */}
+          <button
+            type="button"
+            className="learn-cat-card pressable"
+            onClick={() => setView({ kind: "chengyu" })}
+          >
+            <div className="learn-cat-card-top">
+              <span className="learn-cat-card-icon is-purple">
+                <BookOpen size={22} strokeWidth={1.9} />
+              </span>
+              <span className="learn-cat-card-count">{chengyu.length} idioms</span>
+            </div>
+            <h2 className="learn-cat-card-title">Everyday Chengyu</h2>
+            <p className="learn-cat-card-desc">
+              Master high-frequency 4-character idioms with character-by-character breakdowns, origins, hoverable examples, and Mandarin audio.
+            </p>
+            <div className="learn-cat-card-foot">
+              <span className="learn-cat-meta-tag">4-Char Breakdown · Audio · Anki</span>
+              <span className="learn-cat-go">
+                Explore <ArrowRight size={14} />
+              </span>
+            </div>
+          </button>
+
+          {/* Chinese Holidays & Festivals Catalogue Card */}
+          <button
+            type="button"
+            className="learn-cat-card pressable"
+            onClick={() => setView({ kind: "holidays" })}
+          >
+            <div className="learn-cat-card-top">
+              <span className="learn-cat-card-icon is-rose">
+                <Calendar size={22} strokeWidth={1.9} />
+              </span>
+              <span className="learn-cat-card-count">{holidays.length} holidays</span>
+            </div>
+            <h2 className="learn-cat-card-title">Chinese Holidays &amp; Festivals</h2>
+            <p className="learn-cat-card-desc">
+              Every traditional lunar festival and official public holiday across the year — dates, days off, festive foods, and what greetings to say.
+            </p>
+            <div className="learn-cat-card-foot">
+              <span className="learn-cat-meta-tag">Year Calendar · Foods · Anki</span>
+              <span className="learn-cat-go">
+                Explore <ArrowRight size={14} />
+              </span>
+            </div>
+          </button>
+
+          {/* Chinese Restaurant Menus Catalogue Card */}
+          <button
+            type="button"
+            className="learn-cat-card pressable"
+            onClick={() => setView({ kind: "menus" })}
+          >
+            <div className="learn-cat-card-top">
+              <span className="learn-cat-card-icon is-orange">
+                <Utensils size={22} strokeWidth={1.9} />
+              </span>
+              <span className="learn-cat-card-count">{totalMenuDishes} dishes</span>
+            </div>
+            <h2 className="learn-cat-card-title">Chinese Restaurant Menus</h2>
+            <p className="learn-cat-card-desc">
+              Browse authentic regional restaurant menus with hoverable characters, Hide-English reading practice, audio pronunciation, and ordering phrases.
+            </p>
+            <div className="learn-cat-card-foot">
+              <span className="learn-cat-meta-tag">{menus.length} Cuisines · Hover-to-Anki</span>
               <span className="learn-cat-go">
                 Explore <ArrowRight size={14} />
               </span>
@@ -1616,7 +1965,881 @@ export function LearnWorkspace({ onTalkWithAi }: LearnWorkspaceProps) {
     );
   }
 
-  // ==================== 6. HISTORY TIMELINE VIEW ====================
+  // ==================== 6. EVERYDAY CHENGYU VIEW ====================
+  if (view.kind === "chengyu") {
+    const isCyFiltered = chengyuTheme !== "All" || chengyuSearch.trim().length > 0;
+    const onQueueChengyu = onQueueAnkiCard
+      ? handleLearnQueueCard("Chengyu")
+      : undefined;
+
+    return (
+      <div className="learn-shell">
+        <div className="learn-subpage-bar">
+          <button
+            type="button"
+            className="learn-back-btn pressable"
+            onClick={() => setView({ kind: "catalogue" })}
+          >
+            <ArrowLeft size={15} />
+            <span>Learn China</span>
+          </button>
+          <div className="learn-subpage-actions">
+            {renderExportButton(
+              "chengyu",
+              isCyFiltered,
+              filteredChengyu.map((c) => c.id)
+            )}
+          </div>
+        </div>
+
+        <header className="learn-hero">
+          <div className="learn-hero-copy">
+            <h1 className="learn-title">Everyday Chengyu</h1>
+            <p className="learn-subtitle">
+              Hover any Chinese word to see its meaning or queue it into Anki Card Creator.
+            </p>
+          </div>
+        </header>
+
+        {exportError && (
+          <div className="grammar-error-box" role="alert">
+            {exportError}
+          </div>
+        )}
+
+        <div className="learn-filter-strip">
+          <div className="learn-search-wrap">
+            <Search size={14} className="learn-search-icon" />
+            <input
+              type="text"
+              className="learn-search-input"
+              value={chengyuSearch}
+              onChange={(e) => setChengyuSearch(e.target.value)}
+              placeholder="Search idiom, pinyin, or meaning…"
+            />
+          </div>
+          <div className="learn-chip-row">
+            {chengyuThemes.map((t) => (
+              <button
+                key={t}
+                type="button"
+                className={`learn-chip pressable${chengyuTheme === t ? " active" : ""}`}
+                onClick={() => setChengyuTheme(t)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="learn-chengyu-grid">
+          <div className="learn-chengyu-list">
+            {filteredChengyu.map((cy) => {
+              const active = cy.id === selectedChengyu?.id;
+              return (
+                <button
+                  key={cy.id}
+                  type="button"
+                  className={`learn-chengyu-row${active ? " active" : ""}`}
+                  onClick={() => setSelectedChengyuId(cy.id)}
+                >
+                  <div className="learn-chengyu-row-top">
+                    <strong>{cy.zh}</strong>
+                    <span className="learn-chengyu-row-py">{cy.pinyin}</span>
+                  </div>
+                  <span className="learn-chengyu-row-en">{cy.meaning}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedChengyu && (
+            <article className="learn-detail-card">
+              <div className="learn-detail-head">
+                <span className="learn-region-text">
+                  {selectedChengyu.theme} · {selectedChengyu.frequency}
+                </span>
+                <button
+                  type="button"
+                  className={`conv-part-speak-btn pressable${
+                    speakingKey === `cy:${selectedChengyu.id}` ? " is-speaking" : ""
+                  }`}
+                  onClick={() =>
+                    void handleLearnSpeak(
+                      `cy:${selectedChengyu.id}`,
+                      selectedChengyu.zh
+                    )
+                  }
+                  disabled={loadingAudioKey === `cy:${selectedChengyu.id}`}
+                  title="Listen to pronunciation"
+                  aria-label="Listen to pronunciation"
+                >
+                  {loadingAudioKey === `cy:${selectedChengyu.id}` ? (
+                    <Loader2 size={14} className="spin" />
+                  ) : (
+                    <Volume2 size={15} />
+                  )}
+                </button>
+              </div>
+
+              <div className="learn-detail-title-group">
+                <div className="learn-detail-zh">
+                  <HoverChineseTokens
+                    tokens={selectedChengyu.zh_tokens}
+                    fallbackText={selectedChengyu.zh}
+                    sentenceZh={selectedChengyu.example_zh}
+                    queuedWords={queuedAnkiWords}
+                    onCreateCard={onQueueChengyu}
+                  />
+                </div>
+                <div className="learn-detail-py">{selectedChengyu.pinyin}</div>
+                <h2 className="learn-detail-en">{selectedChengyu.meaning}</h2>
+                <p className="learn-cy-literal">
+                  Literally: “{selectedChengyu.literal}”
+                </p>
+              </div>
+
+              {/* 4-Character Breakdown */}
+              <div className="learn-detail-section">
+                <span className="learn-meta-kicker">Character Breakdown</span>
+                <div className="learn-char-grid">
+                  {selectedChengyu.chars.map((c, idx) => (
+                    <div key={idx} className="learn-char-tile">
+                      <span className="learn-char-hanzi">{c.ch}</span>
+                      <span className="learn-char-py">{c.py}</span>
+                      <span className="learn-char-gloss">{c.gloss}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="learn-detail-section">
+                <span className="learn-meta-kicker">Origin</span>
+                <p className="learn-city-fact">{selectedChengyu.origin}</p>
+              </div>
+
+              <div className="learn-example-box">
+                <div className="learn-example-head">
+                  <span className="learn-meta-kicker">Example in Context</span>
+                  <button
+                    type="button"
+                    className={`conv-part-speak-btn pressable${
+                      speakingKey === `cyex:${selectedChengyu.id}` ? " is-speaking" : ""
+                    }`}
+                    onClick={() =>
+                      void handleLearnSpeak(
+                        `cyex:${selectedChengyu.id}`,
+                        selectedChengyu.example_zh
+                      )
+                    }
+                    disabled={loadingAudioKey === `cyex:${selectedChengyu.id}`}
+                    title="Listen to example sentence"
+                    aria-label="Listen to example sentence"
+                  >
+                    {loadingAudioKey === `cyex:${selectedChengyu.id}` ? (
+                      <Loader2 size={13} className="spin" />
+                    ) : (
+                      <Volume2 size={14} />
+                    )}
+                  </button>
+                </div>
+                <div className="learn-example-zh">
+                  <HoverChineseTokens
+                    tokens={selectedChengyu.example_tokens}
+                    fallbackText={selectedChengyu.example_zh}
+                    sentenceZh={selectedChengyu.example_zh}
+                    queuedWords={queuedAnkiWords}
+                    onCreateCard={onQueueChengyu}
+                  />
+                </div>
+                <div className="learn-example-py">{selectedChengyu.example_pinyin}</div>
+                <div className="learn-example-en">{selectedChengyu.example_en}</div>
+              </div>
+
+              {onTalkWithAi && (
+                <LearnAiChatBox
+                  topicLabel={selectedChengyu.zh}
+                  contextPrefix={`[Topic: Chengyu ${selectedChengyu.zh} (${selectedChengyu.pinyin}) — "${selectedChengyu.meaning}"]`}
+                  defaultPrompt={`Give me 2 natural everyday situations where a native speaker would say ${selectedChengyu.zh} (${selectedChengyu.pinyin}), and let me try using it in a sentence!`}
+                  onSend={onTalkWithAi}
+                />
+              )}
+            </article>
+          )}
+        </div>
+        {renderQueuedToast()}
+      </div>
+    );
+  }
+
+  // ==================== 7. CHINESE HOLIDAYS & FESTIVALS CALENDAR VIEW ====================
+  if (view.kind === "holidays") {
+    const isHolFiltered = holidayFilter !== "All";
+    const onQueueHoliday = onQueueAnkiCard
+      ? handleLearnQueueCard("Holidays")
+      : undefined;
+
+    const formatHolidayYearDate = (h: LearnHoliday) => {
+      const info = h.dates_by_year?.[calendarYear];
+      if (!info) return h.date_label;
+      const start = new Date(Number(calendarYear), info.month - 1, info.day);
+      const fmtShort = (d: Date) =>
+        d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      const weekday = start.toLocaleDateString("en-US", { weekday: "short" });
+      if ((info.span || 1) > 1) {
+        const end = new Date(
+          Number(calendarYear),
+          info.month - 1,
+          info.day + info.span - 1
+        );
+        return `${fmtShort(start)} – ${fmtShort(end)}, ${calendarYear}`;
+      }
+      return `${weekday}, ${fmtShort(start)}, ${calendarYear}`;
+    };
+
+    return (
+      <div className="learn-shell">
+        <div className="learn-subpage-bar">
+          <button
+            type="button"
+            className="learn-back-btn pressable"
+            onClick={() => setView({ kind: "catalogue" })}
+          >
+            <ArrowLeft size={15} />
+            <span>Learn China</span>
+          </button>
+          <div className="learn-subpage-actions">
+            {renderExportButton(
+              "holidays",
+              isHolFiltered,
+              filteredHolidays.map((h) => h.id)
+            )}
+          </div>
+        </div>
+
+        <header className="learn-hero">
+          <div className="learn-hero-copy">
+            <h1 className="learn-title">Chinese Holidays Calendar</h1>
+            <p className="learn-subtitle">
+              Tap any highlighted date or festival to inspect traditions, festive foods, and greetings — hover Chinese words to queue Anki cards.
+            </p>
+          </div>
+        </header>
+
+        {exportError && (
+          <div className="grammar-error-box" role="alert">
+            {exportError}
+          </div>
+        )}
+
+        {/* Calendar Toolbar: Filters + Year Switcher + Legend */}
+        <div className="learn-cal-toolbar">
+          <div className="learn-chip-row">
+            {["All", "Public Days Off", "Traditional", "Public & Modern"].map(
+              (flt) => (
+                <button
+                  key={flt}
+                  type="button"
+                  className={`learn-chip pressable${
+                    holidayFilter === flt ? " active" : ""
+                  }`}
+                  onClick={() => setHolidayFilter(flt)}
+                >
+                  {flt}
+                </button>
+              )
+            )}
+          </div>
+
+          <div className="learn-cal-toolbar-right">
+            <div className="learn-cal-legend" aria-label="Calendar legend">
+              <span className="learn-cal-legend-item">
+                <i className="is-public" /> Days Off
+              </span>
+              <span className="learn-cal-legend-item">
+                <i className="is-cultural" /> Cultural
+              </span>
+            </div>
+            <div className="learn-seg" role="tablist" aria-label="Calendar year">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={calendarYear === "2026"}
+                className={`learn-seg-btn${calendarYear === "2026" ? " active" : ""}`}
+                onClick={() => setCalendarYear("2026")}
+              >
+                2026
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={calendarYear === "2027"}
+                className={`learn-seg-btn${calendarYear === "2027" ? " active" : ""}`}
+                onClick={() => setCalendarYear("2027")}
+              >
+                2027
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Split Apple Calendar Layout: 12-Month Grid + Sticky Inspector */}
+        <div className="learn-cal-layout">
+          <section
+            className="learn-cal-grid"
+            aria-label={`${calendarYear} Chinese holidays calendar`}
+          >
+            {calendarMonths.map((month) => {
+              const hasActiveHoliday = month.items.some(
+                (it) => it.holiday.id === selectedHoliday?.id
+              );
+              return (
+                <div
+                  key={month.num}
+                  className={`learn-cal-month${
+                    hasActiveHoliday ? " is-active-month" : ""
+                  }`}
+                >
+                  <div className="learn-cal-month-head">
+                    <span className="learn-cal-month-name">{month.name}</span>
+                    <span className="learn-cal-month-zh">{month.zh}</span>
+                  </div>
+
+                  <div className="learn-cal-weekdays" aria-hidden="true">
+                    {["M", "T", "W", "T", "F", "S", "S"].map((wd, idx) => (
+                      <span key={idx}>{wd}</span>
+                    ))}
+                  </div>
+
+                  <div className="learn-cal-days">
+                    {month.cells.map((cell, cIdx) => {
+                      if (cell.day === null) {
+                        return (
+                          <span
+                            key={`b-${cIdx}`}
+                            className="learn-cal-day is-blank"
+                          />
+                        );
+                      }
+                      const targetHol = cell.primary || cell.span;
+                      if (!targetHol) {
+                        return (
+                          <span key={cell.day} className="learn-cal-day">
+                            {cell.day}
+                          </span>
+                        );
+                      }
+                      const inFilter = filteredHolidayIds.has(targetHol.id);
+                      const isSelected = selectedHoliday?.id === targetHol.id;
+                      const isPrimary = Boolean(cell.primary);
+                      const isPublic = targetHol.public_holiday;
+
+                      const cls = [
+                        "learn-cal-day",
+                        "is-event",
+                        isPrimary ? "is-primary" : "is-span",
+                        isPublic ? "is-public" : "is-cultural",
+                        isSelected ? "is-selected" : "",
+                        !inFilter ? "is-dimmed" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ");
+
+                      return (
+                        <button
+                          key={cell.day}
+                          type="button"
+                          className={cls}
+                          onClick={() => {
+                            if (!inFilter) setHolidayFilter("All");
+                            setSelectedHolidayId(targetHol.id);
+                          }}
+                          title={`${targetHol.zh} · ${targetHol.en} (${targetHol.days_off})`}
+                        >
+                          {cell.day}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {month.items.length > 0 && (
+                    <div className="learn-cal-month-list">
+                      {month.items.map(({ holiday, day }) => {
+                        const inFilter = filteredHolidayIds.has(holiday.id);
+                        const active = selectedHoliday?.id === holiday.id;
+                        return (
+                          <button
+                            key={holiday.id}
+                            type="button"
+                            className={`learn-cal-pill pressable${
+                              active ? " active" : ""
+                            }${!inFilter ? " is-dimmed" : ""}`}
+                            onClick={() => {
+                              if (!inFilter) setHolidayFilter("All");
+                              setSelectedHolidayId(holiday.id);
+                            }}
+                          >
+                            <span
+                              className={`learn-cal-pill-dot${
+                                holiday.public_holiday
+                                  ? " is-public"
+                                  : " is-cultural"
+                              }`}
+                            />
+                            <span className="learn-cal-pill-day">{day}</span>
+                            <span className="learn-cal-pill-zh">
+                              {holiday.zh}
+                            </span>
+                            <span className="learn-cal-pill-en">
+                              {holiday.en.replace(/\s*\([^)]*\)/g, "")}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </section>
+
+          {/* Sticky Selected Holiday Detail Inspector */}
+          {selectedHoliday && (
+            <aside className="learn-cal-inspector">
+              <article className="learn-event-card learn-cal-detail-card">
+                <div className="learn-event-top">
+                  <div className="learn-detail-badges">
+                    <span className="learn-badge-soft">
+                      {selectedHoliday.kind}
+                    </span>
+                    <span
+                      className={`learn-badge-soft${
+                        selectedHoliday.public_holiday ? " is-public-hol" : ""
+                      }`}
+                    >
+                      {selectedHoliday.days_off}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="learn-cal-date-banner">
+                  <Calendar size={14} />
+                  <strong>{formatHolidayYearDate(selectedHoliday)}</strong>
+                  <span className="learn-cal-lunar-rule">
+                    {selectedHoliday.date_label}
+                  </span>
+                </div>
+
+                <div className="learn-hol-hero-row">
+                  <div>
+                    <div className="learn-detail-zh">
+                      <HoverChineseTokens
+                        tokens={selectedHoliday.zh_tokens}
+                        fallbackText={selectedHoliday.zh}
+                        sentenceZh={selectedHoliday.greeting_zh}
+                        queuedWords={queuedAnkiWords}
+                        onCreateCard={onQueueHoliday}
+                      />
+                    </div>
+                    <div className="learn-detail-py">
+                      {selectedHoliday.pinyin}
+                    </div>
+                    <h2 className="learn-detail-en">{selectedHoliday.en}</h2>
+                  </div>
+                  <button
+                    type="button"
+                    className={`conv-part-speak-btn pressable${
+                      speakingKey === `hol:${selectedHoliday.id}`
+                        ? " is-speaking"
+                        : ""
+                    }`}
+                    onClick={() =>
+                      void handleLearnSpeak(
+                        `hol:${selectedHoliday.id}`,
+                        selectedHoliday.zh
+                      )
+                    }
+                    disabled={loadingAudioKey === `hol:${selectedHoliday.id}`}
+                    title="Listen to holiday name"
+                    aria-label="Listen to holiday name"
+                  >
+                    {loadingAudioKey === `hol:${selectedHoliday.id}` ? (
+                      <Loader2 size={14} className="spin" />
+                    ) : (
+                      <Volume2 size={15} />
+                    )}
+                  </button>
+                </div>
+
+                <p className="learn-event-summary">{selectedHoliday.summary}</p>
+
+                <div className="learn-detail-section">
+                  <span className="learn-meta-kicker">
+                    Traditions &amp; What to Expect
+                  </span>
+                  <ul className="learn-highlights-list">
+                    {selectedHoliday.customs.map((c, i) => (
+                      <li key={i}>{c}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                {selectedHoliday.foods.length > 0 && (
+                  <div className="learn-detail-section">
+                    <span className="learn-meta-kicker">
+                      <Utensils size={11} /> Traditional Foods
+                    </span>
+                    <div className="learn-hol-foods">
+                      {selectedHoliday.foods.map((fd, idx) => (
+                        <div key={idx} className="learn-hol-food-item">
+                          <span className="learn-hol-food-zh">
+                            <HoverChineseTokens
+                              tokens={fd.tokens}
+                              fallbackText={fd.zh}
+                              sentenceZh={`${selectedHoliday.zh}通常吃${fd.zh}。`}
+                              queuedWords={queuedAnkiWords}
+                              onCreateCard={onQueueHoliday}
+                            />
+                          </span>
+                          <span className="learn-hol-food-en">{fd.en}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="learn-example-box">
+                  <div className="learn-example-head">
+                    <span className="learn-meta-kicker">
+                      What to Say (Greeting)
+                    </span>
+                    <button
+                      type="button"
+                      className={`conv-part-speak-btn pressable${
+                        speakingKey === `holg:${selectedHoliday.id}`
+                          ? " is-speaking"
+                          : ""
+                      }`}
+                      onClick={() =>
+                        void handleLearnSpeak(
+                          `holg:${selectedHoliday.id}`,
+                          selectedHoliday.greeting_zh
+                        )
+                      }
+                      disabled={loadingAudioKey === `holg:${selectedHoliday.id}`}
+                      title="Listen to greeting"
+                      aria-label="Listen to greeting"
+                    >
+                      {loadingAudioKey === `holg:${selectedHoliday.id}` ? (
+                        <Loader2 size={13} className="spin" />
+                      ) : (
+                        <Volume2 size={14} />
+                      )}
+                    </button>
+                  </div>
+                  <div className="learn-example-zh">
+                    <HoverChineseTokens
+                      tokens={selectedHoliday.greeting_tokens}
+                      fallbackText={selectedHoliday.greeting_zh}
+                      sentenceZh={selectedHoliday.greeting_zh}
+                      queuedWords={queuedAnkiWords}
+                      onCreateCard={onQueueHoliday}
+                    />
+                  </div>
+                  <div className="learn-example-py">
+                    {selectedHoliday.greeting_pinyin}
+                  </div>
+                  <div className="learn-example-en">
+                    {selectedHoliday.greeting_en}
+                  </div>
+                </div>
+
+                {onTalkWithAi && (
+                  <div className="learn-event-foot">
+                    <LearnAiChatBox
+                      topicLabel={selectedHoliday.en}
+                      contextPrefix={`[Topic: Chinese Holiday ${selectedHoliday.en} (${selectedHoliday.zh}, ${selectedHoliday.pinyin}), ${formatHolidayYearDate(selectedHoliday)}]`}
+                      defaultPrompt={`Tell me what it's really like experiencing ${selectedHoliday.en} (${selectedHoliday.zh}) in China, and teach me natural things to say to friends during it!`}
+                      onSend={onTalkWithAi}
+                    />
+                  </div>
+                )}
+              </article>
+            </aside>
+          )}
+        </div>
+        {renderQueuedToast()}
+      </div>
+    );
+  }
+
+  // ==================== 8. CHINESE RESTAURANT MENUS VIEW ====================
+  if (view.kind === "menus") {
+    const onQueueMenu = onQueueAnkiCard
+      ? handleLearnQueueCard("Menu")
+      : undefined;
+
+    return (
+      <div className="learn-shell">
+        <div className="learn-subpage-bar">
+          <button
+            type="button"
+            className="learn-back-btn pressable"
+            onClick={() => setView({ kind: "catalogue" })}
+          >
+            <ArrowLeft size={15} />
+            <span>Learn China</span>
+          </button>
+          <div className="learn-subpage-actions">
+            <button
+              type="button"
+              className={`learn-back-btn pressable${hideMenuEnglish ? " is-active" : ""}`}
+              onClick={() => setHideMenuEnglish((v) => !v)}
+              title="Hide English translations to test reading the Chinese menu"
+            >
+              {hideMenuEnglish ? <Eye size={14} /> : <EyeOff size={14} />}
+              <span>{hideMenuEnglish ? "Show English" : "Hide English"}</span>
+            </button>
+            {renderExportButton(
+              "menus",
+              false,
+              menus.map((m) => m.id)
+            )}
+          </div>
+        </div>
+
+        <header className="learn-hero">
+          <div className="learn-hero-copy">
+            <h1 className="learn-title">Chinese Restaurant Menus</h1>
+            <p className="learn-subtitle">
+              Real-style regional menus with hoverable characters, Mandarin pronunciation, and ordering phrases. Hover any word to save it to Anki.
+            </p>
+          </div>
+        </header>
+
+        {exportError && (
+          <div className="grammar-error-box" role="alert">
+            {exportError}
+          </div>
+        )}
+
+        {/* Restaurant Selector Pills */}
+        <div className="learn-chip-row">
+          {menus.map((m) => {
+            const active = m.id === selectedMenu?.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                className={`learn-chip pressable${active ? " active" : ""}`}
+                onClick={() => setSelectedMenuId(m.id)}
+                style={
+                  active
+                    ? { background: m.accent, borderColor: m.accent, color: "#fff" }
+                    : undefined
+                }
+              >
+                <span
+                  className="learn-era-dot"
+                  style={{ background: active ? "#fff" : m.accent }}
+                />
+                {m.name_en}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Authentic Menu Card */}
+        {selectedMenu && (
+          <article className="learn-menu-sheet">
+            <header
+              className="learn-menu-banner"
+              style={{ borderBottomColor: `color-mix(in srgb, ${selectedMenu.accent} 28%, var(--hairline))` }}
+            >
+              <div>
+                <span
+                  className="learn-meta-kicker"
+                  style={{ color: selectedMenu.accent }}
+                >
+                  {selectedMenu.region} · Menu Guide
+                </span>
+                <div className="learn-menu-title-zh">
+                  <HoverChineseTokens
+                    tokens={selectedMenu.name_tokens}
+                    fallbackText={selectedMenu.name_zh}
+                    sentenceZh={selectedMenu.name_zh}
+                    queuedWords={queuedAnkiWords}
+                    onCreateCard={onQueueMenu}
+                  />
+                </div>
+                {!hideMenuEnglish && (
+                  <>
+                    <div className="learn-menu-title-en">{selectedMenu.name_en}</div>
+                    <p className="learn-menu-vibe">{selectedMenu.vibe}</p>
+                  </>
+                )}
+              </div>
+              <button
+                type="button"
+                className="learn-back-btn pressable"
+                onClick={() => void handleExport("menus", [selectedMenu.id])}
+                disabled={exportState === "exporting"}
+                title={`Export only ${selectedMenu.name_en} dishes to Anki`}
+              >
+                <Download size={13} />
+                <span>Export This Menu</span>
+              </button>
+            </header>
+
+            <div className="learn-menu-sections">
+              {selectedMenu.sections.map((sec, sIdx) => (
+                <section key={sIdx} className="learn-menu-section">
+                  <div className="learn-menu-sec-head">
+                    <h3 className="learn-menu-sec-zh">
+                      <HoverChineseTokens
+                        tokens={sec.title_tokens}
+                        fallbackText={sec.title_zh}
+                        sentenceZh={sec.title_zh}
+                        queuedWords={queuedAnkiWords}
+                        onCreateCard={onQueueMenu}
+                      />
+                    </h3>
+                    {!hideMenuEnglish && (
+                      <span className="learn-menu-sec-en">{sec.title_en}</span>
+                    )}
+                  </div>
+
+                  <div className="learn-menu-dish-grid">
+                    {sec.dishes.map((dish, dIdx) => {
+                      const dKey = `dish:${selectedMenu.id}:${sIdx}:${dIdx}`;
+                      return (
+                        <div key={dIdx} className="learn-menu-dish">
+                          <div className="learn-menu-dish-top">
+                            <div className="learn-menu-dish-name-row">
+                              <span className="learn-menu-dish-zh">
+                                <HoverChineseTokens
+                                  tokens={dish.zh_tokens}
+                                  fallbackText={dish.zh}
+                                  sentenceZh={`我想点一份${dish.zh}。`}
+                                  queuedWords={queuedAnkiWords}
+                                  onCreateCard={onQueueMenu}
+                                />
+                              </span>
+                              <button
+                                type="button"
+                                className={`conv-part-speak-btn pressable${
+                                  speakingKey === dKey ? " is-speaking" : ""
+                                }`}
+                                onClick={() => void handleLearnSpeak(dKey, dish.zh)}
+                                disabled={loadingAudioKey === dKey}
+                                title={`Hear ${dish.zh}`}
+                                aria-label={`Hear ${dish.zh}`}
+                              >
+                                {loadingAudioKey === dKey ? (
+                                  <Loader2 size={12} className="spin" />
+                                ) : (
+                                  <Volume2 size={13} />
+                                )}
+                              </button>
+                            </div>
+                            <span className="learn-menu-price">{dish.price}</span>
+                          </div>
+
+                          {!hideMenuEnglish && (
+                            <>
+                              <div className="learn-menu-dish-sub">
+                                <span className="learn-menu-dish-py">{dish.pinyin}</span>
+                                <span className="learn-dot-sep">·</span>
+                                <strong>{dish.en}</strong>
+                              </div>
+                              <p className="learn-menu-dish-desc">{dish.desc}</p>
+                            </>
+                          )}
+
+                          {dish.tags.length > 0 && (
+                            <div className="learn-menu-tags">
+                              {dish.tags.map((tg) => (
+                                <span key={tg} className="learn-menu-tag">
+                                  {tg}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+
+            {/* Essential Ordering Phrases */}
+            {selectedMenu.ordering_phrases.length > 0 && (
+              <div className="learn-menu-phrases">
+                <span className="learn-meta-kicker">How to Order Here</span>
+                <div className="learn-menu-phrase-grid">
+                  {selectedMenu.ordering_phrases.map((ph, idx) => {
+                    const pKey = `ph:${selectedMenu.id}:${idx}`;
+                    return (
+                      <div key={idx} className="learn-menu-phrase-card">
+                        <div className="learn-example-head">
+                          <span className="learn-menu-phrase-zh">
+                            <HoverChineseTokens
+                              tokens={ph.zh_tokens}
+                              fallbackText={ph.zh}
+                              sentenceZh={ph.zh}
+                              queuedWords={queuedAnkiWords}
+                              onCreateCard={onQueueMenu}
+                            />
+                          </span>
+                          <button
+                            type="button"
+                            className={`conv-part-speak-btn pressable${
+                              speakingKey === pKey ? " is-speaking" : ""
+                            }`}
+                            onClick={() => void handleLearnSpeak(pKey, ph.zh)}
+                            disabled={loadingAudioKey === pKey}
+                            title="Listen to phrase"
+                            aria-label="Listen to phrase"
+                          >
+                            {loadingAudioKey === pKey ? (
+                              <Loader2 size={12} className="spin" />
+                            ) : (
+                              <Volume2 size={13} />
+                            )}
+                          </button>
+                        </div>
+                        {!hideMenuEnglish && (
+                          <>
+                            <span className="learn-example-py">{ph.pinyin}</span>
+                            <span className="learn-example-en">{ph.en}</span>
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {onTalkWithAi && (
+              <div className="learn-event-foot">
+                <LearnAiChatBox
+                  topicLabel={selectedMenu.name_en}
+                  contextPrefix={`[Topic: Roleplay ordering at a ${selectedMenu.name_en} (${selectedMenu.name_zh}) restaurant in China]`}
+                  defaultPrompt={`Let's roleplay! You're the waiter at a ${selectedMenu.name_en} (${selectedMenu.name_zh}) restaurant — greet me in Chinese and ask what I'd like to order!`}
+                  onSend={onTalkWithAi}
+                />
+              </div>
+            )}
+          </article>
+        )}
+        {renderQueuedToast()}
+      </div>
+    );
+  }
+
+  // ==================== 9. HISTORY TIMELINE VIEW ====================
   const activeGroups = groupMode === "era" ? ERA_ORDER : DYNASTY_ORDER;
   const activeColorMap = groupMode === "era" ? ERA_COLORS : DYNASTY_COLORS;
 

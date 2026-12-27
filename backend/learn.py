@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import tempfile
+import threading
 from typing import Any, Dict, List, Optional
 
 import genanki
@@ -646,80 +647,92 @@ def get_learn_history() -> List[Dict[str, Any]]:
     return _HISTORY_CACHE
 
 
+_LEARN_LOCK = threading.Lock()
+
+
 def get_learn_chengyu() -> List[Dict[str, Any]]:
     global _CHENGYU_CACHE
     if _CHENGYU_CACHE is not None:
         return _CHENGYU_CACHE
-    with open(CHENGYU_PATH, "r", encoding="utf-8") as f:
-        raw = json.load(f)
-    out: List[Dict[str, Any]] = []
-    for item in raw:
-        enriched = dict(item)
-        enriched["zh_tokens"] = segment_chinese_with_glosses(item.get("zh", ""))
-        enriched["example_tokens"] = segment_chinese_with_glosses(
-            item.get("example_zh", "")
-        )
-        out.append(enriched)
-    _CHENGYU_CACHE = out
-    return _CHENGYU_CACHE
+    with _LEARN_LOCK:
+        if _CHENGYU_CACHE is not None:
+            return _CHENGYU_CACHE
+        with open(CHENGYU_PATH, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        out: List[Dict[str, Any]] = []
+        for item in raw:
+            enriched = dict(item)
+            enriched["zh_tokens"] = segment_chinese_with_glosses(item.get("zh", ""))
+            enriched["example_tokens"] = segment_chinese_with_glosses(
+                item.get("example_zh", "")
+            )
+            out.append(enriched)
+        _CHENGYU_CACHE = out
+        return _CHENGYU_CACHE
 
 
 def get_learn_holidays() -> List[Dict[str, Any]]:
     global _HOLIDAYS_CACHE
     if _HOLIDAYS_CACHE is not None:
         return _HOLIDAYS_CACHE
-    with open(HOLIDAYS_PATH, "r", encoding="utf-8") as f:
-        raw = json.load(f)
-    raw.sort(key=lambda x: x.get("month_order", 0))
-    out: List[Dict[str, Any]] = []
-    for item in raw:
-        enriched = dict(item)
-        enriched["zh_tokens"] = segment_chinese_with_glosses(item.get("zh", ""))
-        enriched["greeting_tokens"] = segment_chinese_with_glosses(
-            item.get("greeting_zh", "")
-        )
-        foods = []
-        for fd in item.get("foods") or []:
-            fcopy = dict(fd)
-            fcopy["tokens"] = segment_chinese_with_glosses(fd.get("zh", ""))
-            foods.append(fcopy)
-        enriched["foods"] = foods
-        out.append(enriched)
-    _HOLIDAYS_CACHE = out
-    return _HOLIDAYS_CACHE
+    with _LEARN_LOCK:
+        if _HOLIDAYS_CACHE is not None:
+            return _HOLIDAYS_CACHE
+        with open(HOLIDAYS_PATH, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        raw.sort(key=lambda x: x.get("month_order", 0))
+        out: List[Dict[str, Any]] = []
+        for item in raw:
+            enriched = dict(item)
+            enriched["zh_tokens"] = segment_chinese_with_glosses(item.get("zh", ""))
+            enriched["greeting_tokens"] = segment_chinese_with_glosses(
+                item.get("greeting_zh", "")
+            )
+            foods = []
+            for fd in item.get("foods") or []:
+                fcopy = dict(fd)
+                fcopy["tokens"] = segment_chinese_with_glosses(fd.get("zh", ""))
+                foods.append(fcopy)
+            enriched["foods"] = foods
+            out.append(enriched)
+        _HOLIDAYS_CACHE = out
+        return _HOLIDAYS_CACHE
 
 
 def get_learn_menus() -> List[Dict[str, Any]]:
     global _MENUS_CACHE
     if _MENUS_CACHE is not None:
         return _MENUS_CACHE
-    with open(MENUS_PATH, "r", encoding="utf-8") as f:
-        raw = json.load(f)
-    out: List[Dict[str, Any]] = []
-    for menu in raw:
-        mcopy = dict(menu)
-        mcopy["name_tokens"] = segment_chinese_with_glosses(menu.get("name_zh", ""))
-        sections = []
-        for sec in menu.get("sections") or []:
-            scopy = dict(sec)
-            scopy["title_tokens"] = segment_chinese_with_glosses(sec.get("title_zh", ""))
-            dishes = []
-            for d in sec.get("dishes") or []:
-                dcopy = dict(d)
-                dcopy["zh_tokens"] = segment_chinese_with_glosses(d.get("zh", ""))
-                dishes.append(dcopy)
-            scopy["dishes"] = dishes
-            sections.append(scopy)
-        mcopy["sections"] = sections
-        phrases = []
-        for ph in menu.get("ordering_phrases") or []:
-            pcopy = dict(ph)
-            pcopy["zh_tokens"] = segment_chinese_with_glosses(ph.get("zh", ""))
-            phrases.append(pcopy)
-        mcopy["ordering_phrases"] = phrases
-        out.append(mcopy)
-    _MENUS_CACHE = out
-    return _MENUS_CACHE
+    with _LEARN_LOCK:
+        if _MENUS_CACHE is not None:
+            return _MENUS_CACHE
+        with open(MENUS_PATH, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        out: List[Dict[str, Any]] = []
+        for menu in raw:
+            mcopy = dict(menu)
+            mcopy["name_tokens"] = segment_chinese_with_glosses(menu.get("name_zh", ""))
+            sections = []
+            for sec in menu.get("sections") or []:
+                scopy = dict(sec)
+                scopy["title_tokens"] = segment_chinese_with_glosses(sec.get("title_zh", ""))
+                dishes = []
+                for d in sec.get("dishes") or []:
+                    dcopy = dict(d)
+                    dcopy["zh_tokens"] = segment_chinese_with_glosses(d.get("zh", ""))
+                    dishes.append(dcopy)
+                scopy["dishes"] = dishes
+                sections.append(scopy)
+            mcopy["sections"] = sections
+            phrases = []
+            for ph in menu.get("ordering_phrases") or []:
+                pcopy = dict(ph)
+                pcopy["zh_tokens"] = segment_chinese_with_glosses(ph.get("zh", ""))
+                phrases.append(pcopy)
+            mcopy["ordering_phrases"] = phrases
+            out.append(mcopy)
+        _MENUS_CACHE = out
+        return _MENUS_CACHE
 
 
 # ---------------------------------------------------------------------------

@@ -2,6 +2,7 @@ import gzip
 import os
 import re
 import sqlite3
+import threading
 import urllib.request
 from typing import List, Optional
 
@@ -124,6 +125,7 @@ class CedictIndex:
         self.gz_path = gz_path
         self.db_path = db_path
         self._conn: Optional[sqlite3.Connection] = None
+        self._lock = threading.RLock()
         self._gloss_cache: dict = {}
         self._zh_cache: dict = {}
 
@@ -224,9 +226,12 @@ class CedictIndex:
     def load(self) -> None:
         if self._conn is not None:
             return
-        self._ensure_db()
-        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
+        with self._lock:
+            if self._conn is not None:
+                return
+            self._ensure_db()
+            self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+            self._conn.row_factory = sqlite3.Row
 
     def lookup_gloss(self, text: str) -> Optional[tuple[str, str]]:
         """Fast cached lookup returning only (pinyin_marked, meaning) for hover glosses."""
@@ -235,33 +240,37 @@ class CedictIndex:
         cached = self._gloss_cache.get(text, ...)
         if cached is not ...:
             return cached
-        self.load()
-        assert self._conn is not None
-        cur = self._conn.cursor()
-        rows = cur.execute(
-            "SELECT py_raw, py_marked, meaning, is_surname FROM entries WHERE simp = ?",
-            (text,),
-        ).fetchall()
-        if not rows:
+        with self._lock:
+            cached = self._gloss_cache.get(text, ...)
+            if cached is not ...:
+                return cached
+            self.load()
+            assert self._conn is not None
+            cur = self._conn.cursor()
             rows = cur.execute(
-                "SELECT py_raw, py_marked, meaning, is_surname FROM entries WHERE trad = ?",
+                "SELECT py_raw, py_marked, meaning, is_surname FROM entries WHERE simp = ?",
                 (text,),
             ).fetchall()
-        result: Optional[tuple[str, str]] = None
-        if rows:
-            best = min(
-                rows,
-                key=lambda r: (
-                    r["is_surname"],
-                    1 if not r["meaning"] else 0,
-                    1 if r["py_raw"][0].isupper() else 0,
-                ),
-            )
-            result = (best["py_marked"], best["meaning"])
-        if len(self._gloss_cache) >= 16384:
-            self._gloss_cache.clear()
-        self._gloss_cache[text] = result
-        return result
+            if not rows:
+                rows = cur.execute(
+                    "SELECT py_raw, py_marked, meaning, is_surname FROM entries WHERE trad = ?",
+                    (text,),
+                ).fetchall()
+            result: Optional[tuple[str, str]] = None
+            if rows:
+                best = min(
+                    rows,
+                    key=lambda r: (
+                        r["is_surname"],
+                        1 if not r["meaning"] else 0,
+                        1 if r["py_raw"][0].isupper() else 0,
+                    ),
+                )
+                result = (best["py_marked"], best["meaning"])
+            if len(self._gloss_cache) >= 16384:
+                self._gloss_cache.clear()
+            self._gloss_cache[text] = result
+            return result
 
     def lookup_chinese(self, text: str) -> Optional[dict]:
         if not text:
@@ -269,75 +278,69 @@ class CedictIndex:
         cached = self._zh_cache.get(text, ...)
         if cached is not ...:
             return cached
-        self.load()
-        assert self._conn is not None
-        cur = self._conn.cursor()
-        rows = cur.execute(
-            "SELECT * FROM entries WHERE simp = ?", (text,)
-        ).fetchall()
-        if not rows:
+        with self._lock:
+            cached = self._zh_cache.get(text, ...)
+            if cached is not ...:
+                return cached
+            self.load()
+            assert self._conn is not None
+            cur = self._conn.cursor()
             rows = cur.execute(
-                "SELECT * FROM entries WHERE trad = ?", (text,)
+                "SELECT * FROM entries WHERE simp = ?", (text,)
             ).fetchall()
-        if not rows:
+            if not rows:
+                rows = cur.execute(
+                    "SELECT * FROM entries WHERE trad = ?", (text,)
+                ).fetchall()
+            if not rows:
+                if len(self._zh_cache) >= 8192:
+                    self._zh_cache.clear()
+                self._zh_cache[text] = None
+                return None
+
+            ranked = sorted(
+                rows,
+                key=lambda r: (
+                    r["is_surname"],
+                    1 if not r["meaning"] else 0,
+                    1 if r["py_raw"][0].isupper() else 0,
+                ),
+            )
+            best = ranked[0]
+
+            readings = []
+            for r in ranked:
+                if r["py_marked"] not in readings and not r["is_surname"]:
+                    readings.append(r["py_marked"])
+            homographs = ", ".join(readings[1:4]) if len(readings) > 1 else ""
+
+            same_py_rows = cur.execute(
+                "SELECT DISTINCT simp FROM entries WHERE py_lower = ? AND is_surname = 0 AND simp != ? AND length(simp) = ? LIMIT 3",
+                (best["py_lower"], best["simplified"] if "simplified" in best.keys() else best["simp"], len(best["simp"])),
+            ).fetchall()
+            homophones = [r["simp"] for r in same_py_rows]
+
+            out = {
+                "simplified": best["simp"],
+                "traditional": best["trad"],
+                "pinyin_marked": best["py_marked"],
+                "pinyin_num": best["py_num"],
+                "pinyin_num_raw": best["py_raw"],
+                "meaning": best["meaning"],
+                "homophone": "，".join(homophones),
+                "homograph": homographs,
+            }
             if len(self._zh_cache) >= 8192:
                 self._zh_cache.clear()
-            self._zh_cache[text] = None
-            return None
-
-        ranked = sorted(
-            rows,
-            key=lambda r: (
-                r["is_surname"],
-                1 if not r["meaning"] else 0,
-                1 if r["py_raw"][0].isupper() else 0,
-            ),
-        )
-        best = ranked[0]
-
-        readings = []
-        for r in ranked:
-            if r["py_marked"] not in readings and not r["is_surname"]:
-                readings.append(r["py_marked"])
-        homographs = ", ".join(readings[1:4]) if len(readings) > 1 else ""
-
-        same_py_rows = cur.execute(
-            "SELECT DISTINCT simp FROM entries WHERE py_lower = ? AND is_surname = 0 AND simp != ? AND length(simp) = ? LIMIT 3",
-            (best["py_lower"], best["simplified"] if "simplified" in best.keys() else best["simp"], len(best["simp"])),
-        ).fetchall()
-        homophones = [r["simp"] for r in same_py_rows]
-
-        out = {
-            "simplified": best["simp"],
-            "traditional": best["trad"],
-            "pinyin_marked": best["py_marked"],
-            "pinyin_num": best["py_num"],
-            "pinyin_num_raw": best["py_raw"],
-            "meaning": best["meaning"],
-            "homophone": "，".join(homophones),
-            "homograph": homographs,
-        }
-        if len(self._zh_cache) >= 8192:
-            self._zh_cache.clear()
-        self._zh_cache[text] = out
-        return out
+            self._zh_cache[text] = out
+            return out
 
     def lookup_english(self, query: str) -> List[dict]:
-        self.load()
-        assert self._conn is not None
-        q = re.sub(r"\s+", " ", query.strip().lower())
-        cur = self._conn.cursor()
-        rows = cur.execute(
-            """
-            SELECT e.* FROM eng_index i
-            JOIN entries e ON e.id = i.entry_id
-            WHERE i.term = ?
-            ORDER BY i.score ASC
-            LIMIT 15
-            """,
-            (q,),
-        ).fetchall()
-        if not rows and q.startswith("to "):
+        with self._lock:
+            self.load()
+            assert self._conn is not None
+            q = re.sub(r"\s+", " ", query.strip().lower())
+            cur = self._conn.cursor()
             rows = cur.execute(
                 """
                 SELECT e.* FROM eng_index i
@@ -346,25 +349,36 @@ class CedictIndex:
                 ORDER BY i.score ASC
                 LIMIT 15
                 """,
-                (q[3:],),
+                (q,),
             ).fetchall()
-        seen = set()
-        results = []
-        for r in rows:
-            if r["simp"] not in seen:
-                seen.add(r["simp"])
-                results.append(
-                    {
-                        "simplified": r["simp"],
-                        "traditional": r["trad"],
-                        "pinyin_marked": r["py_marked"],
-                        "pinyin_num": r["py_num"],
-                        "meaning": r["meaning"],
-                    }
-                )
-            if len(results) >= 5:
-                break
-        return results
+            if not rows and q.startswith("to "):
+                rows = cur.execute(
+                    """
+                    SELECT e.* FROM eng_index i
+                    JOIN entries e ON e.id = i.entry_id
+                    WHERE i.term = ?
+                    ORDER BY i.score ASC
+                    LIMIT 15
+                    """,
+                    (q[3:],),
+                ).fetchall()
+            seen = set()
+            results = []
+            for r in rows:
+                if r["simp"] not in seen:
+                    seen.add(r["simp"])
+                    results.append(
+                        {
+                            "simplified": r["simp"],
+                            "traditional": r["trad"],
+                            "pinyin_marked": r["py_marked"],
+                            "pinyin_num": r["py_num"],
+                            "meaning": r["meaning"],
+                        }
+                    )
+                if len(results) >= 5:
+                    break
+            return results
 
 
 cedict = CedictIndex()

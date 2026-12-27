@@ -4867,6 +4867,44 @@ textarea:focus-visible {
   line-height: 1.65;
   color: var(--ink-primary);
   font-weight: 460;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+}
+
+.conv-col-zh-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.conv-part-speak-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-tertiary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 0.14s ease, color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.conv-split-row:hover .conv-part-speak-btn,
+.conv-part-speak-btn:focus-visible {
+  opacity: 1;
+}
+
+.conv-part-speak-btn:hover:not(:disabled),
+.conv-part-speak-btn.is-speaking {
+  opacity: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
 }
 
 .conv-col-en {
@@ -4893,11 +4931,12 @@ textarea:focus-visible {
   font-style: italic;
 }
 
-/* Right-side Correction Wand tool (fixed width keeps all bubbles & center dividers aligned) */
+/* Right-side Correction Wand & Voice Readout tools (fixed width keeps all bubbles & center dividers aligned) */
 .conv-row-tools {
   display: flex;
   flex-direction: column;
-  padding-top: 0.42rem;
+  gap: 0.32rem;
+  padding-top: 0.36rem;
   width: 32px;
   min-width: 32px;
   flex-shrink: 0;
@@ -4943,6 +4982,94 @@ textarea:focus-visible {
   border-color: var(--accent);
   color: var(--accent);
   background: var(--accent-soft);
+}
+
+/* Conversation Voice Controls (Mic + Lang Toggle + Speaking Pulse) */
+.conv-composer.is-listening {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+}
+
+.conv-voice-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.conv-voice-lang {
+  height: 30px;
+  min-width: 28px;
+  padding: 0 0.42rem;
+  border-radius: 9px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.conv-voice-lang:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.conv-mic-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.conv-mic-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.conv-mic-btn.is-recording {
+  width: auto;
+  padding: 0 0.72rem;
+  gap: 0.35rem;
+  border-color: #ef4444;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 660;
+  animation: conv-mic-pulse 1.4s ease-in-out infinite;
+}
+
+.conv-mic-stop-label {
+  line-height: 1;
+}
+
+.conv-speak-btn.is-speaking {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+@keyframes conv-mic-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.42);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conv-mic-btn.is-recording {
+    animation: none;
+  }
 }
 
 .conv-wand-btn.conv-history-btn:hover,
@@ -5275,15 +5402,15 @@ textarea:focus-visible {
 .zh-gloss-portal {
   position: fixed;
   z-index: 9999;
-  pointer-events: none;
+  pointer-events: auto;
   display: flex;
   flex-direction: column;
   gap: 0.14rem;
-  min-width: 112px;
-  max-width: 240px;
+  min-width: 124px;
+  max-width: 248px;
   width: max-content;
-  padding: 0.46rem 0.66rem;
-  border-radius: 11px;
+  padding: 0.48rem 0.68rem;
+  border-radius: 12px;
   background: var(--bg-glass-elevated);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -5291,6 +5418,34 @@ textarea:focus-visible {
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   text-align: left;
   white-space: normal;
+}
+
+.zh-gloss-create-btn {
+  margin-top: 0.36rem;
+  padding: 0.26rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 660;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  cursor: pointer;
+}
+
+.zh-gloss-create-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.zh-gloss-create-btn.is-queued {
+  border-color: color-mix(in srgb, #22c55e 40%, transparent);
+  background: color-mix(in srgb, #22c55e 14%, transparent);
+  color: #16a34a;
+  cursor: default;
 }
 
 .zh-gloss-portal.place-top {
@@ -11342,4 +11497,146 @@ textarea:focus-visible {
 
 [data-theme="dark"] *::-webkit-scrollbar-thumb:active {
   background-color: rgba(255, 255, 255, 0.46);
+}
+
+/* ==================== Conversation Archive & Card Origin Badge ==================== */
+.vocab-origin-badge {
+  font-size: 0.68rem;
+  font-weight: 620;
+  padding: 0.12rem 0.48rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  color: var(--ink-secondary);
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conv-archive-count {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.06rem 0.36rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  color: var(--ink-secondary);
+}
+
+.conv-archive-modal {
+  max-width: 560px;
+  width: min(560px, calc(100vw - 2rem));
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  overflow: hidden;
+}
+
+.conv-archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+  max-height: 440px;
+}
+
+.conv-archive-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 13px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  transition: border-color 0.15s ease;
+}
+
+.conv-archive-item:hover {
+  border-color: var(--hairline-strong);
+}
+
+.conv-archive-item.is-current {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--hairline));
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg-canvas));
+}
+
+.conv-archive-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.conv-archive-top {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.conv-archive-title {
+  font-size: 0.9rem;
+  font-weight: 660;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conv-archive-current-pill {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.1rem 0.42rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.conv-archive-preview {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.conv-archive-meta {
+  font-size: 0.71rem;
+  color: var(--ink-tertiary);
+}
+
+.conv-anki-toast {
+  position: fixed;
+  bottom: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.48rem 0.88rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-elevated);
+  border: 1px solid color-mix(in srgb, #22c55e 42%, var(--hairline));
+  color: var(--ink-primary);
+  font-size: 0.8rem;
+  font-weight: 620;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  pointer-events: none;
+}
+
+.conv-anki-toast svg {
+  color: #22c55e;
 }

@@ -61,6 +61,11 @@ export function CardRow({ card, onInspect, onRemove, onRetry }: CardRowProps) {
             <div className="vocab-head">
               <span className="vocab-hanzi">{card.inputWord}</span>
               <span className="vocab-pos">Autofilling…</span>
+              {card.origin && (
+                <span className="vocab-origin-badge" title={`Added from ${card.origin}`}>
+                  {card.origin}
+                </span>
+              )}
             </div>
             <div className="skeleton-line" style={{ width: "58%", marginTop: 4 }} />
             <div className="skeleton-line" style={{ width: "82%", marginTop: 4 }} />
@@ -99,6 +104,11 @@ export function CardRow({ card, onInspect, onRemove, onRetry }: CardRowProps) {
                 <span className="vocab-ai-badge" title={card.aiFixedReason}>
                   <Sparkles size={11} />
                   AI fixed
+                </span>
+              )}
+              {card.origin && (
+                <span className="vocab-origin-badge" title={`Added from ${card.origin}`}>
+                  {card.origin}
                 </span>
               )}
             </div>

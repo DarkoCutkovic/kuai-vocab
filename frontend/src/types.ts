@@ -46,6 +46,8 @@ export interface VocabCard {
   imageQuery: string;
   inputLanguage?: "zh" | "en";
   aiFixedReason?: string;
+  /** UI-only origin label shown in the Deck Queue list; never exported into the Anki card */
+  origin?: string;
 }
 
 export type AutofillResponse = Omit<

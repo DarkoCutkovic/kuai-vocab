@@ -54,6 +54,7 @@ from services import (
     generate_practice_examples,
     generate_practice_prompt,
     generate_tts_mp3,
+    get_shared_ai_client,
     organize_mindmap_graph,
     practice_followup_chat,
     review_and_fix_cards,
@@ -395,14 +396,30 @@ async def api_autofill(req: AutofillRequest):
 @app.post("/api/regenerate-audio")
 async def api_regenerate_audio(req: RegenerateAudioRequest):
     prefix = "kv_w" if req.kind == "word" else "kv_s"
-    async with httpx.AsyncClient() as client:
-        filename = await generate_tts_mp3(client, req.text, prefix=prefix)
+    filename = await generate_tts_mp3(get_shared_ai_client(), req.text, prefix=prefix)
     if not filename:
         raise HTTPException(status_code=500, detail="Could not generate audio.")
     return {
         "filename": filename,
         "field": f"[sound:{filename}]",
     }
+
+
+@app.post("/api/audio/speak")
+async def api_audio_speak(req: RegenerateAudioRequest):
+    """Single-request direct MP3 endpoint (eliminates the extra JSON -> GET round-trip)."""
+    prefix = "kv_w" if req.kind == "word" else "kv_s"
+    filename = await generate_tts_mp3(get_shared_ai_client(), req.text, prefix=prefix)
+    if not filename:
+        raise HTTPException(status_code=500, detail="Could not generate audio.")
+    full_path = os.path.join(MEDIA_DIR, filename)
+    if not os.path.isfile(full_path):
+        raise HTTPException(status_code=404, detail="Audio file not found.")
+    return FileResponse(
+        full_path,
+        media_type="audio/mpeg",
+        headers={"Cache-Control": "public, max-age=604800"},
+    )
 
 
 @app.post("/api/recompute-sentence")

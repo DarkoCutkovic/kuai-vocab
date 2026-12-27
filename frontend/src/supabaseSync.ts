@@ -47,6 +47,7 @@ export const SYNCED_STORAGE_KEYS = [
   "kuai-vocab:deck-name",
   "kuai-vocab:card-direction",
   "kuai-vocab:conv-partner-v1",
+  "kuai-vocab:conv-archive-v1",
   "kuai-vocab:geo-player-name",
   GAME_STATS_STORAGE_KEY,
 ] as const;

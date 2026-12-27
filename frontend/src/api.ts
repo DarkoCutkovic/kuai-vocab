@@ -604,6 +604,59 @@ export async function glossChineseApi(text: string): Promise<ChineseGlossToken[]
   return Array.isArray(data.tokens) ? data.tokens : [];
 }
 
+// Deduplicated in-memory Blob URL cache for instant Mandarin TTS replay & prefetching
+const speakAudioUrlCache = new Map<string, string>();
+const speakAudioInflight = new Map<string, Promise<string>>();
+
+export async function fetchSpeakAudioUrl(text: string): Promise<string> {
+  const clean = (text || "").trim();
+  if (!clean) throw new Error("No text to speak");
+  const cached = speakAudioUrlCache.get(clean);
+  if (cached) return cached;
+
+  const inflight = speakAudioInflight.get(clean);
+  if (inflight) return inflight;
+
+  const promise = (async () => {
+    const res = await fetch("/api/audio/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: clean, kind: "sentence" }),
+    });
+    if (!res.ok) {
+      throw new Error(`Audio generation failed (${res.status})`);
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    // Keep cache bounded (~150 entries)
+    if (speakAudioUrlCache.size >= 150) {
+      const oldestKey = speakAudioUrlCache.keys().next().value;
+      if (oldestKey) {
+        const oldestUrl = speakAudioUrlCache.get(oldestKey);
+        if (oldestUrl) URL.revokeObjectURL(oldestUrl);
+        speakAudioUrlCache.delete(oldestKey);
+      }
+    }
+    speakAudioUrlCache.set(clean, url);
+    return url;
+  })().finally(() => {
+    speakAudioInflight.delete(clean);
+  });
+
+  speakAudioInflight.set(clean, promise);
+  return promise;
+}
+
+export function prefetchSpeakAudio(text: string): void {
+  const clean = (text || "").trim();
+  if (!clean || speakAudioUrlCache.has(clean) || speakAudioInflight.has(clean)) {
+    return;
+  }
+  void fetchSpeakAudioUrl(clean).catch(() => {
+    // ignore background prefetch failures
+  });
+}
+
 export interface ConversationStreamCallbacks {
   onUserUpdate?: (userHasZh: boolean, parts: BilingualPart[], isFinalPart: boolean) => void;
   onReplyUpdate?: (parts: BilingualPart[], isFinalPart: boolean) => void;

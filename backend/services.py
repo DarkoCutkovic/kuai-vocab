@@ -856,12 +856,12 @@ async def generate_tts_mp3(
         if os.path.isfile(out_path) and os.path.getsize(out_path) > 500:
             return filename
 
-        # Tier 1: Microsoft Edge Neural Mandarin Chinese voice (1 retry on transient socket error)
+        # Tier 1: Microsoft Edge Neural Mandarin Chinese voice (fast 4.5s timeout + 1 quick retry)
         for attempt in range(2):
             tmp_path = f"{out_path}.{uuid.uuid4().hex[:8]}.mp3"
             try:
                 comm = edge_tts.Communicate(clean, "zh-CN-XiaoxiaoNeural")
-                await asyncio.wait_for(comm.save(tmp_path), timeout=12.0)
+                await asyncio.wait_for(comm.save(tmp_path), timeout=4.5)
                 if os.path.isfile(tmp_path) and os.path.getsize(tmp_path) > 500:
                     os.replace(tmp_path, out_path)
                     return filename
@@ -874,7 +874,7 @@ async def generate_tts_mp3(
                     except OSError:
                         pass
             if attempt == 0:
-                await asyncio.sleep(0.45)
+                await asyncio.sleep(0.15)
 
         # Tier 2: Google Translate Mandarin TTS (reliable for both single words and full sentences)
         try:

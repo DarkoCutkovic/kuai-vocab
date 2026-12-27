@@ -147,12 +147,17 @@ function makeId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function createPlaceholderCard(word: string, sentence: string): VocabCard {
+function createPlaceholderCard(
+  word: string,
+  sentence: string,
+  origin?: string
+): VocabCard {
   return {
     id: makeId(),
     status: "loading",
     inputWord: word,
     inputSentence: sentence,
+    origin,
     Key: "",
     Simplified: "",
     Traditional: "",
@@ -222,6 +227,18 @@ export default function App() {
   });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [pendingConvPrompt, setPendingConvPrompt] = useState<{ id: string; text: string } | null>(null);
+  const [pendingAnkiItems, setPendingAnkiItems] = useState<
+    Array<{ word: string; sentence: string; origin: string }>
+  >(() => {
+    try {
+      const raw = window.localStorage.getItem("kuai-vocab:pending-anki-v1");
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
   const [mode, setMode] = useState<"single" | "batch">("single");
   const [word, setWord] = useState("");
   const [sentence, setSentence] = useState("");
@@ -687,10 +704,10 @@ export default function App() {
   );
 
   const enqueueWords = useCallback(
-    (items: Array<{ word: string; sentence: string }>) => {
+    (items: Array<{ word: string; sentence: string; origin?: string }>) => {
       if (items.length === 0) return;
       const placeholders = items.map((it) =>
-        createPlaceholderCard(it.word, it.sentence)
+        createPlaceholderCard(it.word, it.sentence, it.origin)
       );
       setCards((prev) => [...placeholders, ...prev]);
 
@@ -714,6 +731,50 @@ export default function App() {
     },
     [runAutofillForCard]
   );
+
+  // Persist deferred Anki items across refreshes
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        "kuai-vocab:pending-anki-v1",
+        JSON.stringify(pendingAnkiItems)
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [pendingAnkiItems]);
+
+  // Queue a word from Conversation Mode (or elsewhere) WITHOUT switching tabs or loading yet
+  const handleQueueAnkiCard = useCallback(
+    (rawWord: string, rawSentence: string, origin: string) => {
+      const cleanWord = rawWord.trim();
+      if (!cleanWord) return;
+      const cleanSentence = rawSentence.trim();
+      setPendingAnkiItems((prev) => {
+        if (prev.some((it) => it.word === cleanWord)) return prev;
+        return [...prev, { word: cleanWord, sentence: cleanSentence, origin }];
+      });
+    },
+    []
+  );
+
+  // Flush deferred Anki items into the Card Creator ONLY when the user opens the Anki Card Creator tab
+  useEffect(() => {
+    if (activeTab !== "cards" || pendingAnkiItems.length === 0) return;
+    const toLoad = pendingAnkiItems;
+    setPendingAnkiItems([]);
+    enqueueWords(toLoad);
+  }, [activeTab, pendingAnkiItems, enqueueWords]);
+
+  const queuedAnkiWords = useMemo(() => {
+    const s = new Set<string>();
+    for (const it of pendingAnkiItems) s.add(it.word);
+    for (const c of cards) {
+      if (c.inputWord) s.add(c.inputWord);
+      if (c.Simplified) s.add(c.Simplified);
+    }
+    return s;
+  }, [pendingAnkiItems, cards]);
 
   const handleSingleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -777,8 +838,8 @@ export default function App() {
     setExportState("exporting");
     setExportError("");
     try {
-      // Export in the chronological order the user added them
-      const ordered = [...readyCards].reverse();
+      // Export in the chronological order the user added them (strip UI-only `origin` metadata)
+      const ordered = [...readyCards].reverse().map(({ origin: _origin, ...rest }) => rest);
       const blob = await exportApkg(ordered, deckName, direction);
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -866,8 +927,10 @@ export default function App() {
           >
             <Layers size={16} strokeWidth={2} />
             <span>Anki Card Creator</span>
-            {cards.length > 0 && (
-              <span className="sidebar-badge">{cards.length}</span>
+            {cards.length + pendingAnkiItems.length > 0 && (
+              <span className="sidebar-badge">
+                {cards.length + pendingAnkiItems.length}
+              </span>
             )}
           </button>
 
@@ -1011,8 +1074,10 @@ export default function App() {
                 >
                   <Layers size={16} strokeWidth={2} />
                   <span>Anki Card Creator</span>
-                  {cards.length > 0 && (
-                    <span className="sidebar-badge">{cards.length}</span>
+                  {cards.length + pendingAnkiItems.length > 0 && (
+                    <span className="sidebar-badge">
+                      {cards.length + pendingAnkiItems.length}
+                    </span>
                   )}
                 </button>
                 <button
@@ -1331,6 +1396,8 @@ export default function App() {
           onOpenSettings={() => setSettingsOpen(true)}
           initialPrompt={pendingConvPrompt}
           onConsumeInitialPrompt={() => setPendingConvPrompt(null)}
+          onQueueAnkiCard={handleQueueAnkiCard}
+          queuedAnkiWords={queuedAnkiWords}
         />
       ) : activeTab === "mymap" ? (
         <main className="workspace-stage wide">

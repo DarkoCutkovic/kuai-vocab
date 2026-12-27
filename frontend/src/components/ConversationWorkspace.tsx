@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  Archive,
   ArrowLeft,
   BookOpen,
   Check,
@@ -9,12 +10,16 @@ import {
   Link2,
   Loader2,
   MessageCircle,
+  Mic,
   Plus,
   Search,
   Send,
   SlidersHorizontal,
   Sparkles,
+  Square,
   SquarePen,
+  Trash2,
+  Volume2,
   Wand2,
   X,
 } from "lucide-react";
@@ -26,7 +31,9 @@ import {
   conversationTurnStreamApi,
   discoverMindmapTopicApi,
   fetchGrammarPoints,
+  fetchSpeakAudioUrl,
   glossChineseApi,
+  prefetchSpeakAudio,
   synthesizeMindmapNodeApi,
   type BilingualPart,
   type ConversationCardProposal,
@@ -55,12 +62,15 @@ interface ConversationWorkspaceProps {
   onOpenSettings: () => void;
   initialPrompt?: { id: string; text: string } | null;
   onConsumeInitialPrompt?: () => void;
+  onQueueAnkiCard?: (word: string, sentence: string, origin: string) => void;
+  queuedAnkiWords?: Set<string>;
 }
 
 interface PartnerPersona {
   personality: string;
   systemPrompt: string;
   autoCorrect?: boolean;
+  autoSpeak?: boolean;
 }
 
 interface AppliedCorrectionHistory {
@@ -103,6 +113,99 @@ interface ChatMessage {
 }
 
 const PARTNER_STORAGE_KEY = "kuai-vocab:conv-partner-v1";
+const CONV_ARCHIVE_STORAGE_KEY = "kuai-vocab:conv-archive-v1";
+const MAX_ARCHIVED_CONVS = 40;
+
+interface ArchivedConversation {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: ChatMessage[];
+}
+
+function makeSessionId(): string {
+  return `conv_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function loadConversationArchive(): ArchivedConversation[] {
+  try {
+    const raw = window.localStorage.getItem(CONV_ARCHIVE_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item) =>
+        item &&
+        typeof item.id === "string" &&
+        typeof item.title === "string" &&
+        Array.isArray(item.messages) &&
+        item.messages.length > 0
+    );
+  } catch {
+    return [];
+  }
+}
+
+function saveConversationArchive(items: ArchivedConversation[]): void {
+  try {
+    window.localStorage.setItem(
+      CONV_ARCHIVE_STORAGE_KEY,
+      JSON.stringify(items.slice(0, MAX_ARCHIVED_CONVS))
+    );
+    window.dispatchEvent(new CustomEvent("kuai:sync-dirty"));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function deriveConversationTitle(msgs: ChatMessage[]): string {
+  const firstUser = msgs.find((m) => m.role === "user") || msgs[0];
+  if (!firstUser) return "Untitled Chat";
+  const raw = (joinPartsZh(firstUser.parts) || joinPartsEn(firstUser.parts) || "").trim();
+  const topicMatch = raw.match(/^\[Topic:\s*([^\]]+)\]/i);
+  const clean = (topicMatch ? topicMatch[1] : raw).replace(/\s+/g, " ").trim();
+  if (!clean) return "Untitled Chat";
+  return clean.length > 46 ? `${clean.slice(0, 45)}…` : clean;
+}
+
+function sanitizeMessagesForArchive(msgs: ChatMessage[]): ChatMessage[] {
+  return msgs.map((m) => ({
+    id: m.id,
+    role: m.role,
+    parts: m.parts,
+    userHasZh: m.userHasZh,
+    appliedHistory: m.appliedHistory || null,
+    showHistory: false,
+    proposal: m.proposal
+      ? {
+          ...m.proposal,
+          synthesizing: false,
+          researching: false,
+          adjusting: false,
+          saving: false,
+          error: "",
+        }
+      : null,
+  }));
+}
+
+function formatArchiveDate(iso: string): string {
+  try {
+    const d = new Date(iso);
+    const now = new Date();
+    const sameDay =
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() &&
+      d.getDate() === now.getDate();
+    if (sameDay) {
+      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+    return d.toLocaleDateString([], { month: "short", day: "numeric" });
+  } catch {
+    return "";
+  }
+}
 
 const PERSONALITY_PRESETS = [
   {
@@ -160,15 +263,27 @@ function renderSubtleTags(tags: CorrectionTag[], isNatural: boolean) {
 function loadPartnerPersona(): PartnerPersona {
   try {
     const raw = window.localStorage.getItem(PARTNER_STORAGE_KEY);
-    if (!raw) return { personality: "", systemPrompt: "", autoCorrect: false };
+    if (!raw)
+      return {
+        personality: "",
+        systemPrompt: "",
+        autoCorrect: false,
+        autoSpeak: false,
+      };
     const parsed = JSON.parse(raw);
     return {
       personality: typeof parsed?.personality === "string" ? parsed.personality : "",
       systemPrompt: typeof parsed?.systemPrompt === "string" ? parsed.systemPrompt : "",
       autoCorrect: Boolean(parsed?.autoCorrect),
+      autoSpeak: Boolean(parsed?.autoSpeak),
     };
   } catch {
-    return { personality: "", systemPrompt: "", autoCorrect: false };
+    return {
+      personality: "",
+      systemPrompt: "",
+      autoCorrect: false,
+      autoSpeak: false,
+    };
   }
 }
 
@@ -219,7 +334,15 @@ export function ConversationWorkspace({
   onOpenSettings,
   initialPrompt = null,
   onConsumeInitialPrompt,
+  onQueueAnkiCard,
+  queuedAnkiWords,
 }: ConversationWorkspaceProps) {
+  const [activeSessionId, setActiveSessionId] = useState<string>(makeSessionId);
+  const [archive, setArchive] = useState<ArchivedConversation[]>(loadConversationArchive);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [archiveSearch, setArchiveSearch] = useState("");
+  const [queuedToast, setQueuedToast] = useState<string | null>(null);
+  const queuedToastTimerRef = useRef<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [flashcardMode, setFlashcardMode] = useState(false);
@@ -234,9 +357,21 @@ export function ConversationWorkspace({
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
   const [partnerDraft, setPartnerDraft] = useState<PartnerPersona>(partner);
 
+  // Voice input (Speech-to-Text) & Voice readout (Mandarin TTS)
+  const [voiceLang, setVoiceLang] = useState<"zh-CN" | "en-US">("zh-CN");
+  const [listening, setListening] = useState(false);
+  const [interimText, setInterimText] = useState("");
+  const [voiceError, setVoiceError] = useState("");
+  const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
+  const [loadingAudioMsgId, setLoadingAudioMsgId] = useState<string | null>(null);
+
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const lastPromptIdRef = useRef<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speakSeqIdRef = useRef<number>(0);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const recognitionRef = useRef<any>(null);
 
   const hasAiKey = aiSettings.apiKey.trim().length > 0;
   const hasCustomPartner =
@@ -273,6 +408,224 @@ export function ConversationWorkspace({
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, sending]);
 
+  // Auto-save active conversation into the archive once streaming completes
+  useEffect(() => {
+    if (sending || messages.length === 0) return;
+    const nowIso = new Date().toISOString();
+    const cleanMsgs = sanitizeMessagesForArchive(messages);
+    const title = deriveConversationTitle(cleanMsgs);
+    setArchive((prev) => {
+      const existing = prev.find((c) => c.id === activeSessionId);
+      const entry: ArchivedConversation = {
+        id: activeSessionId,
+        title,
+        createdAt: existing?.createdAt || nowIso,
+        updatedAt: nowIso,
+        messages: cleanMsgs,
+      };
+      const rest = prev.filter((c) => c.id !== activeSessionId);
+      const next = [entry, ...rest].slice(0, MAX_ARCHIVED_CONVS);
+      saveConversationArchive(next);
+      return next;
+    });
+  }, [messages, sending, activeSessionId]);
+
+  // Escape closes Archive modal
+  useEffect(() => {
+    if (!archiveOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setArchiveOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [archiveOpen]);
+
+  // Cleanup audio & speech recognition on unmount
+  useEffect(() => {
+    return () => {
+      if (queuedToastTimerRef.current !== null) {
+        window.clearTimeout(queuedToastTimerRef.current);
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // ignore
+        }
+        recognitionRef.current = null;
+      }
+    };
+  }, []);
+
+  const stopVoiceInput = () => {
+    const rec = recognitionRef.current;
+    recognitionRef.current = null;
+    if (rec) {
+      // Detach handlers first so no stale transcript fires after stopping
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
+      try {
+        rec.abort();
+      } catch {
+        try {
+          rec.stop();
+        } catch {
+          // ignore
+        }
+      }
+    }
+    setInterimText((pending) => {
+      if (pending.trim()) {
+        setInput((prev) => {
+          const base = prev.trimEnd();
+          const sep = base ? (voiceLang === "zh-CN" ? "" : " ") : "";
+          return `${base}${sep}${pending.trim()}`;
+        });
+      }
+      return "";
+    });
+    setListening(false);
+  };
+
+  const handleToggleVoiceInput = () => {
+    setVoiceError("");
+    if (listening || recognitionRef.current) {
+      stopVoiceInput();
+      return;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = window as any;
+    const SpeechRecognitionCtor = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!SpeechRecognitionCtor) {
+      setVoiceError(
+        "Voice input is not supported in this browser. Try Chrome, Edge, or Safari."
+      );
+      return;
+    }
+    try {
+      const rec = new SpeechRecognitionCtor();
+      rec.lang = voiceLang;
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      rec.onresult = (event: any) => {
+        if (recognitionRef.current !== rec) return;
+        let newlyFinal = "";
+        let liveInterim = "";
+        // Only process results from event.resultIndex onward so deleted text never reappears
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const res = event.results[i];
+          const text = res[0]?.transcript || "";
+          if (res.isFinal) {
+            newlyFinal += text;
+          } else {
+            liveInterim += text;
+          }
+        }
+        if (newlyFinal) {
+          setInput((prev) => {
+            const base = prev.trimEnd();
+            const sep = base ? (voiceLang === "zh-CN" ? "" : " ") : "";
+            return `${base}${sep}${newlyFinal.trim()}`;
+          });
+        }
+        setInterimText(liveInterim);
+      };
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      rec.onerror = (event: any) => {
+        if (recognitionRef.current !== rec) return;
+        if (event.error === "not-allowed") {
+          setVoiceError("Microphone permission denied. Allow mic access in browser settings.");
+        } else if (event.error !== "no-speech" && event.error !== "aborted") {
+          setVoiceError(`Voice input error: ${event.error}`);
+        }
+        recognitionRef.current = null;
+        setInterimText("");
+        setListening(false);
+      };
+
+      rec.onend = () => {
+        if (recognitionRef.current !== rec) return;
+        recognitionRef.current = null;
+        setInterimText("");
+        setListening(false);
+      };
+
+      recognitionRef.current = rec;
+      setListening(true);
+      setInterimText("");
+      rec.start();
+    } catch (err) {
+      recognitionRef.current = null;
+      setVoiceError(err instanceof Error ? err.message : "Could not start voice input.");
+      setListening(false);
+    }
+  };
+
+  const stopSpeaking = () => {
+    speakSeqIdRef.current += 1;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setLoadingAudioMsgId(null);
+    setSpeakingMsgId(null);
+  };
+
+  const playPartQueue = async (items: Array<{ key: string; zh: string }>) => {
+    const valid = items.filter((it) => it.zh.trim().length > 0);
+    if (valid.length === 0) return;
+    stopSpeaking();
+    const mySeq = speakSeqIdRef.current;
+
+    // Kick off background prefetch for all blocks in the queue immediately
+    for (const it of valid) {
+      prefetchSpeakAudio(it.zh);
+    }
+
+    for (const it of valid) {
+      if (speakSeqIdRef.current !== mySeq) return;
+      setLoadingAudioMsgId(it.key);
+      setSpeakingMsgId(null);
+      try {
+        const url = await fetchSpeakAudioUrl(it.zh);
+        if (speakSeqIdRef.current !== mySeq) return;
+        const audio = new Audio(url);
+        audioRef.current = audio;
+        setLoadingAudioMsgId(null);
+        setSpeakingMsgId(it.key);
+        await new Promise<void>((resolve) => {
+          audio.onended = () => resolve();
+          audio.onerror = () => resolve();
+          void audio.play().catch(() => resolve());
+        });
+      } catch {
+        // continue to next block if one fails
+      }
+    }
+    if (speakSeqIdRef.current === mySeq) {
+      setLoadingAudioMsgId(null);
+      setSpeakingMsgId(null);
+    }
+  };
+
+  const handleSpeakMessage = async (partKey: string, zhText: string) => {
+    const clean = (zhText || "").trim();
+    if (!clean) return;
+    if (speakingMsgId === partKey || loadingAudioMsgId === partKey) {
+      stopSpeaking();
+      return;
+    }
+    await playPartQueue([{ key: partKey, zh: clean }]);
+  };
+
   useEffect(() => {
     if (!initialPrompt || !initialPrompt.text.trim()) return;
     if (lastPromptIdRef.current === initialPrompt.id) return;
@@ -294,6 +647,9 @@ export function ConversationWorkspace({
     }));
 
   const handleNewChat = () => {
+    stopSpeaking();
+    if (listening) stopVoiceInput();
+    setActiveSessionId(makeSessionId());
     setMessages([]);
     setInput("");
     setFlashcardMode(false);
@@ -301,9 +657,47 @@ export function ConversationWorkspace({
     inputRef.current?.focus();
   };
 
+  const handleLoadArchived = (conv: ArchivedConversation) => {
+    stopSpeaking();
+    if (listening) stopVoiceInput();
+    setActiveSessionId(conv.id);
+    setMessages(conv.messages);
+    setSendError("");
+    setArchiveOpen(false);
+  };
+
+  const handleDeleteArchived = (convId: string) => {
+    setArchive((prev) => {
+      const next = prev.filter((c) => c.id !== convId);
+      saveConversationArchive(next);
+      return next;
+    });
+    if (convId === activeSessionId) {
+      setActiveSessionId(makeSessionId());
+      setMessages([]);
+    }
+  };
+
+  const handleCreateCardFromHover = (word: string, sentenceZh: string) => {
+    if (!onQueueAnkiCard) return;
+    onQueueAnkiCard(word, sentenceZh, "Conversation");
+    setQueuedToast(`Queued “${word}” for Anki Card Creator`);
+    if (queuedToastTimerRef.current !== null) {
+      window.clearTimeout(queuedToastTimerRef.current);
+    }
+    queuedToastTimerRef.current = window.setTimeout(() => {
+      setQueuedToast(null);
+      queuedToastTimerRef.current = null;
+    }, 2000);
+  };
+
   const handleSend = async (textOverride?: string, startFresh = false) => {
+    if (listening) stopVoiceInput();
     const raw = (textOverride ?? input).trim();
     if (!raw || !hasAiKey || sending) return;
+    if (startFresh) {
+      setActiveSessionId(makeSessionId());
+    }
 
     const useFlashcard = startFresh ? false : flashcardMode;
     setSending(true);
@@ -368,6 +762,11 @@ export function ConversationWorkspace({
         {
           onUserUpdate: (userHasZh, parts, isFinalPart) => {
             if (!parts.length) return;
+            if (isFinalPart) {
+              for (const p of parts) {
+                if (p.zh) prefetchSpeakAudio(p.zh);
+              }
+            }
             const mergedParts =
               !isFinalPart && isZh && localUserTokens.length > 0
                 ? parts.map((p, i) =>
@@ -382,8 +781,13 @@ export function ConversationWorkspace({
               )
             );
           },
-          onReplyUpdate: (parts) => {
+          onReplyUpdate: (parts, isFinalPart) => {
             if (!parts.length) return;
+            if (isFinalPart) {
+              for (const p of parts) {
+                if (p.zh) prefetchSpeakAudio(p.zh);
+              }
+            }
             setReplyStarted(true);
             setMessages((prev) => {
               if (!aiAdded) {
@@ -432,6 +836,19 @@ export function ConversationWorkspace({
         });
         return hasAi ? updated : updated.concat(aiMsg);
       });
+
+      // Prefetch any remaining finalized blocks
+      for (const p of res.user_parts) if (p.zh) prefetchSpeakAudio(p.zh);
+      for (const p of res.reply_parts) if (p.zh) prefetchSpeakAudio(p.zh);
+
+      if (partner.autoSpeak && res.reply_parts.length > 0) {
+        void playPartQueue(
+          res.reply_parts.map((p, idx) => ({
+            key: `${tempAiId}:${idx}`,
+            zh: p.zh,
+          }))
+        );
+      }
 
       if (shouldAutoCorrect) {
         const priorHistory = buildHistoryPayload(prevMessages);
@@ -785,6 +1202,28 @@ export function ConversationWorkspace({
         <div className="conv-topbar-actions">
           <button
             type="button"
+            className={`conv-new-btn pressable${partner.autoSpeak ? " is-active" : ""}`}
+            onClick={() => {
+              const next: PartnerPersona = {
+                ...partner,
+                autoSpeak: !partner.autoSpeak,
+              };
+              setPartner(next);
+              try {
+                window.localStorage.setItem(PARTNER_STORAGE_KEY, JSON.stringify(next));
+                window.dispatchEvent(new CustomEvent("kuai:sync-dirty"));
+              } catch {
+                // ignore storage errors
+              }
+            }}
+            title="Automatically read AI replies aloud in Mandarin"
+          >
+            <Volume2 size={14} />
+            <span>Auto-Read</span>
+            {partner.autoSpeak && <span className="conv-active-dot" />}
+          </button>
+          <button
+            type="button"
             className={`conv-new-btn pressable${partner.autoCorrect ? " is-active" : ""}`}
             onClick={() => {
               const next: PartnerPersona = {
@@ -817,6 +1256,21 @@ export function ConversationWorkspace({
             <SlidersHorizontal size={14} />
             <span>Partner</span>
             {hasCustomPartner && <span className="conv-active-dot" />}
+          </button>
+          <button
+            type="button"
+            className={`conv-new-btn pressable${archiveOpen ? " is-active" : ""}`}
+            onClick={() => {
+              setArchiveSearch("");
+              setArchiveOpen(true);
+            }}
+            title="Browse & load past conversations"
+          >
+            <Archive size={14} />
+            <span>Archive</span>
+            {archive.length > 0 && (
+              <span className="conv-archive-count">{archive.length}</span>
+            )}
           </button>
           <button
             type="button"
@@ -905,34 +1359,76 @@ export function ConversationWorkspace({
                 >
                   <div className="conv-rows-wrap">
                     <div className="conv-rows-stack">
-                      {msg.parts.map((part, pIdx) => (
-                        <div
-                          key={pIdx}
-                          className={`conv-split-row ${isUser ? "row-user" : "row-ai"}`}
-                        >
-                          <div className="conv-col conv-col-zh">
-                            {part.zh ? (
-                              <HoverChineseTokens
-                                tokens={part.tokens}
-                                fallbackText={part.zh}
-                              />
-                            ) : (
-                              <span className="conv-pending-shimmer">Translating…</span>
-                            )}
+                      {msg.parts.map((part, pIdx) => {
+                        const partAudioKey = `${msg.id}:${pIdx}`;
+                        const isPartSpeaking = speakingMsgId === partAudioKey;
+                        const isPartLoading = loadingAudioMsgId === partAudioKey;
+                        return (
+                          <div
+                            key={pIdx}
+                            className={`conv-split-row ${isUser ? "row-user" : "row-ai"}`}
+                          >
+                            <div className="conv-col conv-col-zh">
+                              <div className="conv-col-zh-text">
+                                {part.zh ? (
+                                  <HoverChineseTokens
+                                    tokens={part.tokens}
+                                    fallbackText={part.zh}
+                                    sentenceZh={part.zh}
+                                    queuedWords={queuedAnkiWords}
+                                    onCreateCard={
+                                      onQueueAnkiCard
+                                        ? handleCreateCardFromHover
+                                        : undefined
+                                    }
+                                  />
+                                ) : (
+                                  <span className="conv-pending-shimmer">Translating…</span>
+                                )}
+                              </div>
+                              {part.zh && (
+                                <button
+                                  type="button"
+                                  className={`conv-part-speak-btn pressable${
+                                    isPartSpeaking ? " is-speaking" : ""
+                                  }`}
+                                  onClick={() =>
+                                    void handleSpeakMessage(partAudioKey, part.zh)
+                                  }
+                                  disabled={isPartLoading}
+                                  title={
+                                    isPartSpeaking
+                                      ? "Stop reading aloud"
+                                      : "Read this Chinese block aloud"
+                                  }
+                                  aria-label={
+                                    isPartSpeaking
+                                      ? "Stop reading aloud"
+                                      : "Read Chinese aloud"
+                                  }
+                                >
+                                  {isPartLoading ? (
+                                    <Loader2 size={13} className="spin" />
+                                  ) : (
+                                    <Volume2 size={13} />
+                                  )}
+                                </button>
+                              )}
+                            </div>
+                            <div className="conv-divider" aria-hidden="true" />
+                            <div className="conv-col conv-col-en">
+                              {part.en ? (
+                                <span>{part.en}</span>
+                              ) : (
+                                <span className="conv-pending-shimmer">Translating…</span>
+                              )}
+                            </div>
                           </div>
-                          <div className="conv-divider" aria-hidden="true" />
-                          <div className="conv-col conv-col-en">
-                            {part.en ? (
-                              <span>{part.en}</span>
-                            ) : (
-                              <span className="conv-pending-shimmer">Translating…</span>
-                            )}
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
 
-                    {/* Fixed-width right-side tool slot so all rows & center dividers stay perfectly aligned */}
+                    {/* Fixed-width right-side tool slot (Wand / Clock only) so all rows & center dividers stay aligned */}
                     <div className="conv-row-tools">
                       {hasAppliedHistory ? (
                         <button
@@ -1477,13 +1973,15 @@ export function ConversationWorkspace({
       {/* Floating Translucent Composer Bar */}
       {hasAiKey && (
         <div className="conv-composer-wrap">
-          {sendError && (
+          {(sendError || voiceError) && (
             <p className="ai-prompt-status err" style={{ marginBottom: "0.45rem" }}>
-              {sendError}
+              {voiceError || sendError}
             </p>
           )}
           <form
-            className={`conv-composer${flashcardMode ? " flashcard-active" : ""}`}
+            className={`conv-composer${flashcardMode ? " flashcard-active" : ""}${
+              listening ? " is-listening" : ""
+            }`}
             onSubmit={(e) => {
               e.preventDefault();
               void handleSend();
@@ -1504,21 +2002,76 @@ export function ConversationWorkspace({
               ref={inputRef}
               className="conv-input"
               rows={1}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
+              value={
+                interimText
+                  ? `${input}${input.trimEnd() && voiceLang !== "zh-CN" ? " " : ""}${interimText}`
+                  : input
+              }
+              onChange={(e) => {
+                // If user manually edits/deletes text while listening, stop dictation cleanly
+                if (listening) stopVoiceInput();
+                setInput(e.target.value);
+              }}
               onKeyDown={(e) => {
+                if (e.key === "Escape" && listening) {
+                  e.preventDefault();
+                  stopVoiceInput();
+                  return;
+                }
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
                   void handleSend();
                 }
               }}
               placeholder={
-                flashcardMode
+                listening
+                  ? `Listening (${voiceLang === "zh-CN" ? "Mandarin" : "English"})…`
+                  : flashcardMode
                   ? "Describe what card to create from this chat (e.g. 'make a card for how to use 差点')…"
                   : "Message in Chinese or English…"
               }
               disabled={sending}
             />
+
+            <div className="conv-voice-group">
+              <button
+                type="button"
+                className="conv-voice-lang pressable"
+                onClick={() => {
+                  if (listening) stopVoiceInput();
+                  setVoiceLang((l) => (l === "zh-CN" ? "en-US" : "zh-CN"));
+                }}
+                disabled={sending}
+                title={`Voice input language: ${
+                  voiceLang === "zh-CN" ? "Mandarin Chinese" : "English"
+                } (click to switch)`}
+                aria-label="Switch voice input language"
+              >
+                {voiceLang === "zh-CN" ? "中" : "EN"}
+              </button>
+              <button
+                type="button"
+                className={`conv-mic-btn pressable${listening ? " is-recording" : ""}`}
+                onClick={handleToggleVoiceInput}
+                disabled={sending}
+                title={
+                  listening
+                    ? "Stop voice input (Esc)"
+                    : `Speak in ${voiceLang === "zh-CN" ? "Mandarin" : "English"}`
+                }
+                aria-label={listening ? "Stop voice input" : "Start voice input"}
+                aria-pressed={listening}
+              >
+                {listening ? (
+                  <>
+                    <Square size={11} fill="currentColor" />
+                    <span className="conv-mic-stop-label">Stop</span>
+                  </>
+                ) : (
+                  <Mic size={15} />
+                )}
+              </button>
+            </div>
 
             <button
               type="submit"
@@ -1531,6 +2084,149 @@ export function ConversationWorkspace({
           </form>
         </div>
       )}
+
+      {/* Subtle toast when queuing a hover word for Anki */}
+      <AnimatePresence>
+        {queuedToast && (
+          <motion.div
+            className="conv-anki-toast"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ type: "spring", bounce: 0, duration: 0.24 }}
+            role="status"
+          >
+            <Check size={14} strokeWidth={2.6} />
+            <span>{queuedToast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Conversation History / Archive Modal */}
+      <AnimatePresence>
+        {archiveOpen && (
+          <motion.div
+            className="geo-browse-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setArchiveOpen(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Conversation Archive"
+              className="geo-browse-modal conv-archive-modal"
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="geo-browse-head">
+                <div className="geo-panel-head">
+                  <Archive size={17} style={{ color: "var(--accent)" }} />
+                  <h2>Conversation Archive ({archive.length})</h2>
+                </div>
+                <button
+                  type="button"
+                  className="icon-btn pressable"
+                  onClick={() => setArchiveOpen(false)}
+                  aria-label="Close"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {archive.length > 0 && (
+                <div className="practice-deck-search">
+                  <Search size={14} className="practice-deck-search-icon" />
+                  <input
+                    type="text"
+                    value={archiveSearch}
+                    onChange={(e) => setArchiveSearch(e.target.value)}
+                    placeholder="Search past conversations…"
+                  />
+                </div>
+              )}
+
+              {(() => {
+                const q = archiveSearch.trim().toLowerCase();
+                const list = archive.filter((c) => {
+                  if (!q) return true;
+                  if (c.title.toLowerCase().includes(q)) return true;
+                  return c.messages.some(
+                    (m) =>
+                      joinPartsZh(m.parts).toLowerCase().includes(q) ||
+                      joinPartsEn(m.parts).toLowerCase().includes(q)
+                  );
+                });
+                if (list.length === 0) {
+                  return (
+                    <div className="practice-deck-empty-filter">
+                      {archive.length === 0
+                        ? "Your conversations are automatically archived here once you start chatting."
+                        : "No archived conversations match your search."}
+                    </div>
+                  );
+                }
+                return (
+                  <div className="conv-archive-list">
+                    {list.map((conv) => {
+                      const isCurrent = conv.id === activeSessionId;
+                      const lastMsg = conv.messages[conv.messages.length - 1];
+                      const preview = lastMsg
+                        ? joinPartsZh(lastMsg.parts) || joinPartsEn(lastMsg.parts)
+                        : "";
+                      return (
+                        <div
+                          key={conv.id}
+                          className={`conv-archive-item${isCurrent ? " is-current" : ""}`}
+                        >
+                          <button
+                            type="button"
+                            className="conv-archive-main"
+                            onClick={() => handleLoadArchived(conv)}
+                          >
+                            <div className="conv-archive-top">
+                              <strong className="conv-archive-title">
+                                {conv.title}
+                              </strong>
+                              {isCurrent && (
+                                <span className="conv-archive-current-pill">
+                                  Active
+                                </span>
+                              )}
+                            </div>
+                            {preview && (
+                              <span className="conv-archive-preview">{preview}</span>
+                            )}
+                            <span className="conv-archive-meta">
+                              {conv.messages.length}{" "}
+                              {conv.messages.length === 1 ? "message" : "messages"} ·{" "}
+                              {formatArchiveDate(conv.updatedAt)}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            className="practice-card-icon-btn is-danger pressable"
+                            onClick={() => handleDeleteArchived(conv.id)}
+                            title="Delete archived conversation"
+                            aria-label={`Delete ${conv.title}`}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Partner Personality & System Prompt Modal */}
       <AnimatePresence>

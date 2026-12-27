@@ -10033,6 +10033,47 @@ textarea:focus-visible {
   color: var(--accent);
 }
 
+.learn-more-coming {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+  padding: 1.05rem 1.25rem;
+  border-radius: 18px;
+  border: 1px dashed var(--hairline-strong);
+  background: color-mix(in srgb, var(--bg-surface) 45%, transparent);
+}
+
+.learn-more-coming-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+
+.learn-more-coming-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.learn-more-coming-copy strong {
+  font-size: 0.86rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--ink-secondary);
+}
+
+.learn-more-coming-copy span {
+  font-size: 0.8rem;
+  color: var(--ink-tertiary);
+}
+
 .learn-loading-card {
   display: flex;
   align-items: center;

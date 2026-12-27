@@ -934,6 +934,14 @@ export function LearnWorkspace({ onTalkWithAi }: LearnWorkspaceProps) {
             </div>
           </button>
         </section>
+
+        <div className="learn-more-coming" role="status" aria-label="More topics coming soon">
+          <span className="learn-more-coming-dot" aria-hidden="true" />
+          <div className="learn-more-coming-copy">
+            <strong>More coming soon</strong>
+            <span>New interactive guides &amp; Anki decks are on the way.</span>
+          </div>
+        </div>
       </div>
     );
   }

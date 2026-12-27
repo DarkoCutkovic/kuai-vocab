@@ -53,6 +53,8 @@ interface ConversationWorkspaceProps {
   ) => Promise<void>;
   onTogglePractice: (id: number) => void;
   onOpenSettings: () => void;
+  initialPrompt?: { id: string; text: string } | null;
+  onConsumeInitialPrompt?: () => void;
 }
 
 interface PartnerPersona {
@@ -215,6 +217,8 @@ export function ConversationWorkspace({
   onCreateMindmapNode,
   onTogglePractice,
   onOpenSettings,
+  initialPrompt = null,
+  onConsumeInitialPrompt,
 }: ConversationWorkspaceProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -232,6 +236,7 @@ export function ConversationWorkspace({
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const lastPromptIdRef = useRef<string | null>(null);
 
   const hasAiKey = aiSettings.apiKey.trim().length > 0;
   const hasCustomPartner =
@@ -268,6 +273,19 @@ export function ConversationWorkspace({
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages.length, sending]);
 
+  useEffect(() => {
+    if (!initialPrompt || !initialPrompt.text.trim()) return;
+    if (lastPromptIdRef.current === initialPrompt.id) return;
+    lastPromptIdRef.current = initialPrompt.id;
+    onConsumeInitialPrompt?.();
+    if (hasAiKey) {
+      void handleSend(initialPrompt.text, true);
+    } else {
+      setMessages([]);
+      setInput(initialPrompt.text);
+    }
+  }, [initialPrompt, hasAiKey, onConsumeInitialPrompt]);
+
   const buildHistoryPayload = (msgs: ChatMessage[]) =>
     msgs.map((m) => ({
       role: m.role,
@@ -283,11 +301,11 @@ export function ConversationWorkspace({
     inputRef.current?.focus();
   };
 
-  const handleSend = async (textOverride?: string) => {
+  const handleSend = async (textOverride?: string, startFresh = false) => {
     const raw = (textOverride ?? input).trim();
     if (!raw || !hasAiKey || sending) return;
 
-    const useFlashcard = flashcardMode;
+    const useFlashcard = startFresh ? false : flashcardMode;
     setSending(true);
     setReplyStarted(false);
     setFlashcardLoading(false);
@@ -312,8 +330,8 @@ export function ConversationWorkspace({
       ],
     };
 
-    const prevMessages = messages;
-    setMessages((prev) => [...prev, optimisticUser]);
+    const prevMessages = startFresh ? [] : messages;
+    setMessages(startFresh ? [optimisticUser] : (prev) => [...prev, optimisticUser]);
 
     // Instant local glossing (<5 ms) when user writes in Chinese
     let localUserTokens: BilingualPart["tokens"] = [];

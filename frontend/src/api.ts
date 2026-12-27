@@ -1375,6 +1375,14 @@ export async function kickGeoPlayerApi(
 
 export type LearnCategory = "provinces" | "cities" | "history";
 
+export interface LearnCitySummary {
+  id: string;
+  zh: string;
+  pinyin: string;
+  en: string;
+  fact: string;
+}
+
 export interface LearnProvince {
   id: string;
   zh: string;
@@ -1383,7 +1391,9 @@ export interface LearnProvince {
   lat: number;
   lng: number;
   region: string;
+  region_zh: string;
   fact: string;
+  overview: string;
   map_name: string;
   abbr: string;
   admin_type: string;
@@ -1391,6 +1401,9 @@ export interface LearnProvince {
   capital_pinyin: string;
   capital_en: string;
   highlights: string[];
+  landmarks: string[];
+  cuisine: string[];
+  major_cities: LearnCitySummary[];
 }
 
 export interface LearnCity {
@@ -1399,8 +1412,11 @@ export interface LearnCity {
   pinyin: string;
   en: string;
   province: string;
+  province_zh: string;
   province_id: string;
   region: string;
+  region_zh: string;
+  capital_of_province: boolean;
   lat: number;
   lng: number;
   fact: string;
@@ -1410,8 +1426,11 @@ export interface LearnHistoryEvent {
   id: string;
   year_sort: number;
   year_label: string;
+  level: "major" | "detail";
   era: string;
   era_color: string;
+  dynasty_group: string;
+  dynasty_color: string;
   dynasty: string;
   title: string;
   zh: string;

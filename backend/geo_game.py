@@ -65,7 +65,7 @@ PROVINCES: List[Dict[str, Any]] = [
     {"id": "p_qh", "type": "province", "zh": "青海", "pinyin": "Qīnghǎi", "en": "Qinghai", "lat": 35.7452, "lng": 95.9956, "region": "Northwest", "fact": "Source of the Yangtze and Yellow Rivers, named after Qinghai Lake."},
     {"id": "p_nx", "type": "province", "zh": "宁夏", "pinyin": "Níngxià", "en": "Ningxia", "lat": 37.2692, "lng": 106.1655, "region": "Northwest", "fact": "Yellow River oasis famous for goji berries and Helan Mountain wine."},
     {"id": "p_hi", "type": "province", "zh": "海南", "pinyin": "Hǎinán", "en": "Hainan", "lat": 19.1959, "lng": 109.7453, "region": "South China", "fact": "Tropical island province known as China's Hawaii."},
-    {"id": "p_tw", "type": "province", "zh": "台湾", "pinyin": "Táiwān", "en": "Taiwan", "lat": 23.6978, "lng": 120.9605, "region": "East", "fact": "Mountainous island famous for night markets, Alishan, and bubble tea."},
+    {"id": "p_tw", "type": "province", "zh": "台湾", "pinyin": "Táiwān", "en": "Taiwan", "lat": 23.6978, "lng": 120.9605, "region": "East China", "fact": "Mountainous island famous for night markets, Alishan, and bubble tea."},
     {"id": "p_hk", "type": "province", "zh": "香港", "pinyin": "Xiānggǎng", "en": "Hong Kong", "lat": 22.3193, "lng": 114.1694, "region": "South China", "fact": "Iconic Victoria Harbour skyline and dim sum capital."},
     {"id": "p_mo", "type": "province", "zh": "澳门", "pinyin": "Àomén", "en": "Macau", "lat": 22.1987, "lng": 113.5439, "region": "South China", "fact": "Blend of Cantonese and Portuguese heritage across the Pearl River estuary."},
 ]

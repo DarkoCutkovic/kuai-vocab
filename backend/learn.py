@@ -439,11 +439,116 @@ _HISTORY_CACHE: Optional[List[Dict[str, Any]]] = None
 _SVG_CACHE: Optional[Dict[str, Any]] = None
 
 
+# Official 7 Geographical Regions of China (中国七大地理分区)
+OFFICIAL_REGION_ORDER = (
+    "North China",
+    "Northeast China",
+    "East China",
+    "Central China",
+    "South China",
+    "Southwest China",
+    "Northwest China",
+)
+
+_REGION_ZH_MAP: Dict[str, str] = {
+    "North China": "华北",
+    "Northeast China": "东北",
+    "East China": "华东",
+    "Central China": "华中",
+    "South China": "华南",
+    "Southwest China": "西南",
+    "Northwest China": "西北",
+}
+
+_REGION_NORMALIZE: Dict[str, str] = {
+    "north china": "North China",
+    "northeast": "Northeast China",
+    "northeast china": "Northeast China",
+    "east": "East China",
+    "east china": "East China",
+    "central china": "Central China",
+    "south china": "South China",
+    "southwest": "Southwest China",
+    "southwest china": "Southwest China",
+    "northwest": "Northwest China",
+    "northwest china": "Northwest China",
+}
+
+
+def _normalize_official_region(raw: str) -> str:
+    return _REGION_NORMALIZE.get((raw or "").strip().lower(), raw or "East China")
+
+
+_PROVINCE_EXTRAS: Dict[str, Dict[str, List[str]]] = {
+    "p_bj": {"landmarks": ["Forbidden City", "Temple of Heaven", "Summer Palace", "Badaling Great Wall"], "cuisine": ["Peking Duck (北京烤鸭)", "Zhajiangmian (炸酱面)", "Jianbing"]},
+    "p_sh": {"landmarks": ["The Bund", "Lujiazui Skyline", "Yu Garden", "Former French Concession"], "cuisine": ["Xiaolongbao (小笼包)", "Shengjianbao (生煎包)", "Braised Pork Belly (红烧肉)"]},
+    "p_tj": {"landmarks": ["Five Great Avenues", "Tianjin Eye", "Ancient Culture Street"], "cuisine": ["Goubuli Baozi", "Jianbing Guozi (煎饼果子)", "Mahua Twists"]},
+    "p_cq": {"landmarks": ["Hongya Cave", "Liziba Station", "Dazu Rock Carvings", "Wulong Karst"], "cuisine": ["Chongqing Hotpot (重庆火锅)", "Xiaomian Noodles (重庆小面)", "Laziji Spicy Chicken"]},
+    "p_gd": {"landmarks": ["Canton Tower", "Shenzhen Bay", "Kaiping Diaolou", "Danxia Mountain"], "cuisine": ["Dim Sum (早茶点心)", "Roast Goose (烧鹅)", "Wonton Noodles"]},
+    "p_js": {"landmarks": ["Classical Gardens of Suzhou", "Nanjing City Wall", "Taihu Lake", "Slender West Lake"], "cuisine": ["Nanjing Salted Duck", "Soup Dumplings", "Squirrel-Shaped Mandarin Fish"]},
+    "p_zj": {"landmarks": ["West Lake (Hangzhou)", "Wuzhen Water Town", "Putuo Island", "Longjing Tea Fields"], "cuisine": ["Dongpo Pork (东坡肉)", "West Lake Vinegar Fish", "Longjing Shrimp"]},
+    "p_sd": {"landmarks": ["Mount Tai (泰山)", "Temple of Confucius (Qufu)", "Qingdao Badaguan"], "cuisine": ["Braised Sea Cucumber", "Dezhou Braised Chicken", "Qingdao Seafood"]},
+    "p_sc": {"landmarks": ["Chengdu Panda Base", "Jiuzhaigou Valley", "Leshan Giant Buddha", "Dujiangyan"], "cuisine": ["Mapo Tofu (麻婆豆腐)", "Kung Pao Chicken", "Sichuan Hotpot"]},
+    "p_hb": {"landmarks": ["Yellow Crane Tower", "Three Gorges Dam", "Wudang Mountains", "East Lake"], "cuisine": ["Hot Dry Noodles (热干面)", "Steamed Wuchang Fish", "Lotus Root Pork Rib Soup"]},
+    "p_hn": {"landmarks": ["Zhangjiajie Forest Park", "Fenghuang Ancient Town", "Yuelu Academy"], "cuisine": ["Chopped Chili Fish Head", "Stinky Tofu (臭豆腐)", "Stir-Fried Pork with Chili"]},
+    "p_ha": {"landmarks": ["Shaolin Temple", "Longmen Grottoes", "Yin Ruins (Anyang)", "Kaifeng"], "cuisine": ["Henan Hui Noodles (烩面)", "Spicy Pepper Soup (胡辣汤)", "Peony Banquet"]},
+    "p_he": {"landmarks": ["Chengde Mountain Resort", "Shanhaiguan Pass", "Baiyangdian Lake"], "cuisine": ["Donkey Burger (驴肉火烧)", "Zhengding Shaomai", "Chestnuts of Qianxi"]},
+    "p_fj": {"landmarks": ["Gulangyu Island (Xiamen)", "Wuyi Mountains", "Fujian Tulou", "Quanzhou Old Town"], "cuisine": ["Buddha Jumps Over the Wall", "Shaxian Snacks", "Wuyi Oolong Tea"]},
+    "p_ah": {"landmarks": ["Huangshan (Yellow Mountain)", "Hongcun Village", "Jiuhua Mountain"], "cuisine": ["Stinky Mandarin Fish (臭鳜鱼)", "Huizhou Mao Tofu", "Huangshan Shaobing"]},
+    "p_sn": {"landmarks": ["Terracotta Army", "Xi'an City Wall", "Giant Wild Goose Pagoda", "Mount Hua"], "cuisine": ["Roujiamo (肉夹馍)", "Biangbiang Noodles", "Yangrou Paomo"]},
+    "p_ln": {"landmarks": ["Shenyang Imperial Palace", "Dalian Binhai Road", "Benxi Water Caves"], "cuisine": ["Guobaorou (锅包肉)", "Shenyang Chicken Frame", "Dalian Seafood"]},
+    "p_jx": {"landmarks": ["Jingdezhen Ceramic Heritage", "Mount Lu (庐山)", "Poyang Lake", "Tengwang Pavilion"], "cuisine": ["Nanchang Mixed Noodles", "Tile-Pot Soup (瓦罐汤)", "Gannan Navel Oranges"]},
+    "p_yn": {"landmarks": ["Lijiang Old Town", "Dali Erhai Lake", "Stone Forest", "Tiger Leaping Gorge"], "cuisine": ["Crossing-the-Bridge Noodles", "Pu'er Tea", "Steam-Pot Chicken (汽锅鸡)"]},
+    "p_gx": {"landmarks": ["Li River Karst Peaks", "Yangshuo", "Longji Rice Terraces", "Detian Waterfall"], "cuisine": ["Guilin Rice Noodles (桂林米粉)", "Luosifen (螺蛳粉)", "Beer Fish"]},
+    "p_sx": {"landmarks": ["Pingyao Ancient City", "Yungang Grottoes", "Hanging Temple", "Mount Wutai"], "cuisine": ["Knife-Cut Noodles (刀削面)", "Shanxi Aged Vinegar", "Pingyao Beef"]},
+    "p_gz": {"landmarks": ["Huangguoshu Waterfall", "Xijiang Miao Village", "FAST Radio Telescope"], "cuisine": ["Sour Fish Soup (酸汤鱼)", "Siwawa Crepes", "Moutai Baijiu"]},
+    "p_hl": {"landmarks": ["Harbin Ice & Snow World", "Saint Sophia Cathedral", "Five Great Lakes (Wudalianchi)"], "cuisine": ["Guobaorou", "Harbin Red Sausage", "Iron-Pot Stew (铁锅炖)"]},
+    "p_jl": {"landmarks": ["Changbai Mountain Heaven Lake", "Jilin Rime Island", "Changchun Film Studio"], "cuisine": ["Yanbian Cold Noodles", "Korean-Chinese BBQ", "Ginseng Chicken Soup"]},
+    "p_gs": {"landmarks": ["Dunhuang Mogao Caves", "Zhangye Rainbow Danxia", "Jiayuguan Fort"], "cuisine": ["Lanzhou Beef Noodles (兰州拉面)", "Niangpi Cold Noodles", "Roast Lamb"]},
+    "p_nm": {"landmarks": ["Hulunbuir Grasslands", "Xiangshawan Desert", "Ordos Prairie"], "cuisine": ["Roast Whole Lamb", "Shaomai", "Salty Milk Tea (咸奶茶)"]},
+    "p_xj": {"landmarks": ["Kanas Lake", "Sayram Lake", "Kashgar Old City", "Turpan Flaming Mountains"], "cuisine": ["Big Plate Chicken (大盘鸡)", "Laghman Noodles", "Lamb Skewers & Naan"]},
+    "p_xz": {"landmarks": ["Potala Palace", "Jokhang Temple", "Namtso Lake", "Mount Everest North Base"], "cuisine": ["Tibetan Butter Tea", "Tsampa", "Yak Hotpot"]},
+    "p_qh": {"landmarks": ["Qinghai Lake", "Chaka Salt Lake", "Kumbum Monastery"], "cuisine": ["Qinghai Yogurt", "Hand-Grabbed Lamb (手抓羊肉)", "Niangpi"]},
+    "p_nx": {"landmarks": ["Shapotou Dunes", "Helan Mountain Rock Art", "Western Xia Tombs"], "cuisine": ["Ningxia Hand-Grabbed Lamb", "Goji Berry Dishes", "Helan Mountain Wine"]},
+    "p_hi": {"landmarks": ["Sanya Yalong Bay", "Wuzhizhou Island", "Wenchang Space Launch Site"], "cuisine": ["Hainanese Chicken Rice", "Wenchang Chicken", "Qingbuliang Dessert"]},
+    "p_tw": {"landmarks": ["Alishan", "Sun Moon Lake", "Taroko Gorge", "Taipei Night Markets"], "cuisine": ["Beef Noodle Soup", "Bubble Milk Tea", "Oyster Omelette"]},
+    "p_hk": {"landmarks": ["Victoria Harbour", "Victoria Peak", "Lantau Big Buddha"], "cuisine": ["Dim Sum (点心)", "Char Siu BBQ Pork", "Hong Kong Milk Tea"]},
+    "p_mo": {"landmarks": ["Ruins of St. Paul's", "Senado Square", "Taipa Village"], "cuisine": ["Macanese Egg Tarts", "Pork Chop Bun", "Almond Cookies"]},
+}
+
+
 def get_learn_provinces() -> List[Dict[str, Any]]:
+    cities_by_prov: Dict[str, List[Dict[str, Any]]] = {}
+    for c in CITIES:
+        pe = str(c.get("province") or "").lower()
+        cities_by_prov.setdefault(pe, []).append(
+            {
+                "id": c["id"],
+                "zh": c["zh"],
+                "pinyin": c["pinyin"],
+                "en": c["en"],
+                "fact": c.get("fact", ""),
+            }
+        )
+
     out: List[Dict[str, Any]] = []
     for p in PROVINCES:
         pid = p["id"]
         meta = _PROVINCE_META.get(pid, {})
+        extras = _PROVINCE_EXTRAS.get(pid, {})
+        official_region = _normalize_official_region(p.get("region", ""))
+        prov_en_low = p["en"].lower()
+        matched_cities = list(cities_by_prov.get(prov_en_low, []))
+        if not matched_cities:
+            for k, clist in cities_by_prov.items():
+                if k and (k in prov_en_low or prov_en_low in k):
+                    matched_cities.extend(clist)
+        highlights = meta.get("highlights", [p.get("fact", "")])
+        overview = (
+            f"{p['en']} ({p['zh']}) is a {meta.get('admin_type', 'Province').lower()} "
+            f"in {official_region} ({_REGION_ZH_MAP.get(official_region, '')}). "
+            f"{p.get('fact', '')}"
+        ).strip()
         out.append(
             {
                 "id": pid,
@@ -452,15 +557,20 @@ def get_learn_provinces() -> List[Dict[str, Any]]:
                 "en": p["en"],
                 "lat": p["lat"],
                 "lng": p["lng"],
-                "region": p.get("region", ""),
+                "region": official_region,
+                "region_zh": _REGION_ZH_MAP.get(official_region, ""),
                 "fact": p.get("fact", ""),
+                "overview": overview,
                 "map_name": _PROVINCE_MAP_NAME.get(pid, ""),
                 "abbr": meta.get("abbr", ""),
                 "admin_type": meta.get("admin_type", "Province"),
                 "capital_zh": meta.get("capital_zh", p["zh"]),
                 "capital_pinyin": meta.get("capital_pinyin", p["pinyin"]),
                 "capital_en": meta.get("capital_en", p["en"]),
-                "highlights": meta.get("highlights", [p.get("fact", "")]),
+                "highlights": highlights,
+                "landmarks": extras.get("landmarks", []),
+                "cuisine": extras.get("cuisine", []),
+                "major_cities": matched_cities,
             }
         )
     return out
@@ -473,20 +583,31 @@ def get_learn_cities() -> List[Dict[str, Any]]:
         prov_en = str(c.get("province") or "")
         matched_prov = prov_by_en.get(prov_en.lower())
         if not matched_prov and prov_en:
-            # Handle partial matches like "Tibet" vs "Tibet (Xizang)"
             for k, pv in prov_by_en.items():
                 if prov_en.lower() in k or k in prov_en.lower():
                     matched_prov = pv
                     break
+        official_region = (
+            _normalize_official_region(matched_prov.get("region", ""))
+            if matched_prov
+            else "East China"
+        )
+        pmeta = _PROVINCE_META.get(matched_prov["id"], {}) if matched_prov else {}
+        is_capital = bool(
+            pmeta and c["en"].lower() == str(pmeta.get("capital_en") or "").lower()
+        )
         out.append(
             {
                 "id": c["id"],
                 "zh": c["zh"],
                 "pinyin": c["pinyin"],
                 "en": c["en"],
-                "province": prov_en,
+                "province": matched_prov["en"] if matched_prov else prov_en,
+                "province_zh": matched_prov["zh"] if matched_prov else "",
                 "province_id": matched_prov["id"] if matched_prov else "",
-                "region": matched_prov.get("region", "") if matched_prov else "",
+                "region": official_region,
+                "region_zh": _REGION_ZH_MAP.get(official_region, ""),
+                "capital_of_province": is_capital,
                 "lat": c["lat"],
                 "lng": c["lng"],
                 "fact": c.get("fact", ""),
@@ -501,7 +622,13 @@ def get_learn_history() -> List[Dict[str, Any]]:
         return _HISTORY_CACHE
     with open(HISTORY_PATH, "r", encoding="utf-8") as f:
         items = json.load(f)
-    items.sort(key=lambda x: (x.get("year_sort", 0), x.get("title", "")))
+    items.sort(
+        key=lambda x: (
+            x.get("year_sort", 0),
+            0 if x.get("level") == "major" else 1,
+            x.get("title", ""),
+        )
+    )
     _HISTORY_CACHE = items
     return _HISTORY_CACHE
 

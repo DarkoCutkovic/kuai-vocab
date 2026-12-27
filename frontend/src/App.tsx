@@ -221,6 +221,7 @@ export default function App() {
     }
   });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [pendingConvPrompt, setPendingConvPrompt] = useState<{ id: string; text: string } | null>(null);
   const [mode, setMode] = useState<"single" | "batch">("single");
   const [word, setWord] = useState("");
   const [sentence, setSentence] = useState("");
@@ -1310,7 +1311,15 @@ export default function App() {
         </main>
       ) : activeTab === "learn" ? (
         <main className="workspace-stage wide">
-          <LearnWorkspace />
+          <LearnWorkspace
+            onTalkWithAi={(promptText) => {
+              setPendingConvPrompt({
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                text: promptText,
+              });
+              setActiveTab("conversation");
+            }}
+          />
         </main>
       ) : activeTab === "conversation" ? (
         <ConversationWorkspace
@@ -1320,6 +1329,8 @@ export default function App() {
           onCreateMindmapNode={handleCreateMindmapNode}
           onTogglePractice={handleTogglePractice}
           onOpenSettings={() => setSettingsOpen(true)}
+          initialPrompt={pendingConvPrompt}
+          onConsumeInitialPrompt={() => setPendingConvPrompt(null)}
         />
       ) : activeTab === "mymap" ? (
         <main className="workspace-stage wide">

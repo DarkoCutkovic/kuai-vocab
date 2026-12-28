@@ -102,7 +102,7 @@ const MAP_BOUNDS: Record<
   china: { lngMin: 72.5, lngMax: 136.0, latMin: 17.5, latMax: 54.0 },
   // True 1:1 Mercator aspect ratio (812x612) so real CartoDB tiles have zero distortion
   beijing: { lngMin: 115.02, lngMax: 117.88, latMin: 39.42, latMax: 41.06 },
-  subway: { lngMin: 115.87, lngMax: 116.97, latMin: 39.5, latMax: 40.14 },
+  subway: { lngMin: 115.96, lngMax: 117.22, latMin: 39.48, latMax: 40.21 },
 };
 
 interface MapTileRect {
@@ -274,7 +274,7 @@ const CATEGORY_OPTIONS: Array<{
     value: "beijing_subway",
     label: "Beijing Subway",
     emoji: "🚇",
-    desc: "Identify Beijing's 16 subway lines by clicking the right colored line on the map.",
+    desc: "Identify Beijing's 17 subway lines by clicking the right colored line on the map.",
   },
   {
     value: "pin_the_dish",
@@ -2311,7 +2311,7 @@ export function ChinaGeoGameWorkspace({
                   ))}
                 </g>
 
-                {/* Pre-drawn 16 Beijing Subway Lines — hover highlights, click selects & stays thick when locked! */}
+                {/* Pre-drawn 17 Beijing Subway Lines — hover highlights, click selects & stays thick when locked! */}
                 <g>
                   {subwayGeom.lines.map((ln) => {
                     const lockedId = gameState.my_guess?.line_id;

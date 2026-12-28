@@ -27,10 +27,10 @@ const MAP_W = 860;
 const MAP_H = 660;
 const PAD = 24;
 const SUBWAY_BOUNDS = {
-  lngMin: 115.87,
-  lngMax: 116.97,
-  latMin: 39.5,
-  latMax: 40.14,
+  lngMin: 115.96,
+  lngMax: 117.22,
+  latMin: 39.48,
+  latMax: 40.21,
 };
 
 function mercY(lat: number): number {

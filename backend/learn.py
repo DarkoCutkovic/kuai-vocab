@@ -930,8 +930,8 @@ def _load_subway_svg_lines() -> List[Dict[str, str]]:
         return _SUBWAY_SVG_CACHE
     with open(BEIJING_SUBWAY_MAP_PATH, "r", encoding="utf-8") as f:
         raw = json.load(f)
-    lng_min, lng_max = 115.87, 116.97
-    lat_min, lat_max = 39.50, 40.14
+    lng_min, lng_max = 115.96, 117.22
+    lat_min, lat_max = 39.48, 40.21
     m_min = _merc_y(lat_min)
     m_max = _merc_y(lat_max)
     usable_w = _SVG_W - _SVG_PAD * 2

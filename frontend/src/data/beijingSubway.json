@@ -138,6 +138,14 @@
       "points": [[116.462,40.115],[116.448,40.045],[116.447,39.962],[116.447,39.932],[116.456,39.893],[116.485,39.840],[116.555,39.775]]
     },
     {
+      "id": "sub_22",
+      "name": "Line 22 / Pinggu",
+      "zh": "22号线 / 平谷线",
+      "color": "#f4c1ca",
+      "fact": "Beijing's first cross-provincial subway line (opened Dec 2026), running at up to 160 km/h from Chaoyang through Tongzhou and Yanjiao (Hebei) to Pinggu.",
+      "points": [[116.477,39.915],[116.550,39.909],[116.642,39.919],[116.705,39.905],[116.752,39.922],[116.810,39.960],[116.868,39.974],[116.938,39.985],[117.005,40.080],[117.015,40.133],[117.089,40.149]]
+    },
+    {
       "id": "sub_cap",
       "name": "Capital Airport Express",
       "zh": "首都机场线",

@@ -187,7 +187,7 @@
       {"zh": "常营", "pinyin": "Chángyíng", "en": "Changying"},
       {"zh": "草房", "pinyin": "Cǎofáng", "en": "Caofang"},
       {"zh": "物资学院路", "pinyin": "Wùzī Xuéyuàn Lù", "en": "Wuzi Xueyuanlu"},
-      {"zh": "通州北关", "pinyin": "Tōngzhōu Běiguān", "en": "Tongzhou Beiguan"},
+      {"zh": "运河商务区", "pinyin": "Yùnhé Shāngwùqū", "en": "Canal Business District"},
       {"zh": "北运河西", "pinyin": "Běiyùnhé Xī", "en": "Beiyunhe West"},
       {"zh": "北运河东", "pinyin": "Běiyùnhé Dōng", "en": "Beiyunhe East"},
       {"zh": "郝家府", "pinyin": "Hǎojiāfǔ", "en": "Haojiafu"},
@@ -415,6 +415,7 @@
       {"zh": "平乐园", "pinyin": "Pínglèyuán", "en": "Pingleyuan"},
       {"zh": "九龙山", "pinyin": "Jiǔlóngshān", "en": "Jiulongshan"},
       {"zh": "大望路", "pinyin": "Dàwànglù", "en": "Dawanglu"},
+      {"zh": "红庙", "pinyin": "Hóngmiào", "en": "Hongmiao"},
       {"zh": "金台路", "pinyin": "Jīntáilù", "en": "Jintailu"},
       {"zh": "朝阳公园", "pinyin": "Cháoyáng Gōngyuán", "en": "Chaoyang Park"},
       {"zh": "枣营", "pinyin": "Zǎoyíng", "en": "Zaoying"},
@@ -527,6 +528,36 @@
       {"zh": "次渠北", "pinyin": "Cìqú Běi", "en": "Ciqu North"},
       {"zh": "次渠", "pinyin": "Cìqú", "en": "Ciqu"},
       {"zh": "嘉会湖", "pinyin": "Jiāhuìhú", "en": "Jiahuihu"}
+    ]
+  },
+  {
+    "id": "sub_22",
+    "name": "Line 22 / Pinggu",
+    "zh": "22号线 / 平谷线",
+    "color": "#f4c1ca",
+    "is_loop": false,
+    "fact": "Beijing's first cross-provincial subway line (opened Dec 2026), running at up to 160 km/h from Chaoyang through Tongzhou and Yanjiao (Hebei) to Pinggu.",
+    "stations": [
+      {"zh": "红庙", "pinyin": "Hóngmiào", "en": "Hongmiao"},
+      {"zh": "慈云寺", "pinyin": "Cíyúnsì", "en": "Ciyunsi"},
+      {"zh": "甘露园", "pinyin": "Gānlùyuán", "en": "Ganluyuan"},
+      {"zh": "定福庄", "pinyin": "Dìngfúzhuāng", "en": "Dingfuzhuang"},
+      {"zh": "管庄", "pinyin": "Guǎnzhuāng", "en": "Guanzhuang"},
+      {"zh": "永顺", "pinyin": "Yǒngshùn", "en": "Yongshun"},
+      {"zh": "运河商务区", "pinyin": "Yùnhé Shāngwùqū", "en": "Canal Business District"},
+      {"zh": "芙蓉西路", "pinyin": "Fúróng Xīlù", "en": "Furong West Road"},
+      {"zh": "北运河东", "pinyin": "Běiyùnhé Dōng", "en": "Beiyunhe East"},
+      {"zh": "潞源", "pinyin": "Lùyuán", "en": "Luyuan"},
+      {"zh": "潞源东", "pinyin": "Lùyuán Dōng", "en": "Luyuan East"},
+      {"zh": "燕郊", "pinyin": "Yānjiāo", "en": "Yanjiao"},
+      {"zh": "神威大街", "pinyin": "Shénwēi Dàjiē", "en": "Shenwei Street"},
+      {"zh": "潮白大街", "pinyin": "Cháobái Dàjiē", "en": "Chaobai Street"},
+      {"zh": "高楼", "pinyin": "Gāolóu", "en": "Gaolou"},
+      {"zh": "齐心庄", "pinyin": "Qíxīnzhuāng", "en": "Qixinzhuang"},
+      {"zh": "马坊物流港", "pinyin": "Mǎfāng Wùliúgǎng", "en": "Mafang Logistics Hub"},
+      {"zh": "马昌营", "pinyin": "Mǎchāngyíng", "en": "Machangying"},
+      {"zh": "国农港", "pinyin": "Guónónggǎng", "en": "Guononggang"},
+      {"zh": "平谷", "pinyin": "Pínggǔ", "en": "Pinggu"}
     ]
   },
   {

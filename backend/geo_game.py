@@ -381,7 +381,7 @@ BEIJING_LANDMARKS: List[Dict[str, Any]] = [
     {"id": "bl_bjx", "type": "beijing_site", "zh": "北京西站", "pinyin": "Běijīng Xīzhàn", "en": "Beijing West Railway Station", "lat": 39.8949, "lng": 116.3220, "fact": "Massive train station serving western and central China, on Line 7 & Line 9."},
 ]
 
-# 16 Beijing Subway Lines (loaded from frontend/src/data/beijingSubway.json for single source of truth)
+# 17 Beijing Subway Lines (loaded from frontend/src/data/beijingSubway.json for single source of truth)
 def _load_beijing_subway_lines() -> List[Dict[str, Any]]:
     path = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "frontend", "src", "data", "beijingSubway.json")

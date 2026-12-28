@@ -980,7 +980,6 @@ export default function App() {
           >
             <GraduationCap size={16} strokeWidth={2} />
             <span>Learn China</span>
-            <span className="sidebar-badge sidebar-badge-beta">Beta</span>
           </button>
 
           <button
@@ -1137,7 +1136,6 @@ export default function App() {
                 >
                   <GraduationCap size={16} strokeWidth={2} />
                   <span>Learn China</span>
-                  <span className="sidebar-badge sidebar-badge-beta">Beta</span>
                 </button>
                 <button
                   type="button"
@@ -1303,7 +1301,6 @@ export default function App() {
               <span>Atlas &amp; Timeline</span>
               <ChevronRight size={13} style={{ opacity: 0.45 }} />
               <strong>Learn China</strong>
-              <span className="sidebar-badge sidebar-badge-beta">Beta</span>
             </div>
           ) : activeTab === "game" ? (
             <div className="grammar-header-crumb">

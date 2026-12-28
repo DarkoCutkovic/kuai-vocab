@@ -28,7 +28,7 @@ A full-stack Chinese learning studio combining an **Anki `.apkg` card builder**,
 - **Auto-Correct** toggle with clock-only edit history, plus **+ Create Card** on any hovered Chinese word.
 - Synced **Conversation Archive** for saving, browsing, and resuming past chats.
 
-### 3. Learn China *(Beta)*
+### 3. Learn China
 An interactive catalogue where every topic supports clean **Anki `.apkg` exports** and inline AI chat boxes (press `Tab` to autofill starter prompts):
 - **Provinces of China** — Interactive map of all 34 provincial divisions across China's 7 official geographic regions, with capitals, highlights, dedicated province guide pages, and **2× self-graded practice** (`Name → Location` / `Map → Name`).
 - **100 Biggest Cities** — Pin map and searchable directory of 103 major cities with region filters, full city profiles, and **2× self-graded practice** (`Name → Location` / `Map → Name`).

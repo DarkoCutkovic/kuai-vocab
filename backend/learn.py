@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import os
 import tempfile
 import threading
@@ -15,6 +16,10 @@ HISTORY_PATH = os.path.join(DATA_DIR, "learn_history.json")
 CHENGYU_PATH = os.path.join(DATA_DIR, "learn_chengyu.json")
 HOLIDAYS_PATH = os.path.join(DATA_DIR, "learn_holidays.json")
 MENUS_PATH = os.path.join(DATA_DIR, "learn_menus.json")
+SUBWAY_PATH = os.path.join(DATA_DIR, "learn_subway.json")
+BEIJING_SUBWAY_MAP_PATH = os.path.normpath(
+    os.path.join(os.path.dirname(__file__), "..", "frontend", "src", "data", "beijingSubway.json")
+)
 CHINA_MAP_PATH = os.path.normpath(
     os.path.join(os.path.dirname(__file__), "..", "frontend", "src", "data", "chinaMap.json")
 )
@@ -26,6 +31,7 @@ LEARN_HISTORY_MODEL_ID = 1393816262003
 LEARN_CHENGYU_MODEL_ID = 1393816262004
 LEARN_HOLIDAY_MODEL_ID = 1393816262005
 LEARN_MENU_MODEL_ID = 1393816262006
+LEARN_SUBWAY_MODEL_ID = 1393816262007
 
 LEARN_PROVINCE_DECK_ID = 1796500001001
 LEARN_CITY_DECK_ID = 1796500001002
@@ -33,6 +39,7 @@ LEARN_HISTORY_DECK_ID = 1796500001003
 LEARN_CHENGYU_DECK_ID = 1796500001004
 LEARN_HOLIDAY_DECK_ID = 1796500001005
 LEARN_MENU_DECK_ID = 1796500001006
+LEARN_SUBWAY_DECK_ID = 1796500001007
 
 # Complete metadata for all 34 provincial-level administrative divisions in China
 _PROVINCE_META: Dict[str, Dict[str, Any]] = {
@@ -450,7 +457,9 @@ _HISTORY_CACHE: Optional[List[Dict[str, Any]]] = None
 _CHENGYU_CACHE: Optional[List[Dict[str, Any]]] = None
 _HOLIDAYS_CACHE: Optional[List[Dict[str, Any]]] = None
 _MENUS_CACHE: Optional[List[Dict[str, Any]]] = None
+_SUBWAY_CACHE: Optional[List[Dict[str, Any]]] = None
 _SVG_CACHE: Optional[Dict[str, Any]] = None
+_SUBWAY_SVG_CACHE: Optional[List[Dict[str, str]]] = None
 
 
 # Official 7 Geographical Regions of China (中国七大地理分区)
@@ -735,6 +744,85 @@ def get_learn_menus() -> List[Dict[str, Any]]:
         return _MENUS_CACHE
 
 
+def get_learn_subway() -> List[Dict[str, Any]]:
+    global _SUBWAY_CACHE
+    if _SUBWAY_CACHE is not None:
+        return _SUBWAY_CACHE
+    with _LEARN_LOCK:
+        if _SUBWAY_CACHE is not None:
+            return _SUBWAY_CACHE
+        with open(SUBWAY_PATH, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+
+        # Build lookup of station zh -> list of lines containing it
+        station_lines: Dict[str, List[Dict[str, str]]] = {}
+        for ln in raw:
+            entry = {
+                "line_id": ln["id"],
+                "name": ln["name"],
+                "zh": ln["zh"],
+                "color": ln["color"],
+            }
+            seen_on_line = set()
+            for st in ln.get("stations") or []:
+                zh = st.get("zh", "")
+                if not zh or zh in seen_on_line:
+                    continue
+                seen_on_line.add(zh)
+                station_lines.setdefault(zh, []).append(entry)
+
+        out: List[Dict[str, Any]] = []
+        for ln in raw:
+            stations_raw = ln.get("stations") or []
+            if not stations_raw:
+                continue
+            enriched_stations: List[Dict[str, Any]] = []
+            interchange_count = 0
+            for st in stations_raw:
+                zh = st.get("zh", "")
+                intersections = [
+                    e for e in station_lines.get(zh, []) if e["line_id"] != ln["id"]
+                ]
+                if intersections:
+                    interchange_count += 1
+                enriched_stations.append(
+                    {
+                        "zh": zh,
+                        "pinyin": st.get("pinyin", ""),
+                        "en": st.get("en", ""),
+                        "intersections": intersections,
+                        "zh_tokens": segment_chinese_with_glosses(zh),
+                    }
+                )
+            start_raw = stations_raw[0]
+            end_raw = stations_raw[0] if ln.get("is_loop") else stations_raw[-1]
+            out.append(
+                {
+                    "id": ln["id"],
+                    "name": ln["name"],
+                    "zh": ln["zh"],
+                    "color": ln["color"],
+                    "is_loop": bool(ln.get("is_loop")),
+                    "fact": ln.get("fact", ""),
+                    "start_station": {
+                        "zh": start_raw.get("zh", ""),
+                        "pinyin": start_raw.get("pinyin", ""),
+                        "en": start_raw.get("en", ""),
+                    },
+                    "end_station": {
+                        "zh": end_raw.get("zh", ""),
+                        "pinyin": end_raw.get("pinyin", ""),
+                        "en": end_raw.get("en", ""),
+                    },
+                    "station_count": len(enriched_stations),
+                    "interchange_count": interchange_count,
+                    "stations": enriched_stations,
+                }
+            )
+        _SUBWAY_CACHE = out
+        return _SUBWAY_CACHE
+
+
 # ---------------------------------------------------------------------------
 # Compact Inline SVG Map Rendering for Anki Cards
 # ---------------------------------------------------------------------------
@@ -828,6 +916,70 @@ def _render_city_svg(lat: float, lng: float, prov_map_name: str = "") -> str:
         f'<svg class="china-svg" viewBox="0 0 {_SVG_W} {_SVG_H}" '
         f'xmlns="http://www.w3.org/2000/svg">'
         f'{"".join(bg_paths)}{"".join(hl_paths)}{pin_svg}</svg>'
+    )
+
+
+def _merc_y(lat: float) -> float:
+    rad = math.radians(lat)
+    return math.log(math.tan(math.pi / 4.0 + rad / 2.0))
+
+
+def _load_subway_svg_lines() -> List[Dict[str, str]]:
+    global _SUBWAY_SVG_CACHE
+    if _SUBWAY_SVG_CACHE is not None:
+        return _SUBWAY_SVG_CACHE
+    with open(BEIJING_SUBWAY_MAP_PATH, "r", encoding="utf-8") as f:
+        raw = json.load(f)
+    lng_min, lng_max = 115.87, 116.97
+    lat_min, lat_max = 39.50, 40.14
+    m_min = _merc_y(lat_min)
+    m_max = _merc_y(lat_max)
+    usable_w = _SVG_W - _SVG_PAD * 2
+    usable_h = _SVG_H - _SVG_PAD * 2
+    lines: List[Dict[str, str]] = []
+    for ln in raw.get("lines") or []:
+        pts = ln.get("points") or []
+        if len(pts) < 2:
+            continue
+        coords = []
+        for lng, lat in pts:
+            x = _SVG_PAD + ((lng - lng_min) / (lng_max - lng_min)) * usable_w
+            y_norm = (m_max - _merc_y(lat)) / (m_max - m_min)
+            y = _SVG_PAD + y_norm * usable_h
+            coords.append(f"{x:.1f},{y:.1f}")
+        lines.append(
+            {
+                "id": ln["id"],
+                "color": ln.get("color", "#0071e3"),
+                "d": f"M{'L'.join(coords)}",
+            }
+        )
+    _SUBWAY_SVG_CACHE = lines
+    return _SUBWAY_SVG_CACHE
+
+
+def _render_subway_svg(target_line_id: str) -> str:
+    lines = _load_subway_svg_lines()
+    bg_paths = []
+    fg_paths = []
+    for ln in lines:
+        if ln["id"] == target_line_id:
+            fg_paths.append(
+                f'<path d="{ln["d"]}" fill="none" stroke="#ffffff" stroke-width="7.8" '
+                f'stroke-linecap="round" stroke-linejoin="round" />'
+                f'<path d="{ln["d"]}" fill="none" stroke="{ln["color"]}" stroke-width="4.5" '
+                f'stroke-linecap="round" stroke-linejoin="round" />'
+            )
+        else:
+            bg_paths.append(
+                f'<path d="{ln["d"]}" fill="none" stroke="#9ca3af" stroke-width="2.2" '
+                f'stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.45" />'
+            )
+    return (
+        f'<svg class="china-svg" viewBox="0 0 {_SVG_W} {_SVG_H}" '
+        f'xmlns="http://www.w3.org/2000/svg">'
+        f'<rect x="0" y="0" width="{_SVG_W}" height="{_SVG_H}" rx="12" fill="rgba(128,128,140,0.08)" />'
+        f'{"".join(bg_paths)}{"".join(fg_paths)}</svg>'
     )
 
 
@@ -1310,6 +1462,72 @@ def _menu_model() -> genanki.Model:
     )
 
 
+def _subway_model() -> genanki.Model:
+    return genanki.Model(
+        LEARN_SUBWAY_MODEL_ID,
+        "Kuai Learn — Beijing Subway Line",
+        fields=[
+            {"name": "Key"},
+            {"name": "NameEn"},
+            {"name": "Zh"},
+            {"name": "Color"},
+            {"name": "RouteType"},
+            {"name": "Endpoints"},
+            {"name": "Fact"},
+            {"name": "Interchanges"},
+            {"name": "MapSvg"},
+        ],
+        templates=[
+            {
+                "name": "Map -> Subway Line & Stops",
+                "qfmt": (
+                    '<div class="wrap">'
+                    '<div class="kicker">Beijing Subway · Identify Line</div>'
+                    '{{MapSvg}}'
+                    '<div class="prompt">Which line is highlighted? Name its endpoints &amp; key transfers.</div>'
+                    "</div>"
+                ),
+                "afmt": (
+                    '<div class="wrap">'
+                    '<div class="kicker">Beijing Subway · {{RouteType}}</div>'
+                    '{{MapSvg}}'
+                    '<div class="zh" style="color:{{Color}}">{{Zh}}</div>'
+                    '<div class="en">{{NameEn}}</div>'
+                    '<div class="pill-row"><span class="pill">{{Endpoints}}</span></div>'
+                    '<hr class="divider">'
+                    '<div class="meta-grid"><div>{{Fact}}</div>'
+                    '<div><span class="meta-label">Key Transfers: </span>{{Interchanges}}</div></div>'
+                    "</div>"
+                ),
+            },
+            {
+                "name": "Subway Line Name -> Route & Map",
+                "qfmt": (
+                    '<div class="wrap">'
+                    '<div class="kicker">Beijing Subway · {{RouteType}}</div>'
+                    '<div class="zh" style="color:{{Color}}">{{Zh}}</div>'
+                    '<div class="en">{{NameEn}}</div>'
+                    '<div class="prompt">Where does this line run, and where does it start &amp; end?</div>'
+                    "</div>"
+                ),
+                "afmt": (
+                    '<div class="wrap">'
+                    '<div class="kicker">Beijing Subway · {{RouteType}}</div>'
+                    '{{MapSvg}}'
+                    '<div class="zh" style="color:{{Color}}">{{Zh}}</div>'
+                    '<div class="en">{{NameEn}}</div>'
+                    '<div class="pill-row"><span class="pill">{{Endpoints}}</span></div>'
+                    '<hr class="divider">'
+                    '<div class="meta-grid"><div>{{Fact}}</div>'
+                    '<div><span class="meta-label">Key Transfers: </span>{{Interchanges}}</div></div>'
+                    "</div>"
+                ),
+            },
+        ],
+        css=_LEARN_CSS,
+    )
+
+
 def _deck_id_for_learn(name: str, fallback: int) -> int:
     digest = hashlib.sha1(f"kuai-learn-deck:{name}".encode("utf-8")).hexdigest()
     return fallback + (int(digest[:6], 16) % 10000)
@@ -1492,6 +1710,44 @@ def build_learn_apkg(category: str, item_ids: Optional[List[str]] = None) -> byt
                         tags=["kuai_learn", "chinese_menu"],
                     )
                     deck.add_note(note)
+    elif cat == "subway":
+        model = _subway_model()
+        deck_name = "Kuai Learn::Beijing Subway Lines"
+        deck = genanki.Deck(_deck_id_for_learn(deck_name, LEARN_SUBWAY_DECK_ID), deck_name)
+        items = get_learn_subway()
+        if filter_set is not None:
+            items = [x for x in items if x["id"] in filter_set]
+        for ln in items:
+            s_st = ln["start_station"]
+            e_st = ln["end_station"]
+            if ln.get("is_loop"):
+                endpoints = f"Loop · Hub: {s_st['zh']} ({s_st['en']})"
+                route_type = "Loop Line"
+            else:
+                endpoints = f"{s_st['zh']} ({s_st['en']}) ↔ {e_st['zh']} ({e_st['en']})"
+                route_type = f"{ln['station_count']} Stations"
+            xfers = [st for st in ln.get("stations") or [] if st.get("intersections")]
+            xfers_str = ", ".join(
+                f"{st['zh']} ({'/'.join(x['zh'] for x in st['intersections'])})"
+                for st in xfers[:10]
+            ) or "Direct route"
+            note = _LearnNote(
+                model=model,
+                scope="subway",
+                fields=[
+                    ln["id"],
+                    ln["name"],
+                    ln["zh"],
+                    ln["color"],
+                    route_type,
+                    endpoints,
+                    ln.get("fact", ""),
+                    xfers_str,
+                    _render_subway_svg(ln["id"]),
+                ],
+                tags=["kuai_learn", "beijing_subway"],
+            )
+            deck.add_note(note)
     else:
         raise ValueError(f"Unknown learn category: {category}")
 

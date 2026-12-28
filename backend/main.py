@@ -38,6 +38,7 @@ from learn import (
     get_learn_holidays,
     get_learn_menus,
     get_learn_provinces,
+    get_learn_subway,
 )
 from services import (
     MEDIA_DIR,
@@ -758,10 +759,15 @@ def api_learn_menus():
     return {"items": get_learn_menus()}
 
 
+@app.get("/api/learn/subway")
+def api_learn_subway():
+    return {"items": get_learn_subway()}
+
+
 @app.post("/api/learn/export")
 def api_learn_export(req: LearnExportRequest):
     cat = (req.category or "").strip().lower()
-    if cat not in ("provinces", "cities", "history", "chengyu", "holidays", "menus"):
+    if cat not in ("provinces", "cities", "history", "chengyu", "holidays", "menus", "subway"):
         raise HTTPException(status_code=400, detail="Invalid learn category.")
     try:
         apkg_bytes = build_learn_apkg(cat, item_ids=req.item_ids)

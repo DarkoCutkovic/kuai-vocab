@@ -12,6 +12,7 @@ import {
   Download,
   Eye,
   EyeOff,
+  GraduationCap,
   Landmark,
   Loader2,
   Map as MapIcon,
@@ -19,9 +20,11 @@ import {
   MessageCircle,
   Search,
   Send,
+  TrainFront,
   Users,
   Utensils,
   Volume2,
+  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -35,6 +38,7 @@ import {
   fetchLearnHolidays,
   fetchLearnMenus,
   fetchLearnProvinces,
+  fetchLearnSubway,
   fetchSpeakAudioUrl,
   type LearnCategory,
   type LearnChengyu,
@@ -43,9 +47,12 @@ import {
   type LearnHoliday,
   type LearnMenu,
   type LearnProvince,
+  type LearnSubwayLine,
 } from "../api";
 import chinaMapRaw from "../data/chinaMap.json";
 import { HoverChineseTokens } from "./HoverChineseTokens";
+import { LearnPracticeView } from "./LearnPracticeView";
+import { LearnSubwayMap } from "./LearnSubwayMap";
 
 interface GeoMapFeature {
   name: string;
@@ -65,6 +72,8 @@ type LearnView =
   | { kind: "province_detail"; provinceId: string }
   | { kind: "cities" }
   | { kind: "city_detail"; cityId: string }
+  | { kind: "subway" }
+  | { kind: "practice"; category: "provinces" | "cities" | "subway" }
   | { kind: "history" }
   | { kind: "chengyu" }
   | { kind: "holidays" }
@@ -460,6 +469,9 @@ export function LearnWorkspace({
   const [chengyu, setChengyu] = useState<LearnChengyu[]>([]);
   const [holidays, setHolidays] = useState<LearnHoliday[]>([]);
   const [menus, setMenus] = useState<LearnMenu[]>([]);
+  const [subwayLines, setSubwayLines] = useState<LearnSubwayLine[]>([]);
+  const [selectedSubwayLineId, setSelectedSubwayLineId] = useState<string | null>(null);
+  const [selectedStationZh, setSelectedStationZh] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
 
@@ -527,8 +539,9 @@ export function LearnWorkspace({
       fetchLearnChengyu(),
       fetchLearnHolidays(),
       fetchLearnMenus(),
+      fetchLearnSubway(),
     ])
-      .then(([provs, cts, hist, cys, hols, mns]) => {
+      .then(([provs, cts, hist, cys, hols, mns, subways]) => {
         if (cancelled) return;
         setProvinces(provs);
         setCities(cts);
@@ -536,6 +549,7 @@ export function LearnWorkspace({
         setChengyu(cys);
         setHolidays(hols);
         setMenus(mns);
+        setSubwayLines(subways);
         if (provs.length > 0 && !provs.some((p) => p.id === "p_bj")) {
           setSelectedProvId(provs[0].id);
         }
@@ -1187,6 +1201,30 @@ export function LearnWorkspace({
             </div>
           </button>
 
+          {/* Beijing Subway Lines Catalogue Card */}
+          <button
+            type="button"
+            className="learn-cat-card pressable"
+            onClick={() => setView({ kind: "subway" })}
+          >
+            <div className="learn-cat-card-top">
+              <span className="learn-cat-card-icon is-cyan">
+                <TrainFront size={22} strokeWidth={1.9} />
+              </span>
+              <span className="learn-cat-card-count">{subwayLines.length} lines</span>
+            </div>
+            <h2 className="learn-cat-card-title">Beijing Subway Lines</h2>
+            <p className="learn-cat-card-desc">
+              Interactive Beijing metro map — tap any line to inspect its start &amp; end stations, ordered stops, and transfer intersections.
+            </p>
+            <div className="learn-cat-card-foot">
+              <span className="learn-cat-meta-tag">Map · Stops · Practice · Anki</span>
+              <span className="learn-cat-go">
+                Explore <ArrowRight size={14} />
+              </span>
+            </div>
+          </button>
+
           {/* Chinese History Timeline Catalogue Card */}
           <button
             type="button"
@@ -1611,7 +1649,315 @@ export function LearnWorkspace({
     );
   }
 
-  // ==================== 4. PROVINCES MAP VIEW ====================
+  // ==================== 4. SELF-GRADED 2x PRACTICE MODE ====================
+  if (view.kind === "practice") {
+    const regionLabel =
+      view.category === "provinces" && provRegionFilter !== "All"
+        ? provRegionFilter
+        : view.category === "cities" && cityRegionFilter !== "All"
+        ? cityRegionFilter
+        : undefined;
+    return (
+      <LearnPracticeView
+        category={view.category}
+        provinces={isProvFiltered ? filteredProvinces : provinces}
+        cities={isCityFiltered ? filteredCities : cities}
+        subwayLines={subwayLines}
+        regionFilterLabel={regionLabel}
+        onBack={() => setView({ kind: view.category })}
+      />
+    );
+  }
+
+  // ==================== 4B. BEIJING SUBWAY LINES MAP VIEW ====================
+  if (view.kind === "subway") {
+    const onQueueSubway = onQueueAnkiCard
+      ? handleLearnQueueCard("Beijing Subway")
+      : undefined;
+    const selectedSubwayLine =
+      subwayLines.find((l) => l.id === selectedSubwayLineId) || null;
+
+    return (
+      <div className="learn-shell">
+        <div className="learn-subpage-bar">
+          <button
+            type="button"
+            className="learn-back-btn pressable"
+            onClick={() => setView({ kind: "catalogue" })}
+          >
+            <ArrowLeft size={15} />
+            <span>Learn China</span>
+          </button>
+          <div className="learn-subpage-actions">
+            <button
+              type="button"
+              className="learn-practice-btn pressable"
+              onClick={() => setView({ kind: "practice", category: "subway" })}
+            >
+              <GraduationCap size={15} />
+              <span>Practice</span>
+            </button>
+            {renderExportButton(
+              "subway",
+              false,
+              subwayLines.map((l) => l.id)
+            )}
+          </div>
+        </div>
+
+        <header className="learn-hero">
+          <div className="learn-hero-copy">
+            <h1 className="learn-title">Beijing Subway Lines</h1>
+            <p className="learn-subtitle">
+              Tap any train line on the map to highlight it and inspect its endpoints, all stops in order, and transfer intersections.
+            </p>
+          </div>
+        </header>
+
+        {exportError && (
+          <div className="grammar-error-box" role="alert">
+            {exportError}
+          </div>
+        )}
+
+        <div
+          className={`learn-subway-layout${selectedSubwayLine ? " has-selection" : ""}`}
+        >
+          <div className="learn-subway-map-card">
+            <LearnSubwayMap
+              selectedLineId={selectedSubwayLine?.id || null}
+              interactive={true}
+              dimUnselected={Boolean(selectedSubwayLine)}
+              showLineLabels={true}
+              heightMode="large"
+              onSelectLine={(lineId) => {
+                setSelectedSubwayLineId(lineId);
+                setSelectedStationZh(null);
+              }}
+            />
+            <div className="learn-map-footer">
+              <span className="learn-map-caption">
+                {selectedSubwayLine
+                  ? `${selectedSubwayLine.name} (${selectedSubwayLine.zh}) highlighted · Scroll or use +/− to zoom`
+                  : "Tap any subway line on the map to inspect its route, stops & transfers"}
+              </span>
+            </div>
+          </div>
+
+          {selectedSubwayLine && (
+            <aside
+              className="learn-detail-card learn-subway-inspector"
+              style={{ ["--line-color" as string]: selectedSubwayLine.color }}
+            >
+              <div className="learn-subway-ins-head">
+                <div className="learn-subway-line-badge-row">
+                  <span
+                    className="learn-subway-color-pill"
+                    style={{ background: selectedSubwayLine.color }}
+                  >
+                    {selectedSubwayLine.zh}
+                  </span>
+                  {selectedSubwayLine.is_loop && (
+                    <span className="learn-badge-soft">Loop Line</span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="learn-step-btn pressable"
+                  onClick={() => {
+                    setSelectedSubwayLineId(null);
+                    setSelectedStationZh(null);
+                  }}
+                  title="Close line panel"
+                  aria-label="Close line panel"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+
+              <div className="learn-detail-title-group">
+                <h2 className="learn-detail-en">{selectedSubwayLine.name}</h2>
+                <p className="learn-subway-fact">{selectedSubwayLine.fact}</p>
+              </div>
+
+              {/* Start & End Station */}
+              <div className="learn-subway-endpoints">
+                <div className="learn-subway-ep">
+                  <span className="learn-meta-kicker">
+                    {selectedSubwayLine.is_loop ? "Loop Hub" : "Starting Station"}
+                  </span>
+                  <strong>{selectedSubwayLine.start_station.zh}</strong>
+                  <span>
+                    {selectedSubwayLine.start_station.pinyin} ·{" "}
+                    {selectedSubwayLine.start_station.en}
+                  </span>
+                </div>
+                <span className="learn-subway-ep-arrow">
+                  {selectedSubwayLine.is_loop ? "↻" : "→"}
+                </span>
+                <div className="learn-subway-ep">
+                  <span className="learn-meta-kicker">
+                    {selectedSubwayLine.is_loop ? "Route Type" : "End Station"}
+                  </span>
+                  <strong>
+                    {selectedSubwayLine.is_loop
+                      ? "Circular Route"
+                      : selectedSubwayLine.end_station.zh}
+                  </strong>
+                  <span>
+                    {selectedSubwayLine.is_loop
+                      ? `${selectedSubwayLine.station_count} stops total`
+                      : `${selectedSubwayLine.end_station.pinyin} · ${selectedSubwayLine.end_station.en}`}
+                  </span>
+                </div>
+              </div>
+
+              {/* All Stops in Order */}
+              <div className="learn-subway-stops-wrap">
+                <div className="learn-subway-stops-head">
+                  <span className="learn-meta-kicker">
+                    All Stops in Order ({selectedSubwayLine.station_count})
+                  </span>
+                  <span className="learn-subway-stops-hint">
+                    Tap a stop to inspect intersections
+                  </span>
+                </div>
+
+                <div className="learn-subway-stops-list">
+                  {selectedSubwayLine.stations.map((st, idx) => {
+                    const isOpen = selectedStationZh === st.zh;
+                    const hasXfer = st.intersections.length > 0;
+                    const isEnd =
+                      idx === 0 || idx === selectedSubwayLine.stations.length - 1;
+                    const audioKey = `sub:${selectedSubwayLine.id}:${st.zh}`;
+                    return (
+                      <div
+                        key={`${selectedSubwayLine.id}-${st.zh}-${idx}`}
+                        className={`learn-subway-stop-item${isOpen ? " is-open" : ""}`}
+                      >
+                        <button
+                          type="button"
+                          className="learn-subway-stop-row"
+                          onClick={() =>
+                            setSelectedStationZh((prev) =>
+                              prev === st.zh ? null : st.zh
+                            )
+                          }
+                          aria-expanded={isOpen}
+                        >
+                          <span className="learn-subway-stop-idx">{idx + 1}</span>
+                          <span className="learn-subway-rail">
+                            <span
+                              className={`learn-subway-node${
+                                hasXfer ? " is-xfer" : isEnd ? " is-end" : ""
+                              }`}
+                            />
+                          </span>
+                          <span className="learn-subway-stop-names">
+                            <strong>{st.zh}</strong>
+                            <span>{st.en}</span>
+                          </span>
+                          <span className="learn-subway-xfer-dots">
+                            {st.intersections.map((x) => (
+                              <span
+                                key={x.line_id}
+                                className="learn-subway-xfer-dot"
+                                style={{ background: x.color }}
+                                title={`Transfer to ${x.name} (${x.zh})`}
+                              />
+                            ))}
+                          </span>
+                        </button>
+
+                        {isOpen && (
+                          <div className="learn-subway-station-drawer">
+                            <div className="learn-subway-drawer-top">
+                              <div>
+                                <div className="learn-subway-drawer-zh">
+                                  <HoverChineseTokens
+                                    tokens={st.zh_tokens}
+                                    fallbackText={st.zh}
+                                    sentenceZh={`请问${st.zh}站怎么走？`}
+                                    queuedWords={queuedAnkiWords}
+                                    onCreateCard={onQueueSubway}
+                                  />
+                                </div>
+                                <span className="learn-subway-drawer-py">
+                                  {st.pinyin} · {st.en}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                className={`conv-part-speak-btn pressable${
+                                  speakingKey === audioKey ? " is-speaking" : ""
+                                }`}
+                                onClick={() => void handleLearnSpeak(audioKey, st.zh)}
+                                disabled={loadingAudioKey === audioKey}
+                                title={`Hear ${st.zh}`}
+                                aria-label={`Hear ${st.zh}`}
+                              >
+                                {loadingAudioKey === audioKey ? (
+                                  <Loader2 size={12} className="spin" />
+                                ) : (
+                                  <Volume2 size={13} />
+                                )}
+                              </button>
+                            </div>
+
+                            {hasXfer ? (
+                              <div className="learn-subway-xfer-section">
+                                <span className="learn-meta-kicker">
+                                  Intersects with
+                                </span>
+                                <div className="learn-subway-xfer-pills">
+                                  {st.intersections.map((x) => (
+                                    <button
+                                      key={x.line_id}
+                                      type="button"
+                                      className="learn-subway-xfer-pill pressable"
+                                      style={{ background: x.color }}
+                                      onClick={() => {
+                                        setSelectedSubwayLineId(x.line_id);
+                                        setSelectedStationZh(st.zh);
+                                      }}
+                                      title={`Switch to ${x.name}`}
+                                    >
+                                      <strong>{x.zh}</strong>
+                                      <span>{x.name}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="learn-subway-no-xfer">
+                                No intersecting lines at this stop
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {onTalkWithAi && (
+                <LearnAiChatBox
+                  topicLabel={selectedSubwayLine.name}
+                  contextPrefix={`[Topic: Beijing Subway ${selectedSubwayLine.name} (${selectedSubwayLine.zh}), ${selectedSubwayLine.start_station.en} to ${selectedSubwayLine.end_station.en}]`}
+                  defaultPrompt={`What are the coolest neighborhoods, sights, or food spots along Beijing Subway ${selectedSubwayLine.name} (${selectedSubwayLine.zh})?`}
+                  onSend={onTalkWithAi}
+                />
+              )}
+            </aside>
+          )}
+        </div>
+        {renderQueuedToast()}
+      </div>
+    );
+  }
+
+  // ==================== 4C. PROVINCES MAP VIEW ====================
   if (view.kind === "provinces") {
     return (
       <div className="learn-shell">
@@ -1625,6 +1971,14 @@ export function LearnWorkspace({
             <span>Learn China</span>
           </button>
           <div className="learn-subpage-actions">
+            <button
+              type="button"
+              className="learn-practice-btn pressable"
+              onClick={() => setView({ kind: "practice", category: "provinces" })}
+            >
+              <GraduationCap size={15} />
+              <span>Practice</span>
+            </button>
             {renderExportButton(
               "provinces",
               isProvFiltered,
@@ -1801,6 +2155,14 @@ export function LearnWorkspace({
             <span>Learn China</span>
           </button>
           <div className="learn-subpage-actions">
+            <button
+              type="button"
+              className="learn-practice-btn pressable"
+              onClick={() => setView({ kind: "practice", category: "cities" })}
+            >
+              <GraduationCap size={15} />
+              <span>Practice</span>
+            </button>
             {renderExportButton(
               "cities",
               isCityFiltered,

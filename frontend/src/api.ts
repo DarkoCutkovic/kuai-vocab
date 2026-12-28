@@ -1432,7 +1432,8 @@ export type LearnCategory =
   | "history"
   | "chengyu"
   | "holidays"
-  | "menus";
+  | "menus"
+  | "subway";
 
 export interface LearnCitySummary {
   id: string;
@@ -1607,9 +1608,45 @@ export async function fetchLearnHolidays(): Promise<LearnHoliday[]> {
   return Array.isArray(data.items) ? data.items : [];
 }
 
+export interface LearnSubwayIntersection {
+  line_id: string;
+  name: string;
+  zh: string;
+  color: string;
+}
+
+export interface LearnSubwayStation {
+  zh: string;
+  pinyin: string;
+  en: string;
+  intersections: LearnSubwayIntersection[];
+  zh_tokens: ChineseGlossToken[];
+}
+
+export interface LearnSubwayLine {
+  id: string;
+  name: string;
+  zh: string;
+  color: string;
+  is_loop: boolean;
+  fact: string;
+  start_station: { zh: string; pinyin: string; en: string };
+  end_station: { zh: string; pinyin: string; en: string };
+  station_count: number;
+  interchange_count: number;
+  stations: LearnSubwayStation[];
+}
+
 export async function fetchLearnMenus(): Promise<LearnMenu[]> {
   const res = await fetch("/api/learn/menus");
   if (!res.ok) throw new Error(`Failed to load menus (${res.status})`);
+  const data = await res.json();
+  return Array.isArray(data.items) ? data.items : [];
+}
+
+export async function fetchLearnSubway(): Promise<LearnSubwayLine[]> {
+  const res = await fetch("/api/learn/subway");
+  if (!res.ok) throw new Error(`Failed to load subway lines (${res.status})`);
   const data = await res.json();
   return Array.isArray(data.items) ? data.items : [];
 }
